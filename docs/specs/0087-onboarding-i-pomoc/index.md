@@ -199,7 +199,7 @@ Zasady tonu (ustalenia z 2026-11-20 i 2026-11-21): ModularHub łączy i porównu
 
 **Publiczna `/help`**: „Nie dostałem maila” (spam, zakładka „Oferty”, poprawność adresu, nowy link po kilku minutach), „Link wygasł” (poproś o nowy na stronie logowania), „Podałem zły adres” (zarejestruj się ponownie albo napisz do nas), potem telefon i formularz.
 
-**Mail powitalny producenta**: temat „Witamy w ModularHub. Od czego zacząć”. Treść: „Twoje konto jest gotowe. Trzy kroki, które przybliżą Cię do zleceń: uzupełnij dane firmy, wypełnij profil zdolności (po jego zatwierdzeniu zobaczysz zlecenia inwestorów), dodaj pierwszy produkt. Nie musisz robić wszystkiego naraz.” Przycisk „Przejdź do pulpitu”. Pod spodem: Pomoc i telefon.
+**Mail powitalny producenta**: temat „Witamy w ModularHub. Od czego zacząć”. Treść: „Twoje konto jest gotowe. Trzy kroki, które przybliżą Cię do zleceń: uzupełnij dane firmy, wypełnij profil zdolności (po jego zatwierdzeniu zobaczysz zlecenia inwestorów), dodaj pierwszy produkt. Nie musisz robić wszystkiego naraz.” Przycisk „Przejdź do pulpitu”, pod nim link „Poradnik: jak uzupełnić profil krok po kroku” (`/producer/panel/help/getting-started?src=email`, spec 0091 AC-19). Pod spodem: Pomoc i telefon.
 
 **Mail powitalny inwestora**: temat „Witamy w ModularHub. Jak zacząć”. Treść: „Opisz swoją inwestycję, a my znajdziemy producentów, zbierzemy ich oferty i pomożemy je porównać.” Przy NIP dodatkowo „Dokończ weryfikację firmy, żebyśmy mogli połączyć Cię z wybranym producentem.” Przycisk „Opisz inwestycję”. Pod spodem: Pomoc i telefon.
 
