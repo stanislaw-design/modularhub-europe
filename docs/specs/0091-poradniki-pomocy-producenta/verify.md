@@ -18,7 +18,7 @@ _Steps derived from spec 0091 acceptance criteria. `/check verify` runs these; `
 - [ ] Otwórz poradnik z linku na stronie projektu i w PostHog sprawdź zdarzenie `help_tutorial_opened` z `slug: "first-offer"`, `source: "board"`; wpisana w wyszukiwarce fraza nie występuje w żadnym zdarzeniu        → AC-20
 
 ## Commands
-- [ ] `npm run help:screenshots` (z `next dev` na :3000 i bazą dev) → 15 plików w `public/help/producer/<slug>/<NN>.png`, w logu „Dane tymczasowe usunięte.”        → AC-10, AC-12
+- [ ] `npm run help:screenshots -- getting-started` (z `next dev` na :3000 i bazą dev). Poradnik `first-offer` wysyła wariant, więc serwer mailuje wtedy do zespołu, jeśli ma RESEND_API_KEY: skrypt odmawia, dopóki `next dev` nie działa bez klucza (`$env:RESEND_API_KEY=''; npm run dev`) i nie ustawisz `$env:HELP_SCREENSHOTS_DEV_MAIL_OFF='1'` → 15 plików w `public/help/producer/<slug>/<NN>.png`, w logu „Dane tymczasowe usunięte.”        → AC-10, AC-12
 - [ ] Przerwij skrypt w trakcie (Ctrl+C albo zmień nazwę przycisku w `scripts/help-screenshots.ts`, żeby krok się nie znalazł) → komunikat z nazwą kroku, brak zapisanego zrzutu bez znaczników, w bazie dev nie zostaje producent „Przykładowa Firma Modułowa” ani projekty „Resort przykładowy, 24 domki” / „Osiedle przykładowe, 12 domów”        → AC-11, AC-12
 - [ ] Z `DATABASE_URL` wskazującym bazę produkcyjną skrypt odmawia startu (`assertDevOrStagingDatabase`)        → AC-12
 - [ ] `npx vitest run lib/help components/support/HelpSearch.test.tsx` → przechodzą (normalizacja, dopasowanie wielu słów, istnienie plików, zapas języka, filtrowanie, stan pusty, Escape, bloki nigdy nieukryte)        → AC-3, AC-4, AC-9, AC-13

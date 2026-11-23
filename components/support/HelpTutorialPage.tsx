@@ -47,8 +47,10 @@ export async function HelpTutorialPage({ tutorial, locale, isFallbackLocale, sel
         </div>
       </Stack>
 
-      <nav aria-label={t("stepsListHeading")} lang="pl">
-        <Heading level="h2">{t("stepsListHeading")}</Heading>
+      <nav aria-labelledby="help-tutorial-steps-heading" lang="pl">
+        <div id="help-tutorial-steps-heading">
+          <Heading level="h2">{t("stepsListHeading")}</Heading>
+        </div>
         <ol className="mt-brand-2 flex list-decimal flex-col gap-brand-1 pl-5 text-body">
           {tutorial.steps.map((step, index) => (
             <li key={step.id}>
@@ -68,8 +70,8 @@ export async function HelpTutorialPage({ tutorial, locale, isFallbackLocale, sel
               {step.title}
             </Heading>
             <ol className="flex flex-col gap-brand-2">
-              {step.actions.map((action) => (
-                <li key={action.text} className="flex items-start gap-brand-2 text-body">
+              {step.actions.map((action, actionIndex) => (
+                <li key={`${step.id}-${actionIndex}`} className="flex items-start gap-brand-2 text-body">
                   {action.marker ? (
                     <span
                       aria-hidden="true"

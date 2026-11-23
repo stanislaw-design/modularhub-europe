@@ -10,15 +10,22 @@
 // elementach i zapisuje pliki do public/help/<rola>/<slug>/<NN>.png. Na końcu, także po błędzie
 // albo Ctrl+C, usuwa wszystko, co założył. Gdy element nie zostanie znaleziony, kończy się błędem
 // z nazwą kroku, zamiast zapisać zrzut bez znacznika.
+//
+// Uwaga o mailach: wysłanie wariantu w poradniku `first-offer` robi, że serwer `next dev` (nie ten
+// skrypt) wysyła do zespołu prawdziwy mail o nowej ofercie, jeśli ma ustawiony RESEND_API_KEY.
+// Dlatego skrypt odmawia startu tego poradnika, dopóki nie potwierdzisz, że `next dev` działa bez
+// klucza (PowerShell: `$env:RESEND_API_KEY=''; npm run dev`, potem
+// `$env:HELP_SCREENSHOTS_DEV_MAIL_OFF='1'; npm run help:screenshots -- first-offer`).
 
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
-import { chromium, type Locator, type Page } from "@playwright/test";
+import { type Browser, chromium, type Locator, type Page } from "@playwright/test";
 import { eq, inArray } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { assertDevOrStagingDatabase } from "@/lib/db/dev-database-guard";
 import {
   auditLog,
+  emailMessage,
   producer,
   producerCapacityProfile,
   producerCertification,
@@ -139,6 +146,7 @@ async function cleanup() {
     ["projectQuote", () => db.delete(projectQuote).where(inArray(projectQuote.projectRequestId, requestIds))],
     ["projectRequestProducerOverride", () => db.delete(projectRequestProducerOverride).where(inArray(projectRequestProducerOverride.projectRequestId, requestIds))],
     ["projectRequest", () => db.delete(projectRequest).where(inArray(projectRequest.id, requestIds))],
+    ["emailMessage", () => db.delete(emailMessage).where(eq(emailMessage.producerId, ids.producerId))],
     ["producerCertification", () => db.delete(producerCertification).where(eq(producerCertification.producerId, ids.producerId))],
     ["producerDeliveryCountry", () => db.delete(producerDeliveryCountry).where(eq(producerDeliveryCountry.producerId, ids.producerId))],
     ["producerCapacityProfile", () => db.delete(producerCapacityProfile).where(eq(producerCapacityProfile.producerId, ids.producerId))],
@@ -456,27 +464,53 @@ const SHOOTERS: Record<TutorialSlug, (page: Page, tutorial: Tutorial) => Promise
 
 // ---------------------------------------------------------------------------------------------
 
+let activeBrowser: Browser | null = null;
+let seeding: Promise<void> | null = null;
+let cleaned = false;
+
+async function cleanOnce() {
+  if (cleaned) return;
+  cleaned = true;
+  await cleanup();
+}
+
+// Ctrl+C: najpierw zatrzymujemy przeglądarkę (żeby kroki przestały pisać do bazy), potem czekamy,
+// aż trwające zakładanie danych się skończy, i dopiero wtedy sprzątamy. Samo sprzątanie z handlera
+// w trakcie `seed()` zostawiałoby wiersze, które powstają już po usunięciu.
+async function abortAndCleanUp() {
+  console.error("[help-screenshots] Przerwano, sprzątam…");
+  await activeBrowser?.close().catch(() => undefined);
+  await seeding?.catch(() => undefined);
+  await cleanOnce();
+}
+
+function assertTeamMailIsOff(tutorials: Tutorial[]) {
+  const sendsTeamMail = tutorials.some((tutorial) => tutorial.slug === "first-offer");
+  if (sendsTeamMail && process.env.HELP_SCREENSHOTS_DEV_MAIL_OFF !== "1") {
+    throw new StepError(
+      "Poradnik first-offer wysyła wariant, a serwer next dev mailuje wtedy do zespołu o fikcyjnej ofercie, jeśli ma RESEND_API_KEY. " +
+        "Uruchom next dev bez klucza (PowerShell: $env:RESEND_API_KEY=''; npm run dev), potem ustaw HELP_SCREENSHOTS_DEV_MAIL_OFF=1 i uruchom skrypt ponownie.",
+    );
+  }
+}
+
 async function main() {
   const only = process.argv[2];
   const tutorials = listAllTutorials().filter((tutorial) => !only || tutorial.slug === only);
   if (tutorials.length === 0) throw new Error(`Nieznany poradnik: ${only}`);
 
   await assertDevOrStagingDatabase();
+  assertTeamMailIsOff(tutorials);
   const startsWithProfile = tutorials.some((tutorial) => tutorial.slug === "getting-started");
-  let cleaned = false;
-  const cleanOnce = async () => {
-    if (cleaned) return;
-    cleaned = true;
-    await cleanup();
-  };
   process.once("SIGINT", () => {
-    console.error("[help-screenshots] Przerwano, sprzątam…");
-    void cleanOnce().finally(() => process.exit(130));
+    void abortAndCleanUp().finally(() => process.exit(130));
   });
 
   const browser = await chromium.launch();
+  activeBrowser = browser;
   try {
-    await seed(startsWithProfile ? "not_submitted" : "approved");
+    seeding = seed(startsWithProfile ? "not_submitted" : "approved");
+    await seeding;
     const context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 1, locale: "pl-PL", colorScheme: "dark" });
     await context.addCookies([
       { name: "authjs.session-token", value: ids.token, url: BASE_URL, httpOnly: true, sameSite: "Lax" },
@@ -501,8 +535,14 @@ async function main() {
     }
     await context.close();
   } finally {
-    await browser.close();
-    await cleanOnce();
+    // Sprzątanie idzie niezależnie od tego, czy zamknięcie przeglądarki się uda (spec 0091 AC-12).
+    try {
+      await browser.close();
+    } catch {
+      // przeglądarka mogła już paść; dane i tak trzeba usunąć
+    } finally {
+      await cleanOnce();
+    }
   }
 }
 

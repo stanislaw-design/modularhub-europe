@@ -36,6 +36,15 @@ describe("poradniki Pomocy (spec 0091)", () => {
     }
   });
 
+  it("teksty działań w jednym kroku są unikalne", () => {
+    for (const tutorial of listAllTutorials()) {
+      for (const step of tutorial.steps) {
+        const texts = step.actions.map((action) => action.text);
+        expect(new Set(texts).size, `${tutorial.slug}/${step.id}`).toBe(texts.length);
+      }
+    }
+  });
+
   it("numery znaczników w działaniach tworzą ciąg 1..N bez dziur", () => {
     for (const tutorial of listAllTutorials()) {
       for (const step of tutorial.steps) {

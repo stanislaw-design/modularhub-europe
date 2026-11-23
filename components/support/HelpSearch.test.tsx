@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { normalizeSearchText } from "@/lib/help/normalize";
@@ -126,6 +127,37 @@ describe("HelpSearch", () => {
     fireEvent.click(screen.getByRole("button", { name: "Wyczyść" }));
     expect(box()).toHaveValue("");
     expect(screen.getByRole("link", { name: /pierwszą ofertę/ })).toBeVisible();
+  });
+
+  it("tekst wpisany zanim strona się załadowała zostaje w polu i od razu filtruje", async () => {
+    // Symulacja: HTML z serwera, użytkownik wpisuje w jeszcze nieożywione pole, potem React się podłącza.
+    const container = document.createElement("div");
+    document.body.append(container);
+    container.innerHTML = renderToString(<Page />);
+    const typed = container.querySelector("input[type='search']") as HTMLInputElement;
+    typed.value = "haslo";
+
+    let root: ReturnType<typeof hydrateRoot> | undefined;
+    try {
+      await act(async () => {
+        root = hydrateRoot(container, <Page />);
+      });
+      const input = container.querySelector("input[type='search']") as HTMLInputElement;
+      expect(input.value).toBe("haslo");
+      const isHidden = (text: string) =>
+        Array.from(container.querySelectorAll("a, p, button, span")).find((node) => node.textContent?.includes(text))?.closest("[hidden]") !== null;
+      expect(isHidden("Jak zacząć: uzupełnij profil firmy")).toBe(true);
+      expect(isHidden("Jak zmienić hasło?")).toBe(false);
+    } finally {
+      await act(async () => root?.unmount());
+      container.remove();
+    }
+  });
+
+  it("pole wyszukiwania jest powiązane z licznikiem wyników przez aria-describedby", () => {
+    render(<Page />);
+    const live = document.querySelector("[aria-live='polite']")!;
+    expect(box()).toHaveAttribute("aria-describedby", live.id);
   });
 
   it("kilka słów: każde musi wystąpić", () => {

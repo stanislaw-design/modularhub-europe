@@ -2,7 +2,7 @@
 
 import { Search, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { createContext, type ReactNode, useContext, useId, useMemo, useState } from "react";
+import { createContext, type ReactNode, useContext, useEffect, useId, useMemo, useState } from "react";
 import { Accordion, type AccordionItem, Input } from "@/components/ui";
 import { matchesQuery, normalizeSearchText } from "@/lib/help/normalize";
 
@@ -62,6 +62,19 @@ export function HelpSearchBox({ surface = "v3" }: { surface?: "v3" | "v5" }) {
   const { query, setQuery, active, totalMatches, resultsId } = useHelpSearch();
   const inputId = `${resultsId}-input`;
 
+  // Pole jest niekontrolowane (bez `value`), więc tekst wpisany zanim strona „ożyła” zostaje w polu.
+  // Po hydracji wczytujemy go do stanu, żeby filtr zgadzał się z tym, co widać w polu.
+  useEffect(() => {
+    const element = document.getElementById(inputId);
+    if (element instanceof HTMLInputElement && element.value !== "") setQuery(element.value);
+  }, [inputId, setQuery]);
+
+  function clear() {
+    const element = document.getElementById(inputId);
+    if (element instanceof HTMLInputElement) element.value = "";
+    setQuery("");
+  }
+
   return (
     <div role="search" className="flex flex-col gap-brand-1">
       <label htmlFor={inputId} className="sr-only">
@@ -73,7 +86,7 @@ export function HelpSearchBox({ surface = "v3" }: { surface?: "v3" | "v5" }) {
           id={inputId}
           type="search"
           surface={surface}
-          value={query}
+          aria-describedby={resultsId}
           placeholder={t("searchPlaceholder")}
           autoComplete="off"
           // Własny przycisk „Wyczyść” zastępuje krzyżyk przeglądarki.
@@ -82,14 +95,14 @@ export function HelpSearchBox({ surface = "v3" }: { surface?: "v3" | "v5" }) {
           onKeyDown={(event) => {
             if (event.key === "Escape" && query !== "") {
               event.preventDefault();
-              setQuery("");
+              clear();
             }
           }}
         />
         {query !== "" && (
           <button
             type="button"
-            onClick={() => setQuery("")}
+            onClick={clear}
             className="focus-ring absolute right-brand-1 top-1/2 flex -translate-y-1/2 items-center gap-1 rounded-data px-brand-1 py-1 text-body text-brand-technical-graphite hover:text-brand-foundation-navy"
           >
             <X className="size-4" aria-hidden="true" />
