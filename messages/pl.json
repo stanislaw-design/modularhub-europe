@@ -3698,5 +3698,27 @@
   },
   "FloatingRequestButton": {
     "label": "Zgłoś projekt"
+  },
+  "HelpTutorials": {
+    "sectionHeading": "Poradniki krok po kroku",
+    "stepsCount": "{count, plural, one {# krok} few {# kroki} many {# kroków} other {# kroku}}",
+    "minutes": "ok. {minutes} min",
+    "backToHelp": "Wróć do Pomocy",
+    "fallbackNote": "Ten poradnik jest na razie dostępny tylko po polsku.",
+    "stepsListHeading": "Kroki",
+    "stepLabel": "Krok {n}",
+    "nextHeading": "Co dalej",
+    "reportLink": "Coś się nie zgadza? Zgłoś problem",
+    "zoom": "Powiększ zrzut ekranu: {title}",
+    "closeZoom": "Zamknij",
+    "zoomDialogLabel": "Zrzut ekranu: {title}",
+    "searchLabel": "Szukaj w Pomocy",
+    "searchPlaceholder": "Wpisz słowo, np. oferta",
+    "searchClear": "Wyczyść",
+    "searchResults": "{count, plural, =0 {Brak wyników} one {# wynik} few {# wyniki} many {# wyników} other {# wyniku}}",
+    "noResultsTitle": "Nic nie znaleźliśmy",
+    "noResultsHelp": "Spróbuj innego słowa albo napisz do nas.",
+    "noResultsReport": "Zgłoś problem",
+    "metaTitle": "Poradnik"
   }
 }

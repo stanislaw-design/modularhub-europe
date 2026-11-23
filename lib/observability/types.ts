@@ -56,6 +56,8 @@ export type EventName =
   | "onboarding_guide_hidden"
   | "support_ticket_submitted"
   | "support_phone_clicked"
+  // Spec 0091 AC-20: otwarcie poradnika w Pomocy (slug i źródło wejścia, bez treści wyszukiwania).
+  | "help_tutorial_opened"
   // Spec 0090 AC-20: zdarzenia z przeglądarki (lib/observability/analytics-client.ts).
   | "entry_door_selected"
   | "request_cta_clicked";

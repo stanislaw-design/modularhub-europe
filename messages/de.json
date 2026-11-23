@@ -3690,5 +3690,27 @@
   },
   "FloatingRequestButton": {
     "label": "Projekt einreichen"
+  },
+  "HelpTutorials": {
+    "sectionHeading": "Anleitungen Schritt für Schritt",
+    "stepsCount": "{count, plural, one {# Schritt} other {# Schritte}}",
+    "minutes": "ca. {minutes} Min.",
+    "backToHelp": "Zurück zur Hilfe",
+    "fallbackNote": "Diese Anleitung ist vorerst nur auf Polnisch verfügbar.",
+    "stepsListHeading": "Schritte",
+    "stepLabel": "Schritt {n}",
+    "nextHeading": "Wie es weitergeht",
+    "reportLink": "Etwas stimmt nicht? Problem melden",
+    "zoom": "Screenshot vergrößern: {title}",
+    "closeZoom": "Schließen",
+    "zoomDialogLabel": "Screenshot: {title}",
+    "searchLabel": "In der Hilfe suchen",
+    "searchPlaceholder": "Wort eingeben, z. B. Angebot",
+    "searchClear": "Zurücksetzen",
+    "searchResults": "{count, plural, =0 {Keine Ergebnisse} one {# Ergebnis} other {# Ergebnisse}}",
+    "noResultsTitle": "Wir haben nichts gefunden",
+    "noResultsHelp": "Versuchen Sie ein anderes Wort oder schreiben Sie uns.",
+    "noResultsReport": "Problem melden",
+    "metaTitle": "Anleitung"
   }
 }

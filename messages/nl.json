@@ -3690,5 +3690,27 @@
   },
   "FloatingRequestButton": {
     "label": "Project indienen"
+  },
+  "HelpTutorials": {
+    "sectionHeading": "Handleidingen stap voor stap",
+    "stepsCount": "{count, plural, one {# stap} other {# stappen}}",
+    "minutes": "ca. {minutes} min",
+    "backToHelp": "Terug naar Help",
+    "fallbackNote": "Deze handleiding is voorlopig alleen in het Pools beschikbaar.",
+    "stepsListHeading": "Stappen",
+    "stepLabel": "Stap {n}",
+    "nextHeading": "Hoe nu verder",
+    "reportLink": "Klopt er iets niet? Meld een probleem",
+    "zoom": "Screenshot vergroten: {title}",
+    "closeZoom": "Sluiten",
+    "zoomDialogLabel": "Screenshot: {title}",
+    "searchLabel": "Zoeken in Help",
+    "searchPlaceholder": "Typ een woord, bijv. offerte",
+    "searchClear": "Wissen",
+    "searchResults": "{count, plural, =0 {Geen resultaten} one {# resultaat} other {# resultaten}}",
+    "noResultsTitle": "We hebben niets gevonden",
+    "noResultsHelp": "Probeer een ander woord of schrijf ons.",
+    "noResultsReport": "Meld een probleem",
+    "metaTitle": "Handleiding"
   }
 }

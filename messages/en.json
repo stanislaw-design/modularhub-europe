@@ -3690,5 +3690,27 @@
   },
   "FloatingRequestButton": {
     "label": "Submit a project"
+  },
+  "HelpTutorials": {
+    "sectionHeading": "Step by step guides",
+    "stepsCount": "{count, plural, one {# step} other {# steps}}",
+    "minutes": "about {minutes} min",
+    "backToHelp": "Back to Help",
+    "fallbackNote": "This guide is only available in Polish for now.",
+    "stepsListHeading": "Steps",
+    "stepLabel": "Step {n}",
+    "nextHeading": "What next",
+    "reportLink": "Something doesn't match? Report a problem",
+    "zoom": "Enlarge screenshot: {title}",
+    "closeZoom": "Close",
+    "zoomDialogLabel": "Screenshot: {title}",
+    "searchLabel": "Search Help",
+    "searchPlaceholder": "Type a word, e.g. offer",
+    "searchClear": "Clear",
+    "searchResults": "{count, plural, =0 {No results} one {# result} other {# results}}",
+    "noResultsTitle": "We found nothing",
+    "noResultsHelp": "Try another word or write to us.",
+    "noResultsReport": "Report a problem",
+    "metaTitle": "Guide"
   }
 }
