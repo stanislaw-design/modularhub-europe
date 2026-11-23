@@ -1204,17 +1204,17 @@
     "heading": "Häufig gestellte Fragen",
     "subheading": "Keine Antwort gefunden? Schreiben Sie uns über das Kontaktformular.",
     "howQuestion": "Wie genau funktioniert ModularHub?",
-    "howAnswer": "Sie suchen Häuser, vergleichen bis zu drei Projekte und senden dann eine Anfrage an ausgewählte Hersteller, statt jedem einzeln zu schreiben. Eine vorläufige Konformitätseinschätzung erhalten Sie im Gesamtangebot.",
-    "costQuestion": "Ist die Nutzung der Plattform kostenpflichtig?",
-    "costAnswer": "Angebote ansehen, vergleichen und Anfragen senden sind kostenlos. Kostenpflichtig ist ausschließlich der optionale Grundstücksanalysebericht für ein bestimmtes Projekt.",
-    "priceQuestion": "Warum ist der Preis eine Spanne und kein fester Betrag?",
-    "priceAnswer": "Der endgültige Preis hängt vom Ausbaustandard, dem Transport zu Ihrem Standort und dem Umfang der Montage ab. Die Spanne zeigt den realistischen Bereich, bevor Sie ein verbindliches Angebot vom Hersteller erhalten.",
-    "complianceQuestion": "Wann erhalte ich die Konformitätseinschätzung eines Projekts?",
-    "complianceAnswer": "Eine vorläufige Einschätzung des Projekts anhand der Vorschriften Ihres Baulands erhalten Sie im Gesamtangebot, nach dem Gespräch mit unserem Team. Sie ist unverbindlich und keine Rechtsberatung.",
+    "howAnswer": "Sie beschreiben Ihre Investition in einer einzigen Anfrage. Geprüfte Hersteller reichen Angebote ein, Sie erhalten eine Zusammenfassung, und wir verbinden Sie mit dem Hersteller Ihrer Wahl.",
+    "costQuestion": "Was kostet die Nutzung der Plattform?",
+    "costAnswer": "Eine Anfrage verpflichtet Sie zu nichts. Die Bedingungen der Zusammenarbeit nennen wir, bevor wir Sie mit dem gewählten Hersteller verbinden.",
+    "priceQuestion": "Warum gibt es auf der Seite keine Preise?",
+    "priceAnswer": "Der Preis hängt vom Ausbaustandard, vom Transport zu Ihrem Standort und vom Montageumfang ab. Deshalb nennen die Hersteller ihn in ihren Angeboten zu Ihrer Anfrage, und wir stellen sie in der Zusammenfassung nebeneinander.",
     "producersQuestion": "Woher weiß man, dass die Hersteller geprüft sind?",
-    "producersAnswer": "Jeder Hersteller auf der Plattform durchläuft die ModularHub-Verifizierung, sichtbar als Abzeichen auf seiner Karte, bevor seine Projekte in den Suchergebnissen erscheinen.",
-    "timeQuestion": "Wie lange dauert es, bis Sie Angebote erhalten?",
-    "timeAnswer": "In der Regel bis zu 48 Stunden nach dem Senden der Anfrage — Hersteller antworten direkt an die im Kontaktformular angegebene Adresse."
+    "producersAnswer": "Jeder Hersteller durchläuft die Prüfung von ModularHub, bevor seine Modelle auf der Seite erscheinen und bevor er Ihre Anfrage erhält.",
+    "timeQuestion": "Wann erhalte ich Angebote?",
+    "timeAnswer": "Jede Anfrage hat eine Frist für Angebote. Sie sehen sie in Ihrem Bereich zusammen mit den bereits eingegangenen Angeboten.",
+    "projectQuestion": "Kann ich zu einem Projekt anfragen, das ich schon habe?",
+    "projectAnswer": "Ja. Wählen Sie „Ich habe ein Projekt“, beschreiben Sie Ihre Investition und fügen Sie Ihre Zeichnungen bei. Wenn Sie noch Ideen suchen, beginnen Sie mit den Inspirationen und nennen Sie das Modell, das Ihnen gefällt."
   },
   "ProjectCostComparisonTable": {
     "onlyDifferences": "Nur Unterschiede anzeigen",
@@ -3711,6 +3711,8 @@
     "noResultsTitle": "Wir haben nichts gefunden",
     "noResultsHelp": "Versuchen Sie ein anderes Wort oder schreiben Sie uns.",
     "noResultsReport": "Problem melden",
+    "profileGuideLink": "Anleitung: So vervollständigen Sie Ihr Profil",
+    "offerGuideLink": "Wie reiche ich ein Angebot ein? Zur Anleitung",
     "metaTitle": "Anleitung"
   }
 }

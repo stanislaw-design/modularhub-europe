@@ -146,9 +146,9 @@ Podejście: pionowe plasterki od końca do końca (Tracer Bullet), jak w spec 00
 3. [x] Podstrona `app/[locale]/producer/panel/help/[slug]/page.tsx`, `HelpTutorialPage`, `TutorialScreenshot` z powiększeniem, notka języka, link do zgłoszenia z `from`; test istnienia plików. Satisfies **AC-6**, **AC-7**, **AC-8**, **AC-9**, **AC-13**.
 4. [x] Nowy układ Pomocy: sekcja „Poradniki krok po kroku” i `HelpTutorialCard` w `HelpPageContent` (tylko gdy rola ma poradniki). Satisfies **AC-1**, **AC-2**.
 5. [x] Wyszukiwarka: normalizacja tekstu (z testem), indeks z poradników i FAQ, `HelpSearch`, kontrolowane `openIds` w `Accordion`, stan pusty, `aria-live`, Escape; w obu rolach. Satisfies **AC-2**, **AC-3**, **AC-4**, **AC-5**.
-6. Treść poradnika `getting-started` (AC-14) i jego zrzuty w tym samym skrypcie (stan profilu `not_submitted`, kroki przez Ustawienia firmy i Moce produkcyjne). Satisfies **AC-14**, **AC-16**, **AC-10**.
-7. Wejścia: link na stronie projektu ModularHub, link w karcie przewodnika na pulpicie, link w mailu powitalnym (jeśli mail z 0087 już istnieje; inaczej zostaje w jego szkicu). Parametr `src` w linkach i zdarzenie `help_tutorial_opened` (nowa wartość `EventName`). Satisfies **AC-17**, **AC-18**, **AC-19**, **AC-20**.
-8. Napisy interfejsu w en, de i nl (restart `next dev` po dodaniu kluczy). Satisfies **AC-9**.
+6. [x] Treść poradnika `getting-started` (AC-14) i jego zrzuty w tym samym skrypcie (stan profilu `not_submitted`, kroki przez Ustawienia firmy i Moce produkcyjne). Satisfies **AC-14**, **AC-16**, **AC-10**.
+7. [x] Wejścia: link na stronie projektu ModularHub, link w karcie przewodnika na pulpicie, link w mailu powitalnym (jeśli mail z 0087 już istnieje; inaczej zostaje w jego szkicu). Parametr `src` w linkach i zdarzenie `help_tutorial_opened` (nowa wartość `EventName`). Satisfies **AC-17**, **AC-18**, **AC-19**, **AC-20**.
+8. [x] Napisy interfejsu w en, de i nl (restart `next dev` po dodaniu kluczy). Satisfies **AC-9**.
 9. Testy: jednostkowe (normalizacja, dopasowanie wielu słów, istnienie plików, zapas języka), komponentowe (`HelpSearch`: filtrowanie, stan pusty, Escape, bloki nigdy nieukryte), E2E (Pomoc producenta i inwestora, podstrona, 404, powiększenie). Spisanie `verify.md` z ręcznym sprawdzeniem skryptu. Satisfies wszystkie AC przez scenariusze powyżej.
 
 ## Consequences

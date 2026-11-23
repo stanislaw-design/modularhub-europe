@@ -48,10 +48,11 @@ interface NamedProject {
 export default async function ProducerPanelPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const selfHref = `/${locale}/producer/panel`;
-  const [session, t, tOptions] = await Promise.all([
+  const [session, t, tOptions, tHelpTutorials] = await Promise.all([
     requirePanelProducerSession(locale, selfHref),
     getTranslations("ProducerPanelPage"),
     getTranslations("ProjectOptions"),
+    getTranslations("HelpTutorials"),
   ]);
 
   const producerId = await getProducerIdForUser(session.user.id);
@@ -242,6 +243,7 @@ export default async function ProducerPanelPage({ params }: { params: Promise<{ 
           heading={t("checklistHeading")}
           progressLabel={t("checklistProgress", { done: doneCount, total: tasks.length })}
           tasks={tasks}
+          guide={{ href: `${base}/help/getting-started?src=dashboard`, label: tHelpTutorials("profileGuideLink") }}
         />
       </div>
     </Stack>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { QuoteFormModal } from "@/components/producent/QuoteFormModal";
@@ -23,6 +24,7 @@ interface PlatformVariantsPanelProps {
 // nowy (do pięciu). Po zakończeniu wyboru lub terminie panel jest tylko do odczytu.
 export function PlatformVariantsPanel({ projectRequestId, variants, locale, acceptingQuotes }: PlatformVariantsPanelProps) {
   const t = useTranslations("ProducerPlatformVariants");
+  const tGuide = useTranslations("HelpTutorials");
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -46,6 +48,13 @@ export function PlatformVariantsPanel({ projectRequestId, variants, locale, acce
   return (
     <section className="flex flex-col gap-brand-3 border-t border-brand-steel pt-brand-4">
       <Heading level="h3">{t("heading")}</Heading>
+      {/* Spec 0091 AC-17: wejście do poradnika przy składaniu wariantów. */}
+      <Link
+        href={`/${locale}/producer/panel/help/first-offer?src=board`}
+        className="focus-ring w-fit rounded-data text-body underline underline-offset-4"
+      >
+        {tGuide("offerGuideLink")}
+      </Link>
       {variants.length === 0 ? (
         <Text tone="muted">{t("empty")}</Text>
       ) : (

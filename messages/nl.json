@@ -1197,17 +1197,17 @@
     "heading": "Veelgestelde vragen",
     "subheading": "Geen antwoord gevonden? Neem contact met ons op via het contactformulier.",
     "howQuestion": "Hoe werkt ModularHub precies?",
-    "howAnswer": "U zoekt woningen, vergelijkt tot drie projecten en stuurt daarna één aanvraag naar geselecteerde producenten in plaats van ieder apart te schrijven. Een voorlopige conformiteitsbeoordeling ontvangt u in uw samenvattende offerte.",
-    "costQuestion": "Is het gebruik van het platform betaald?",
-    "costAnswer": "Aanbiedingen bekijken, vergelijken en aanvragen versturen zijn gratis. Alleen het optionele perceelanalyserapport voor een specifiek project is betaald.",
-    "priceQuestion": "Waarom is de prijs een bandbreedte en geen vast bedrag?",
-    "priceAnswer": "De uiteindelijke prijs hangt af van het afwerkingsniveau, het transport naar uw locatie en de omvang van de montage. De bandbreedte toont de werkelijke marge voordat u een bindend aanbod van de producent ontvangt.",
-    "complianceQuestion": "Wanneer ontvang ik de conformiteitsbeoordeling van een project?",
-    "complianceAnswer": "Een voorlopige beoordeling van het project aan de hand van de regels van uw bouwland ontvangt u in uw samenvattende offerte, na een gesprek met ons team. Ze is indicatief en geen juridisch advies.",
+    "howAnswer": "U beschrijft uw investering in één aanvraag. Geverifieerde producenten dienen offertes in, u ontvangt een overzicht ervan en wij brengen u in contact met de producent van uw keuze.",
+    "costQuestion": "Wat kost het gebruik van het platform?",
+    "costAnswer": "Een aanvraag verplicht u tot niets. De voorwaarden van de samenwerking noemen we voordat we u met de gekozen producent in contact brengen.",
+    "priceQuestion": "Waarom staan er geen prijzen op de site?",
+    "priceAnswer": "De prijs hangt af van de afwerkingsstandaard, het transport naar uw locatie en de omvang van de montage. Daarom noemen producenten hem in hun offertes op uw aanvraag, en wij zetten ze in het overzicht naast elkaar.",
     "producersQuestion": "Hoe weet u dat de producenten gecontroleerd zijn?",
-    "producersAnswer": "Elke producent op het platform doorloopt de ModularHub-verificatie, zichtbaar als badge op hun kaart, voordat hun projecten in de zoekresultaten verschijnen.",
-    "timeQuestion": "Hoe lang duurt het voordat u aanbiedingen ontvangt?",
-    "timeAnswer": "Meestal tot 48 uur na het versturen van de aanvraag — producenten reageren rechtstreeks op het adres dat u in het contactformulier heeft opgegeven."
+    "producersAnswer": "Elke producent doorloopt de verificatie van ModularHub voordat zijn modellen op de site verschijnen en voordat hij uw aanvraag ontvangt.",
+    "timeQuestion": "Wanneer ontvang ik offertes?",
+    "timeAnswer": "Elke aanvraag heeft een deadline voor offertes. U ziet die in uw paneel, samen met de offertes die al binnen zijn.",
+    "projectQuestion": "Kan ik een aanvraag doen voor een project dat ik al heb?",
+    "projectAnswer": "Ja. Kies „Ik heb een project”, beschrijf uw investering en voeg uw tekeningen toe. Zoekt u nog ideeën, begin dan met de inspiratie en geef het model aan dat u bevalt."
   },
   "ProjectCostComparisonTable": {
     "onlyDifferences": "Alleen verschillen tonen",
@@ -3711,6 +3711,8 @@
     "noResultsTitle": "We hebben niets gevonden",
     "noResultsHelp": "Probeer een ander woord of schrijf ons.",
     "noResultsReport": "Meld een probleem",
+    "profileGuideLink": "Handleiding: zo vul je je profiel aan",
+    "offerGuideLink": "Hoe dien ik een offerte in? Bekijk de handleiding",
     "metaTitle": "Handleiding"
   }
 }

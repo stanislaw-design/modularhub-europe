@@ -13,12 +13,14 @@ interface ProducerProfileChecklistProps {
   heading: string;
   progressLabel: string;
   tasks: ChecklistTask[];
+  // Spec 0091 AC-18: link do poradnika „Jak uzupełnić profil” pod listą zadań.
+  guide?: { href: string; label: string };
 }
 
 // Karta "Dokończ profil" (spec 0074 AC-6): pasek postępu i lista zadań.
 // Zrobione zadania mają znaczek, są wyciszone (bez przekreślenia, które czyta się jak „anulowane”) i nie są linkami, niezrobione prowadzą do
 // właściwego ekranu. Gdy wszystko jest zrobione, karta się nie renderuje.
-export function ProducerProfileChecklist({ heading, progressLabel, tasks }: ProducerProfileChecklistProps) {
+export function ProducerProfileChecklist({ heading, progressLabel, tasks, guide }: ProducerProfileChecklistProps) {
   const doneCount = tasks.filter((task) => task.done).length;
   if (doneCount === tasks.length) return null;
 
@@ -65,6 +67,15 @@ export function ProducerProfileChecklist({ heading, progressLabel, tasks }: Prod
             </li>
           ))}
         </ul>
+        {guide && (
+          <Link
+            href={guide.href}
+            className="focus-ring flex min-h-11 w-fit items-center gap-1 rounded-data text-data font-medium underline underline-offset-4"
+          >
+            {guide.label}
+            <ChevronRight className="size-4 shrink-0" aria-hidden="true" />
+          </Link>
+        )}
       </Stack>
     </Card>
   );

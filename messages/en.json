@@ -1197,17 +1197,17 @@
     "heading": "Frequently asked questions",
     "subheading": "Didn't find your answer? Write to us through the contact form.",
     "howQuestion": "How exactly does ModularHub work?",
-    "howAnswer": "You search for homes, compare up to three projects, and then send one inquiry to selected producers instead of writing to each separately. You get a preliminary compliance assessment in your summary offer.",
-    "costQuestion": "Is using the platform paid?",
-    "costAnswer": "Browsing offers, comparing, and sending inquiries are free. The only paid item is the optional plot analysis report for a specific project.",
-    "priceQuestion": "Why is the price a range, not a single amount?",
-    "priceAnswer": "The final price depends on the finishing standard, transport to your location, and the scope of assembly. The range shows the real span before you receive a binding offer from the producer.",
-    "complianceQuestion": "When do I get the compliance assessment of a project?",
-    "complianceAnswer": "You receive a preliminary assessment of the project against the rules of your building country in your summary offer, after talking to our team. It is indicative and is not legal advice.",
+    "howAnswer": "You describe your investment in a single request. Verified producers submit offers, you receive a summary of them, and we connect you with the producer you choose.",
+    "costQuestion": "What does it cost to use the platform?",
+    "costAnswer": "Sending a request commits you to nothing. We state the terms of cooperation before we connect you with the producer you choose.",
+    "priceQuestion": "Why are there no prices on the site?",
+    "priceAnswer": "The price depends on the finishing standard, transport to your location and the scope of assembly. That is why producers state it in their offers to your request, and we put them side by side in the summary.",
     "producersQuestion": "How do you know the producers are vetted?",
-    "producersAnswer": "Every producer on the platform goes through ModularHub verification, shown as a badge on their card, before their projects appear in search results.",
-    "timeQuestion": "How long does it take to receive offers?",
-    "timeAnswer": "Usually up to 48 hours after sending the inquiry — producers reply directly to the address given in the contact form."
+    "producersAnswer": "Every producer passes ModularHub verification before its models appear on the site and before it receives your request.",
+    "timeQuestion": "When will I receive offers?",
+    "timeAnswer": "Every request has a deadline for offers. You will see it in your panel together with the offers that have already arrived.",
+    "projectQuestion": "Can I ask about a project I already have?",
+    "projectAnswer": "Yes. Choose “I have a project”, describe your investment and attach your drawings. If you are still looking for ideas, start with the inspirations and point to the model you like."
   },
   "ProjectCostComparisonTable": {
     "onlyDifferences": "Show only differences",
@@ -3711,6 +3711,8 @@
     "noResultsTitle": "We found nothing",
     "noResultsHelp": "Try another word or write to us.",
     "noResultsReport": "Report a problem",
+    "profileGuideLink": "Guide: how to complete your profile",
+    "offerGuideLink": "How do I submit an offer? See the guide",
     "metaTitle": "Guide"
   }
 }

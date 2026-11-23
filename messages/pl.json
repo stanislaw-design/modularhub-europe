@@ -1212,17 +1212,17 @@
     "heading": "Najczęstsze pytania",
     "subheading": "Nie znalazłeś odpowiedzi? Napisz do nas przez formularz kontaktowy.",
     "howQuestion": "Jak dokładnie działa ModularHub?",
-    "howAnswer": "Wyszukujesz domy, porównujesz do trzech projektów, a następnie wysyłasz jedno zapytanie do wybranych producentów zamiast pisać do każdego osobno. Wstępną ocenę zgodności z przepisami dostajesz w ofercie podsumowującej.",
-    "costQuestion": "Czy korzystanie z platformy jest płatne?",
-    "costAnswer": "Przeglądanie ofert, porównywanie i wysyłanie zapytań są bezpłatne. Płatny jest wyłącznie opcjonalny raport analizy działki pod konkretny projekt.",
-    "priceQuestion": "Dlaczego cena to widełki, a nie jedna kwota?",
-    "priceAnswer": "Ostateczna cena zależy od standardu wykończenia, transportu do Twojej lokalizacji i zakresu montażu. Widełki pokazują realny zakres, zanim otrzymasz wiążącą ofertę od producenta.",
-    "complianceQuestion": "Kiedy dostanę ocenę zgodności projektu?",
-    "complianceAnswer": "Wstępną ocenę zgodności projektu z przepisami kraju budowy dostajesz w ofercie podsumowującej, po rozmowie z naszym zespołem. Jest orientacyjna i nie stanowi porady prawnej.",
+    "howAnswer": "Opisujesz inwestycję w jednym zapytaniu. Zweryfikowani producenci składają oferty, Ty dostajesz ich podsumowanie, a my łączymy Cię z wybranym producentem.",
+    "costQuestion": "Ile kosztuje korzystanie z platformy?",
+    "costAnswer": "Zapytanie do niczego Cię nie zobowiązuje. Zasady współpracy podajemy, zanim połączymy Cię z wybranym producentem.",
+    "priceQuestion": "Dlaczego na stronie nie ma cen?",
+    "priceAnswer": "Cena zależy od standardu wykończenia, transportu do Twojej lokalizacji i zakresu montażu. Dlatego producenci podają ją w ofertach na Twoje zapytanie, a my zestawiamy je w podsumowaniu.",
     "producersQuestion": "Skąd wiadomo, że producenci są sprawdzeni?",
-    "producersAnswer": "Każdy producent na platformie przechodzi weryfikację ModularHub, widoczną jako odznaka na jego karcie, zanim jego projekty pojawią się w wynikach wyszukiwania.",
-    "timeQuestion": "Ile czasu zajmuje otrzymanie ofert?",
-    "timeAnswer": "Zwykle do 48 godzin od wysłania zapytania — producenci odpowiadają bezpośrednio na adres podany w formularzu kontaktowym."
+    "producersAnswer": "Każdy producent przechodzi weryfikację ModularHub, zanim jego modele pojawią się na stronie i zanim dostanie Twoje zapytanie.",
+    "timeQuestion": "Kiedy dostanę oferty?",
+    "timeAnswer": "Zapytanie ma termin składania ofert. Zobaczysz go w swoim panelu razem z ofertami, które już wpłynęły.",
+    "projectQuestion": "Czy mogę zapytać o projekt, który już mam?",
+    "projectAnswer": "Tak. Wybierz „Mam projekt”, opisz inwestycję i dołącz rysunki. Jeśli dopiero szukasz pomysłu, zacznij od inspiracji i wskaż model, który Ci się podoba."
   },
   "ProjectCostComparisonTable": {
     "onlyDifferences": "Pokaż tylko różnice",
@@ -3719,6 +3719,8 @@
     "noResultsTitle": "Nic nie znaleźliśmy",
     "noResultsHelp": "Spróbuj innego słowa albo napisz do nas.",
     "noResultsReport": "Zgłoś problem",
+    "profileGuideLink": "Poradnik: jak uzupełnić profil",
+    "offerGuideLink": "Jak złożyć ofertę? Zobacz poradnik",
     "metaTitle": "Poradnik"
   }
 }
