@@ -30,10 +30,10 @@ function Page() {
       <HelpSearchSection kind="tutorial" ids={["first-offer", "getting-started"]}>
         <h2>Poradniki krok po kroku</h2>
         <HelpSearchTutorial id="first-offer">
-          <a href="/a">Jak złożyć pierwszą ofertę</a>
+          <a href="#a">Jak złożyć pierwszą ofertę</a>
         </HelpSearchTutorial>
         <HelpSearchTutorial id="getting-started">
-          <a href="/b">Jak zacząć: uzupełnij profil firmy</a>
+          <a href="#b">Jak zacząć: uzupełnij profil firmy</a>
         </HelpSearchTutorial>
       </HelpSearchSection>
       <HelpSearchSection kind="faq" ids={["faq-1", "faq-2"]}>

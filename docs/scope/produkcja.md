@@ -1034,11 +1034,11 @@ Pulpit producenta pokazuje to, co producenci dziś wyceniają: sekcję z trzema 
 Pomoc producenta dostaje na górze wyszukiwarkę (też u inwestora), pod nią dwa poradniki krok po kroku ze zrzutami prawdziwego panelu i ponumerowanymi miejscami kliknięcia: „Jak zacząć: uzupełnij profil firmy” i „Jak złożyć pierwszą ofertę” (wariant w projekcie ModularHub), a dopiero niżej FAQ i reszta. Zrzuty robi skrypt `npm run help:screenshots` na bazie dev, w ciemnym motywie. Powstało z `/architect`, from spec 0091.
 **Done when:** producent znajduje w Pomocy oba poradniki i przechodzi je krok po kroku ze zrzutami zgodnymi z panelem, wyszukiwarka filtruje poradniki i FAQ bez polskich znaków, skrypt odświeża wszystkie zrzuty jednym poleceniem i sprząta swoje dane, a do poradników prowadzą linki ze strony projektu ModularHub, pulpitu i maila powitalnego.
 - [x] Zaprojektuj (spec): [0091](../specs/0091-poradniki-pomocy-producenta/index.md)
-- [ ] Build it: `/develop poradniki w Pomocy`
-  - [ ] Poradnik oferty od końca do końca: model treści, skrypt zrzutów z seedem i znacznikami, podstrona z powiększaniem, satisfies AC-6 do AC-13, AC-15, AC-16
-  - [ ] Nowy układ Pomocy i wyszukiwarka w obu rolach, satisfies AC-1 do AC-5
-  - [ ] Poradnik profilu z zrzutami, satisfies AC-14, AC-16
-  - [ ] Wejścia, analityka, tłumaczenia napisów i testy, satisfies AC-9, AC-17 do AC-20
+- [x] Build it: `/develop poradniki w Pomocy` (code in `lib/help/`, `components/support/`, `scripts/help-screenshots.ts`, `public/help/`)
+  - [x] Poradnik oferty od końca do końca: model treści, skrypt zrzutów z seedem i znacznikami, podstrona z powiększaniem, satisfies AC-6 do AC-13, AC-15, AC-16
+  - [x] Nowy układ Pomocy i wyszukiwarka w obu rolach, satisfies AC-1 do AC-5
+  - [x] Poradnik profilu z zrzutami, satisfies AC-14, AC-16
+  - [x] Wejścia, analityka, tłumaczenia napisów i testy, satisfies AC-9, AC-17 do AC-20
 - [ ] Zweryfikuj: `/check verify poradniki w Pomocy`
 - [ ] Testuj: `/test poradniki w Pomocy`
 
