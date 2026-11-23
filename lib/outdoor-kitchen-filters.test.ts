@@ -25,37 +25,26 @@ const all = [
 ];
 
 describe("parseOutdoorKitchenSearchParams", () => {
-  it("reads type, price range and sort", () => {
+  // Spec 0090 AC-22: filtra ceny już nie ma, stare parametry ceny są ignorowane.
+  it("reads type and sort, and ignores old price params", () => {
     expect(
       parseOutdoorKitchenSearchParams({ type: "box", priceMin: "5000", priceMax: "7500", sort: "price-desc" }),
-    ).toEqual({
-      type: "box",
-      priceMin: 5000,
-      priceMax: 7500,
-      sort: "price-desc",
-    });
+    ).toEqual({ type: "box", sort: "price-desc" });
+    expect(hasActiveOutdoorKitchenFilter(parseOutdoorKitchenSearchParams({ priceMin: "5000" }))).toBe(false);
   });
 
-  it("drops unknown values and an inverted price pair silently", () => {
-    expect(
-      parseOutdoorKitchenSearchParams({ type: "island", priceMin: "10000", priceMax: "5000", sort: "name" }),
-    ).toEqual({
-      type: undefined,
-      priceMin: undefined,
-      priceMax: undefined,
-      sort: undefined,
-    });
-    expect(parseOutdoorKitchenSearchParams({ priceMin: "1234" }).priceMin).toBeUndefined();
+  it("drops unknown values silently", () => {
+    expect(parseOutdoorKitchenSearchParams({ type: "island", sort: "name" })).toEqual({ type: undefined, sort: undefined });
   });
 });
 
 describe("buildOutdoorKitchenHref and hasActiveOutdoorKitchenFilter", () => {
   it("round trips the filter through the URL", () => {
-    const filter = { type: "modular" as const, priceMax: 7500 as const, sort: "price-asc" as const };
+    const filter = { type: "modular" as const, sort: "price-asc" as const };
     const href = buildOutdoorKitchenHref("de", filter);
-    expect(href).toBe("/de/outdoor-kitchen?type=modular&priceMax=7500&sort=price-asc");
+    expect(href).toBe("/de/outdoor-kitchen?type=modular&sort=price-asc");
     const params = Object.fromEntries(new URLSearchParams(href.split("?")[1]));
-    expect(parseOutdoorKitchenSearchParams(params)).toEqual({ ...filter, priceMin: undefined });
+    expect(parseOutdoorKitchenSearchParams(params)).toEqual(filter);
   });
 
   it("builds the bare path without a filter", () => {
@@ -70,13 +59,8 @@ describe("filterOutdoorKitchens", () => {
     expect(filterOutdoorKitchens(all, { type: "box" }).map((p) => p.id)).toEqual(["wood", "set"]);
   });
 
-  it("filters by price range with inclusive bounds", () => {
-    expect(filterOutdoorKitchens(all, { priceMax: 5000 }).map((p) => p.id)).toEqual(["compact"]);
-    expect(filterOutdoorKitchens(all, { priceMin: 5000, priceMax: 10000 }).map((p) => p.id)).toEqual([
-      "wood",
-      "premium-360",
-    ]);
-    expect(filterOutdoorKitchens(all, { priceMin: 10000 }).map((p) => p.id)).toEqual(["set"]);
+  it("keeps every kitchen without a type filter", () => {
+    expect(filterOutdoorKitchens(all, {}).map((p) => p.id)).toEqual(["compact", "wood", "premium-360", "set"]);
   });
 
   it("sorts each section descending when asked", () => {

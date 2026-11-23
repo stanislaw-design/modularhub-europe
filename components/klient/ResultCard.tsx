@@ -2,9 +2,8 @@ import { Clock3, ImageOff, MapPin, Ruler } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
-import { Card, Checkbox, DataText, Heading, Text } from "@/components/ui";
-import { FavoriteButton } from "./FavoriteButton";
-import { getDefaultProjectVariant, getInPriceCostLineItemLabels, getProjectPriceDisplay } from "@/lib/data/project-variants";
+import { Card, Heading, Text } from "@/components/ui";
+import { getDefaultProjectVariant } from "@/lib/data/project-variants";
 import type { CountryCode, Project } from "@/lib/data/types";
 import { resolveProductHref } from "@/lib/product-family-groups";
 
@@ -13,27 +12,11 @@ interface ResultCardProps {
   countryName: string;
   /** Do budowy linku do /project/[id] (spec 0020 AC-2). */
   locale: string;
-  selected?: boolean;
-  selectionDisabled?: boolean;
-  onToggleSelect?: () => void;
-  /** Osobne od `onToggleSelect` (zapytanie): zaznaczenie do porównania domów
-   * (spec 0044 AC-4), z własnym stanem i własną etykietą, żeby dwa różne
-   * zamiary nigdy nie współdzieliły jednego checkboxa. */
-  compareSelected?: boolean;
-  compareSelectionDisabled?: boolean;
-  onToggleCompare?: () => void;
   /** Target delivery country from /results's `country` URL param, carried into
    * the /project/[id] link so the legal compliance section there can
    * resolve it (spec 0015 AC-14). */
   countryCode?: CountryCode;
-  /** Serce "dodaj do ulubionych" (spec 0024 AC-2, AC-4). */
-  favorite?: {
-    isClientSession?: boolean;
-    initialFavorited?: boolean;
-  };
 }
-
-const priceFormatter = new Intl.NumberFormat("pl-PL", { maximumFractionDigits: 0 });
 
 function roomsCountBucket(count: number): "one" | "few" | "many" {
   return count === 1 ? "one" : count >= 2 && count <= 4 ? "few" : "many";
@@ -43,14 +26,7 @@ export function ResultCard({
   project,
   countryName,
   locale,
-  selected,
-  selectionDisabled,
-  onToggleSelect,
-  compareSelected,
-  compareSelectionDisabled,
-  onToggleCompare,
   countryCode,
-  favorite,
 }: ResultCardProps) {
   const t = useTranslations("ResultCard");
   const standardLabel = {
@@ -67,7 +43,6 @@ export function ResultCard({
   const productHref = resolveProductHref(project.family, project.id, locale, project.slug, project.spaSubcategory);
   const href = `${productHref}${countryQuery ? `?${countryQuery}` : ""}`;
   const defaultVariant = getDefaultProjectVariant(project);
-  const priceDisplay = getProjectPriceDisplay(project);
   // Sauny (spec 0061) nie mają metrażu/pokoi/kondygnacji ani pozycji
   // kosztowych "w cenie" w bazie — to samo rozumowanie co outdoor-tv niżej.
   const isSauna = project.spaSubcategory === "sauna";
@@ -119,29 +94,6 @@ export function ResultCard({
             <ImageOff className="size-8 text-brand-v5-muted/50" aria-hidden="true" />
           </div>
         )}
-        {onToggleSelect && (
-          <label className="absolute right-brand-2 top-brand-2 z-10 flex items-center justify-center rounded-data bg-brand-v5-surface/95 p-1.5 shadow-sm">
-            <span className="sr-only">{t("selectForInquiry", { name: project.name })}</span>
-            <Checkbox
-              surface="v5"
-              checked={selected ?? false}
-              disabled={selectionDisabled}
-              onChange={onToggleSelect}
-              title={selectionDisabled ? t("selectionLimitReached") : undefined}
-            />
-          </label>
-        )}
-        {favorite && (
-          <FavoriteButton
-            productId={project.id}
-            productName={project.name}
-            locale={locale}
-            isClientSession={favorite.isClientSession}
-            initialFavorited={favorite.initialFavorited}
-            className="absolute left-brand-2 top-brand-2 z-10"
-            surface="v5"
-          />
-        )}
       </div>
       <div className="flex flex-1 flex-col gap-brand-2 p-brand-3">
         <div className="flex flex-col gap-1">
@@ -191,57 +143,9 @@ export function ResultCard({
             {t("floorPlanAvailable")}
           </Link>
         )}
-        <div className="mt-auto border-t border-brand-v5-line pt-brand-2">
-          {priceDisplay.priceOnRequest ? (
-            <>
-              <Text variant="label" tone="muted" surface="v5">{t("price")}</Text>
-              <DataText as="p" surface="v5" className="mt-1 text-body-l font-semibold">{t("priceOnRequest")}</DataText>
-              <Text tone="muted" surface="v5" className="mt-1 text-data">{t("priceOnRequestHint")}</Text>
-            </>
-          ) : priceDisplay.estimated ? (
-            <>
-              <Text variant="label" tone="muted" surface="v5">{t("price")}</Text>
-              <DataText as="p" surface="v5" className="mt-1 text-body-l font-semibold">
-                {t("priceFrom", { price: priceFormatter.format(priceDisplay.priceMin) })}
-              </DataText>
-              <Text tone="muted" surface="v5" className="mt-1 text-data">{t("priceEstimateHint")}</Text>
-            </>
-          ) : (
-            <>
-              {/* Etykieta wariantu zawsze obok ceny z tego samego wariantu
-                  (spec 0044 AC-1) — nigdy dwie różne wartości z dwóch źródeł. */}
-              <Text variant="label" tone="muted" surface="v5">
-                {/* Kuchnia ma jeden wariant bez nazwy (spec 0086): sama "Cena", bez "· Wariant". */}
-                {project.family === "outdoor-kitchen" && !priceDisplay.variant.variantLabel
-                  ? t("price")
-                  : `${t("price")} · ${priceDisplay.variant.variantLabel ?? standardLabel[priceDisplay.variant.completionStandard]}`}
-              </Text>
-              <DataText as="p" surface="v5" className="mt-1 text-body-l font-semibold">
-                {t("priceFrom", { price: priceFormatter.format(priceDisplay.variant.priceMin) })}
-              </DataText>
-              {(() => {
-                const { labels, extraCount } = getInPriceCostLineItemLabels(priceDisplay.variant);
-                if (labels.length === 0) {
-                  // Sauny nie mają pozycji kosztowych "w cenie" w bazie (spec
-                  // 0061); "Zakres do potwierdzenia" nic by im nie dodawał.
-                  if (isCatalogItem) return null;
-                  return (
-                    <Text tone="muted" surface="v5" className="mt-1 text-data">
-                      {t("costIncludedFallback")}
-                    </Text>
-                  );
-                }
-                return (
-                  <Text tone="muted" surface="v5" className="mt-1 text-data">
-                    {extraCount > 0 ? `${labels.join(", ")} ${t("costIncludedMore", { count: extraCount })}` : labels.join(", ")}
-                  </Text>
-                );
-              })()}
-            </>
-          )}
-        </div>
+        {/* Spec 0090 AC-22: karta bez ceny, ulubionych i porównania. */}
         {productionWeeksMax > 0 && (
-          <Text tone="muted" surface="v5" className="flex items-center gap-1 text-data">
+          <Text tone="muted" surface="v5" className="mt-auto flex items-center gap-1 border-t border-brand-v5-line pt-brand-2 text-data">
             <Clock3 className="size-3.5 shrink-0" aria-hidden="true" />
             {t("leadTime", {
               productionMin: produkcjaStage?.durationMinDays ? Math.round(produkcjaStage.durationMinDays / 7) : 0,
@@ -250,21 +154,6 @@ export function ResultCard({
               assemblyMax: montazStage?.durationMaxDays ?? 0,
             })}
           </Text>
-        )}
-        {onToggleCompare && (
-          <label className="focus-ring relative z-10 flex w-fit cursor-pointer items-center gap-2 rounded-data">
-            <span className="sr-only">{t(project.spaSubcategory === "sauna" ? "selectForCompareSauna" : "selectForCompare", { name: project.name })}</span>
-            <Checkbox
-              surface="v5"
-              checked={compareSelected ?? false}
-              disabled={compareSelectionDisabled}
-              onChange={onToggleCompare}
-              title={compareSelectionDisabled ? t("selectionLimitReached") : undefined}
-            />
-            <span aria-hidden="true" className="font-sans text-data text-brand-v5-muted">
-              {t("compareLabel")}
-            </span>
-          </label>
         )}
       </div>
     </Card>

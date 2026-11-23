@@ -26,8 +26,6 @@ const props = {
   hrefFor: (g: string, o: string) => `?g=${g}&o=${o}`,
   heading: "Opcje",
   ariaLabel: "Opcje",
-  includedLabel: "w cenie",
-  priceOnRequestLabel: "na zapytanie",
   showMoreLabel: "Pokaż więcej opcji ({count})",
   showLessLabel: "Pokaż mniej opcji",
 };

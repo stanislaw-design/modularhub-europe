@@ -9,6 +9,9 @@
 export const RETIRED_ROUTES: readonly [prefix: string, target: string | null][] = [
   ["inquiry/claim", null],
   ["inquiry", "project-request"],
+  // Kawałek 2: porównanie i ulubione.
+  ["compare", "results"],
+  ["panel/favorites", "panel/quotes"],
 ];
 
 // Ścieżka bez prefiksu języka, np. "inquiry/sent". Zwraca cel albo null, gdy adres żyje.

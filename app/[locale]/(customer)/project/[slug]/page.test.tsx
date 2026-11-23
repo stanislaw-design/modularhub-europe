@@ -267,24 +267,21 @@ describe("ProjektPage (spec 0059: płatne opcje konfiguratora)", () => {
     expect(screen.queryByRole("heading", { name: "Potrzebujesz większej ilości?" })).toBeNull();
   });
 
-  it("uses the selected variant's own price, not the product's cheapest, in the price card and JSON-LD offers.price (AC-9)", async () => {
+  // Spec 0090 AC-7, AC-22: strona produktu nie pokazuje żadnej kwoty, także po wyborze wariantu
+  // i opcji, a JSON-LD nie ma Offer.
+  it("shows no amount and no Offer in JSON-LD for any variant (spec 0090 AC-7, AC-22)", async () => {
     getProjectBySlugOrIdMock.mockResolvedValue(createCatalogProject());
     getProductOptionGroupsMock.mockResolvedValue([]);
 
     await renderPage("dampol-model-3", { wariant: CATALOG_VARIANT_LARGE_ID });
 
-    // Price card (and its cost-sum sub-line) show the selected (large)
-    // variant's price; the mobile sticky CTA still shows project.priceMin
-    // (27 500, the cheapest "from" price), a deliberate, separate display
-    // (spec 0059 Consequences, Neutral) — not asserted here.
-    expect(screen.getAllByText(/39\s?999/).length).toBeGreaterThan(0);
-
-    const jsonLdScript = document.querySelector('script[type="application/ld+json"]');
-    const jsonLd = JSON.parse(jsonLdScript?.innerHTML ?? "{}");
-    expect(jsonLd.offers.price).toBe(39999);
+    expect(document.body.textContent).not.toMatch(/€|39\s?999|27\s?500/);
+    const jsonLd = JSON.parse(document.querySelector('script[type="application/ld+json"]')?.innerHTML ?? "{}");
+    expect(jsonLd["@type"]).toBe("Product");
+    expect(jsonLd).not.toHaveProperty("offers");
   });
 
-  it("shows the configurator's groups and adds selected options to the variant's base price (AC-1, AC-3, AC-4)", async () => {
+  it("shows the configurator's groups as possible variants, without amounts (AC-1, AC-3, spec 0090 AC-7)", async () => {
     getProjectBySlugOrIdMock.mockResolvedValue(createCatalogProject());
     getProductOptionGroupsMock.mockResolvedValue([
       {
@@ -299,15 +296,14 @@ describe("ProjektPage (spec 0059: płatne opcje konfiguratora)", () => {
       },
     ]);
 
-    // Small variant (27 500) + Premium insulation (9 800) = 37 300.
     await renderPage("dampol-model-3", { wariant: CATALOG_VARIANT_SMALL_ID, opcje: "o-premium" });
 
     expect(screen.getByRole("radiogroup", { name: "Poziom ocieplenia" })).toBeInTheDocument();
-    expect(screen.getByRole("radio", { name: /Premium/ })).toHaveAttribute("aria-checked", "true");
-    expect(screen.getAllByText(/37\s?300/).length).toBeGreaterThan(0);
+    expect(screen.getByRole("radio", { name: "Premium" })).toHaveAttribute("aria-checked", "true");
+    expect(document.body.textContent).not.toMatch(/€|37\s?300|9\s?800/);
   });
 
-  it("renders without any options UI or price change when the product has no assigned option group (AC-5)", async () => {
+  it("renders without any options UI when the product has no assigned option group (AC-5)", async () => {
     getProjectBySlugOrIdMock.mockResolvedValue(createCatalogProject());
     getProductOptionGroupsMock.mockResolvedValue([]);
 
@@ -315,7 +311,17 @@ describe("ProjektPage (spec 0059: płatne opcje konfiguratora)", () => {
 
     expect(screen.queryByRole("radiogroup")).not.toBeInTheDocument();
     expect(screen.queryByRole("group")).not.toBeInTheDocument();
-    expect(screen.getAllByText(/27\s?500/).length).toBeGreaterThan(0);
+  });
+
+  it("has no favorite heart and no 'compare with another home' link (spec 0090 AC-8)", async () => {
+    getProjectBySlugOrIdMock.mockResolvedValue(createCatalogProject());
+    getProductOptionGroupsMock.mockResolvedValue([]);
+
+    await renderPage("dampol-model-3", {});
+
+    expect(screen.queryByRole("button", { name: /ulubion/i })).not.toBeInTheDocument();
+    expect(document.querySelector('a[href*="?projects="]')).toBeNull();
+    expect(document.querySelector('a[href*="/compare"]')).toBeNull();
   });
 
   // Follow-up (2026-10-01): kontenery-modulowe never gets a real room layout
@@ -329,7 +335,7 @@ describe("ProjektPage (spec 0059: płatne opcje konfiguratora)", () => {
     await renderPage("dampol-model-3", { wariant: CATALOG_VARIANT_SMALL_ID });
 
     expect(screen.queryByRole("heading", { name: "Układ domu" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Cena i zakres" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Zakres standardów" })).not.toBeInTheDocument();
   });
 });
 

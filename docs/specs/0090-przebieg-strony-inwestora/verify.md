@@ -27,3 +27,27 @@ _Steps derived from spec 0090 acceptance criteria. `/check verify` runs these; `
 
 ### Acceptance-criteria coverage
 - AC-5: formularz, baza dev i prod, teksty · AC-6: uwagi z `inspiration`, obce adresy, brak nadpisania · AC-8: przyciski na stronach produktu · AC-13: `/commercial-displays` · AC-14: przekierowania `/inquiry` i `klient/zapytanie` (pozostałe wiersze tabeli w kolejnych kawałkach) · AC-16: formularz admina · AC-17: test linków · AC-21: build, testy, e2e
+
+## Kawałek 2: ceny, ulubione i porównanie
+
+### UI / manual
+- [ ] Strona produktu każdej rodziny (`/pl/project/aldea`, `/pl/sauna/cocospa-bergen-300`, `/pl/outdoor-kitchen/compact-240`, `/pl/outdoor-tv/custom-lift-szafka-z-podnosnikiem-tv-na-zamowienie`) na komputerze i telefonie: brak kwoty, „ceny od”, „netto”, „wyceny indywidualnej”; panel po prawej i pasek na dole telefonu mają tylko „Zapytaj w ModularProjects” → AC-7, AC-22
+- [ ] `/pl/project/aldea`: zmień wariant i zaznacz opcję → rzuty i wybór działają, przy opcjach brak kwot, „w cenie” i „cena na zapytanie” → AC-7
+- [ ] `/pl/project/<dom z kilkoma standardami>`: sekcja „Zakres standardów” pokazuje kolumnę na standard ze statusami pozycji, bez „od … €”; w nawigacji sekcji pozycja „Zakres” → AC-7
+- [ ] Strona produktu: brak serca ulubionych i przycisku „Porównaj z innym domem”; nazwa producenta jest zwykłym tekstem → AC-8, AC-9
+- [ ] `/pl/results`, `/pl/sauna`, `/pl/outdoor-kitchen`, strona główna (`PopularHomes`): karty bez ceny, serca i pola „Porównaj”; brak paska „Do porównania” → AC-22
+- [ ] `/pl/sauna` i `/pl/outdoor-kitchen`: brak filtra „Cena od”; `/pl/sauna?priceMin=5000&priceMax=10000` pokazuje pełną listę bez `noindex` → AC-22
+- [ ] Strona główna: brak sekcji porównania dwóch domów z cenami → AC-2, AC-22
+- [ ] Zalogowany inwestor: brak „Ulubionych” w nagłówku, w menu (grupa „Panel klienta”) i w pasku bocznym panelu → AC-18, AC-19
+- [ ] `/pl/verified-manufacturers`: karty modeli bez ceny (strona znika w kawałku 4) → AC-22
+
+### Commands
+- [ ] `curl -sI http://localhost:3000/pl/compare?products=a,b` i `/de/compare` → 308, `location: /pl|de/results` bez parametrów → AC-14
+- [ ] `curl -sI http://localhost:3000/pl/panel/favorites` → 308 na `/pl/panel/quotes`; `/pl/klient/panel/ulubione` → 308 od razu na `/pl/panel/quotes` (jeden skok) → AC-14
+- [ ] `curl -s http://localhost:3000/pl/project/aldea | grep -c '"offers"'` → 0 → AC-7, AC-22
+- [ ] `npx vitest run lib/retired-route-links.test.ts proxy.test.ts components/klient app/[locale]/(customer)` → zielone → AC-7, AC-14, AC-17, AC-22
+- [ ] `node --env-file=.env.local node_modules/@playwright/test/cli.js test e2e/projekt-szczegoly.spec.ts e2e/kategoria-sauny.spec.ts -g "spec 0090"` → zielone → AC-7, AC-14, AC-22
+- [ ] `npm run build`, `npm run test`, `npm run check:translations` → przechodzą → AC-21
+
+### Acceptance-criteria coverage
+- AC-7: strony produktu, konfigurator, tabela standardów, JSON-LD · AC-8: bez serca i porównania na stronie produktu · AC-9: nazwa producenta bez linku · AC-14: `/compare`, `/panel/favorites`, `klient/panel/ulubione` · AC-18: bez „Ulubionych” w nagłówku i menu (pełne nowe menu w kawałku 4) · AC-19: bez „Ulubionych” w pasku panelu („Zapytania” w kawałku 5) · AC-22: karty, filtry, strona główna, `/commercial-displays`, test e2e każdej rodziny

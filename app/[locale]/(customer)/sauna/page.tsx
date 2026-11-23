@@ -73,8 +73,6 @@ async function SaunaCategoryContent({ params, searchParams }: SaunaCategoryPageP
       family: "spa-modulowe",
       spaSubcategory: "sauna",
       seatingMin: filter.seatingMin,
-      priceMin: filter.priceMin,
-      priceMax: filter.priceMax,
       producerId: filter.producer,
       locale: locale as Locale,
     }),
@@ -125,7 +123,6 @@ async function SaunaCategoryContent({ params, searchParams }: SaunaCategoryPageP
             locale={locale}
             family="spa-modulowe"
             hideHeader
-            compareKind="sauna"
             emptyClearHref={buildSaunaHref(locale)}
             serverItems={sortedProjects.map((project) => ({
               project,

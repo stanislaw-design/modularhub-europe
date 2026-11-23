@@ -34,8 +34,6 @@ const FAMILY_IMAGES: Record<OutdoorFamily, string> = {
   "kontenery-modulowe": "/images/houses/golden-hour/baltyk-studio-38.webp",
 };
 
-const priceFormatter = new Intl.NumberFormat("pl-PL", { maximumFractionDigits: 0 });
-
 function productCountBucket(count: number): "one" | "few" | "many" {
   if (count === 1) return "one";
   const lastDigit = count % 10;
@@ -83,11 +81,8 @@ export async function CategoryShowcase({ locale }: CategoryShowcaseProps) {
     const project = featuredByFamily.get(family) ?? null;
     const name = familyNames[family];
     const count = totalsByFamily.get(family) ?? 0;
-    const priceFromEur = project ? (project.priceOnRequest ? null : project.priceMin) : null;
-    const offerLabel =
-      priceFromEur !== null
-        ? t("priceFrom", { price: priceFormatter.format(priceFromEur) })
-        : t(`productCount.${productCountBucket(count)}`, { count });
+    // Spec 0090 AC-22: liczba produktów zamiast ceny "od".
+    const offerLabel = t(`productCount.${productCountBucket(count)}`, { count });
 
     return {
       family,

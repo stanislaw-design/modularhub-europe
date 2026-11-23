@@ -5,7 +5,6 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { Button, Card, DataText, Heading, Text } from "@/components/ui";
-import { FavoriteButton } from "@/components/klient/FavoriteButton";
 import { ProducerRealizationsSection } from "@/components/klient/ProducerRealizationsSection";
 import { ProjectCertifications } from "@/components/klient/ProjectCertifications";
 import { ProjectCostComparisonTable } from "@/components/klient/ProjectCostComparisonTable";
@@ -28,8 +27,6 @@ import { getProductAltSubject } from "@/lib/product-alt";
 import {
   flattenSelectedProductOptionIds,
   getDefaultProjectVariant,
-  getSelectedProductOptionsPrice,
-  getEstimatedMinPriceEur,
   resolveSelectedProductOptions,
   toggleProductOption,
 } from "@/lib/data/project-variants";
@@ -47,15 +44,12 @@ import type { CompletionStandard } from "@/lib/data/types";
 import { ENVELOPE_SECTION_ENABLED, supportsEnvelopeParameters } from "@/lib/product-envelope-parameters";
 import { routing, type Locale } from "@/lib/i18n/routing";
 import { resolveProductHref } from "@/lib/product-family-groups";
-import { parseResultsSearchParams } from "@/lib/results-filters";
 import { RouteWidthMarker } from "@/components/RouteWidthMarker";
 
 // Spec 0078: strona szczegółów czyta searchParams (wariant, opcje, kraj) w całej treści,
 // więc nie jest w pełni statyczna. Dane są z "use cache", sesja nie jest czytana na serwerze.
 // Pełna statyka wymaga przeniesienia wyboru wariantu do wysp klienckich (osobna decyzja).
 export const instant = false;
-
-const priceFormatter = new Intl.NumberFormat("pl-PL", { maximumFractionDigits: 0 });
 
 function countBucket(count: number): "one" | "few" | "many" {
   return count === 1 ? "one" : count >= 2 && count <= 4 ? "few" : "many";
@@ -100,18 +94,16 @@ export async function generateMetadata({
     return {};
   }
 
-  const priceLabel = project.priceOnRequest
-    ? t("priceOnRequest").toLowerCase()
-    : `${t("from")} ${priceFormatter.format(project.priceMin)} €`;
   // floorAreaM2/rooms bywają jeszcze nieuzupełnione przez producenta (null) —
   // ten fragment opisu po prostu wypada wtedy z meta description, zamiast
   // pisać do wyszukiwarki "null m²" albo nieprawdziwe "0 m²".
+  // Spec 0090 AC-7: opis bez ceny.
   const sizeAndRoomsLabel =
     project.floorAreaM2 !== null && project.rooms !== null
-      ? `${project.floorAreaM2} m², ${project.rooms} ${t(`roomsLabel.${countBucket(project.rooms)}`)}, `
+      ? ` — ${project.floorAreaM2} m², ${project.rooms} ${t(`roomsLabel.${countBucket(project.rooms)}`)}`
       : "";
   const altSubject = await getProductAltSubject(project, locale);
-  const description = `${project.name} ${t("from")} ${project.producerName} — ${sizeAndRoomsLabel}${priceLabel}.`;
+  const description = `${project.name} ${t("from")} ${project.producerName}${sizeAndRoomsLabel}.`;
   // Adres kanoniczny liczony od sluga, gdy istnieje, inaczej id (spec 0058
   // AC-7) — ten sam wzorzec fallbacku co resolveProductHref.
   const canonicalSegment = project.slug ?? project.id;
@@ -173,8 +165,6 @@ export default async function ProjektPage({
     permanentRedirect(`/${locale}/project/${project.slug}${buildQueryHref(rawSearchParams, {})}`);
   }
 
-  const { countryCode } = parseResultsSearchParams(rawSearchParams);
-
   const [countries, producer, optionGroups, optionLayouts, envelopeParameters, interiorStyles, collaborationSteps, commercialUses] =
     await Promise.all([
       getCountries(),
@@ -192,9 +182,6 @@ export default async function ProjektPage({
       getProducerContentItemsCached(project.producerId, "collaboration_step", locale as Locale),
       getProducerContentItemsCached(project.producerId, "commercial_use", locale as Locale),
     ]);
-
-  // Spec 0078: stan konta (serce ulubionych, dane do formularza) dochodzi z
-  // przeglądarki przez AccountProvider, nie z sesji na serwerze.
 
   const countryNameByCode = new Map(countries.map((country) => [country.code, country.name]));
   const countryName = countryNameByCode.get(project.countryOfProduction) ?? project.countryOfProduction;
@@ -237,7 +224,6 @@ export default async function ProjektPage({
   // opcję, z fallbackiem na is_default).
   const resolvedOptions = resolveSelectedProductOptions(optionGroups, firstParam(rawSearchParams.opcje));
   const selectedOptionIds = flattenSelectedProductOptionIds(resolvedOptions);
-  const optionsPrice = getSelectedProductOptionsPrice(optionGroups, selectedOptionIds);
 
   // Spec 0069 AC-1 do AC-4: układ i rzuty wybranej wersji. Wersję bazową
   // (project.floorAreaM2, rooms, roomLayout) zostawiają nietknięte lista
@@ -317,20 +303,8 @@ export default async function ProjektPage({
   const purposeBadge =
     project.family === "dom" ? `${familyLabel} ${tOptions(`category.${project.category}`).toLowerCase()}` : familyLabel;
 
-  const query = countryCode ? `&country=${countryCode}` : "";
   // Spec 0090 AC-8: zapytanie idzie do ModularProjects, ta strona jedzie jako inspiracja.
   const zapytanieHref = projectRequestHref(locale, `/${locale}/project/${project.slug ?? project.id}`);
-  const shortlistHref = `/${locale}/results?projects=${project.id}${query}`;
-
-  // Spec 0059 AC-3, AC-4: cena = cena bazowa WYBRANEGO wariantu + suma
-  // zaznaczonych opcji, nigdy płaska project.priceMin (cena "od" dla
-  // najtańszego wariantu produktu, patrz lib/db/AGENTS.md price_sync_trigger)
-  // — ten sam fallback, gdy produkt nie ma jeszcze żadnego wariantu.
-  const showPriceOnRequest = project.priceOnRequest || selectedVariant?.priceOnRequest || optionsPrice.priceOnRequest;
-  const totalPriceEur =
-    selectedVariant?.priceMin !== undefined && !optionsPrice.priceOnRequest
-      ? selectedVariant.priceMin + optionsPrice.totalEur
-      : undefined;
 
   // Pasek kluczowych faktów pod galerią (od lg): odpowiedź na pierwsze pytania
   // kupującego, zanim zacznie przewijać. Wartości z tego samego rozwiązanego
@@ -392,16 +366,7 @@ export default async function ProjektPage({
     description: project.description || undefined,
     image: [project.coverImageUrl],
     brand: { "@type": "Organization", name: project.producerName },
-    ...(showPriceOnRequest
-      ? {}
-      : {
-          offers: {
-            "@type": "Offer",
-            priceCurrency: "EUR",
-            price: totalPriceEur ?? project.priceMin,
-            availability: "https://schema.org/InStock",
-          },
-        }),
+    // Spec 0090 AC-7: bez Offer i ceny.
   };
 
   return (
@@ -454,12 +419,6 @@ export default async function ProjektPage({
                     </Text>
                   </div>
                 </div>
-                <FavoriteButton
-                  productId={project.id}
-                  productName={project.name}
-                  locale={locale}
-                  surface="v5"
-                />
               </div>
 
 
@@ -471,88 +430,8 @@ export default async function ProjektPage({
                 ariaLabel={t("variantPickerAriaLabel")}
               />
               <Card padding="lg" surface="v5" className="flex flex-col gap-brand-3 border-brand-v5-amber-strong/30">
-                {/* Spec 0050 AC-13, AC-37: wariant może być priceOnRequest niezależnie
-                    od flagi produktu wyżej — sprawdzany tu jawnie, inaczej wpadałby w
-                    gałąź "do uzupełnienia" niżej (selectedVariant.priceMin też undefined,
-                    ale z innego powodu). Spec 0059 AC-4: dowolna zaznaczona opcja
-                    priceOnRequest ma ten sam efekt (showPriceOnRequest wyżej). */}
-                {showPriceOnRequest ? (
-                  <>
-                    <Text variant="label" tone="muted" surface="v5">
-                      {t("price")}
-                    </Text>
-                    <DataText as="p" surface="v5" className="text-h2 font-semibold">
-                      {t("priceOnRequest")}
-                    </DataText>
-                    <Text tone="muted" surface="v5" className="text-data">
-                      {t("priceOnRequestHint")}
-                    </Text>
-                  </>
-                ) : selectedVariant?.priceMin !== undefined ? (
-                  <>
-                    <Text variant="label" tone="muted" surface="v5">
-                      {t("priceForStandard", {
-                        // variantLabel pierwszy (spec 0059 AC-9): dla produktów
-                        // katalogowych standardLabel[completionStandard] jest
-                        // zawsze tym samym generycznym "Wariant" niezależnie od
-                        // tego, który wariant jest wybrany (wszystkie dzielą
-                        // completionStandard = 'katalogowy'), ten sam fallback
-                        // co w ProjectVariantPicker.tsx.
-                        standard: selectedVariant.variantLabel ?? standardLabel[selectedVariant.completionStandard],
-                      })}
-                    </Text>
-                    <DataText as="p" surface="v5" className="text-h2 font-semibold">
-                      {priceFormatter.format(totalPriceEur ?? selectedVariant.priceMin)} €{" "}
-                      <Text as="span" tone="muted" surface="v5" className="text-body-l font-normal">
-                        {t("netVat")}
-                      </Text>
-                    </DataText>
-                    <Text tone="muted" surface="v5" className="text-data">
-                      {t("vatDisclaimer")}
-                    </Text>
-                    {(() => {
-                      const pendingCount = selectedVariant.costLineItems.filter(
-                        (item) => item.status === "do-wyceny",
-                      ).length;
-                      return (
-                        <div className="hidden items-baseline justify-between gap-brand-3 border-t border-dashed border-brand-v5-line pt-brand-2 lg:flex">
-                          <Text tone="muted" surface="v5" className="text-data">
-                            {t("knownCostSum")}
-                          </Text>
-                          <DataText surface="v5" className="text-right text-body-l font-semibold">
-                            {priceFormatter.format(selectedVariant.priceMin)} €
-                            {pendingCount > 0 && (
-                              <Text as="span" tone="muted" surface="v5" className="ml-1 text-data font-normal">
-                                {t(`pendingCostItems.${countBucket(pendingCount)}`, { count: pendingCount })}
-                              </Text>
-                            )}
-                          </DataText>
-                        </div>
-                      );
-                    })()}
-                  </>
-                ) : (
-                  // Produkt bez żadnego jeszcze wypełnionego product_variant
-                  // (Follow-up spec 0041): pokazuje starą, płaską cenę
-                  // project.priceMin bez opisu zakresu — nigdy fałszywe
-                  // "wycena indywidualna" (spec 0042 AC-11). Gałąź dla "wybrany
-                  // standard nie ma wiersza, choć inne standardy mają" jest
-                  // nieosiągalna: selectedVariant to zawsze prawdziwy wiersz z
-                  // project.variants albo w ogóle go nie ma (spec 0054 AC-4).
-                  (<>
-                    <Text variant="label" tone="muted" surface="v5">
-                      {t("estimatedPackage")}
-                    </Text>
-                    <DataText as="p" surface="v5" className="text-h2 font-semibold">
-                      {t("from")} {priceFormatter.format(getEstimatedMinPriceEur(project) ?? project.priceMin)} €
-                    </DataText>
-                  </>)
-                )}
-                <Button as="a" href={zapytanieHref} size="lg" surface="v5" className="mt-brand-1 w-full">
+                <Button as="a" href={zapytanieHref} size="lg" surface="v5" className="w-full">
                   {t("askInModularProjects")}
-                </Button>
-                <Button as="a" href={shortlistHref} variant="ghost" surface="v5" className="w-full">
-                  {t("compareWithAnother")}
                 </Button>
                 <div className="flex flex-col gap-1">
                   <Text tone="muted" surface="v5" className="text-data">
@@ -640,8 +519,6 @@ export default async function ProjektPage({
               hrefFor={hrefForOption}
               heading={t("optionsHeading")}
               ariaLabel={t("optionsAriaLabel")}
-              includedLabel={t("optionIncluded")}
-              priceOnRequestLabel={t("optionPriceOnRequest")}
               showMoreLabel={t.raw("optionsShowMore") as string}
               showLessLabel={t.raw("optionsShowLess") as string}
             />
@@ -773,41 +650,16 @@ export default async function ProjektPage({
       </div>
       </div>
       </GalleryLightboxProvider>
-      {/* Sticky CTA na mobile: cena + ulubione + "Wyślij zapytanie" pod ręką
-          bez scrollowania do hero. Shortlista/działka jako osobne akcje tu
-          zostały wycofane (na razie nieużywane funkcjonalności) na rzecz
-          serca — jedyna z trzech, która ma dziś realne działanie
-          (toggleFavorite, patrz FavoriteButton). Desktop ma "Wyślij
-          zapytanie" już w treści. */}
+      {/* Sticky CTA na mobile: nazwa modelu i "Zapytaj w ModularProjects" pod ręką bez
+          scrollowania do hero (spec 0090 AC-7, AC-8: bez ceny i ulubionych). Desktop ma
+          przycisk w panelu po prawej. */}
       <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-brand-2 border-t-2 border-brand-v5-ink bg-brand-v5-surface px-brand-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-brand-3 lg:hidden">
-        <div className="flex min-w-0 flex-col">
-          {project.priceOnRequest || selectedVariant?.priceOnRequest ? (
-            <DataText surface="v5" className="truncate text-body-l font-semibold">
-              {t("priceOnRequest")}
-            </DataText>
-          ) : (
-            <>
-              <Text variant="label" tone="muted" surface="v5">
-                {t("from")}
-              </Text>
-              <DataText surface="v5" className="text-body-l font-black leading-none">
-                {priceFormatter.format(project.priceMin)} €
-              </DataText>
-            </>
-          )}
-        </div>
-        <div className="flex shrink-0 items-center gap-brand-2">
-          <FavoriteButton
-            productId={project.id}
-            productName={project.name}
-            locale={locale}
-            surface="v5"
-            className="shrink-0 border border-brand-v5-line"
-          />
-          <Button as="a" href={zapytanieHref} size="md" surface="v5" className="shrink-0">
-            {t("askInModularProjects")}
-          </Button>
-        </div>
+        <DataText surface="v5" className="min-w-0 truncate text-body-l font-semibold">
+          {project.name}
+        </DataText>
+        <Button as="a" href={zapytanieHref} size="md" surface="v5" className="shrink-0">
+          {t("askInModularProjects")}
+        </Button>
       </div>
     </>
   );

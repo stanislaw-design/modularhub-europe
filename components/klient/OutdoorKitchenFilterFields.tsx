@@ -5,9 +5,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import {
-  OUTDOOR_KITCHEN_PRICE_RANGES,
   buildOutdoorKitchenHref,
-  outdoorKitchenPriceKey,
   type OutdoorKitchenFilter,
   type OutdoorKitchenSortOption,
 } from "@/lib/outdoor-kitchen-filters";
@@ -18,9 +16,8 @@ interface OutdoorKitchenFilterFieldsProps {
   locale: string;
   filter: OutdoorKitchenFilter;
   typeOptions: SegmentOption[];
-  priceOptions: SegmentOption[];
   sortOptions: SegmentOption[];
-  labels: { type: string; price: string; sort: string };
+  labels: { type: string; sort: string };
 }
 
 // Pola filtra /outdoor-kitchen z tym samym przyciskiem "Szukaj" co SaunaFilterFields: wybór zmienia lokalny stan,
@@ -29,28 +26,18 @@ export function OutdoorKitchenFilterFields({
   locale,
   filter,
   typeOptions,
-  priceOptions,
   sortOptions,
   labels,
 }: OutdoorKitchenFilterFieldsProps) {
   const t = useTranslations("ResultsFilterBar");
   const router = useRouter();
   const [type, setType] = useState<string>(filter.type ?? "");
-  const [price, setPrice] = useState(() => {
-    const active = OUTDOOR_KITCHEN_PRICE_RANGES.find(
-      (range) => filter.priceMin === range.priceMin && filter.priceMax === range.priceMax,
-    );
-    return active ? outdoorKitchenPriceKey(active) : "";
-  });
   const [sort, setSort] = useState<string>(filter.sort ?? "");
 
   function handleSearch() {
-    const range = OUTDOOR_KITCHEN_PRICE_RANGES.find((candidate) => outdoorKitchenPriceKey(candidate) === price);
     router.push(
       buildOutdoorKitchenHref(locale, {
         type: (type || undefined) as OutdoorKitchenType | undefined,
-        priceMin: range?.priceMin,
-        priceMax: range?.priceMax,
         sort: (sort || undefined) as OutdoorKitchenSortOption | undefined,
       }),
       { scroll: false },
@@ -66,15 +53,6 @@ export function OutdoorKitchenFilterFields({
         onChange={setType}
         placeholder={typeOptions[0]?.label ?? labels.type}
         ariaLabel={labels.type}
-        surface="v5"
-      />
-      <SearchSegment
-        label={labels.price}
-        value={price}
-        options={priceOptions}
-        onChange={setPrice}
-        placeholder={priceOptions[0]?.label ?? labels.price}
-        ariaLabel={labels.price}
         surface="v5"
       />
       <SearchSegment

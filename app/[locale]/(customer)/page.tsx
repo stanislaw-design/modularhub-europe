@@ -1,7 +1,6 @@
 import { CategoryShowcase } from "@/components/klient/CategoryShowcase";
 import { FeaturedProjectShowcase } from "@/components/klient/FeaturedProjectShowcase";
 import { ClosingCta } from "@/components/klient/ClosingCta";
-import { CompareHomesTeaser } from "@/components/klient/CompareHomesTeaser";
 import { ComplianceEngineShowcase } from "@/components/klient/ComplianceEngineShowcase";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
@@ -94,7 +93,6 @@ export default async function KlientHomePage({
       {HOME_SECTIONS.categoryShowcase ? <CategoryShowcase locale={locale} /> : null}
       <ComplianceEngineShowcase locale={locale} />
       <HowItWorksExplainer locale={locale} />
-      <CompareHomesTeaser locale={locale} projects={projects} />
       <ProducerShowcase producers={producers} locale={locale} />
       <ProducerInvite locale={locale} />
       <ClosingCta />

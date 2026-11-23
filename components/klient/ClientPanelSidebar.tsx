@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, FileText, Heart, Inbox, LayoutGrid } from "lucide-react";
+import { ArrowUpRight, FileText, Inbox, LayoutGrid } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 import { PanelAccountMenu } from "@/components/panel/PanelAccountMenu";
@@ -27,7 +27,7 @@ export interface ClientPanelSidebarProps {
   account?: ClientPanelAccount;
 }
 
-// Spec 0088: pasek panelu inwestora. ModularProjects, Zapytania, Ulubione, linia, „Przeglądaj
+// Spec 0088: pasek panelu inwestora. ModularProjects, Zapytania (Ulubione zniknęły, spec 0090 AC-19), linia, „Przeglądaj
 // katalog” (AC-22); dół to przycisk konta z kropką weryfikacji firmy i „?” (AC-1, AC-27).
 export function ClientPanelSidebar({ locale, counts, account }: ClientPanelSidebarProps) {
   const t = useTranslations("ClientPanelSidebar");
@@ -56,13 +56,6 @@ export function ClientPanelSidebar({ locale, counts, account }: ClientPanelSideb
         icon: Inbox,
         isCurrent: isUnder(`${base}/inquiries`),
         count: { value: inquiriesCount, ariaLabel: t("inquiriesBadgeLabel", { count: inquiriesCount }) },
-      },
-      {
-        key: "favorites",
-        href: `${base}/favorites`,
-        label: t("ulubione"),
-        icon: Heart,
-        isCurrent: isUnder(`${base}/favorites`),
       },
     ],
     [

@@ -18,7 +18,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Heading } from "@/components/ui";
 import { MoreOptionGroups } from "./MoreOptionGroups";
-import type { ProductOptionGroup, ProductOptionGroupOption } from "@/lib/db/queries";
+import type { ProductOptionGroup } from "@/lib/db/queries";
 
 interface ProjectOptionsConfiguratorProps {
   groups: ProductOptionGroup[];
@@ -26,8 +26,6 @@ interface ProjectOptionsConfiguratorProps {
   hrefFor: (groupId: string, optionId: string) => string;
   heading: string;
   ariaLabel: string;
-  includedLabel: string;
-  priceOnRequestLabel: string;
   // Przy więcej niż dwóch grupach dwie pierwsze są widoczne, a reszta pojawia się po jednym kliknięciu; `{count}` to
   // liczba ukrytych grup. Bez tych tekstów wszystkie grupy są widoczne.
   showMoreLabel?: string;
@@ -35,8 +33,6 @@ interface ProjectOptionsConfiguratorProps {
 }
 
 const VISIBLE_GROUPS = 2;
-
-const priceFormatter = new Intl.NumberFormat("pl-PL", { maximumFractionDigits: 0 });
 
 // group.name jest wolnym tekstem producenta (patrz komentarz niżej), więc
 // dopasowanie po słowie kluczowym, nie dokładnej wartości — dość odporne na
@@ -66,22 +62,8 @@ function getGroupIcon(groupName: string): LucideIcon {
   return GROUP_ICON_RULES.find((rule) => rule.test(normalized))?.Icon ?? Settings2;
 }
 
-function OptionPriceLabel({
-  option,
-  includedLabel,
-  priceOnRequestLabel,
-}: {
-  option: ProductOptionGroupOption;
-  includedLabel: string;
-  priceOnRequestLabel: string;
-}) {
-  if (option.priceOnRequest) return <>{priceOnRequestLabel}</>;
-  // Opis dopłaty (np. "+27 € za m²") zastępuje "w cenie" przy opcji, która nie zmienia wyświetlanej ceny.
-  if (!option.priceCents && option.priceNote) return <>{option.priceNote}</>;
-  if (!option.priceCents) return <>{includedLabel}</>;
-  return <>+{priceFormatter.format(option.priceCents / 100)} €</>;
-}
-
+// Spec 0090 AC-7: opcje to możliwe warianty modelu, bez kwot, "w cenie" ani "cena na
+// zapytanie" (ceny producentów nie pojawiają się na stronie publicznej).
 // Serwerowy konfigurator płatnych opcji (spec 0059 AC-1, AC-2, AC-5; siatka
 // kart na pełną szerokość i zdjęcia opcji dodane 2026-10-01 na życzenie
 // inżyniera): linki `?opcje=...` zamiast stanu klienckiego, ten sam wzorzec co
@@ -105,8 +87,6 @@ export function ProjectOptionsConfigurator({
   hrefFor,
   heading,
   ariaLabel,
-  includedLabel,
-  priceOnRequestLabel,
   showMoreLabel,
   showLessLabel,
 }: ProjectOptionsConfiguratorProps) {
@@ -151,19 +131,10 @@ export function ProjectOptionsConfigurator({
                             : "border-brand-v5-line hover:border-brand-v5-muted"
                         }`}
                       >
-                        <span className="flex flex-col gap-0.5">
-                          <span
-                            className={`text-data font-medium ${checked ? "text-brand-v5-ink" : "text-brand-v5-muted group-hover:text-brand-v5-ink"}`}
-                          >
-                            {option.label}
-                          </span>
-                          <span className="text-data font-semibold text-brand-v5-ink">
-                            <OptionPriceLabel
-                              option={option}
-                              includedLabel={includedLabel}
-                              priceOnRequestLabel={priceOnRequestLabel}
-                            />
-                          </span>
+                        <span
+                          className={`text-data font-medium ${checked ? "text-brand-v5-ink" : "text-brand-v5-muted group-hover:text-brand-v5-ink"}`}
+                        >
+                          {option.label}
                         </span>
                         <span
                           aria-hidden="true"
@@ -247,13 +218,6 @@ export function ProjectOptionsConfigurator({
                           className={`text-data font-medium ${checked ? "text-brand-v5-ink" : "text-brand-v5-muted group-hover:text-brand-v5-ink"}`}
                         >
                           {option.label}
-                        </span>
-                        <span className="text-data font-semibold text-brand-v5-ink">
-                          <OptionPriceLabel
-                            option={option}
-                            includedLabel={includedLabel}
-                            priceOnRequestLabel={priceOnRequestLabel}
-                          />
                         </span>
                       </div>
                     </Link>

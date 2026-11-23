@@ -97,7 +97,7 @@ describe("CategoryShowcase", () => {
     expect(screen.getByText("12 produktów")).toBeInTheDocument();
   });
 
-  it("links each card to its real featured project and shows its starting price, not the unfiltered results list", async () => {
+  it("links each card to its real featured project and shows no starting price (spec 0090 AC-22)", async () => {
     mockedGetProductFamilyCounts.mockResolvedValue(zeroCounts);
     mockedGetFeaturedProjectByFamily.mockImplementation(async (family) =>
       createMockProject({
@@ -118,7 +118,7 @@ describe("CategoryShowcase", () => {
       "href",
       "/pl/project/prj-kontenery-modulowe-example"
     );
-    expect(screen.getAllByText("od 42 000 €")).toHaveLength(2);
+    expect(screen.queryByText(/€/)).not.toBeInTheDocument();
   });
 
   // spec 0058 AC-6: resolveProductHref is called with project.slug, so a

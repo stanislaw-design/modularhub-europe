@@ -3,9 +3,8 @@ import { getTranslations } from "next-intl/server";
 import Image from "next/image";
 import Link from "next/link";
 import { Heading } from "@/components/ui";
-import { getProjectPriceDisplay } from "@/lib/data/project-variants";
+import { getDefaultProjectVariant } from "@/lib/data/project-variants";
 import type { CountryCode, Project } from "@/lib/data/types";
-import { formatPriceEur } from "@/lib/format-price";
 import { getProductAltSubject } from "@/lib/product-alt";
 
 interface PopularHomeCardProps {
@@ -50,20 +49,12 @@ export async function PopularHomeCard({ project, countryName, href, locale, vari
   const t = await getTranslations("PopularHomeCard");
   const altSubject = await getProductAltSubject(project);
 
-  // Price, standard and per m² all come from the same default variant so a
-  // price is never shown beside another variant's scope (spec 0044 AC-1).
-  const price = getProjectPriceDisplay(project);
-  const priceMin = price.priceOnRequest ? undefined : price.estimated ? price.priceMin : price.variant.priceMin;
+  // Spec 0090 AC-22: karta bez ceny i ceny za m²; zostaje standard domyślnego wariantu.
+  const defaultVariant = getDefaultProjectVariant(project);
   const standard =
-    !price.priceOnRequest && !price.estimated && price.variant.completionStandard !== "katalogowy"
-      ? t(`completionStandard.${price.variant.completionStandard}`)
+    defaultVariant && defaultVariant.completionStandard !== "katalogowy"
+      ? t(`completionStandard.${defaultVariant.completionStandard}`)
       : null;
-  const pricePerM2 =
-    priceMin !== undefined && project.floorAreaM2 !== null && project.floorAreaM2 > 0
-      ? formatPriceEur(Math.round(priceMin / project.floorAreaM2), locale)
-      : null;
-  const priceText =
-    priceMin === undefined ? t("priceOnRequest") : t("priceFrom", { price: formatPriceEur(priceMin, locale) });
 
   // Plural form picked per locale (Polish has one/few/many), the keys nest one string per form.
   const plural = new Intl.PluralRules(locale);
@@ -131,14 +122,6 @@ export async function PopularHomeCard({ project, countryName, href, locale, vari
           </Heading>
           <SpecList specs={specs} className="text-brand-v5-paper/90" />
           <div className="mt-brand-1 flex flex-wrap items-end justify-between gap-brand-2 border-t border-brand-v5-paper/20 pt-brand-2">
-            <div className="flex flex-col">
-              <span className="text-[clamp(1.5rem,2vw,2.25rem)] leading-tight font-semibold tabular-nums">
-                {priceText}
-              </span>
-              {pricePerM2 ? (
-                <span className="text-data text-brand-v5-paper/75">{t("pricePerM2", { price: pricePerM2 })}</span>
-              ) : null}
-            </div>
             <span className="inline-flex shrink-0 items-center gap-1 rounded-v5-pill bg-brand-v5-amber px-brand-3 py-2 text-data font-semibold text-brand-v5-amber-foreground transition-colors group-hover:bg-brand-v5-amber-strong">
               {t("viewProject")}
               <ArrowUpRight className="size-4" aria-hidden="true" />
@@ -164,14 +147,7 @@ export async function PopularHomeCard({ project, countryName, href, locale, vari
         </Heading>
         <SpecList specs={specs} className="text-brand-v5-muted" />
         <div className="mt-auto flex items-end justify-between gap-brand-2 pt-brand-1">
-          <div className="flex flex-col">
-            <span className="text-body-l font-semibold tabular-nums">{priceText}</span>
-            {standard || pricePerM2 ? (
-              <span className="text-data text-brand-v5-muted">
-                {[standard, pricePerM2 ? t("pricePerM2", { price: pricePerM2 }) : null].filter(Boolean).join(" · ")}
-              </span>
-            ) : null}
-          </div>
+          {standard ? <span className="text-data text-brand-v5-muted">{standard}</span> : <span />}
           <ArrowUpRight
             className="size-5 shrink-0 text-brand-v5-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand-v5-ink"
             aria-hidden="true"

@@ -130,7 +130,7 @@ describe("SiteHeader (spec 0030)", () => {
     expect(within(menu).queryByRole("heading", { name: "Panel klienta" })).not.toBeInTheDocument();
   });
 
-  it("shows the client panel group for a client and lists Favorites only once (AC-7)", async () => {
+  it("shows the client panel group for a client, with no Favorites link anywhere (AC-7, spec 0090 AC-18)", async () => {
     renderHeader({ locale: "pl", session: { user: { role: "client" } } });
     await openMenu();
 
@@ -141,11 +141,11 @@ describe("SiteHeader (spec 0030)", () => {
       "href",
       "/pl/panel/settings#firma"
     );
-    expect(screen.getAllByRole("link", { name: /Ulubione/ })).toHaveLength(1);
+    expect(screen.queryByRole("link", { name: /Ulubione/ })).not.toBeInTheDocument();
     expect(within(menu).getByRole("heading", { name: "Dla producentów" })).toBeInTheDocument();
   });
 
-  it("gives an admin neither producer nor client groups, and keeps Favorites in the Account group (AC-6, AC-7)", async () => {
+  it("gives an admin neither producer nor client groups (AC-6, AC-7)", async () => {
     renderHeader({ locale: "pl", session: { user: { role: "admin" } } });
     await openMenu();
 
@@ -264,7 +264,7 @@ describe("SiteHeader (spec 0030)", () => {
 
     await openMenu();
     const account = screen.getByRole("group", { name: "Konto" });
-    expect(within(account).getByRole("link", { name: /Ulubione/ })).toBeInTheDocument();
+    expect(within(account).queryByRole("link", { name: /Ulubione/ })).not.toBeInTheDocument();
     expect(within(account).queryByText("Panel administratora")).not.toBeInTheDocument();
   });
 

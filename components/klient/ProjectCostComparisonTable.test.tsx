@@ -43,14 +43,15 @@ function table() {
 }
 
 describe("ProjectCostComparisonTable", () => {
-  it("shows a single 'od X €' price per variant, never a range (spec 0042 AC-2, spec 0051 AC-1)", () => {
-    render(<ProjectCostComparisonTable variants={variants} heading="Cena i zakres" />);
-    expect(screen.getByText("od 138 000 €")).toBeInTheDocument();
-    expect(screen.getByText("od 207 000 €")).toBeInTheDocument();
+  // Spec 0090 AC-7: tabela pokazuje zakres każdego standardu, bez kwot.
+  it("labels each column with its standard and shows no amount (spec 0090 AC-7)", () => {
+    const { container } = render(<ProjectCostComparisonTable variants={variants} heading="Zakres standardów" />);
+    expect(table().getAllByRole("columnheader").length).toBe(variants.length + 1);
+    expect(container.textContent).not.toMatch(/€|Wycena indywidualna/);
   });
 
   it("matches line items across variants by exact label, showing 'not included' where a variant has none", () => {
-    render(<ProjectCostComparisonTable variants={variants} heading="Cena i zakres" />);
+    render(<ProjectCostComparisonTable variants={variants} heading="Zakres standardów" />);
     expect(table().getAllByText("W cenie")).toHaveLength(2);
     expect(table().getByText("Po stronie klienta")).toBeInTheDocument();
     expect(table().getByText("Obowiązkowa dopłata")).toBeInTheDocument();
@@ -58,13 +59,13 @@ describe("ProjectCostComparisonTable", () => {
   });
 
   it("hides the 'show only differences' checkbox with a single variant (nothing to compare)", () => {
-    render(<ProjectCostComparisonTable variants={[variants[0]]} heading="Cena i zakres" />);
+    render(<ProjectCostComparisonTable variants={[variants[0]]} heading="Zakres standardów" />);
     expect(screen.queryByRole("checkbox", { name: "Pokaż tylko różnice" })).not.toBeInTheDocument();
   });
 
   it("hides rows identical across every variant when 'show only differences' is checked", async () => {
     const user = userEvent.setup();
-    render(<ProjectCostComparisonTable variants={variants} heading="Cena i zakres" />);
+    render(<ProjectCostComparisonTable variants={variants} heading="Zakres standardów" />);
 
     // "Transport" is w-cenie in both variants, "Fundament"/"Wykończenie wnętrz" differ.
     expect(table().getByText("Transport")).toBeInTheDocument();
@@ -90,7 +91,7 @@ describe("ProjectCostComparisonTable", () => {
         timelineStages: [],
       },
     ];
-    render(<ProjectCostComparisonTable variants={threeVariants} heading="Cena i zakres" />);
+    render(<ProjectCostComparisonTable variants={threeVariants} heading="Zakres standardów" />);
 
     expect(table().getAllByRole("columnheader")).toHaveLength(4); // 1 label column + 3 variant columns
 
@@ -114,7 +115,7 @@ describe("ProjectCostComparisonTable", () => {
       },
       { ...variants[1], costLineItems: [] },
     ];
-    render(<ProjectCostComparisonTable variants={manyLabelVariants} heading="Cena i zakres" />);
+    render(<ProjectCostComparisonTable variants={manyLabelVariants} heading="Zakres standardów" />);
 
     expect(table().getByText("Pozycja 1")).toBeInTheDocument();
     expect(table().getByText("Pozycja 10")).toBeInTheDocument();
@@ -132,7 +133,7 @@ describe("ProjectCostComparisonTable", () => {
   });
 
   it("shows no expand control when there are 10 or fewer rows", () => {
-    render(<ProjectCostComparisonTable variants={variants} heading="Cena i zakres" />);
+    render(<ProjectCostComparisonTable variants={variants} heading="Zakres standardów" />);
     expect(screen.queryByText(/Pokaż więcej/)).not.toBeInTheDocument();
   });
 });

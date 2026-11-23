@@ -87,7 +87,6 @@ const GROUPS: MenuGroup[] = [
     audience: ["client"],
     items: [
       { key: "inquiries", labelKey: "nav.clientPanel.inquiries", path: "/panel/inquiries", prefix: true },
-      { key: "favorites", labelKey: "nav.clientPanel.favorites", path: "/panel/favorites", prefix: true },
       { key: "verification", labelKey: "nav.clientPanel.verification", path: "/panel/settings", hash: "firma" },
     ],
   },

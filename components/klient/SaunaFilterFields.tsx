@@ -5,10 +5,8 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import {
-  SAUNA_PRICE_RANGES,
   SAUNA_SEATING_THRESHOLDS,
   buildSaunaHref,
-  saunaPriceKey,
   type SaunaFilter,
   type SaunaSortOption,
 } from "@/lib/sauna-filters";
@@ -18,10 +16,9 @@ interface SaunaFilterFieldsProps {
   locale: string;
   filter: SaunaFilter;
   seatingOptions: SegmentOption[];
-  priceOptions: SegmentOption[];
   producerOptions: SegmentOption[];
   sortOptions: SegmentOption[];
-  labels: { seating: string; price: string; producer: string; sort: string };
+  labels: { seating: string; producer: string; sort: string };
 }
 
 // Pola filtra /sauna z tym samym przyciskiem "Szukaj" co ResultsFilterBar:
@@ -32,7 +29,6 @@ export function SaunaFilterFields({
   locale,
   filter,
   seatingOptions,
-  priceOptions,
   producerOptions,
   sortOptions,
   labels,
@@ -40,23 +36,14 @@ export function SaunaFilterFields({
   const t = useTranslations("ResultsFilterBar");
   const router = useRouter();
   const [seating, setSeating] = useState(filter.seatingMin === undefined ? "" : String(filter.seatingMin));
-  const [price, setPrice] = useState(() => {
-    const active = SAUNA_PRICE_RANGES.find(
-      (range) => filter.priceMin === range.priceMin && filter.priceMax === range.priceMax,
-    );
-    return active ? saunaPriceKey(active) : "";
-  });
   const [producer, setProducer] = useState(filter.producer ?? "");
   const [sort, setSort] = useState<string>(filter.sort ?? "");
 
   function handleSearch() {
-    const range = SAUNA_PRICE_RANGES.find((candidate) => saunaPriceKey(candidate) === price);
     const seatingMin = SAUNA_SEATING_THRESHOLDS.find((threshold) => String(threshold) === seating);
     router.push(
       buildSaunaHref(locale, {
         seatingMin,
-        priceMin: range?.priceMin,
-        priceMax: range?.priceMax,
         producer: producer || undefined,
         sort: (sort || undefined) as SaunaSortOption | undefined,
       }),
@@ -73,15 +60,6 @@ export function SaunaFilterFields({
         onChange={setSeating}
         placeholder={seatingOptions[0]?.label ?? labels.seating}
         ariaLabel={labels.seating}
-        surface="v5"
-      />
-      <SearchSegment
-        label={labels.price}
-        value={price}
-        options={priceOptions}
-        onChange={setPrice}
-        placeholder={priceOptions[0]?.label ?? labels.price}
-        ariaLabel={labels.price}
         surface="v5"
       />
       {producerOptions.length > 1 && (

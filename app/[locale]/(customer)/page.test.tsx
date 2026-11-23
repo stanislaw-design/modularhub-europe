@@ -89,10 +89,11 @@ describe("strona główna: odporność na błędy danych (spec 0073)", () => {
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
   });
 
-  it("shows the compare table with two featured projects (AC-9)", async () => {
+  // Spec 0090 AC-2, AC-22: porównanie z cenami zniknęło ze strony głównej.
+  it("shows no compare table even with two featured projects (spec 0090 AC-2)", async () => {
     getProjectsMock.mockResolvedValue([featured("a", "Dom A"), featured("b", "Dom B")]);
     await renderHome();
 
-    expect(screen.getByRole("table")).toBeInTheDocument();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
   });
 });

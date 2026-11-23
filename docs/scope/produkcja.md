@@ -1037,7 +1037,7 @@ Każda wizyta prowadzi do jednego zapytania ModularProjects: dwoje drzwi na stro
 - [x] Zaprojektuj (spec): [0090](../specs/0090-przebieg-strony-inwestora/index.md)
 - [ ] Zbuduj: `/develop przebieg strony pod inwestora`
   - [x] Kawałek 1, jedna ścieżka: próg od 1 domu, parametr `inspiration`, przyciski „Zapytaj w ModularProjects”, przekierowanie `/inquiry`, satisfies AC-5, AC-6, AC-8, AC-13, AC-14, AC-16, AC-17
-  - [ ] Kawałek 2, ceny, ulubione i porównanie znikają wszędzie, satisfies AC-7, AC-8, AC-9, AC-14, AC-18, AC-19, AC-22
+  - [x] Kawałek 2, ceny, ulubione i porównanie znikają wszędzie, satisfies AC-7, AC-8, AC-9, AC-14, AC-18, AC-19, AC-22
   - [ ] Kawałek 3, ściana inspiracji i kategorie, satisfies AC-10, AC-11, AC-12
   - [ ] Kawałek 4, strona główna, menu, stopka, analityka, satisfies AC-1, AC-2, AC-3, AC-14, AC-15, AC-18, AC-20
   - [ ] Kawałek 5, panel, teksty i SEO, regresja, satisfies AC-4, AC-14, AC-17, AC-19, AC-21

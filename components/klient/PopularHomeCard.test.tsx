@@ -1,6 +1,5 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { formatPriceEur } from "@/lib/format-price";
 import { createMockProject } from "@/test/fixtures/project";
 import { PopularHomeCard } from "./PopularHomeCard";
 
@@ -12,17 +11,12 @@ describe("PopularHomeCard", () => {
     expect(screen.getByRole("link")).toHaveAttribute("href", "/pl/project/prj-modulor-family-90");
   });
 
-  it("shows the project's starting price when priceOnRequest is not set", async () => {
-    render(await PopularHomeCard({ project, countryName: "Polska", href: "/x", locale: "pl" }));
-    expect(screen.getByText(`od ${formatPriceEur(project.priceMin, "pl")}`.replace(/\s/g, " "))).toBeInTheDocument();
-  });
-
-  it("shows Wycena indywidualna instead of a price when priceOnRequest is true (spec 0020 AC-5)", async () => {
-    const onRequestProject = createMockProject({ priceOnRequest: true });
-    render(await PopularHomeCard({ project: onRequestProject, countryName: "Polska", href: "/x", locale: "pl" }));
-    expect(screen.getByText("Wycena indywidualna")).toBeInTheDocument();
-    expect(screen.queryByText(/118\s?000/)).not.toBeInTheDocument();
-    expect(screen.queryByText(/\/ m²/)).not.toBeInTheDocument();
+  // Spec 0090 AC-22: karta bez ceny, "wyceny indywidualnej" i ceny za m².
+  it.each([false, true])("shows no amount when priceOnRequest is %s (spec 0090 AC-22)", async (priceOnRequest) => {
+    const { container } = render(
+      await PopularHomeCard({ project: createMockProject({ priceOnRequest }), countryName: "Polska", href: "/x", locale: "pl" }),
+    );
+    expect(container.textContent).not.toMatch(/€|Wycena indywidualna|\/ m²/);
   });
 
   it("shows the project name, producer, country and the key facts", async () => {
@@ -36,10 +30,9 @@ describe("PopularHomeCard", () => {
     expect(screen.getByText("1 kondygnacja")).toBeInTheDocument();
   });
 
-  it("shows the completion standard and the price per m² of the default variant", async () => {
+  it("shows the completion standard of the default variant", async () => {
     render(await PopularHomeCard({ project, countryName: "Polska", href: "/x", locale: "pl" }));
-    const perM2 = formatPriceEur(Math.round(118000 / 90), "pl");
-    expect(screen.getByText(new RegExp(`Standard deweloperski · ok\\. ${perM2.replace(/\s/g, "\\s")} / m²`))).toBeInTheDocument();
+    expect(screen.getByText("Standard deweloperski")).toBeInTheDocument();
   });
 
   it("falls back to the room count when the source has no bedrooms", async () => {

@@ -48,7 +48,7 @@ export async function generateMetadata({ params }: { params: Promise<PageParams>
   };
 }
 
-// Serce ulubionych (FavoriteButton) czyta useSearchParams, więc lista stoi za Suspense,
+// Lista zależy od searchParams, więc stoi za Suspense,
 // tak jak na /sauna (spec 0078): szkielet zostaje statyczny.
 export default function OutdoorKitchenCategoryPage(props: OutdoorKitchenCategoryPageProps) {
   return (
@@ -159,7 +159,6 @@ async function OutdoorKitchenCategoryContent({ params, searchParams }: OutdoorKi
                         project={project}
                         locale={locale}
                         countryName={countryNameByCode.get(project.countryOfProduction) ?? project.countryOfProduction}
-                        favorite={{}}
                       />
                     </li>
                   ))}

@@ -97,12 +97,14 @@ describe("SaunaCategoryPage (spec 0068)", () => {
   });
 
   // AC-7, AC-8, AC-9
-  it("passes the parsed filter to getProjects", async () => {
+  // Spec 0090 AC-22: stare parametry ceny nie filtrują już listy.
+  it("passes the parsed filter to getProjects, without the old price params", async () => {
     await renderPage({ seatingMin: "4", priceMin: "5000", priceMax: "10000", producer: PRODUCER_ID });
 
-    expect(getProjectsMock).toHaveBeenCalledWith(
-      expect.objectContaining({ seatingMin: 4, priceMin: 5000, priceMax: 10000, producerId: PRODUCER_ID }),
-    );
+    const args = getProjectsMock.mock.calls[0][0];
+    expect(args).toEqual(expect.objectContaining({ seatingMin: 4, producerId: PRODUCER_ID }));
+    expect(args.priceMin).toBeUndefined();
+    expect(args.priceMax).toBeUndefined();
   });
 
   // AC-10
@@ -110,7 +112,7 @@ describe("SaunaCategoryPage (spec 0068)", () => {
     await renderPage({ seatingMin: "abc", priceMin: "99", producer: "abc" });
 
     expect(getProjectsMock).toHaveBeenCalledWith(
-      expect.objectContaining({ seatingMin: undefined, priceMin: undefined, producerId: undefined }),
+      expect.objectContaining({ seatingMin: undefined, producerId: undefined }),
     );
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
   });

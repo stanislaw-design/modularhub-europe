@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  SAUNA_PRICE_RANGES,
   buildSaunaHref,
   hasActiveSaunaFilter,
   parseSaunaSearchParams,
@@ -17,12 +16,10 @@ describe("parseSaunaSearchParams (spec 0068)", () => {
     expect(
       parseSaunaSearchParams({
         seatingMin: "4",
-        priceMin: "5000",
-        priceMax: "15000",
         producer: PRODUCER_ID,
         sort: "price-desc",
       }),
-    ).toEqual({ seatingMin: 4, priceMin: 5000, priceMax: 15000, producer: PRODUCER_ID, sort: "price-desc" });
+    ).toEqual({ seatingMin: 4, producer: PRODUCER_ID, sort: "price-desc" });
   });
 
   it("silently drops invalid values, never throws (AC-10)", () => {
@@ -39,17 +36,16 @@ describe("parseSaunaSearchParams (spec 0068)", () => {
     expect(parseSaunaSearchParams({ seatingMin: "3" }).seatingMin).toBeUndefined();
   });
 
-  it("drops both prices when the pair is reversed (AC-8)", () => {
-    const filter = parseSaunaSearchParams({ priceMin: "15000", priceMax: "5000" });
-    expect(filter.priceMin).toBeUndefined();
-    expect(filter.priceMax).toBeUndefined();
+  // Spec 0090 AC-22: filtra ceny już nie ma; stary link z ceną otwiera widok bez filtra.
+  it("ignores old priceMin/priceMax params (spec 0090 AC-22)", () => {
+    const filter = parseSaunaSearchParams({ priceMin: "5000", priceMax: "15000" });
+    expect(filter).toEqual({ seatingMin: undefined, producer: undefined, sort: undefined });
+    expect(hasActiveSaunaFilter(filter)).toBe(false);
   });
 
   it("ignores repeated params given as arrays", () => {
     expect(parseSaunaSearchParams({ seatingMin: ["4", "6"], producer: [PRODUCER_ID] })).toEqual({
       seatingMin: undefined,
-      priceMin: undefined,
-      priceMax: undefined,
       producer: undefined,
       sort: undefined,
     });
@@ -62,26 +58,14 @@ describe("buildSaunaHref", () => {
   });
 
   it("serializes every set field", () => {
-    expect(buildSaunaHref("de", { seatingMin: 6, priceMax: 10000, producer: PRODUCER_ID, sort: "price-asc" })).toBe(
-      `/de/sauna?seatingMin=6&priceMax=10000&producer=${PRODUCER_ID}&sort=price-asc`,
+    expect(buildSaunaHref("de", { seatingMin: 6, producer: PRODUCER_ID, sort: "price-asc" })).toBe(
+      `/de/sauna?seatingMin=6&producer=${PRODUCER_ID}&sort=price-asc`,
     );
   });
 
   it("round trips through parseSaunaSearchParams", () => {
-    const filter = { seatingMin: 2 as const, priceMin: 10000 as const, priceMax: 25000 as const };
+    const filter = { seatingMin: 2 as const, sort: "price-asc" as const };
     const query = Object.fromEntries(new URL(`http://x${buildSaunaHref("pl", filter)}`).searchParams);
     expect(parseSaunaSearchParams(query)).toMatchObject(filter);
-  });
-});
-
-describe("SAUNA_PRICE_RANGES", () => {
-  it("covers the whole scale with open ends and no gaps (AC-8)", () => {
-    expect(SAUNA_PRICE_RANGES).toEqual([
-      { priceMax: 5000 },
-      { priceMin: 5000, priceMax: 10000 },
-      { priceMin: 10000, priceMax: 15000 },
-      { priceMin: 15000, priceMax: 25000 },
-      { priceMin: 25000 },
-    ]);
   });
 });

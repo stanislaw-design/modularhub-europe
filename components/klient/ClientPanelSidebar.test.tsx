@@ -44,14 +44,13 @@ beforeEach(() => {
 });
 
 describe("ClientPanelSidebar navigation (spec 0088 AC-6, AC-22, AC-23)", () => {
-  it("lists ModularProjects, Zapytania, Ulubione and the catalogue link, without profile or verification", () => {
+  it("lists ModularProjects, Zapytania and the catalogue link, without Ulubione (spec 0090 AC-19), profile or verification", () => {
     renderSidebar();
     const nav = aside().getByRole("navigation", { name: "Panel klienta" });
 
     expect(within(nav).getAllByRole("link").map((link) => link.textContent)).toEqual([
       "ModularProjects",
       "Zapytania",
-      "Ulubione",
       "Przeglądaj katalog",
     ]);
     expect(within(nav).getByRole("link", { name: "Przeglądaj katalog" })).toHaveAttribute("href", "/pl/results");

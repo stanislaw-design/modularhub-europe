@@ -17,12 +17,16 @@ const EXCLUDED_PREFIXES = [
   "app/[locale]/internal/",
   "app/[locale]/producer/",
   "app/[locale]/(customer)/inquiry/",
+  "app/[locale]/(customer)/compare/",
+  "app/[locale]/panel/favorites/",
   "components/internal/",
   "components/producent/",
 ];
 const RETIRED_CODE_FILES = new Set([
   // Pasek shortlisty, nieużywany od spec 0090 (ResultsSelection go już nie renderuje).
   "components/klient/ShortlistActionBar.tsx",
+  // Porównanie, nieużywane od kawałka 2 (ResultsSelection go już nie renderuje).
+  "components/klient/CompareSelectionBar.tsx",
 ]);
 
 function listSourceFiles(dir: string): string[] {
@@ -61,6 +65,8 @@ describe("retired route links (spec 0090 AC-17)", () => {
     expect(pattern!.test('import { x } from "@/lib/inquiry";')).toBe(false);
     expect(pattern!.test('"@/components/inquiry-attachments/x"')).toBe(false);
     expect(pattern!.test("`/${locale}/project-request`")).toBe(false);
+    expect(pattern!.test("href={`/${locale}/compare?projects=1`}")).toBe(true);
+    expect(pattern!.test('path: "/panel/favorites", prefix: true')).toBe(true);
   });
 
   it("no public or investor panel file links to a redirected address", () => {

@@ -256,6 +256,26 @@ describe("retired individual purchase routes (spec 0090 AC-14)", () => {
     proxy(request("/pl/project-request?inspiration=%2Fpl%2Fproject%2Fx"));
     expect(intlMiddlewareMock).toHaveBeenCalledTimes(1);
   });
+  // Kawałek 2: porównanie i ulubione.
+  it.each(["pl", "de"])("redirects /%s/compare to the inspiration wall and drops the selection", (locale) => {
+    const target = location(`/${locale}/compare?projects=a,b&kind=sauna`);
+    expect(target.pathname).toBe(`/${locale}/results`);
+    expect(target.search).toBe("");
+  });
+
+  it.each(["pl", "de"])("redirects /%s/panel/favorites to the investor's requests", (locale) => {
+    expect(location(`/${locale}/panel/favorites`).pathname).toBe(`/${locale}/panel/quotes`);
+  });
+
+  it("sends the old Polish /klient/panel/ulubione straight to /panel/quotes in one hop", () => {
+    expect(location("/pl/klient/panel/ulubione").pathname).toBe("/pl/panel/quotes");
+  });
+
+  it("does not catch /comparemore or the producer panel", () => {
+    proxy(request("/pl/comparemore"));
+    proxy(request("/pl/producer/panel"));
+    expect(intlMiddlewareMock).toHaveBeenCalledTimes(2);
+  });
 });
 
 describe("proxy matcher", () => {

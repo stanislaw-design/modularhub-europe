@@ -37,11 +37,14 @@ describe("SaunaFilterBar (spec 0068)", () => {
   it("renders one dropdown per dimension, showing 'Wszystkie' by default (AC-7)", async () => {
     await renderBar();
 
-    for (const label of ["Liczba miejsc", "Cena od", "Producent"]) {
+    for (const label of ["Liczba miejsc", "Producent"]) {
       expect(screen.getByRole("button", { name: new RegExp(label) })).toHaveTextContent("Wszystkie");
     }
     expect(screen.getByRole("button", { name: /Sortuj/ })).toHaveTextContent("Domyślnie");
     expect(screen.queryByRole("link", { name: "Wyczyść filtry" })).not.toBeInTheDocument();
+    // Spec 0090 AC-22: bez filtra ceny.
+    expect(screen.queryByRole("button", { name: /Cena od/ })).not.toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/€/);
   });
 
   it("shows the active value and keeps the rest of the filter when another is picked (AC-7)", async () => {
@@ -70,28 +73,6 @@ describe("SaunaFilterBar (spec 0068)", () => {
     await pick("Liczba miejsc", "Wszystkie");
     await search();
     expect(push).toHaveBeenCalledWith(`/pl/sauna?producer=${KORA}`, { scroll: false });
-  });
-
-  it("builds price options from the threshold scale with open ends (AC-8)", async () => {
-    await renderBar();
-
-    await pick("Cena od", "do 5000 €");
-    await search();
-    expect(push).toHaveBeenLastCalledWith("/pl/sauna?priceMax=5000", { scroll: false });
-
-    await pick("Cena od", /^5000 do 10\s000 €$/);
-    await search();
-    expect(push).toHaveBeenLastCalledWith("/pl/sauna?priceMin=5000&priceMax=10000", { scroll: false });
-
-    await pick("Cena od", /^od 25\s000 €$/);
-    await search();
-    expect(push).toHaveBeenLastCalledWith("/pl/sauna?priceMin=25000", { scroll: false });
-  });
-
-  it("marks a price range active only when both bounds match (AC-8)", async () => {
-    await renderBar({ priceMin: 5000, priceMax: 10000 });
-
-    expect(screen.getByRole("button", { name: /Cena od/ })).toHaveTextContent(/5000 do 10\s000 €/);
   });
 
   it("lists every producer and navigates on pick (AC-9)", async () => {

@@ -7,7 +7,6 @@ import { getTranslations } from "next-intl/server";
 import { projectRequestHref } from "@/lib/project-request-href";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { Button, Card, DataText, Heading, Text } from "@/components/ui";
-import { FavoriteButton } from "@/components/klient/FavoriteButton";
 import { GalleryLightboxProvider } from "@/components/klient/ProjectGalleryLightbox";
 import { ProjectGalleryTabs } from "@/components/klient/ProjectGalleryTabs";
 import { ProjectDocumentsAndFaq } from "@/components/klient/ProjectDocumentsAndFaq";
@@ -19,8 +18,6 @@ import { OutdoorTvPartnerSection } from "@/components/klient/OutdoorTvPartnerSec
 import { OutdoorKitchenDelivery, OutdoorKitchenSpecs } from "@/components/klient/OutdoorKitchenSpecs";
 import {
   flattenSelectedProductOptionIds,
-  getDefaultProjectVariant,
-  getSelectedProductOptionsPrice,
   resolveSelectedProductOptions,
   toggleProductOption,
 } from "@/lib/data/project-variants";
@@ -39,10 +36,6 @@ import { RouteWidthMarker } from "@/components/RouteWidthMarker";
 // więc nie jest w pełni statyczna. Dane są z "use cache", sesja nie jest czytana na serwerze.
 // Pełna statyka wymaga przeniesienia wyboru wariantu do wysp klienckich (osobna decyzja).
 export const instant = false;
-
-const priceFormatter = new Intl.NumberFormat("pl-PL", {
-  maximumFractionDigits: 0,
-});
 
 function firstParam(value: string | string[] | undefined): string | undefined {
   return typeof value === "string" ? value : undefined;
@@ -72,18 +65,12 @@ function isOutdoorKitchenProduct(project: { family: string }): boolean {
 
 export async function generateMetadata({ params }: { params: Promise<PageParams> }): Promise<Metadata> {
   const { locale, slug } = await params;
-  const [project, t] = await Promise.all([
-    getProjectBySlugOrIdCached(slug, locale as Locale),
-    getTranslations({ locale, namespace: "OutdoorKitchenPage" }),
-  ]);
+  const project = await getProjectBySlugOrIdCached(slug, locale as Locale);
   // AC-6: tylko opublikowany produkt ma stronę, więc i metadane.
   if (!project || !isOutdoorKitchenProduct(project) || project.status !== "published") return {};
 
-  const priceLabel = project.priceOnRequest
-    ? t("priceOnRequest").toLowerCase()
-    : `${t("from")} ${priceFormatter.format(project.priceMin)} €`;
   const altSubject = await getProductAltSubject(project, locale);
-  const description = `${altSubject}, ${priceLabel}.`;
+  const description = `${altSubject}.`;  // Spec 0090 AC-7: bez ceny.
   const canonicalSegment = project.slug ?? project.id;
   const canonicalPath = `/${locale}/outdoor-kitchen/${canonicalSegment}`;
 
@@ -144,8 +131,6 @@ export default async function OutdoorKitchenPage({
     getProductOptionGroupsCached(project.id, locale as Locale),
   ]);
 
-  // Spec 0078: serce ulubionych dostaje stan konta z przeglądarki (AccountProvider).
-
   const altSubject = await getProductAltSubject(project, locale);
   const galleryExtraImages = project.galleryImageUrls?.filter((url) => url.length > 0) ?? [];
   const lightboxImages = [
@@ -157,23 +142,10 @@ export default async function OutdoorKitchenPage({
   ];
 
   const wariantParam = firstParam(rawSearchParams.wariant);
-  // Kuchnia ma jeden wariant katalogowy; dopasowanie po variant.id jak na stronie sauny.
-  const selectedVariant =
-    project.variants.find((variant) => variant.id === wariantParam) ?? getDefaultProjectVariant(project);
 
   // Spec 0086 AC-8: układ, kolor i dodatki to opcje (spec 0059), nigdy pola technicalSpecs.
   const resolvedOptions = resolveSelectedProductOptions(optionGroups, firstParam(rawSearchParams.opcje));
   const selectedOptionIds = flattenSelectedProductOptionIds(resolvedOptions);
-  // AC-8: dodatki "na zapytanie" (WDH) nie zmieniają sumy: suma liczy tylko opcje z ceną,
-  // a wybrany dodatek na zapytanie dostaje osobną notkę pod ceną.
-  const onRequestOptionIds = new Set(
-    optionGroups.flatMap((group) => group.options.filter((option) => option.priceOnRequest).map((option) => option.id)),
-  );
-  const hasOnRequestOptionSelected = selectedOptionIds.some((id) => onRequestOptionIds.has(id));
-  const optionsPrice = getSelectedProductOptionsPrice(
-    optionGroups,
-    selectedOptionIds.filter((id) => !onRequestOptionIds.has(id)),
-  );
 
   function hrefForOption(groupId: string, optionId: string): string {
     const query = new URLSearchParams();
@@ -185,13 +157,6 @@ export default async function OutdoorKitchenPage({
   // Spec 0090 AC-8: zapytanie idzie do ModularProjects, ta strona jedzie jako inspiracja.
   const zapytanieHref = projectRequestHref(locale, `/${locale}/outdoor-kitchen/${project.slug ?? project.id}`);
 
-  // Spec 0059 AC-3, AC-4: cena = cena bazowa wariantu + suma zaznaczonych opcji
-  // (np. wyspa przy Premium 360: 8 750 € + 1 804 €).
-  const showPriceOnRequest = project.priceOnRequest || selectedVariant?.priceOnRequest || optionsPrice.priceOnRequest;
-  const totalPriceEur =
-    selectedVariant?.priceMin !== undefined && !optionsPrice.priceOnRequest
-      ? selectedVariant.priceMin + optionsPrice.totalEur
-      : undefined;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -200,16 +165,7 @@ export default async function OutdoorKitchenPage({
     description: project.description || undefined,
     image: [project.coverImageUrl],
     brand: { "@type": "Organization", name: project.producerName },
-    ...(showPriceOnRequest
-      ? {}
-      : {
-          offers: {
-            "@type": "Offer",
-            priceCurrency: "EUR",
-            price: totalPriceEur ?? project.priceMin,
-            availability: "https://schema.org/InStock",
-          },
-        }),
+    // Spec 0090 AC-7: bez Offer i ceny.
   };
 
   const hasOptionsSection = optionGroups.length > 0;
@@ -276,50 +232,10 @@ export default async function OutdoorKitchenPage({
                     {project.producerName}
                   </Text>
                 </div>
-                <FavoriteButton productId={project.id} productName={project.name} locale={locale} surface="v5" />
               </div>
 
               <Card padding="lg" surface="v5" className="flex flex-col gap-brand-3 border-brand-v5-amber-strong/30">
-                {showPriceOnRequest ? (
-                  <>
-                    <Text variant="label" tone="muted" surface="v5">
-                      {t("price")}
-                    </Text>
-                    <DataText as="p" surface="v5" className="text-h2 font-semibold">
-                      {t("priceOnRequest")}
-                    </DataText>
-                  </>
-                ) : selectedVariant?.priceMin !== undefined ? (
-                  <>
-                    <Text variant="label" tone="muted" surface="v5">
-                      {selectedVariant.variantLabel ?? t("price")}
-                    </Text>
-                    <DataText as="p" surface="v5" className="text-h2 font-semibold">
-                      {priceFormatter.format(totalPriceEur ?? selectedVariant.priceMin)} €{" "}
-                      <Text as="span" tone="muted" surface="v5" className="text-body-l font-normal">
-                        {t("netVat")}
-                      </Text>
-                    </DataText>
-                    <Text tone="muted" surface="v5" className="text-data">
-                      {t("vatDisclaimer")}
-                    </Text>
-                    {hasOnRequestOptionSelected && (
-                      <Text tone="muted" surface="v5" className="text-data">
-                        {t("onRequestOptionsNote")}
-                      </Text>
-                    )}
-                  </>
-                ) : (
-                  <>
-                    <Text variant="label" tone="muted" surface="v5">
-                      {t("estimatedPackage")}
-                    </Text>
-                    <DataText as="p" surface="v5" className="text-h2 font-semibold">
-                      {t("from")} {priceFormatter.format(project.priceMin)} €
-                    </DataText>
-                  </>
-                )}
-                <Button as="a" href={zapytanieHref} size="lg" surface="v5" className="mt-brand-1 w-full">
+                <Button as="a" href={zapytanieHref} size="lg" surface="v5" className="w-full">
                   {t("askInModularProjects")}
                 </Button>
               </Card>
@@ -337,8 +253,6 @@ export default async function OutdoorKitchenPage({
                   hrefFor={hrefForOption}
                   heading={t("optionsHeading")}
                   ariaLabel={t("optionsAriaLabel")}
-                  includedLabel={t("optionIncluded")}
-                  priceOnRequestLabel={t("optionPriceOnRequest")}
                   showMoreLabel={t.raw("optionsShowMore") as string}
                   showLessLabel={t.raw("optionsShowLess") as string}
                 />
@@ -423,33 +337,13 @@ export default async function OutdoorKitchenPage({
           </div>
         </div>
       </GalleryLightboxProvider>
-      {/* Sticky CTA na mobile (jak /project/[slug]): cena, serce i "Wyślij
-          zapytanie" pod ręką; desktop ma je w przyklejonym panelu. */}
+      {/* Sticky CTA na mobile (jak /project/[slug]): nazwa i "Zapytaj w
+          ModularProjects" pod ręką (spec 0090: bez ceny i ulubionych); desktop ma je w przyklejonym panelu. */}
       <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-brand-2 border-t-2 border-brand-v5-ink bg-brand-v5-surface px-brand-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-brand-3 lg:hidden">
-        <div className="flex min-w-0 flex-col">
-          {showPriceOnRequest ? (
-            <DataText surface="v5" className="truncate text-body-l font-semibold">
-              {t("priceOnRequest")}
-            </DataText>
-          ) : (
-            <>
-              <Text variant="label" tone="muted" surface="v5">
-                {totalPriceEur !== undefined ? t("price") : t("from")}
-              </Text>
-              <DataText surface="v5" className="text-body-l font-black leading-none">
-                {priceFormatter.format(totalPriceEur ?? project.priceMin)} €
-              </DataText>
-            </>
-          )}
-        </div>
+        <DataText surface="v5" className="min-w-0 truncate text-body-l font-semibold">
+          {project.name}
+        </DataText>
         <div className="flex shrink-0 items-center gap-brand-2">
-          <FavoriteButton
-            productId={project.id}
-            productName={project.name}
-            locale={locale}
-            surface="v5"
-            className="shrink-0 border border-brand-v5-line"
-          />
           <Button as="a" href={zapytanieHref} size="md" surface="v5" className="shrink-0">
             {t("askInModularProjects")}
           </Button>

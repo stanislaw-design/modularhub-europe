@@ -3,13 +3,10 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { SaunaProducerOption } from "@/lib/data/projects";
 import {
-  SAUNA_PRICE_RANGES,
   SAUNA_SEATING_THRESHOLDS,
   buildSaunaHref,
   hasActiveSaunaFilter,
-  saunaPriceKey,
   type SaunaFilter,
-  type SaunaPriceRange,
 } from "@/lib/sauna-filters";
 import { SaunaFilterFields } from "./SaunaFilterFields";
 import type { SegmentOption } from "./SearchSegment";
@@ -22,10 +19,6 @@ interface SaunaFilterBarProps {
   familyTabs?: ReactNode;
 }
 
-const priceFormatter = new Intl.NumberFormat("pl-PL", {
-  maximumFractionDigits: 0,
-});
-
 // Filtry strony /sauna (spec 0068 AC-7 do AC-10): lewy, przyklejony panel jak
 // w ResultsFilterBar (od `lg`, niżej blok nad wynikami), listy rozwijane i przycisk
 // "Szukaj" jak tam, a stan nadal tylko w URL. Serwer składa opcje, a
@@ -33,17 +26,6 @@ const priceFormatter = new Intl.NumberFormat("pl-PL", {
 // (jedno miejsce serializacji). Opcja „wszystkie" czyści tylko swój wymiar.
 export async function SaunaFilterBar({ locale, filter, producers, familyTabs }: SaunaFilterBarProps) {
   const t = await getTranslations({ locale, namespace: "SaunaCategoryPage" });
-
-  function priceRangeLabel(range: SaunaPriceRange): string {
-    if (range.priceMin !== undefined && range.priceMax !== undefined) {
-      return t("priceRange", {
-        min: priceFormatter.format(range.priceMin),
-        max: priceFormatter.format(range.priceMax),
-      });
-    }
-    if (range.priceMax !== undefined) return t("priceUpTo", { max: priceFormatter.format(range.priceMax) });
-    return t("priceFrom", { min: priceFormatter.format(range.priceMin ?? 0) });
-  }
 
   const allOption = (label = t("allOption")): SegmentOption => ({ value: "", label });
 
@@ -53,10 +35,6 @@ export async function SaunaFilterBar({ locale, filter, producers, familyTabs }: 
       value: String(threshold),
       label: t("seatingOption", { count: threshold }),
     })),
-  ];
-  const priceOptions: SegmentOption[] = [
-    allOption(),
-    ...SAUNA_PRICE_RANGES.map((range) => ({ value: saunaPriceKey(range), label: priceRangeLabel(range) })),
   ];
   const producerOptions: SegmentOption[] = [
     allOption(),
@@ -78,12 +56,10 @@ export async function SaunaFilterBar({ locale, filter, producers, familyTabs }: 
         locale={locale}
         filter={filter}
         seatingOptions={seatingOptions}
-        priceOptions={priceOptions}
         producerOptions={producerOptions}
         sortOptions={sortOptions}
         labels={{
           seating: t("seatingLabel"),
-          price: t("priceLabel"),
           producer: t("producerLabel"),
           sort: t("sortLabel"),
         }}
