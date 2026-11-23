@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { normalizeSearchText } from "@/lib/help/normalize";
 import {
@@ -54,6 +55,16 @@ function Page() {
 const box = () => screen.getByRole("searchbox", { name: "Szukaj w Pomocy" });
 
 describe("HelpSearch", () => {
+  it("AC-5: render serwerowy (bez JavaScriptu) nie ukrywa niczego i nie pokazuje „Nic nie znaleźliśmy”", () => {
+    const html = renderToString(<Page />);
+    expect(html).not.toMatch(/\shidden(=|\s|>)/);
+    expect(html).toContain("Jak złożyć pierwszą ofertę");
+    expect(html).toContain("Jak zacząć: uzupełnij profil firmy");
+    expect(html).toContain("Czy mogę poprawić ofertę?");
+    expect(html).toContain("Jak zmienić hasło?");
+    expect(html).not.toContain("Nic nie znaleźliśmy");
+  });
+
   it("AC-5: na starcie wszystko jest widoczne, nic nie jest ukryte", () => {
     render(<Page />);
     expect(screen.getByRole("link", { name: /pierwszą ofertę/ })).toBeVisible();

@@ -1040,7 +1040,7 @@ Pomoc producenta dostaje na górze wyszukiwarkę (też u inwestora), pod nią dw
   - [x] Poradnik profilu z zrzutami, satisfies AC-14, AC-16
   - [x] Wejścia, analityka, tłumaczenia napisów i testy, satisfies AC-9, AC-17 do AC-20
 - [ ] Zweryfikuj: `/check verify poradniki w Pomocy`
-- [ ] Testuj: `/test poradniki w Pomocy`
+- [x] Testuj: `/test poradniki w Pomocy`
 
 ## Kierunek inwestycje
 
