@@ -6,7 +6,7 @@ import { SkipLink } from "@/components/SkipLink";
 import { ClientPanelSidebar } from "@/components/klient/ClientPanelSidebar";
 import { Container, Stack, ThemeProvider } from "@/components/ui";
 import { getUnseenPublishedQuotesCount } from "@/lib/client-panel-summary";
-import { getClientB2bDetails, getClientIdForUser, getUnreadOfferInquiryIds } from "@/lib/db/queries";
+import { getClientB2bDetails, getClientIdForUser } from "@/lib/db/queries";
 import { isTheme, THEME_COOKIE_NAME } from "@/lib/theme";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
@@ -26,18 +26,16 @@ export default async function PanelLayout({
 }) {
   const { locale } = await params;
 
-  // Liczniki przy ModularProjects (spec 0088 AC-24: nowe opublikowane wyceny) i Zapytaniach
-  // (nieprzeczytane oferty, spec 0033 AC-11) oraz dane przycisku konta z kropką weryfikacji
-  // firmy (AC-27). Odczyt bez własnego przekierowania, bramka sesji żyje w każdej podstronie.
+  // Licznik przy ModularProjects (spec 0088 AC-24: nowe opublikowane wyceny) oraz dane
+  // przycisku konta z kropką weryfikacji firmy (AC-27); bez licznika zapytań (spec 0090 AC-19). Odczyt bez własnego przekierowania, bramka sesji żyje w każdej podstronie.
   const session = await auth();
   const isClient = session?.user.role === "client";
   const clientId = isClient && session ? await getClientIdForUser(session.user.id) : null;
-  const [unreadOffers, unseenQuotes, b2b] = await Promise.all([
-    clientId ? getUnreadOfferInquiryIds(clientId) : Promise.resolve(new Set<string>()),
+  const [unseenQuotes, b2b] = await Promise.all([
     clientId ? getUnseenPublishedQuotesCount(clientId) : Promise.resolve(0),
     isClient && session ? getClientB2bDetails(session.user.id) : Promise.resolve(null),
   ]);
-  const counts = { quotes: unseenQuotes, inquiries: unreadOffers.size };
+  const counts = { quotes: unseenQuotes };
   const account =
     session && isClient
       ? {

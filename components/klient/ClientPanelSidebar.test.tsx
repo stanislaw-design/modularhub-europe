@@ -44,13 +44,12 @@ beforeEach(() => {
 });
 
 describe("ClientPanelSidebar navigation (spec 0088 AC-6, AC-22, AC-23)", () => {
-  it("lists ModularProjects, Zapytania and the catalogue link, without Ulubione (spec 0090 AC-19), profile or verification", () => {
+  it("lists ModularProjects and the catalogue link, without Zapytania or Ulubione (spec 0090 AC-19), profile or verification", () => {
     renderSidebar();
     const nav = aside().getByRole("navigation", { name: "Panel klienta" });
 
     expect(within(nav).getAllByRole("link").map((link) => link.textContent)).toEqual([
       "ModularProjects",
-      "Zapytania",
       "Przeglądaj katalog",
     ]);
     expect(within(nav).getByRole("link", { name: "Przeglądaj katalog" })).toHaveAttribute("href", "/pl/results");
@@ -65,23 +64,22 @@ describe("ClientPanelSidebar navigation (spec 0088 AC-6, AC-22, AC-23)", () => {
   });
 
   it("marks the current entry", () => {
-    mockPathname = "/pl/panel/inquiries/abc";
+    mockPathname = "/pl/panel/quotes/abc";
     renderSidebar();
 
-    expect(aside().getByRole("link", { name: "Zapytania" })).toHaveAttribute("aria-current", "page");
+    expect(aside().getByRole("link", { name: "ModularProjects" })).toHaveAttribute("aria-current", "page");
   });
 });
 
 describe("ClientPanelSidebar counters (spec 0088 AC-24)", () => {
-  it("shows both counters as numbers", () => {
-    renderSidebar({ counts: { quotes: 1, inquiries: 2 } });
+  it("shows the quotes counter as a number", () => {
+    renderSidebar({ counts: { quotes: 1 } });
 
     expect(aside().getByRole("img", { name: "Nowe wyceny ModularProjects: 1" })).toHaveTextContent("1");
-    expect(aside().getByRole("img", { name: "Zapytania z nową ofertą: 2" })).toHaveTextContent("2");
   });
 
   it("hides counters at zero", () => {
-    renderSidebar({ counts: { quotes: 0, inquiries: 0 } });
+    renderSidebar({ counts: { quotes: 0 } });
 
     expect(aside().queryAllByRole("img")).toHaveLength(0);
   });

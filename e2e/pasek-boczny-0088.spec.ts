@@ -220,7 +220,7 @@ test.describe("spec 0088: pasek boczny paneli", () => {
     await page.goto("/pl/panel");
     await expect(page).toHaveURL(/\/pl\/panel\/quotes/, { timeout: 90_000 });
     const aside = page.locator("aside");
-    await expect(aside.getByRole("navigation").getByRole("link")).toHaveText([/ModularProjects/, /Zapytania/, /Przeglądaj katalog/], { timeout: 90_000 });
+    await expect(aside.getByRole("navigation").getByRole("link")).toHaveText([/ModularProjects/, /Przeglądaj katalog/], { timeout: 90_000 });
     await expect(aside.getByRole("img", { name: "Nowe wyceny ModularProjects: 1" })).toBeVisible();
     await expect(page.locator("main").getByText("Nowa", { exact: true })).toBeVisible();
     // AC-27, AC-28: kropka na przycisku konta i komunikat nad listą.

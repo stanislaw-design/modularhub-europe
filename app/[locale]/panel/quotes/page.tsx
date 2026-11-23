@@ -39,8 +39,8 @@ const getNow = () => Date.now();
 // Duże zamówienia klienta (spec 0062 AC-6, rozszerzone w 0070 AC-40 do AC-42): wszystkie
 // własne project_request i bulk_product_inquiry, także bez ofert i zamknięte z ostatnich
 // 30 dni, każde z czytelnym nagłówkiem, przyciskiem zamknięcia i listą otrzymanych wycen.
-// Zwykłe zapytania (tabela inquiry) i sprawy doradcze są na /panel/inquiries i nie
-// mieszają się z tą listą ani z limitem trzech zapytań.
+// Zwykłe zapytania (tabela inquiry) i sprawy doradcze nie mieszają się z tą listą ani z
+// limitem trzech zapytań (ich ekran w panelu jest wyłączony, spec 0090 AC-14).
 export default async function ClientPanelQuotesPage({
   params,
 }: {

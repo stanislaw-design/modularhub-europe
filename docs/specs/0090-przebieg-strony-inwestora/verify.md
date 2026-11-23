@@ -98,3 +98,21 @@ _Steps derived from spec 0090 acceptance criteria. `/check verify` runs these; `
 
 ### Acceptance-criteria coverage
 - AC-1: drzwi w hero · AC-2: kolejność i skład sekcji, liczby z bazy (`getMarketStats`) · AC-3: `FloatingRequestButton` · AC-14: `/producers`, `/producers/*`, `/verified-manufacturers` · AC-15: mapa strony · AC-18: menu, stopka, przycisk konta · AC-20: `entry_door_selected` i `request_cta_clicked` (nasłuch kliknięć w `AnalyticsTracker`, atrybuty `data-*`)
+
+## Kawałek 5: panel, teksty i SEO
+
+### UI / manual
+- [ ] Zalogowany inwestor, `/pl/panel/quotes`: w pasku bocznym tylko „ModularProjects” i „Przeglądaj katalog”, bez „Zapytania” i „Ulubione”, bez licznika zapytań; pusty stan nie odsyła do spraw ani ulubionych → AC-19
+- [ ] `/pl` (FAQ): pytania o działanie, koszt, brak cen, własny projekt, weryfikację producentów, czas ofert; brak „bezpłatne”, oceny zgodności i „do trzech projektów” (też `/en`, `/de`, `/nl`) → AC-4
+- [ ] Tytuł i opis strony głównej w czterech językach bez „przejrzyste ceny” → AC-4
+
+### Commands
+- [ ] `curl -sI http://localhost:3000/pl/panel/inquiries`, `/pl/panel/inquiries/x?welcome=1`, `/pl/fulfillment?project=x`, `/pl/inquiry/claim/t` → 308 na `/pl/panel/quotes` bez parametrów → AC-14
+- [ ] `curl -sI http://localhost:3000/de/plot?x=1` → 308 na `/de`; `/pl/klient/dzialka`, `/pl/klient/realizacja`, `/pl/klient/panel/zapytania` → jeden skok na cel → AC-14
+- [ ] `npx vitest run lib/retired-route-links.test.ts proxy.test.ts components/klient/ClientPanelSidebar.test.tsx lib/i18n` → zielone → AC-4, AC-14, AC-17, AC-19
+- [ ] `node --env-file=.env.local node_modules/@playwright/test/cli.js test e2e/dzialka.spec.ts e2e/realizacja.spec.ts e2e/pasek-boczny-0088.spec.ts e2e/zapytanie-doradcy-0070.spec.ts e2e/zapytanie-o-produkt-0070.spec.ts e2e/panel-producenta-0074.spec.ts` → zielone → AC-14, AC-19, AC-21
+- [ ] Prod, przed wdrożeniem (krok 12): `select stage, status, (client_id is null) as guest, (contact_email_verified_at is null) as unverified, count(*) from inquiry group by 1,2,3,4;` oraz liczba nieodebranych linków gościa; wszystko 0 poza zamkniętymi, wynik zapisany w specu → AC-14
+- [ ] `npm run build`, `npm run test`, `npm run check:translations` → przechodzą → AC-21
+
+### Acceptance-criteria coverage
+- AC-4: `lib/i18n/forbidden-phrases.test.ts` · AC-14: `/panel/inquiries`, `/inquiry/claim`, `/fulfillment`, `/plot` i stare polskie adresy · AC-17: test linków · AC-19: pasek panelu · AC-21: regresja

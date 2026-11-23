@@ -7,7 +7,7 @@ interface PanelEmptyStateProps {
   description: string;
 }
 
-// Pusta lista, wspólna dla /panel/favorites i /panel/inquiries
+// Pusta lista panelu inwestora
 // (spec 0024 AC-11): przyjazny komunikat z linkiem powrotnym do /wyniki,
 // nigdy błąd ani pusta strona. title/description are already resolved strings
 // from the owning page (their copy differs per screen), so only the shared

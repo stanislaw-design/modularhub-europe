@@ -21,6 +21,9 @@ const EXCLUDED_PREFIXES = [
   "app/[locale]/panel/favorites/",
   "app/[locale]/(customer)/producers/",
   "app/[locale]/(customer)/verified-manufacturers/",
+  "app/[locale]/(customer)/fulfillment/",
+  "app/[locale]/(customer)/plot/",
+  "app/[locale]/panel/inquiries/",
   "components/internal/",
   "components/producent/",
 ];
@@ -29,6 +32,9 @@ const RETIRED_CODE_FILES = new Set([
   "components/klient/ShortlistActionBar.tsx",
   // Porównanie, nieużywane od kawałka 2 (ResultsSelection go już nie renderuje).
   "components/klient/CompareSelectionBar.tsx",
+  // Zapytanie z shortlisty i analiza działki, renderowane już tylko przez wyłączone trasy (kawałek 5).
+  "components/klient/InquiryFlow.tsx",
+  "components/klient/PlotAnalysisRow.tsx",
   // Karta producenta, renderowana już tylko przez wyłączoną listę /producers (kawałek 4).
   "components/klient/ProducerShowcaseCard.tsx",
 ]);
@@ -44,6 +50,11 @@ function listSourceFiles(dir: string): string[] {
   return out;
 }
 
+// Importy modułów (`@/lib/data/producers`) nie są linkami.
+function withoutImports(source: string): string {
+  return source.replace(/^\s*(?:import|export)\b[^\n]*\bfrom\s+["'][^"']+["'];?\s*$/gm, "");
+}
+
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
@@ -55,7 +66,7 @@ function retiredLinkPattern(): RegExp | null {
   const retired = RETIRED_ROUTES.filter(([, target]) => target !== null).map(([prefix]) => escapeRegExp(prefix));
   if (retired.length === 0) return null;
   const keptGuard = kept.length > 0 ? `(?!${kept.map((prefix) => `/${prefix}(?=[?\`"'#/]|$)`).join("|")})` : "";
-  return new RegExp(`(?<!@/lib)${keptGuard}/(?:${retired.join("|")})(?=[?\`"'#/]|$)`, "m");
+  return new RegExp(`(?<!@/lib)(?<!/producer)${keptGuard}/(?:${retired.join("|")})(?=[?\`"'#/]|$)`, "m");
 }
 
 describe("retired route links (spec 0090 AC-17)", () => {
@@ -65,7 +76,12 @@ describe("retired route links (spec 0090 AC-17)", () => {
     expect(pattern).not.toBeNull();
     expect(pattern!.test("href={`/${locale}/inquiry?projects=1`}")).toBe(true);
     expect(pattern!.test('router.push("/pl/inquiry")')).toBe(true);
-    expect(pattern!.test("`/${locale}/inquiry/claim/${token}`")).toBe(false);
+    expect(pattern!.test("`/${locale}/inquiry/claim/${token}`")).toBe(true);
+    expect(pattern!.test("href={`/${locale}/panel/inquiries/${id}`}")).toBe(true);
+    expect(pattern!.test('router.push("/pl/fulfillment")')).toBe(true);
+    expect(pattern!.test("href={`/${locale}/plot?x=1`}")).toBe(true);
+    expect(pattern!.test("href={`/${locale}/producer/panel/inquiries`}")).toBe(false);
+    expect(pattern!.test("href={`/${locale}/plotka`}")).toBe(false);
     expect(pattern!.test('import { x } from "@/lib/inquiry";')).toBe(false);
     expect(pattern!.test('"@/components/inquiry-attachments/x"')).toBe(false);
     expect(pattern!.test("`/${locale}/project-request`")).toBe(false);
@@ -79,7 +95,7 @@ describe("retired route links (spec 0090 AC-17)", () => {
   it("no public or investor panel file links to a redirected address", () => {
     const offenders = SCANNED_DIRS.flatMap(listSourceFiles)
       .filter((file) => !EXCLUDED_PREFIXES.some((prefix) => file.startsWith(prefix)) && !RETIRED_CODE_FILES.has(file))
-      .filter((file) => pattern!.test(readFileSync(join(ROOT, file), "utf8")));
+      .filter((file) => pattern!.test(withoutImports(readFileSync(join(ROOT, file), "utf8"))));
 
     expect(offenders).toEqual([]);
   });

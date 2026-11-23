@@ -70,10 +70,10 @@ describe("proxy (spec 0028)", () => {
       expect(new URL(response.headers.get("location")!).pathname).toBe("/pl");
     });
 
-    it("redirects a nested dynamic segment without touching the id itself", () => {
+    it("sends the old panel inquiries path to the quotes list in one hop (spec 0090 AC-14)", () => {
       const response = proxy(request("/pl/klient/panel/zapytania/inq-42"));
 
-      expect(new URL(response.headers.get("location")!).pathname).toBe("/pl/panel/inquiries/inq-42");
+      expect(new URL(response.headers.get("location")!).pathname).toBe("/pl/panel/quotes");
     });
 
     it("redirects /logowanie to /login", () => {
@@ -242,9 +242,34 @@ describe("retired individual purchase routes (spec 0090 AC-14)", () => {
     expect(target.search).toBe("");
   });
 
-  it("leaves /inquiry/claim alone until its own piece (checked before /inquiry)", () => {
-    proxy(request("/pl/inquiry/claim/token-1"));
-    expect(intlMiddlewareMock).toHaveBeenCalledTimes(1);
+  it("sends /inquiry/claim to the quotes list, not to the request form (checked before /inquiry)", () => {
+    const target = location("/pl/inquiry/claim/token-1?x=1");
+    expect(target.pathname).toBe("/pl/panel/quotes");
+    expect(target.search).toBe("");
+  });
+
+  // Kawałek 5.
+  it.each([
+    ["/pl/panel/inquiries", "/pl/panel/quotes"],
+    ["/de/panel/inquiries/abc?welcome=1", "/de/panel/quotes"],
+    ["/pl/fulfillment?inquiry=1", "/pl/panel/quotes"],
+    ["/nl/plot", "/nl"],
+    ["/pl/plot/x?y=1", "/pl"],
+    ["/pl/klient/panel/zapytania", "/pl/panel/quotes"],
+    ["/pl/klient/realizacja", "/pl/panel/quotes"],
+    ["/pl/klient/dzialka", "/pl"],
+  ])("redirects %s with 308 to %s in one hop", (from, to) => {
+    const response = proxy(request(from));
+    expect(response.status).toBe(308);
+    const target = new URL(response.headers.get("location")!);
+    expect(target.pathname).toBe(to);
+    expect(target.search).toBe("");
+  });
+
+  it("does not catch panel paths that merely start with the same letters", () => {
+    proxy(request("/pl/panel/inquiries-help"));
+    proxy(request("/pl/plotka"));
+    expect(intlMiddlewareMock).toHaveBeenCalledTimes(2);
   });
 
   it("does not catch a path that only starts with the same letters", () => {

@@ -1,14 +1,17 @@
 import { expect, test } from "@playwright/test";
 
-// Spec 0082 AC-6: analiza działki jest wyłączona, adres zwraca 404 dla każdego.
-test.describe("/pl/plot", () => {
-  test("returns 404 with no parameters (AC-6)", async ({ page }) => {
-    const response = await page.goto("/pl/plot");
-    expect(response?.status()).toBe(404);
-  });
-
-  test("returns 404 with projects and country parameters (AC-6)", async ({ page }) => {
-    const response = await page.goto("/pl/plot?projects=prj-modulor-family-90&country=DE&sizeMin=50");
-    expect(response?.status()).toBe(404);
-  });
+// Spec 0090 AC-14 (kawałek 5): analiza działki jest wyłączona na stałe, adres
+// przekierowuje 308 na stronę główną języka i odrzuca parametry.
+test.describe("/plot is retired", () => {
+  for (const [path, location] of [
+    ["/pl/plot", "/pl"],
+    ["/de/plot?projects=prj-modulor-family-90&country=DE&sizeMin=50", "/de"],
+    ["/pl/klient/dzialka?projects=x", "/pl"],
+  ] as const) {
+    test(`${path} answers 308 to ${location}`, async ({ request }) => {
+      const response = await request.get(path, { maxRedirects: 0 });
+      expect(response.status()).toBe(308);
+      expect(new URL(response.headers().location, "http://x").pathname).toBe(location);
+    });
+  }
 });

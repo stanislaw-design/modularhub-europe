@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, FileText, Inbox, LayoutGrid } from "lucide-react";
+import { ArrowUpRight, FileText, LayoutGrid } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 import { PanelAccountMenu } from "@/components/panel/PanelAccountMenu";
@@ -10,8 +10,6 @@ import { PanelSidebarShell, type PanelNavEntry } from "@/components/panel/PanelS
 export interface ClientPanelNavCounts {
   // Spec 0088 AC-24: opublikowane wyceny ModularProjects, których klient jeszcze nie obejrzał.
   quotes: number;
-  // Zapytania z nieprzeczytaną ofertą (spec 0033 AC-11), jako liczba zamiast dawnej kropki.
-  inquiries: number;
 }
 
 export interface ClientPanelAccount {
@@ -27,7 +25,7 @@ export interface ClientPanelSidebarProps {
   account?: ClientPanelAccount;
 }
 
-// Spec 0088: pasek panelu inwestora. ModularProjects, Zapytania (Ulubione zniknęły, spec 0090 AC-19), linia, „Przeglądaj
+// Spec 0088: pasek panelu inwestora. ModularProjects (Zapytania i Ulubione zniknęły, spec 0090 AC-19), linia, „Przeglądaj
 // katalog” (AC-22); dół to przycisk konta z kropką weryfikacji firmy i „?” (AC-1, AC-27).
 export function ClientPanelSidebar({ locale, counts, account }: ClientPanelSidebarProps) {
   const t = useTranslations("ClientPanelSidebar");
@@ -37,7 +35,6 @@ export function ClientPanelSidebar({ locale, counts, account }: ClientPanelSideb
 
   const isUnder = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
   const quotesCount = counts?.quotes ?? 0;
-  const inquiriesCount = counts?.inquiries ?? 0;
 
   const groups: PanelNavEntry[][] = [
     [
@@ -48,14 +45,6 @@ export function ClientPanelSidebar({ locale, counts, account }: ClientPanelSideb
         icon: FileText,
         isCurrent: isUnder(`${base}/quotes`),
         count: { value: quotesCount, ariaLabel: t("quotesBadgeLabel", { count: quotesCount }) },
-      },
-      {
-        key: "inquiries",
-        href: `${base}/inquiries`,
-        label: t("zapytania"),
-        icon: Inbox,
-        isCurrent: isUnder(`${base}/inquiries`),
-        count: { value: inquiriesCount, ariaLabel: t("inquiriesBadgeLabel", { count: inquiriesCount }) },
       },
     ],
     [

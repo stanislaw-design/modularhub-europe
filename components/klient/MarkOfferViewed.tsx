@@ -8,7 +8,7 @@ interface MarkOfferViewedProps {
 }
 
 // Zeruje sygnał nieprzeczytane (spec 0033 AC-11) po faktycznym wejściu na
-// /panel/inquiries/[id]: efekt komponentu klienckiego uruchamia się
+// ekranie szczegółu zapytania w panelu (wyłączonym, spec 0090): efekt komponentu klienckiego uruchamia się
 // wyłącznie po hydracji w przeglądarce, nigdy podczas prefetchu Next.js
 // linku (Key invariants). Nic nie renderuje.
 export function MarkOfferViewed({ inquiryId }: MarkOfferViewedProps) {
