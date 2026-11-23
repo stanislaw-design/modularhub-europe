@@ -150,6 +150,34 @@ export function parseResultsSearchParams(
   };
 }
 
+// Rodziny, w których metraż ma sens (sauny, kuchnie i ekrany go nie mają, więc
+// filtr metrażu wyciąłby z nich wszystko). Widok łączony "wiecej-niz-dom" zawiera kontenery.
+const SIZED_FAMILY_FILTERS: readonly FamilyFilterValue[] = ["dom", "kontenery-modulowe", "wiecej-niz-dom"];
+
+export function familyHasSizeFilter(family: FamilyFilterValue): boolean {
+  return SIZED_FAMILY_FILTERS.includes(family);
+}
+
+// Ściana inspiracji /results (spec 0090 AC-11): jedyne filtry to rodzina i metraż.
+// Stare parametry (cena, filtry techniczne, sortowanie, producent, wyszukiwanie,
+// kraj, podkategoria) są odrzucane po cichu, bez błędu.
+export function parseInspirationSearchParams(
+  searchParams: Record<string, string | string[] | undefined>,
+): ResultsFilter {
+  const { family, sizeMin, sizeMax } = parseResultsSearchParams(searchParams);
+  if (!familyHasSizeFilter(family)) return { family };
+  return { family, sizeMin, sizeMax };
+}
+
+// Spec 0090 AC-10: indeksowany jest tylko widok bez parametrów. Każdy parametr
+// adresu (także stary, ignorowany) oznacza widok z filtrem, poza parametrami
+// kampanii (utm_*, gclid, fbclid), które nie zmieniają treści strony.
+const TRACKING_PARAM = /^(utm_.+|gclid|fbclid)$/i;
+
+export function hasSearchFilterParams(searchParams: Record<string, string | string[] | undefined>): boolean {
+  return Object.entries(searchParams).some(([key, value]) => value !== undefined && !TRACKING_PARAM.test(key));
+}
+
 // Serializuje cały filtr do query stringu /wyniki, jedno miejsce dla każdego
 // linku, który musi zachować resztę filtra przy zmianie jednego wymiaru (chipy
 // atrybutów, podkategorii — spec 0026 AC-7, AC-8; ten sam wzorzec co dzisiejsze

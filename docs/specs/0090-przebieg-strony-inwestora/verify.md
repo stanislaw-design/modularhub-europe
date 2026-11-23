@@ -51,3 +51,25 @@ _Steps derived from spec 0090 acceptance criteria. `/check verify` runs these; `
 
 ### Acceptance-criteria coverage
 - AC-7: strony produktu, konfigurator, tabela standardów, JSON-LD · AC-8: bez serca i porównania na stronie produktu · AC-9: nazwa producenta bez linku · AC-14: `/compare`, `/panel/favorites`, `klient/panel/ulubione` · AC-18: bez „Ulubionych” w nagłówku i menu (pełne nowe menu w kawałku 4) · AC-19: bez „Ulubionych” w pasku panelu („Zapytania” w kawałku 5) · AC-22: karty, filtry, strona główna, `/commercial-displays`, test e2e każdej rodziny
+
+## Kawałek 3: ściana inspiracji i kategorie
+
+### UI / manual
+- [ ] `/pl/results` (i `/en`, `/de`, `/nl`): tytuł karty przeglądarki „Inspiracje…” w języku strony, `link rel="canonical"` na `/{locale}/results`, brak `meta robots noindex` → AC-10
+- [ ] `/pl/results?sizeMin=50` oraz `/pl/results?family=dom`: `meta robots` = `noindex, follow`, canonical dalej bez parametrów → AC-10
+- [ ] `/pl/results?priceMax=100000&sort=price&producer=x&q=abc&storeys=pietrowy&country=DE`: strona się renderuje, ta sama lista co bez parametrów, `noindex` → AC-10, AC-11
+- [ ] `/pl/results`: każda karta ma zdjęcie, nazwę i linijkę „Dom · 90 m²” (rodzina i metraż); brak ceny, producenta, kraju, serca, pola „Porównaj”, czasu produkcji i linku „Rzut dostępny” → AC-11
+- [ ] `/pl/results`: w panelu filtrów tylko rodzina (Domy / Więcej niż dom) i „Metraż od / do”; brak sortowania, słowa kluczowego, chipów „Parterowy / Piętrowy” i listy podkategorii kontenerów; na telefonie arkusz „Filtruj” ma te same pola → AC-11
+- [ ] `/pl/results?family=outdoor-kitchen`: brak pól metrażu (kuchnie go nie mają), pigułka „Filtruj” tylko na telefonie → AC-11
+- [ ] `/pl/sauna`: wstęp dla inwestora (hotel, osiedle, oferty na liczbę sztuk), karty „Sauna · 4 miejsca” bez producenta; jedyny filtr to „Liczba miejsc”, bez „Producent” i „Sortuj” → AC-12
+- [ ] `/pl/sauna?seatingMin=6` → `noindex`; `/pl/sauna?producer=<uuid>&sort=price-asc` → pełna lista, bez `noindex`, canonical `/pl/sauna` → AC-12
+- [ ] `/pl/outdoor-kitchen`: wstęp dla inwestora, dwie sekcje (w obudowie, zestawy modułowe), w lewym panelu tylko przełącznik rodziny, brak filtra typu, ceny i sortowania; `/pl/outdoor-kitchen?type=box&sort=price-desc` pokazuje to samo, canonical `/pl/outdoor-kitchen` → AC-12
+
+### Commands
+- [ ] `npx vitest run "app/[locale]/(customer)/results" "app/[locale]/(customer)/sauna/page.test.tsx" components/klient/ResultCard.test.tsx components/klient/ResultsFilterBar.test.tsx components/klient/SaunaFilterBar.test.tsx lib/results-filters.test.ts lib/sauna-filters.test.ts lib/retired-route-links.test.ts` → zielone → AC-10, AC-11, AC-12, AC-17
+- [ ] `node --env-file=.env.local node_modules/@playwright/test/cli.js test e2e/wyniki.spec.ts e2e/kategoria-sauny.spec.ts` → zielone → AC-10, AC-11, AC-12
+- [ ] `curl -s "http://localhost:3000/pl/results?priceMax=1" | grep -o 'name="robots" content="[^"]*"'` → `noindex, follow` → AC-10
+- [ ] `npm run build`, `npm run test`, `npm run check:translations` → przechodzą → AC-21
+
+### Acceptance-criteria coverage
+- AC-10: tytuł, opis i canonical w czterech językach, `noindex` dla każdego parametru (poza utm, gclid, fbclid) · AC-11: karta (zdjęcie, nazwa, rodzina, metraż; sauna: liczba miejsc), filtry rodzina i metraż, stare parametry ignorowane · AC-12: `/sauna` tylko liczba miejsc, `/outdoor-kitchen` bez filtra (kuchnie nie mają wymiaru wielkości, typ dzieli listę na sekcje), wstępy dla inwestora, `noindex` tylko dla widoku z filtrem

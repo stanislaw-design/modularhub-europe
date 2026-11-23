@@ -9,15 +9,8 @@ vi.mock("next/navigation", async (importOriginal) => ({
   useRouter: () => ({ push }),
 }));
 
-const KORA = "2b6b6c2e-9e2a-4e3a-9a1a-2b7a6c5e4d3c";
-const WDH = "3c7c7d3f-0f3b-4f4b-8b2b-3c8b7d6f5e4d";
-const producers = [
-  { id: KORA, name: "Kora", count: 5 },
-  { id: WDH, name: "Wooden Dream House", count: 8 },
-];
-
-async function renderBar(filter = {}, options = producers) {
-  render(await SaunaFilterBar({ locale: "pl", filter, producers: options }));
+async function renderBar(filter = {}) {
+  render(await SaunaFilterBar({ locale: "pl", filter }));
 }
 
 async function pick(listLabel: string, optionName: string | RegExp) {
@@ -31,72 +24,36 @@ async function search() {
   await user.click(screen.getByRole("button", { name: "Szukaj" }));
 }
 
-describe("SaunaFilterBar (spec 0068)", () => {
+describe("SaunaFilterBar (spec 0068, spec 0090 AC-12)", () => {
   beforeEach(() => push.mockClear());
 
-  it("renders one dropdown per dimension, showing 'Wszystkie' by default (AC-7)", async () => {
+  it("has only the seating filter: no price, producer or sort (spec 0090 AC-12)", async () => {
     await renderBar();
 
-    for (const label of ["Liczba miejsc", "Producent"]) {
-      expect(screen.getByRole("button", { name: new RegExp(label) })).toHaveTextContent("Wszystkie");
-    }
-    expect(screen.getByRole("button", { name: /Sortuj/ })).toHaveTextContent("Domyślnie");
-    expect(screen.queryByRole("link", { name: "Wyczyść filtry" })).not.toBeInTheDocument();
-    // Spec 0090 AC-22: bez filtra ceny.
-    expect(screen.queryByRole("button", { name: /Cena od/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Liczba miejsc/ })).toHaveTextContent("Wszystkie");
+    expect(screen.queryByRole("button", { name: /Producent/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Sortuj/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Cena/ })).not.toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/€/);
+    expect(screen.queryByRole("link", { name: "Wyczyść filtry" })).not.toBeInTheDocument();
   });
 
-  it("shows the active value and keeps the rest of the filter when another is picked (AC-7)", async () => {
-    await renderBar({ seatingMin: 4, producer: KORA });
-
-    expect(screen.getByRole("button", { name: /Liczba miejsc/ })).toHaveTextContent("4+ miejsc");
-    expect(screen.getByRole("button", { name: /Producent/ })).toHaveTextContent("Kora");
+  it("navigates only after Szukaj is clicked (AC-7)", async () => {
+    await renderBar();
 
     await pick("Liczba miejsc", "6+ miejsc");
     expect(push).not.toHaveBeenCalled();
     await search();
-    expect(push).toHaveBeenCalledWith(`/pl/sauna?seatingMin=6&producer=${KORA}`, { scroll: false });
+    expect(push).toHaveBeenCalledWith("/pl/sauna?seatingMin=6", { scroll: false });
   });
 
-  it("has the same Szukaj button as the results filter and does not navigate before it is clicked (AC-7)", async () => {
-    await renderBar();
+  it("shows the active value, clears it with 'Wszystkie' and offers a clear link (AC-10)", async () => {
+    await renderBar({ seatingMin: 4 });
 
-    expect(screen.getByRole("button", { name: "Szukaj" })).toBeInTheDocument();
-    await pick("Liczba miejsc", "4+ miejsc");
-    expect(push).not.toHaveBeenCalled();
-  });
-
-  it("clears only its own dimension with 'Wszystkie' (AC-10)", async () => {
-    await renderBar({ seatingMin: 4, producer: KORA });
-
+    expect(screen.getByRole("button", { name: /Liczba miejsc/ })).toHaveTextContent("4+ miejsc");
+    expect(screen.getByRole("link", { name: "Wyczyść filtry" })).toHaveAttribute("href", "/pl/sauna");
     await pick("Liczba miejsc", "Wszystkie");
     await search();
-    expect(push).toHaveBeenCalledWith(`/pl/sauna?producer=${KORA}`, { scroll: false });
-  });
-
-  it("lists every producer and navigates on pick (AC-9)", async () => {
-    await renderBar({ producer: WDH });
-
-    expect(screen.getByRole("button", { name: /Producent/ })).toHaveTextContent("Wooden Dream House");
-    await pick("Producent", "Kora");
-    await search();
-    expect(push).toHaveBeenCalledWith(`/pl/sauna?producer=${KORA}`, { scroll: false });
-  });
-
-  it("hides the producer dropdown when no producer has a published sauna (AC-9)", async () => {
-    await renderBar({}, []);
-
-    expect(screen.queryByText("Producent")).not.toBeInTheDocument();
-  });
-
-  it("offers sorting and a clear link that drops every filter (AC-10)", async () => {
-    await renderBar({ seatingMin: 2, sort: "price-desc" });
-
-    expect(screen.getByRole("button", { name: /Sortuj/ })).toHaveTextContent("Cena malejąco");
-    await pick("Sortuj", "Cena rosnąco");
-    await search();
-    expect(push).toHaveBeenCalledWith("/pl/sauna?seatingMin=2&sort=price-asc", { scroll: false });
-    expect(screen.getByRole("link", { name: "Wyczyść filtry" })).toHaveAttribute("href", "/pl/sauna");
+    expect(push).toHaveBeenCalledWith("/pl/sauna", { scroll: false });
   });
 });

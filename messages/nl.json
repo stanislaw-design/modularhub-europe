@@ -226,7 +226,17 @@
     "floorPlanLinkLabel": "Bekijk de plattegrond van {name}",
     "selectForCompare": "Vergelijk {name} met andere woningen",
     "selectForCompareSauna": "Vergelijk {name} met andere sauna's",
-    "compareLabel": "Vergelijk"
+    "compareLabel": "Vergelijk",
+    "familyLabel": {
+      "dom": "Woning",
+      "sauna": "Sauna",
+      "spa-modulowe": "Modulaire spa",
+      "kontenery-modulowe": "Modulaire container",
+      "outdoor-tv": "Outdoor TV",
+      "outdoor-kitchen": "Buitenkeuken"
+    },
+    "areaShort": "{area} m²",
+    "seatingValue": "{count, plural, one {# plaats} other {# plaatsen}}"
   },
   "ProductFamilyNoun": {
     "dom": {
@@ -266,8 +276,12 @@
     "modelCount": "{count, plural, one {# model} other {# modellen}}"
   },
   "ResultsHeader": {
-    "hint": "Verfijn de lijst op oppervlakte, prijs en andere criteria.",
+    "hint": "Inspiratie voor uw investering. Verfijn de lijst op soort en oppervlakte en neem het gekozen model op in een ModularProjects aanvraag.",
     "hintOutdoorTv": "Beperk de lijst op montagewijze en gebruik."
+  },
+  "ResultsPage": {
+    "metaTitle": "Inspiratie: modulaire woningen en objecten | ModularHub Europe",
+    "metaDescription": "Modellen van woningen, sauna's en buitenkeukens van geverifieerde producenten als inspiratie voor uw investering. Kies een richting en beschrijf uw project in één ModularProjects aanvraag."
   },
   "EmptyResults": {
     "heading": "Geen {familyMany} voldoen aan de gekozen criteria",
@@ -1480,10 +1494,10 @@
   },
   "SaunaCategoryPage": {
     "metaTitle": "Sauna's | ModularHub Europe",
-    "metaDescription": "Modulaire sauna's van geselecteerde producenten. Vergelijk zitplaatsen, hout, isolatie en prijs, filter op producent en stuur een aanvraag.",
+    "metaDescription": "Modulaire sauna's van geverifieerde producenten als inspiratie voor uw investering: hotel, vakantiepark, wellnessruimte. Beschrijf uw project in één ModularProjects aanvraag.",
     "heading": "Sauna's",
     "modelCount": "Modellen: {count}",
-    "intro": "Kant en klare modulaire sauna's van producenten op ons platform. Beperk de lijst op zitplaatsen, prijs of producent en zet maximaal drie modellen naast elkaar.",
+    "intro": "Sauna's voor vakantieparken, hotels en woonprojecten. Gebruik ze als inspiratie: kies het model dat de richting toont, en wij verzamelen offertes van producenten voor uw aantal stuks.",
     "breadcrumbAriaLabel": "Kruimelpad",
     "breadcrumbHome": "Home",
     "breadcrumbCurrent": "Sauna's",
@@ -3517,9 +3531,9 @@
   },
   "OutdoorKitchenCategoryPage": {
     "metaTitle": "Buitenkeukens | ModularHub Europe",
-    "metaDescription": "Buitenkeukens in een afsluitbare behuizing en modulaire sets met apparatuur. Vergelijk afmetingen, uitrusting en prijs en stuur een aanvraag.",
+    "metaDescription": "Buitenkeukens in een behuizing en modulaire sets als inspiratie voor uw investering: tuinen van vakantiewoningen, hotelterrassen, gemeenschappelijke ruimtes. Beschrijf uw project in één ModularProjects aanvraag.",
     "heading": "Buitenkeukens",
-    "intro": "Kant en klare keukens voor terras en tuin. Kies een afsluitbare keuken in een behuizing of een open modulaire set met apparatuur inbegrepen.",
+    "intro": "Keukens voor terrassen van vakantiewoningen, hotels en gemeenschappelijke ruimtes. Gebruik ze als inspiratie: kies het model dat de richting toont, en wij verzamelen offertes van producenten voor uw aantal stuks.",
     "sections": {
       "box": {
         "heading": "Keukens in een behuizing",

@@ -226,7 +226,17 @@
     "floorPlanLinkLabel": "View the floor plan for {name}",
     "selectForCompare": "Compare {name} with other homes",
     "selectForCompareSauna": "Compare {name} with other saunas",
-    "compareLabel": "Compare"
+    "compareLabel": "Compare",
+    "familyLabel": {
+      "dom": "House",
+      "sauna": "Sauna",
+      "spa-modulowe": "Modular spa",
+      "kontenery-modulowe": "Modular container",
+      "outdoor-tv": "Outdoor TV",
+      "outdoor-kitchen": "Outdoor kitchen"
+    },
+    "areaShort": "{area} m²",
+    "seatingValue": "{count, plural, one {# seat} other {# seats}}"
   },
   "ProductFamilyNoun": {
     "dom": {
@@ -266,8 +276,12 @@
     "modelCount": "{count, plural, one {# model} other {# models}}"
   },
   "ResultsHeader": {
-    "hint": "Narrow the list by size, price and other criteria.",
+    "hint": "Inspiration for your investment. Narrow the list by type and floor area, then add the model you like to a ModularProjects request.",
     "hintOutdoorTv": "Narrow the list by mounting type and intended use."
+  },
+  "ResultsPage": {
+    "metaTitle": "Inspiration: modular houses and buildings | ModularHub Europe",
+    "metaDescription": "House, sauna and outdoor kitchen models from verified producers as inspiration for your investment. Pick a direction and describe your project in one ModularProjects request."
   },
   "EmptyResults": {
     "heading": "No {familyMany} match the selected criteria",
@@ -1480,10 +1494,10 @@
   },
   "SaunaCategoryPage": {
     "metaTitle": "Saunas | ModularHub Europe",
-    "metaDescription": "Modular saunas from vetted producers. Compare seating, wood, insulation and price, filter by producer and send an inquiry.",
+    "metaDescription": "Modular saunas from verified producers as inspiration for your investment: a hotel, a holiday park, a wellness area. Describe your project in one ModularProjects request.",
     "heading": "Saunas",
     "modelCount": "Models: {count}",
-    "intro": "Ready made modular saunas from producers on our platform. Narrow the list by seating, price or producer, then put up to three models side by side.",
+    "intro": "Saunas for holiday parks, hotels and residential projects. Treat them as inspiration: pick the model that shows the direction, and we collect producer offers for your number of units.",
     "breadcrumbAriaLabel": "Breadcrumb",
     "breadcrumbHome": "Home",
     "breadcrumbCurrent": "Saunas",
@@ -3517,9 +3531,9 @@
   },
   "OutdoorKitchenCategoryPage": {
     "metaTitle": "Outdoor kitchens | ModularHub Europe",
-    "metaDescription": "Outdoor kitchens in a lockable housing and modular sets with appliances. Compare dimensions, equipment and price, then send an inquiry.",
+    "metaDescription": "Outdoor kitchens in a housing and modular sets as inspiration for your investment: holiday home gardens, hotel terraces, shared areas. Describe your project in one ModularProjects request.",
     "heading": "Outdoor kitchens",
-    "intro": "Ready made kitchens for your terrace and garden. Choose a lockable kitchen in a housing or an open modular set with appliances included.",
+    "intro": "Kitchens for holiday home terraces, hotels and shared areas. Treat them as inspiration: pick the model that shows the direction, and we collect producer offers for your number of units.",
     "sections": {
       "box": {
         "heading": "Kitchens in a housing",

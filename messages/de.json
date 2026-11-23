@@ -226,7 +226,17 @@
     "floorPlanLinkLabel": "Grundriss von {name} ansehen",
     "selectForCompare": "{name} mit anderen Häusern vergleichen",
     "selectForCompareSauna": "{name} mit anderen Saunen vergleichen",
-    "compareLabel": "Vergleichen"
+    "compareLabel": "Vergleichen",
+    "familyLabel": {
+      "dom": "Haus",
+      "sauna": "Sauna",
+      "spa-modulowe": "Modulares Spa",
+      "kontenery-modulowe": "Modulcontainer",
+      "outdoor-tv": "Outdoor TV",
+      "outdoor-kitchen": "Outdoorküche"
+    },
+    "areaShort": "{area} m²",
+    "seatingValue": "{count, plural, one {# Platz} other {# Plätze}}"
   },
   "ProductFamilyNoun": {
     "dom": {
@@ -266,8 +276,12 @@
     "modelCount": "{count, plural, one {# Modell} other {# Modelle}}"
   },
   "ResultsHeader": {
-    "hint": "Grenzen Sie die Liste nach Größe, Preis und weiteren Kriterien ein.",
+    "hint": "Inspiration für Ihre Investition. Grenzen Sie die Liste nach Art und Wohnfläche ein und nehmen Sie das passende Modell in eine ModularProjects Anfrage auf.",
     "hintOutdoorTv": "Grenzen Sie die Liste nach Montageart und Verwendung ein."
+  },
+  "ResultsPage": {
+    "metaTitle": "Inspiration: Modulhäuser und Objekte | ModularHub Europe",
+    "metaDescription": "Modelle von Häusern, Saunen und Outdoorküchen geprüfter Hersteller als Inspiration für Ihre Investition. Wählen Sie eine Richtung und beschreiben Sie Ihr Projekt in einer ModularProjects Anfrage."
   },
   "EmptyResults": {
     "heading": "Keine {familyMany} entsprechen den gewählten Kriterien",
@@ -1487,10 +1501,10 @@
   },
   "SaunaCategoryPage": {
     "metaTitle": "Saunen | ModularHub Europe",
-    "metaDescription": "Modulare Saunen von geprüften Herstellern. Vergleichen Sie Sitzplätze, Holz, Dämmung und Preis, filtern Sie nach Hersteller und senden Sie eine Anfrage.",
+    "metaDescription": "Modulare Saunen geprüfter Hersteller als Inspiration für Ihre Investition: Hotel, Ferienpark, Wellnessbereich. Beschreiben Sie Ihr Projekt in einer ModularProjects Anfrage.",
     "heading": "Saunen",
     "modelCount": "Modelle: {count}",
-    "intro": "Fertige modulare Saunen von Herstellern unserer Plattform. Grenzen Sie die Liste nach Sitzplätzen, Preis oder Hersteller ein und stellen Sie bis zu drei Modelle nebeneinander.",
+    "intro": "Saunen für Ferienparks, Hotels und Wohnanlagen. Nutzen Sie sie als Inspiration: Wählen Sie das Modell, das die Richtung zeigt, und wir holen Herstellerangebote für Ihre Stückzahl ein.",
     "breadcrumbAriaLabel": "Brotkrumennavigation",
     "breadcrumbHome": "Startseite",
     "breadcrumbCurrent": "Saunen",
@@ -3517,9 +3531,9 @@
   },
   "OutdoorKitchenCategoryPage": {
     "metaTitle": "Outdoorküchen | ModularHub Europe",
-    "metaDescription": "Outdoorküchen im abschließbaren Gehäuse und modulare Sets mit Geräten. Vergleichen Sie Maße, Ausstattung und Preis und senden Sie eine Anfrage.",
+    "metaDescription": "Outdoorküchen im Gehäuse und modulare Sets als Inspiration für Ihre Investition: Gärten von Ferienhäusern, Hotelterrassen, Gemeinschaftsflächen. Beschreiben Sie Ihr Projekt in einer ModularProjects Anfrage.",
     "heading": "Outdoorküchen",
-    "intro": "Fertige Küchen für Terrasse und Garten. Wählen Sie eine abschließbare Küche im Gehäuse oder ein offenes Modulset mit Geräten im Preis.",
+    "intro": "Küchen für Terrassen von Ferienhäusern, Hotels und Gemeinschaftsflächen. Nutzen Sie sie als Inspiration: Wählen Sie das Modell, das die Richtung zeigt, und wir holen Herstellerangebote für Ihre Stückzahl ein.",
     "sections": {
       "box": {
         "heading": "Küchen im Gehäuse",

@@ -4,82 +4,39 @@ import { Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import {
-  SAUNA_SEATING_THRESHOLDS,
-  buildSaunaHref,
-  type SaunaFilter,
-  type SaunaSortOption,
-} from "@/lib/sauna-filters";
+import { SAUNA_SEATING_THRESHOLDS, buildSaunaHref, type SaunaFilter } from "@/lib/sauna-filters";
 import { SearchSegment, type SegmentOption } from "./SearchSegment";
 
 interface SaunaFilterFieldsProps {
   locale: string;
   filter: SaunaFilter;
   seatingOptions: SegmentOption[];
-  producerOptions: SegmentOption[];
-  sortOptions: SegmentOption[];
-  labels: { seating: string; producer: string; sort: string };
+  seatingLabel: string;
 }
 
-// Pola filtra /sauna z tym samym przyciskiem "Szukaj" co ResultsFilterBar:
+// Pole filtra /sauna z tym samym przyciskiem "Szukaj" co ResultsFilterBar:
 // wybór w liście zmienia tylko lokalny stan, a adres (jedyne źródło stanu
 // filtra, spec 0068) zmienia się dopiero po kliknięciu "Szukaj". Wartość ""
-// to opcja "wszystkie", czyści swój wymiar.
-export function SaunaFilterFields({
-  locale,
-  filter,
-  seatingOptions,
-  producerOptions,
-  sortOptions,
-  labels,
-}: SaunaFilterFieldsProps) {
+// to opcja "wszystkie".
+export function SaunaFilterFields({ locale, filter, seatingOptions, seatingLabel }: SaunaFilterFieldsProps) {
   const t = useTranslations("ResultsFilterBar");
   const router = useRouter();
   const [seating, setSeating] = useState(filter.seatingMin === undefined ? "" : String(filter.seatingMin));
-  const [producer, setProducer] = useState(filter.producer ?? "");
-  const [sort, setSort] = useState<string>(filter.sort ?? "");
 
   function handleSearch() {
     const seatingMin = SAUNA_SEATING_THRESHOLDS.find((threshold) => String(threshold) === seating);
-    router.push(
-      buildSaunaHref(locale, {
-        seatingMin,
-        producer: producer || undefined,
-        sort: (sort || undefined) as SaunaSortOption | undefined,
-      }),
-      { scroll: false },
-    );
+    router.push(buildSaunaHref(locale, { seatingMin }), { scroll: false });
   }
 
   return (
     <div className="flex w-full flex-col divide-y divide-brand-v5-line rounded-v5-card border border-brand-v5-line bg-brand-v5-surface shadow-sm sm:flex-row sm:divide-x sm:divide-y-0 lg:flex-col lg:divide-x-0 lg:divide-y">
       <SearchSegment
-        label={labels.seating}
+        label={seatingLabel}
         value={seating}
         options={seatingOptions}
         onChange={setSeating}
-        placeholder={seatingOptions[0]?.label ?? labels.seating}
-        ariaLabel={labels.seating}
-        surface="v5"
-      />
-      {producerOptions.length > 1 && (
-        <SearchSegment
-          label={labels.producer}
-          value={producer}
-          options={producerOptions}
-          onChange={setProducer}
-          placeholder={producerOptions[0]?.label ?? labels.producer}
-          ariaLabel={labels.producer}
-          surface="v5"
-        />
-      )}
-      <SearchSegment
-        label={labels.sort}
-        value={sort}
-        options={sortOptions}
-        onChange={setSort}
-        placeholder={sortOptions[0]?.label ?? labels.sort}
-        ariaLabel={labels.sort}
+        placeholder={seatingOptions[0]?.label ?? seatingLabel}
+        ariaLabel={seatingLabel}
         surface="v5"
       />
       <div className="flex items-center justify-center p-brand-2 lg:p-brand-3">

@@ -1,5 +1,4 @@
 import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { Session } from "next-auth";
@@ -24,14 +23,8 @@ vi.mock("next/navigation", async (importOriginal) => {
 });
 
 const getProjectsMock = vi.fn();
-const getSaunaProducerOptionsMock = vi.fn();
 vi.mock("@/lib/data/public-cache", () => ({
   getProjectsForRequestCached: (...args: unknown[]) => getProjectsMock(...args),
-  getSaunaProducerOptionsCached: (...args: unknown[]) => getSaunaProducerOptionsMock(...args),
-}));
-
-vi.mock("@/lib/data/countries", () => ({
-  getCountries: async () => [{ code: "PL", name: "Polska" }],
 }));
 
 import SaunaCategoryPage, { generateMetadata } from "./page";
@@ -52,7 +45,6 @@ function sauna(id: string, name: string) {
 
 beforeEach(() => {
   getProjectsMock.mockReset().mockResolvedValue([sauna("a", "Relax 550"), sauna("b", "Qube")]);
-  getSaunaProducerOptionsMock.mockReset().mockResolvedValue([{ id: PRODUCER_ID, name: "Kora", count: 2 }]);
   authMock.mockReset().mockResolvedValue(null);
 });
 
@@ -96,13 +88,13 @@ describe("SaunaCategoryPage (spec 0068)", () => {
     expect(clear.some((link) => link.getAttribute("href") === "/pl/sauna")).toBe(true);
   });
 
-  // AC-7, AC-8, AC-9
-  // Spec 0090 AC-22: stare parametry ceny nie filtrują już listy.
-  it("passes the parsed filter to getProjects, without the old price params", async () => {
-    await renderPage({ seatingMin: "4", priceMin: "5000", priceMax: "10000", producer: PRODUCER_ID });
+  // AC-7; spec 0090 AC-12: tylko liczba miejsc, stare parametry ceny, producenta i sortowania nie filtrują.
+  it("passes only the seating filter to getProjects, ignoring old price, producer and sort params", async () => {
+    await renderPage({ seatingMin: "4", priceMin: "5000", priceMax: "10000", producer: PRODUCER_ID, sort: "price-desc" });
 
     const args = getProjectsMock.mock.calls[0][0];
-    expect(args).toEqual(expect.objectContaining({ seatingMin: 4, producerId: PRODUCER_ID }));
+    expect(args).toEqual(expect.objectContaining({ seatingMin: 4 }));
+    expect(args.producerId).toBeUndefined();
     expect(args.priceMin).toBeUndefined();
     expect(args.priceMax).toBeUndefined();
   });
@@ -111,23 +103,23 @@ describe("SaunaCategoryPage (spec 0068)", () => {
   it("silently ignores invalid params instead of throwing", async () => {
     await renderPage({ seatingMin: "abc", priceMin: "99", producer: "abc" });
 
-    expect(getProjectsMock).toHaveBeenCalledWith(
-      expect.objectContaining({ seatingMin: undefined, producerId: undefined }),
-    );
+    expect(getProjectsMock).toHaveBeenCalledWith(expect.objectContaining({ seatingMin: undefined }));
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
   });
 
-  // AC-9: chips grow with the DB, not with code.
-  it("renders one producer option per entry from getSaunaProducerOptions", async () => {
-    getSaunaProducerOptionsMock.mockResolvedValue([
-      { id: PRODUCER_ID, name: "Kora", count: 2 },
-      { id: "3c7c7d3f-0f3b-4f4b-8b2b-3c8b7d6f5e4d", name: "Wooden Dream House", count: 1 },
-    ]);
-    await renderPage();
+  // Spec 0090 AC-12: karty bez ceny i producenta, bez filtra producenta i sortowania.
+  it("shows no producer, price, producer filter or sort on the inspiration wall (spec 0090 AC-12)", async () => {
+    const container = await renderPage();
 
-    await userEvent.setup().click(screen.getByRole("button", { name: /Producent/ }));
-    expect(screen.getByRole("option", { name: "Kora" })).toBeInTheDocument();
-    expect(screen.getByRole("option", { name: "Wooden Dream House" })).toBeInTheDocument();
+    expect(screen.queryByText(/Kora/)).not.toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/€/);
+    expect(screen.queryByRole("button", { name: /Producent/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Sortuj/ })).not.toBeInTheDocument();
+  });
+
+  it("stays indexable for old producer or sort params, which are ignored (spec 0090 AC-12)", async () => {
+    await renderPage({ producer: PRODUCER_ID, sort: "price-asc" });
+    expect(document.head.querySelector('meta[name="robots"]')).toBeNull();
   });
 
   // AC-4

@@ -27,6 +27,7 @@ test.describe("/pl/sauna (spec 0068)", () => {
 
     await page.getByRole("button", { name: "Liczba miejsc" }).click();
     await page.getByRole("option", { name: "6+ miejsc" }).click();
+    await page.getByRole("button", { name: "Szukaj" }).click();
     await expect(page).toHaveURL(/seatingMin=6/);
     await expect(page.getByRole("button", { name: "Liczba miejsc" })).toHaveText("6+ miejsc");
     expect(await page.locator("article").count()).toBeLessThanOrEqual(all);
@@ -54,6 +55,9 @@ test.describe("/pl/sauna (spec 0068)", () => {
     await page.goto("/pl/sauna");
     await expect(page.getByRole("checkbox", { name: /z innymi saunami/ })).toHaveCount(0);
     await expect(page.getByRole("button", { name: /Cena od/ })).toHaveCount(0);
+    // Spec 0090 AC-12: tylko filtr liczby miejsc, bez producenta i sortowania.
+    await expect(page.getByRole("button", { name: "Producent" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Sortuj" })).toHaveCount(0);
     await expect(page.locator("main")).not.toContainText("€");
 
     const response = await page.goto("/pl/compare?products=a,b&kind=sauna");

@@ -26,11 +26,11 @@ const items: ResultItem[] = [
   { project: makeProject("id2", "Dom Dwa") },
   { project: makeProject("id3", "Dom Trzy") },
   { project: makeProject("id4", "Dom Cztery") },
-].map((item) => ({ ...item, countryName: "Polska" }));
+];
 
 describe("ResultsSelection", () => {
   it("has no inquiry selection and no shortlist bar leading to /inquiry (spec 0090 AC-14)", () => {
-    render(<ResultsSelection serverItems={items} locale="pl" family="dom" countryCode="DE" sizeMin={50} sizeMax={100} />);
+    render(<ResultsSelection serverItems={items} locale="pl" family="dom" />);
 
     expect(screen.queryByRole("checkbox", { name: /do zapytania/ })).not.toBeInTheDocument();
     expect(screen.queryByText(/Zaznaczono:/)).not.toBeInTheDocument();
@@ -38,7 +38,7 @@ describe("ResultsSelection", () => {
   });
 
   it("has no compare checkbox, compare bar or link to /compare for homes (spec 0090 AC-22)", () => {
-    render(<ResultsSelection serverItems={items} locale="pl" family="dom" countryCode="DE" />);
+    render(<ResultsSelection serverItems={items} locale="pl" family="dom" />);
     expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
     expect(screen.queryByText(/Do porównania/)).not.toBeInTheDocument();
     expect(document.querySelector('a[href*="/compare"]')).toBeNull();
@@ -73,7 +73,6 @@ describe("ResultsSelection", () => {
   it("renders no compare checkbox or compare bar for saunas (spec 0090 AC-22)", () => {
     const saunaItems: ResultItem[] = ["s1", "s2"].map((id) => ({
       project: createMockProject({ id, name: `Sauna ${id}`, family: "spa-modulowe", spaSubcategory: "sauna" }),
-      countryName: "Polska",
     }));
     render(<ResultsSelection serverItems={saunaItems} locale="pl" family="spa-modulowe" />);
     expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();

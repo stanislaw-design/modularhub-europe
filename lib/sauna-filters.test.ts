@@ -7,48 +7,37 @@ import {
 
 const PRODUCER_ID = "2b6b6c2e-9e2a-4e3a-9a1a-2b7a6c5e4d3c";
 
-describe("parseSaunaSearchParams (spec 0068)", () => {
+describe("parseSaunaSearchParams (spec 0068, spec 0090 AC-12)", () => {
   it("returns an empty filter for no params", () => {
     expect(hasActiveSaunaFilter(parseSaunaSearchParams({}))).toBe(false);
   });
 
-  it("parses every valid field (AC-7, AC-8, AC-9, AC-10)", () => {
-    expect(
-      parseSaunaSearchParams({
-        seatingMin: "4",
-        producer: PRODUCER_ID,
-        sort: "price-desc",
-      }),
-    ).toEqual({ seatingMin: 4, producer: PRODUCER_ID, sort: "price-desc" });
+  it("parses the seating filter (AC-7)", () => {
+    expect(parseSaunaSearchParams({ seatingMin: "4" })).toEqual({ seatingMin: 4 });
   });
 
   it("silently drops invalid values, never throws (AC-10)", () => {
-    const filter = parseSaunaSearchParams({
-      seatingMin: "abc",
-      priceMin: "99",
-      producer: "abc",
-      sort: "size-asc",
-    });
-    expect(hasActiveSaunaFilter(filter)).toBe(false);
+    expect(hasActiveSaunaFilter(parseSaunaSearchParams({ seatingMin: "abc" }))).toBe(false);
   });
 
   it("drops a seatingMin outside the threshold scale", () => {
     expect(parseSaunaSearchParams({ seatingMin: "3" }).seatingMin).toBeUndefined();
   });
 
-  // Spec 0090 AC-22: filtra ceny już nie ma; stary link z ceną otwiera widok bez filtra.
-  it("ignores old priceMin/priceMax params (spec 0090 AC-22)", () => {
-    const filter = parseSaunaSearchParams({ priceMin: "5000", priceMax: "15000" });
-    expect(filter).toEqual({ seatingMin: undefined, producer: undefined, sort: undefined });
+  // Spec 0090 AC-12, AC-22: bez filtra ceny, producenta i sortowania; stary link otwiera widok bez filtra.
+  it("ignores old price, producer and sort params (spec 0090 AC-12)", () => {
+    const filter = parseSaunaSearchParams({
+      priceMin: "5000",
+      priceMax: "15000",
+      producer: PRODUCER_ID,
+      sort: "price-desc",
+    });
+    expect(filter).toEqual({ seatingMin: undefined });
     expect(hasActiveSaunaFilter(filter)).toBe(false);
   });
 
   it("ignores repeated params given as arrays", () => {
-    expect(parseSaunaSearchParams({ seatingMin: ["4", "6"], producer: [PRODUCER_ID] })).toEqual({
-      seatingMin: undefined,
-      producer: undefined,
-      sort: undefined,
-    });
+    expect(parseSaunaSearchParams({ seatingMin: ["4", "6"] })).toEqual({ seatingMin: undefined });
   });
 });
 
@@ -57,15 +46,13 @@ describe("buildSaunaHref", () => {
     expect(buildSaunaHref("pl")).toBe("/pl/sauna");
   });
 
-  it("serializes every set field", () => {
-    expect(buildSaunaHref("de", { seatingMin: 6, producer: PRODUCER_ID, sort: "price-asc" })).toBe(
-      `/de/sauna?seatingMin=6&producer=${PRODUCER_ID}&sort=price-asc`,
-    );
+  it("serializes the seating filter", () => {
+    expect(buildSaunaHref("de", { seatingMin: 6 })).toBe("/de/sauna?seatingMin=6");
   });
 
   it("round trips through parseSaunaSearchParams", () => {
-    const filter = { seatingMin: 2 as const, sort: "price-asc" as const };
+    const filter = { seatingMin: 2 as const };
     const query = Object.fromEntries(new URL(`http://x${buildSaunaHref("pl", filter)}`).searchParams);
-    expect(parseSaunaSearchParams(query)).toMatchObject(filter);
+    expect(parseSaunaSearchParams(query)).toEqual(filter);
   });
 });
