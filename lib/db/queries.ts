@@ -1,5 +1,6 @@
 import { normalizeCommunicationLocale, type CommunicationLocale } from "@/lib/producer-communication-locale";
-import { and, asc, desc, eq, ilike, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, inArray, isNotNull, isNull, or, sql, type SQL } from "drizzle-orm";
+import { DEFAULT_BOARD_SORT, type BoardSort } from "@/lib/board-sort";
 import { db } from "./client";
 import { producerDeliversToRequestCountrySql, producerMatchesProjectRequestSql } from "./project-request-matching";
 import { buildPublicUrl } from "@/lib/storage/r2-client";
@@ -1240,17 +1241,33 @@ export interface ProjectRequestBoardListItem extends ProjectRequestBoardItem {
   deliversToCountry: boolean;
 }
 
+// Kolejność listy (parametr `sort`): najnowsze, najstarsze, najbliższy albo najdalszy termin ofert.
+// Remis rozstrzyga id, żeby stronicowanie nie gubiło ani nie powtarzało wierszy.
+const BOARD_ORDER: Record<BoardSort, SQL[]> = {
+  newest: [sql`${projectRequest.createdAt} desc`, sql`${projectRequest.id} desc`],
+  oldest: [sql`${projectRequest.createdAt} asc`, sql`${projectRequest.id} asc`],
+  "deadline-soon": [sql`${projectRequest.deadlineAt} asc`, sql`${projectRequest.id} asc`],
+  "deadline-late": [sql`${projectRequest.deadlineAt} desc`, sql`${projectRequest.id} desc`],
+};
+
 export async function getOpenProjectRequestsForBoard({
   producerId,
   page,
   filters = {},
+  sort = DEFAULT_BOARD_SORT,
 }: {
   producerId: string;
   page: number;
   filters?: ProjectRequestBoardFilters;
-}): Promise<{ items: ProjectRequestBoardListItem[]; totalCount: number; hiddenByDeliveryCount: number }> {
+  sort?: BoardSort;
+}): Promise<{ items: ProjectRequestBoardListItem[]; totalCount: number; outsideDeliveryCount: number }> {
+  // Lista pokazuje tylko zapytania, na które da się jeszcze złożyć ofertę: przed terminem i bez
+  // wybranej oferty (tak jak licznik zakładki, getBoardWithoutQuoteCount). Zapytania po terminie
+  // albo po wyborze producent z ofertą widzi w „Moje wyceny”, a szczegół dalej się otwiera.
   const baseClauses = and(
     inArray(projectRequest.status, [...BOARD_OPEN_STATUSES]),
+    isNull(projectRequest.selectedQuoteId),
+    sql`${projectRequest.deadlineAt} >= now()`,
     producerMatchesProjectRequestSql(producerId),
     filters.countryCode ? eq(projectRequest.countryCode, filters.countryCode) : undefined,
     filters.projectType ? eq(projectRequest.projectType, filters.projectType) : undefined,
@@ -1260,7 +1277,7 @@ export async function getOpenProjectRequestsForBoard({
     ? and(baseClauses, producerDeliversToRequestCountrySql(producerId))
     : baseClauses;
 
-  const [countRow, rows, hiddenRow] = await Promise.all([
+  const [countRow, rows, outsideRow] = await Promise.all([
     db.select({ count: sql<number>`count(*)::int` }).from(projectRequest).where(whereClause),
     db
       .select({
@@ -1276,22 +1293,21 @@ export async function getOpenProjectRequestsForBoard({
       .from(projectRequest)
       .innerJoin(country, eq(country.code, projectRequest.countryCode))
       .where(whereClause)
-      .orderBy(desc(projectRequest.createdAt))
+      .orderBy(...BOARD_ORDER[sort])
       .limit(PROJECT_REQUESTS_BOARD_PAGE_SIZE)
       .offset((page - 1) * PROJECT_REQUESTS_BOARD_PAGE_SIZE),
-    // Ile ogłoszeń ukrywa przełącznik krajów dostawy (tylko gdy jest włączony).
-    filters.onlyDeliveryCountries
-      ? db
-          .select({ count: sql<number>`count(*)::int` })
-          .from(projectRequest)
-          .where(and(baseClauses, sql`not ${producerDeliversToRequestCountrySql(producerId)}`))
-      : Promise.resolve([{ count: 0 }]),
+    // Ile ogłoszeń jest z krajów spoza listy dostaw producenta: przy włączonym przełączniku tyle
+    // ukrywa, bez niego tyle ma znacznik (jedna belka nad listą zamiast ostrzeżenia w każdym wierszu).
+    db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(projectRequest)
+      .where(and(baseClauses, sql`not ${producerDeliversToRequestCountrySql(producerId)}`)),
   ]);
 
   return {
     items: rows.map((row) => ({ ...row, deliversToCountry: row.deliversToCountry === true })),
     totalCount: countRow[0]?.count ?? 0,
-    hiddenByDeliveryCount: hiddenRow[0]?.count ?? 0,
+    outsideDeliveryCount: outsideRow[0]?.count ?? 0,
   };
 }
 
@@ -1659,6 +1675,8 @@ export interface ClientReceivedQuote {
   submittedAt: Date;
   contactRevealedAt: Date | null;
   hasPdf: boolean;
+  // Spec 0088 AC-25: klient jeszcze tej wyceny nie obejrzał (etykieta „Nowa” przy tym wyświetleniu).
+  isNew: boolean;
   // Wspólny format oferty (spec 0070 AC-11), czytany przez tabelę porównawczą (AC-15).
   // Brak wartości zostaje null/pusty, ekran pokazuje wtedy "brak danych", nigdy zero.
   priceTaxMode: (typeof projectQuote.$inferSelect)["priceTaxMode"];
@@ -1797,6 +1815,7 @@ export async function getProjectRequestsWithQuotesForClient(
             deliveryWindowFrom: projectQuote.deliveryWindowFrom,
             deliveryWindowTo: projectQuote.deliveryWindowTo,
             advisorNote: projectQuote.advisorNote,
+            clientViewedAt: projectQuote.clientViewedAt,
             hasPdf: sql<boolean>`${document.id} IS NOT NULL`,
           })
           .from(projectQuote)
@@ -1866,6 +1885,7 @@ export async function getProjectRequestsWithQuotesForClient(
       submittedAt: row.submittedAt,
       contactRevealedAt: row.contactRevealedAt,
       hasPdf: row.hasPdf,
+      isNew: row.clientViewedAt === null,
       priceTaxMode: row.priceTaxMode,
       vatRatePercent: row.vatRatePercent === null ? null : Number(row.vatRatePercent),
       scopeIncluded: row.scopeIncluded,
@@ -2860,7 +2880,7 @@ export interface ClientB2bDetails {
   status: (typeof client.$inferSelect)["b2bVerificationStatus"];
 }
 
-// Sekcja danych firmy w /panel/profile (spec 0070 AC-6).
+// Sekcja „Firma” w /panel/settings (spec 0070 AC-6, spec 0088 AC-26).
 export async function getClientB2bDetails(userId: string): Promise<ClientB2bDetails | null> {
   const [row] = await db
     .select({ nip: client.nip, companyName: client.companyName, status: client.b2bVerificationStatus })

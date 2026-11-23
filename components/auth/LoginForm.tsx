@@ -6,6 +6,7 @@ import { useActionState } from "react";
 import Link from "next/link";
 import { Button, Card, Heading, Input, Label, Stack, Text } from "@/components/ui";
 import { requestLogin, type LoginActionState } from "@/lib/auth-registration";
+import { LoginHelpLink } from "@/components/support/LoginHelpLink";
 
 interface LoginFormProps {
   locale: string;
@@ -30,6 +31,7 @@ export function LoginForm({ locale, callbackUrl }: LoginFormProps) {
         <Text tone="muted" surface="v5">
           {t("checkInboxBody")}
         </Text>
+        <LoginHelpLink locale={locale} context="inbox" />
       </Stack>
     );
   }
@@ -37,17 +39,21 @@ export function LoginForm({ locale, callbackUrl }: LoginFormProps) {
   return (
     <Stack gap={4}>
       <Stack gap={2} align="center" className="text-center">
-        <span className="flex size-12 items-center justify-center rounded-full bg-brand-v5-amber text-brand-v5-amber-foreground">
-          <KeyRound className="size-6" aria-hidden="true" />
-        </span>
-        <Stack gap={1} align="center">
+        {/* Ikonka w jednej linii z nagłówkiem: rozmiar w em, więc skaluje się razem z jego czcionką. */}
+        <div className="flex items-center justify-center gap-brand-2 text-h1">
+          <span
+            className="flex size-[1.1em] shrink-0 items-center justify-center rounded-full bg-brand-v5-amber text-brand-v5-amber-foreground"
+            aria-hidden="true"
+          >
+            <KeyRound className="size-[0.55em]" aria-hidden="true" />
+          </span>
           <Heading level="h1" surface="v5">
             {t("heading")}
           </Heading>
-          <Text tone="muted" surface="v5">
-            {t("intro")}
-          </Text>
-        </Stack>
+        </div>
+        <Text tone="muted" surface="v5">
+          {t("intro")}
+        </Text>
       </Stack>
       <Card surface="v5" padding="lg" className="shadow-sm">
         <form action={formAction} className="flex flex-col gap-brand-3" noValidate>
@@ -93,6 +99,7 @@ export function LoginForm({ locale, callbackUrl }: LoginFormProps) {
           >
             {t("createAccount")}
           </Link>
+          <LoginHelpLink locale={locale} context="login" className="mx-auto" />
         </form>
       </Card>
     </Stack>

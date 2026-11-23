@@ -5,12 +5,12 @@ import { redirect } from "next/navigation";
 // See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
 export const instant = false;
 
-// Wejście na /panel przekierowuje bezpośrednio do /panel/inquiries
+// Spec 0088 AC-23: wejście na /panel prowadzi do ModularProjects (/panel/quotes).
 export default async function PanelRootPage({
   params,
 }: {
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  redirect(`/${locale}/panel/inquiries`);
+  redirect(`/${locale}/panel/quotes`);
 }

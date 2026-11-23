@@ -144,6 +144,7 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/project-request-actions: real DB
       expect(row.unitCount).toBe(3);
       // Pole zakresu z wejścia jest ignorowane, a kolumny zakresu już nie istnieją (migracja 0060).
       expect("unitCountMax" in row).toBe(false);
+      await cleanupRequestsFor(email);
     });
 
     it("creates an open project_request with the email normalized to lower case, no clientId (AC-1)", async () => {
@@ -431,6 +432,8 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/project-request-actions: real DB
     afterAll(async () => {
       await db.delete(projectRequest).where(eq(projectRequest.clientId, clientId));
       await db.delete(bulkProductInquiry).where(eq(bulkProductInquiry.clientId, clientId));
+      // Zapytanie z sesją producenta ma ten sam e mail, ale bez clientId, więc trzeba je sprzątnąć osobno.
+      await cleanupRequestsFor(clientEmail);
       await db.delete(client).where(eq(client.id, clientId));
       await db.delete(users).where(eq(users.id, clientUserId));
     });

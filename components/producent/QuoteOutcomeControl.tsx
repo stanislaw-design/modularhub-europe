@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button, Text } from "@/components/ui";
 import { reportQuoteOutcome, type QuoteProducerOutcome } from "@/lib/project-quote-actions";
+import { SupportHelpLink } from "@/components/support/SupportHelpLink";
 
 interface QuoteOutcomeControlProps {
   quoteId: string;
@@ -19,6 +20,7 @@ export function QuoteOutcomeControl({ quoteId, outcome }: QuoteOutcomeControlPro
   const t = useTranslations("QuoteOutcomeControl");
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
+  const [needsHelp, setNeedsHelp] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   if (outcome) {
@@ -34,6 +36,7 @@ export function QuoteOutcomeControl({ quoteId, outcome }: QuoteOutcomeControlPro
     startTransition(async () => {
       const result = await reportQuoteOutcome(quoteId, value);
       if (!result.ok) {
+        setNeedsHelp(result.errorCode === "already_reported");
         setError(result.errorCode === "already_reported" ? t("alreadyReported") : t("genericError"));
       }
       router.refresh();
@@ -57,6 +60,7 @@ export function QuoteOutcomeControl({ quoteId, outcome }: QuoteOutcomeControlPro
           {error}
         </p>
       )}
+      {error && needsHelp && <SupportHelpLink role="producer" className="text-label text-brand-foundation-navy" />}
     </div>
   );
 }

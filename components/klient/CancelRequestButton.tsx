@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button, Text } from "@/components/ui";
 import { cancelRequest } from "@/lib/project-request-actions";
+import { SupportHelpLink } from "@/components/support/SupportHelpLink";
 
 interface CancelRequestButtonProps {
   id: string;
@@ -19,6 +20,7 @@ export function CancelRequestButton({ id, kind }: CancelRequestButtonProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [needsHelp, setNeedsHelp] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   function handleConfirm() {
@@ -26,6 +28,7 @@ export function CancelRequestButton({ id, kind }: CancelRequestButtonProps) {
     startTransition(async () => {
       const result = await cancelRequest(id, kind);
       if (!result.ok) {
+        setNeedsHelp(result.errorCode === "not_cancellable");
         setError(result.errorCode === "not_cancellable" ? t("notCancellable") : result.errorCode === "not_found" ? t("notFound") : t("genericError"));
         return;
       }
@@ -66,6 +69,7 @@ export function CancelRequestButton({ id, kind }: CancelRequestButtonProps) {
                 {error}
               </p>
             )}
+            {error && needsHelp && <SupportHelpLink role="client" className="mt-brand-1 text-body text-brand-v5-ink" />}
             <div className="mt-brand-4 flex flex-wrap justify-end gap-brand-2">
               <Button type="button" variant="secondary" surface="v5" onClick={() => setOpen(false)} disabled={isPending}>
                 {t("keep")}

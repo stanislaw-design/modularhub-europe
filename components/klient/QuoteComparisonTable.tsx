@@ -147,6 +147,11 @@ export function QuoteComparisonTable({ quotes, locale, selectedQuoteId, requestC
               {quotes.map((quote) => (
                 <th key={quote.id} scope="col" className="p-brand-2 font-medium">
                   {quote.producerName}
+                  {quote.isNew && (
+                    <span className="ml-2 inline-flex items-center rounded-full bg-brand-v5-amber px-2 align-middle text-label font-semibold leading-5 text-brand-v5-amber-foreground">
+                      {t("newLabel")}
+                    </span>
+                  )}
                   <br />
                   <span className="text-label font-normal text-brand-v5-muted">{dateFormatter.format(quote.submittedAt)}</span>
                 </th>

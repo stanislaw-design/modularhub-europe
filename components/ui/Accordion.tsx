@@ -15,13 +15,16 @@ interface AccordionProps {
   // "ruled": no card, hairline rules between rows, numbered, plus/minus
   // marker, first row open (used by the home FAQ). "card" is the default.
   variant?: "card" | "ruled";
+  // "v5" (domyślnie) to flow klienta; "v3" to panel producenta, którego tryb ciemny odwraca
+  // tylko tokeny v3 (surface/muted v5 zostają jasne), więc karta v5 byłaby tam biała z jasnym tekstem.
+  surface?: "v3" | "v5";
 }
 
 // First shared expandable-list pattern in the project (spec 0002's
 // Consequences flagged this as deferred until a screen needed it); built on
 // Headless UI Disclosure, same library and data-[open] convention as
 // Select.tsx's Listbox, so keyboard support and aria-expanded come free.
-export function Accordion({ items, className, variant = "card" }: AccordionProps) {
+export function Accordion({ items, className, variant = "card", surface = "v5" }: AccordionProps) {
   if (variant === "ruled") {
     return (
       <div
@@ -78,22 +81,35 @@ export function Accordion({ items, className, variant = "card" }: AccordionProps
     );
   }
 
+  const v3 = surface === "v3";
   return (
     <div
-      className={`flex flex-col divide-y divide-brand-v5-line rounded-v5-card border border-brand-v5-line bg-brand-v5-surface ${className ?? ""}`}
+      className={`flex flex-col divide-y ${
+        v3
+          ? "divide-brand-steel rounded-card border border-brand-steel bg-brand-warm-white"
+          : "divide-brand-v5-line rounded-v5-card border border-brand-v5-line bg-brand-v5-surface"
+      } ${className ?? ""}`}
     >
       {items.map((item) => (
         <Disclosure key={item.id} as="div" className="px-brand-3">
-          <DisclosureButton className="group focus-ring flex w-full items-center justify-between gap-brand-3 py-brand-3 text-left text-body-l font-semibold text-brand-v5-ink">
+          <DisclosureButton
+            className={`group focus-ring flex w-full items-center justify-between gap-brand-3 py-brand-3 text-left text-body-l font-semibold ${
+              v3 ? "text-brand-foundation-navy" : "text-brand-v5-ink"
+            }`}
+          >
             <span>{item.question}</span>
             <ChevronDown
               aria-hidden="true"
-              className="size-5 shrink-0 text-brand-v5-muted transition-transform duration-200 group-data-[open]:rotate-180"
+              className={`size-5 shrink-0 transition-transform duration-200 group-data-[open]:rotate-180 ${
+                v3 ? "text-brand-technical-graphite" : "text-brand-v5-muted"
+              }`}
             />
           </DisclosureButton>
           <DisclosurePanel
             transition
-            className="pb-brand-3 text-body text-brand-v5-muted transition duration-150 ease-out data-[closed]:-translate-y-1 data-[closed]:opacity-0"
+            className={`pb-brand-3 text-body transition duration-150 ease-out data-[closed]:-translate-y-1 data-[closed]:opacity-0 ${
+              v3 ? "text-brand-technical-graphite" : "text-brand-v5-muted"
+            }`}
           >
             {item.answer}
           </DisclosurePanel>

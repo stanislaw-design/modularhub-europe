@@ -52,4 +52,7 @@ export type EventName =
   | "case_finalist_selected"
   | "case_closed_no_choice"
   | "notification_email_sent"
-  | "notification_email_failed";
+  | "notification_email_failed"
+  | "onboarding_guide_hidden"
+  | "support_ticket_submitted"
+  | "support_phone_clicked";

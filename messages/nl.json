@@ -27,7 +27,8 @@
       "platform": {
         "howItWorks": "Hoe het werkt",
         "faq": "Veelgestelde vragen",
-        "contact": "Contact"
+        "contact": "Contact",
+        "help": "Hulp"
       },
       "clientPanel": {
         "inquiries": "Mijn aanvragen",
@@ -969,7 +970,11 @@
     "activeCounter": "Actieve aanvragen: {count} van {max}",
     "limitHint": "Sluit één aanvraag om een nieuwe toe te voegen.",
     "noQuotesYet": "We wachten op offertes van fabrikanten, deadline {date}.",
-    "closedGroupHeading": "Gesloten aanvragen"
+    "closedGroupHeading": "Gesloten aanvragen",
+    "verifyNotSubmitted": "Bevestig uw bedrijf om ModularProjects te gebruiken.",
+    "verifyPending": "We controleren uw bedrijf. We laten het u per e-mail weten.",
+    "verifyRejected": "We konden uw bedrijf niet verifiëren. Pas de bedrijfsgegevens aan.",
+    "verifyLink": "Naar bedrijfsgegevens"
   },
   "QuoteComparisonTable": {
     "caption": "Vergelijking van de offertes van fabrikanten",
@@ -1010,7 +1015,8 @@
     "attachmentsHeading": "Bijlagen",
     "attachmentLabel": "Offerte van {producer} (PDF)",
     "pendingNote": "We wachten op de bevestiging van uw bedrijfsgegevens. De fabrikant ontvangt uw contactgegevens direct daarna. Tot die tijd kunt u uw keuze wijzigen.",
-    "connectedNote": "De partijen zijn nu verbonden. De fabrikant en ModularHub nemen contact met u op. Bevestig prijs, omvang en planning in het systeem."
+    "connectedNote": "De partijen zijn nu verbonden. De fabrikant en ModularHub nemen contact met u op. Bevestig prijs, omvang en planning in het systeem.",
+    "newLabel": "Nieuw"
   },
   "DownloadQuotePdfButton": {
     "download": "PDF downloaden",
@@ -1910,21 +1916,35 @@
     "greeting": "Welkom, {company}",
     "noProfile": "Er zijn geen bedrijfsgegevens gevonden voor dit account.",
     "addProduct": "Product toevoegen",
-    "reactionHeading": "Vraagt uw reactie",
+    "reactionHeading": "Belangrijkste acties",
     "reactionEmpty": "Er wacht niets op uw reactie",
-    "reactionCta": "Openen",
-    "needsOfferTitle": "{count, plural, one {# aanvraag wacht op een offerte} other {# aanvragen wachten op een offerte}}",
-    "oldestToday": "De oudste kwam vandaag binnen",
-    "oldestDays": "De oudste wacht al {days} d.",
-    "decisionTitle": "Een klant heeft over uw offerte beslist",
-    "decisionDetail": "Bekijk de beslissing en de vervolgstappen",
-    "boardTitle": "{count, plural, one {# ModularProjects-aanvraag wacht op uw offerte} other {# ModularProjects-aanvragen wachten op uw offerte}}",
-    "boardDetail": "Dien uw offerte in voor de deadline",
-    "capacityNotSubmitted": "Vul uw capaciteitsprofiel aan om ModularProjects te zien",
-    "capacityPending": "Uw capaciteitsprofiel wacht op verificatie",
-    "capacityRejected": "Uw capaciteitsprofiel is afgewezen, pas het aan",
-    "tileInquiries": "Open aanvragen",
-    "tileInquiriesDetail": "Verzonden offertes: {count}",
+    "reactionCtaWin": "Details bekijken",
+    "reactionCtaQuote": "Offreren",
+    "reactionCtaResult": "Resultaat bekijken",
+    "reactionCtaCapacity": "Aanvullen",
+    "reactionShowMore": "Meer tonen ({count})",
+    "decisionAcceptedTitle": "De klant heeft uw offerte gekozen",
+    "decisionAcceptedPlatformTitle": "ModularHub heeft uw offerte gekozen",
+    "decisionRejectedTitle": "De klant heeft een andere producent gekozen",
+    "decisionRejectedPlatformTitle": "ModularHub heeft een andere offerte gekozen",
+    "deadlineDaysTitle": "{days, plural, one {De offertetermijn verloopt over # dag} other {De offertetermijn verloopt over # dagen}}",
+    "deadlineTodayTitle": "De offertetermijn verloopt vandaag",
+    "projectUnits": "{count, plural, one {# woning} other {# woningen}}",
+    "projectsHeading": "ModularProjects",
+    "projectsSeeAll": "Alles bekijken ({count})",
+    "projectsNew": "Nieuw",
+    "projectsDeadline": "Offertes tot {date}",
+    "projectsDeadlineDays": "{days, plural, one {over # dag} other {over # dagen}}",
+    "projectsDeadlineToday": "vandaag",
+    "projectsEmpty": "Er zijn geen nieuwe projecten om te offreren",
+    "projectsEmptyLink": "Naar ModularProjects",
+    "projectsLocked": "Zodra uw productiecapaciteit is goedgekeurd, ziet u hier projecten van investeerders.",
+    "projectsLockedLink": "Naar productiecapaciteit",
+    "tileBoard": "ModularProjects om te offreren",
+    "tileBoardNew": "{count} nieuw",
+    "capacityNotSubmitted": "Vul uw productiecapaciteit in om ModularProjects te zien",
+    "capacityPending": "Uw productiecapaciteit wacht op verificatie",
+    "capacityRejected": "Uw productiecapaciteit is afgewezen, pas deze aan",
     "tileQuotes": "Mijn offertes",
     "tileQuotesDetail": "Wachten op de klant",
     "tileProducts": "Actieve producten",
@@ -1932,7 +1952,7 @@
     "checklistHeading": "Rond uw profiel af",
     "checklistProgress": "{done} van {total}",
     "taskCompany": "Bedrijfsgegevens aanvullen",
-    "taskCapacity": "Capaciteitsprofiel laten goedkeuren",
+    "taskCapacity": "Productiecapaciteit laten goedkeuren",
     "taskCertificate": "Certificaat toevoegen",
     "taskProducts": "Producten aanvullen"
   },
@@ -2010,29 +2030,35 @@
     "filterClear": "Filters wissen",
     "emptyFiltered": "Geen aanvragen komen overeen met de gekozen filters.",
     "heading": "ModularProjects",
-    "intro": "ModularProjects aanvragen die passen bij uw profiel: productfamilies en capaciteit. Dien een offerte in voor elke aanvraag.",
+    "intro": "Aanvragen van investeerders die passen bij uw producten en productiecapaciteit.",
     "notApprovedHeading": "ModularProjects is alleen beschikbaar voor volumegeverifieerde producenten",
-    "notApprovedDescription": "Vul je productiecapaciteitsprofiel in zodat een beheerder je kan verifiëren.",
-    "completeProfileLink": "Vul je capaciteitsprofiel aan",
+    "notApprovedDescription": "Vul uw productiecapaciteit in zodat een beheerder u kan verifiëren.",
+    "completeProfileLink": "Vul uw productiecapaciteit in",
     "emptyMessage": "Geen aanvragen komen overeen met uw profiel.",
-    "columnCountry": "Land",
-    "columnProjectType": "Projecttype",
-    "columnUnits": "Eenheden",
-    "trustSignalNew": "Nieuw",
-    "trustSignalComplete": "Gegevens compleet",
+    "trustSignalNew": "Contactgegevens onvolledig",
     "previousPage": "Vorige",
     "nextPage": "Volgende",
     "pageLabel": "Pagina {current} van {total}",
     "paginationAriaLabel": "Pagina's van ModularProjects",
-    "columnFamilies": "Families",
-    "columnFloorArea": "Vloeroppervlak (m²)",
     "columnDeadline": "Uiterste datum voor offertes",
     "columnOwnQuote": "Uw offerte",
     "ownQuoteNone": "Niet ingediend",
-    "notDeliveringNote": "Dit land staat niet op uw leverlijst",
-    "notDeliveringLink": "Voeg een land toe in uw capaciteitsprofiel",
+    "notDeliveringNote": "Buiten uw leverlanden",
+    "notDeliveringLink": "Voeg een land toe in uw productiecapaciteit",
     "onlyMyCountries": "Alleen mijn leverlanden",
-    "hiddenByDelivery": "{count, plural, one {# aanvraag} other {# aanvragen}} buiten uw leverlanden verborgen."
+    "hiddenByDelivery": "{count, plural, one {# aanvraag} other {# aanvragen}} buiten uw leverlanden verborgen.",
+    "newLabel": "Nieuw",
+    "columnRequest": "Aanvraag",
+    "outsideDelivery": "{count, plural, one {# aanvraag komt} other {# aanvragen komen}} uit landen buiten uw leverlijst.",
+    "columnCountry": "Land",
+    "columnProjectType": "Projecttype",
+    "columnFamilies": "Families",
+    "sortLabel": "Sorteren",
+    "sortNewest": "Nieuwste",
+    "sortOldest": "Oudste",
+    "sortDeadlineSoon": "Dichtstbijzijnde offertetermijn",
+    "sortDeadlineLate": "Verste offertetermijn",
+    "sortByDeadline": "Sorteren op offertetermijn"
   },
   "ProducerBoardDetailPage": {
     "platformBuyerLabel": "Opdrachtgever",
@@ -2061,7 +2087,7 @@
     "locationDetailLabel": "Locatie",
     "extrasNoteLabel": "Extra opmerkingen",
     "trustSignalLabel": "Contactgegevens investeerder",
-    "trustSignalNew": "Nieuw",
+    "trustSignalNew": "Contactgegevens onvolledig",
     "trustSignalComplete": "Gegevens compleet",
     "ownQuoteStatusLabel": "Jouw offerte",
     "ownQuoteStatusActive": "Actief",
@@ -2069,7 +2095,7 @@
     "ownQuoteStatusRejected": "Afgewezen",
     "ownQuoteStatusSuperseded": "Vervangen",
     "notDeliveringNote": "Dit land staat niet op uw leverlijst",
-    "notDeliveringLink": "Voeg een land toe in uw capaciteitsprofiel"
+    "notDeliveringLink": "Voeg een land toe in uw productiecapaciteit"
   },
   "ProducerPlatformVariants": {
     "heading": "Uw offertevarianten",
@@ -2327,40 +2353,26 @@
   },
   "ProducerPanelSidebar": {
     "navAriaLabel": "Fabrikantenpaneel",
-    "home": "Startpagina",
-    "signOut": "Uitloggen",
-    "openMenu": "Menu openen",
-    "closeMenu": "Menu sluiten",
-    "menu": "Menu",
-    "collapseSidebar": "Menu inklappen",
-    "expandSidebar": "Menu uitklappen",
     "dashboard": "Overzicht",
-    "groupOrders": "Opdrachten",
-    "groupOffer": "Aanbod",
-    "groupCompany": "Bedrijf",
     "inquiries": "Aanvragen",
     "board": "ModularProjects",
     "products": "Producten",
-    "capacity": "Capaciteitsprofiel",
-    "settings": "Bedrijfsinstellingen",
+    "capacity": "Productiecapaciteit",
     "inquiriesBadgeLabel": "Aanvragen die uw reactie nodig hebben: {count}",
-    "boardBadgeLabel": "ModularProjects-aanvragen die op uw offerte wachten: {count}"
+    "boardBadgeLabel": "Nieuwe ModularProjects-aanvragen, nog niet geopend: {count}",
+    "capacityNotSubmittedLabel": "Vul uw productiecapaciteit in",
+    "capacityRejectedLabel": "Productiecapaciteit afgewezen, pas deze aan"
   },
   "ClientPanelSidebar": {
     "navAriaLabel": "Klantenpaneel",
     "zapytania": "Aanvragen",
     "ulubione": "Favorieten",
-    "profil": "Profiel",
-    "unreadBadgeLabel": "Nieuwe offerte",
-    "home": "Startpagina",
-    "signOut": "Uitloggen",
-    "openMenu": "Menu openen",
-    "closeMenu": "Menu sluiten",
-    "menu": "Menu",
-    "collapseSidebar": "Menu inklappen",
-    "expandSidebar": "Menu uitklappen",
     "quotes": "ModularProjects",
-    "weryfikacja": "Account verifiëren"
+    "catalog": "Catalogus bekijken",
+    "quotesBadgeLabel": "Nieuwe ModularProjects-offertes: {count}",
+    "inquiriesBadgeLabel": "Aanvragen met een nieuwe offerte: {count}",
+    "verificationNotSubmittedLabel": "Bevestig uw bedrijf om ModularProjects te gebruiken",
+    "verificationRejectedLabel": "Bedrijfsgegevens afgewezen, pas ze aan"
   },
   "CaseChat": {
     "heading": "Gesprek met de adviseur",
@@ -2746,7 +2758,7 @@
     "largeOrderLink": "ModularProjects-aanvraag"
   },
   "ProducerPanelCapacityPage": {
-    "heading": "Productiecapaciteitsprofiel",
+    "heading": "Productiecapaciteit",
     "intro": "Vul uw profiel aan zodat de beheerder u kan verifiëren. Geverifieerde producenten zien de ModularProjects aanvragen die passen bij hun productfamilies en capaciteit. Leverlanden zijn een informatieve opgave.",
     "noProducer": "Geen producentenaccount gevonden.",
     "status": {
@@ -3139,9 +3151,6 @@
     "save": "Wijzigingen opslaan",
     "saved": "Opgeslagen.",
     "saveError": "De bedrijfsgegevens konden niet worden opgeslagen.",
-    "communicationHeading": "Communicatietaal",
-    "communicationLocaleLabel": "Taal van e-mails over aanvragen en offertes",
-    "communicationHint": "In deze taal sturen we e-mails over grote bestellingen, herinneringen en de uitkomst van de keuze. De taal van het paneel verandert hierdoor niet.",
     "emailTrackingHeading": "Openingen en klikken in e-mails meten",
     "emailTrackingStatusOn": "Toestemming is gegeven.",
     "emailTrackingStatusOff": "Toestemming is niet gegeven.",
@@ -3299,7 +3308,7 @@
       "stepsLabel": "Zo dient u een offerte in",
       "step1Title": "Registreer uw bedrijf",
       "step1Text": "Een paar minuten, kosteloos.",
-      "step2Title": "Vul uw capaciteitsprofiel in",
+      "step2Title": "Vul uw productiecapaciteit in",
       "step2Text": "Productiecapaciteit, technologie en leverlanden.",
       "step3Title": "Offreer op het aanvragenbord",
       "step3Text": "Een prijsbandbreedte is ruim voldoende.",
@@ -3541,5 +3550,204 @@
     "heading": "Uw fabriek. Onze opdrachten.",
     "body": "Bouwt u modulaire woningen, sauna’s of buitenkeukens? Investeerders zoeken producenten.",
     "cta": "Voor producenten"
+  },
+  "SupportCategories": {
+    "login": "Inloggen",
+    "products": "Producten",
+    "orders_offers": "Opdrachten en offertes",
+    "profile_verification": "Profiel en verificatie",
+    "inquiries": "Aanvragen",
+    "offers_comparison": "Offertes en vergelijking",
+    "company_verification": "Bedrijfsverificatie",
+    "files": "Bestanden",
+    "other": "Overig"
+  },
+  "SupportTicketForm": {
+    "contextNote": "Het paginaadres en technische browsergegevens voegen we zelf toe. We antwoorden binnen 1 werkdag.",
+    "emailLabel": "E-mailadres voor ons antwoord",
+    "categoryLabel": "Waar gaat het probleem over?",
+    "categoryPlaceholder": "Kies een categorie",
+    "descriptionLabel": "Beschrijving van het probleem",
+    "descriptionHint": "Wat wilt u doen en wat gebeurt er in plaats daarvan? 10 tot 4000 tekens.",
+    "screenshotsLabel": "Schermafbeeldingen (optioneel)",
+    "screenshotsHint": "Tot {max} afbeeldingen in JPEG, PNG of WebP, elk tot 5 MB.",
+    "addScreenshot": "Schermafbeelding toevoegen",
+    "removeScreenshot": "{name} verwijderen",
+    "submit": "Melding versturen",
+    "submitting": "Versturen…",
+    "errors": {
+      "categoryRequired": "Kies een categorie.",
+      "descriptionRequired": "Beschrijf het probleem.",
+      "descriptionTooShort": "De beschrijving moet minstens {min} tekens hebben.",
+      "descriptionTooLong": "De beschrijving mag hoogstens {max} tekens hebben.",
+      "emailRequired": "Vul een e-mailadres in.",
+      "emailInvalid": "Vul een geldig e-mailadres in.",
+      "tooManyScreenshots": "U kunt hoogstens {max} schermafbeeldingen toevoegen.",
+      "screenshotType": "Alleen afbeeldingen in JPEG, PNG of WebP zijn toegestaan.",
+      "screenshotTooLarge": "Een schermafbeelding mag hoogstens 5 MB zijn.",
+      "rateLimited": "Er zijn in korte tijd veel meldingen verstuurd. Probeer het over een uur opnieuw of bel ons: {phone}.",
+      "generic": "De melding kon niet worden verstuurd. Probeer het opnieuw of bel ons: {phone}."
+    },
+    "success": {
+      "heading": "Melding verstuurd. Nummer: {reference}",
+      "body": "We nemen binnen 1 werkdag contact op, een bevestiging komt ook per e-mail. Voor dringende zaken belt u: {phone}.",
+      "uploading": "Schermafbeeldingen worden toegevoegd…",
+      "screenshotFailed": "Melding verstuurd, maar de schermafbeelding is niet toegevoegd.",
+      "retryUpload": "Opnieuw toevoegen"
+    }
+  },
+  "HelpPage": {
+    "heading": "Hulp",
+    "introProducer": "Antwoorden op de meest gestelde vragen van producenten en een snelle weg naar ons team.",
+    "introClient": "Antwoorden op de meest gestelde vragen van investeerders en een snelle weg naar ons team.",
+    "faqHeading": "Veelgestelde vragen",
+    "troubleshootHeading": "Werkt er iets niet?",
+    "troubleshoot": {
+      "refresh": "Vernieuw de pagina.",
+      "relogin": "Log uit en log opnieuw in met een nieuwe link uit de e-mail.",
+      "otherBrowser": "Probeer een andere browser of een privévenster.",
+      "fileFormat": "Bestand wordt niet geüpload? Controleer het formaat (PDF, JPEG, PNG, WebP) en de grootte (tot 20 MB).",
+      "stillBroken": "Werkt het nog steeds niet? Stuur hieronder een melding of bel ons:"
+    },
+    "phoneUrgent": "(voor dringende zaken)",
+    "responsePromise": "We antwoorden binnen 1 werkdag.",
+    "reportHeading": "Probleem melden"
+  },
+  "ProducerHelpFaq": {
+    "q1": "Waar begin ik?",
+    "a1": "Op uw dashboard staat de gids „Eerste stappen”. Het is een suggestie, geen verplichting: u kunt de stappen in elke volgorde doen of de gids verbergen.",
+    "q2": "Wanneer zie ik opdrachten van investeerders?",
+    "a2": "Zodra u uw productiecapaciteit invult (leveringslanden, huizen per maand) en ons team deze goedkeurt. Dan toont het menu-item „ModularProjects” de aanvragen die bij uw bedrijf passen.",
+    "q3": "Hoe verloopt de verificatie?",
+    "a3": "We controleren uw profiel handmatig. De stand ziet u op uw dashboard. Moet er iets worden aangepast, dan ziet u de reden en een link naar uw profiel.",
+    "q4": "Heb ik exportervaring nodig?",
+    "a4": "Nee. Het is welkom, maar bij exportzaken helpen wij.",
+    "q5": "Moet ik producten toevoegen om offertes te sturen?",
+    "a5": "Nee. Producten in de catalogus helpen investeerders u te leren kennen, maar offertes op opdrachten stuurt u los daarvan.",
+    "q6": "Wanneer ziet een investeerder mijn contactgegevens?",
+    "a6": "Als hij uw offerte kiest en wij beide partijen met elkaar verbinden.",
+    "q7": "Hoe voeg ik nog iemand van mijn bedrijf toe?",
+    "a7": "Schrijf ons via het formulier hieronder (categorie „Profiel en verificatie”), dan voegen wij die persoon toe.",
+    "q8": "Ik krijg geen e-mail met de inloglink.",
+    "a8": "Controleer uw spammap en het tabblad „Reclame”. De link werkt beperkte tijd; vraag daarna op de inlogpagina een nieuwe aan."
+  },
+  "ClientHelpFaq": {
+    "q1": "Hoe werkt ModularHub?",
+    "a1": "U beschrijft uw investering en wij sturen de aanvraag naar passende, geverifieerde producenten. We verzamelen hun offertes en maken een vergelijking. Als u een producent kiest, brengen we u met elkaar in contact en werkt u daarna rechtstreeks samen.",
+    "q2": "Hoe lang duurt het verzamelen van offertes?",
+    "a2": "Producenten hebben meestal 14 dagen voor een offerte. Zodra de offertes klaar zijn, laten we het u per e-mail weten.",
+    "q3": "Waarom bedrijfsverificatie?",
+    "a3": "Zo kunnen we u in contact brengen met de gekozen producent. Bedrijfsgegevens en btw-nummer zijn genoeg.",
+    "q4": "Zijn de catalogusprijzen definitief?",
+    "a4": "Nee. Het zijn „vanaf” prijzen en voorbeeldontwerpen. De definitieve prijs staat in de offerte van de producent.",
+    "q5": "Kan ik een aanvraag sturen zonder account?",
+    "a5": "Ja. Met een account volgt u aanvragen en offertes op één plek.",
+    "q6": "Ontwerpt of bouwt ModularHub op locatie?",
+    "a6": "Dat garanderen we niet, maar op verzoek kunnen we helpen.",
+    "q7": "Wie controleert de regels in mijn land?",
+    "a7": "Een eerste beoordeling krijgt u samen met de samenvattende offerte.",
+    "q8": "Ik krijg geen e-mail met de inloglink.",
+    "a8": "Controleer uw spammap en het tabblad „Reclame”. De link werkt beperkte tijd; vraag daarna op de inlogpagina een nieuwe aan."
+  },
+  "ClientHowItWorks": {
+    "heading": "Hoe het werkt",
+    "stepLabel": "Stap {number}",
+    "request": {
+      "title": "Beschrijf uw investering",
+      "body": "U vult een kort formulier in: locatie, aantal woningen en planning."
+    },
+    "offers": {
+      "title": "Producenten sturen offertes",
+      "body": "Passende en geverifieerde producenten maken offertes voor uw aanvraag."
+    },
+    "compare": {
+      "title": "Vergelijking",
+      "body": "We verzamelen de offertes en maken een vergelijking, zodat kiezen makkelijker wordt."
+    },
+    "connect": {
+      "title": "Keuze en contact",
+      "body": "Als u een producent kiest, brengen we u met elkaar in contact en werkt u daarna rechtstreeks samen."
+    }
+  },
+  "PublicHelpPage": {
+    "metaTitle": "Hulp | ModularHub Europe",
+    "heading": "Hulp",
+    "panelHelpLink": "U bent ingelogd: ga naar Hulp in uw omgeving",
+    "loginHeading": "Problemen met inloggen",
+    "issues": {
+      "noEmail": {
+        "question": "De e-mail met de link is niet aangekomen",
+        "answer": "Controleer uw spammap en het tabblad „Reclame”. Controleer of het adres goed is ingevuld. Komt de e-mail niet binnen een paar minuten, vraag dan op de inlogpagina een nieuwe link aan."
+      },
+      "expired": {
+        "question": "De link is verlopen",
+        "answer": "De inloglink werkt beperkte tijd. Vraag op de inlogpagina een nieuwe aan."
+      },
+      "wrongAddress": {
+        "question": "Verkeerd e-mailadres bij registratie",
+        "answer": "Registreer opnieuw met het juiste adres of schrijf ons via het formulier hieronder."
+      }
+    },
+    "loginLink": "Naar inloggen",
+    "phoneHeading": "Bel ons",
+    "responsePromise": "Bel ons voor dringende zaken. Op meldingen antwoorden we binnen 1 werkdag.",
+    "reportHeading": "Schrijf ons"
+  },
+  "LoginHelpLink": {
+    "login": "Problemen met inloggen? Bekijk hulp",
+    "inbox": "E-mail niet ontvangen? Bekijk hulp"
+  },
+  "SupportHelpLink": {
+    "label": "Schrijf ons via Hulp"
+  },
+  "PanelErrorPage": {
+    "heading": "Er ging iets mis",
+    "body": "Dit scherm kon niet worden geladen. Probeer het opnieuw. Komt het probleem terug, meld het dan; de technische details voegen we zelf toe.",
+    "retry": "Opnieuw proberen",
+    "report": "Probleem melden"
+  },
+  "SupportTicketConfirmationEmail": {
+    "subject": "We hebben uw melding {reference} ontvangen",
+    "heading": "Bedankt voor uw melding",
+    "intro": "Uw melding heeft nummer {reference}.",
+    "descriptionLabel": "Uw beschrijving",
+    "promise": "We nemen binnen 1 werkdag contact op. Voor dringende zaken: {phone}.",
+    "cta": "Naar Hulp"
+  },
+  "SupportTicketTeamEmail": {
+    "subject": "Nowe zgłoszenie {reference}: {category}",
+    "roleLabel": "Rola",
+    "emailLabel": "E-mail",
+    "categoryLabel": "Kategoria",
+    "pageLabel": "Strona",
+    "errorLabel": "Identyfikator błędu",
+    "localeLabel": "Język",
+    "browserLabel": "Przeglądarka",
+    "descriptionLabel": "Opis",
+    "cta": "Otwórz zgłoszenie"
+  },
+  "PanelMenu": {
+    "accountMenuLabel": "Accountmenu: {name}",
+    "settingsProducer": "Bedrijfsinstellingen",
+    "settingsClient": "Accountinstellingen",
+    "language": "Taal",
+    "languageNoteProducer": "E-mails aan uw bedrijf komen dan ook in deze taal",
+    "languageError": "De taal kon niet worden gewijzigd. Probeer het opnieuw.",
+    "signOut": "Uitloggen",
+    "adminCaption": "Admin",
+    "helpMenuLabel": "Hulp",
+    "helpAndFaq": "Hulp en FAQ",
+    "reportProblem": "Probleem melden",
+    "callAriaLabel": "Bellen: {name}, {phone}",
+    "openMenu": "Menu openen",
+    "openMenuWithNews": "Menu openen, er is iets nieuws",
+    "closeMenu": "Menu sluiten",
+    "menu": "Menu",
+    "darkTheme": "Donker thema"
+  },
+  "ClientSettingsPage": {
+    "heading": "Accountinstellingen",
+    "sectionYou": "U",
+    "sectionCompany": "Bedrijf"
   }
 }

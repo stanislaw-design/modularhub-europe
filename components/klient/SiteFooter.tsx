@@ -55,6 +55,7 @@ function buildColumns(locale: string): FooterColumn[] {
         { labelKey: "nav.platform.howItWorks", href: `/${locale}#jak-to-dziala` },
         { labelKey: "nav.platform.faq", href: `/${locale}#faq` },
         { labelKey: "nav.platform.contact", href: `/${locale}/contact` },
+        { labelKey: "nav.platform.help", href: `/${locale}/help` },
       ],
     },
   ];
@@ -87,7 +88,7 @@ export async function SiteFooter({ locale, contactEmail }: SiteFooterProps) {
     { key: "producer", href: `/${locale}/producer` },
     {
       key: "investor",
-      href: `/${locale}/registration?role=client&callbackUrl=${encodeURIComponent(`/${locale}/panel/verification`)}`,
+      href: `/${locale}/registration?role=client&callbackUrl=${encodeURIComponent(`/${locale}/panel/settings`)}`,
     },
     { key: "client", href: `/${locale}/registration?role=client` },
   ];

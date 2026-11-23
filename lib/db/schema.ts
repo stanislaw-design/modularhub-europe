@@ -440,6 +440,10 @@ export const users = pgTable("users", {
   blockedAt: timestamp("blocked_at", { withTimezone: true }),
   blockedBy: text("blocked_by").references((): AnyPgColumn => users.id, { onDelete: "set null" }),
   blockedReason: text("blocked_reason"),
+  // Spec 0087: ukrycie przewodnika „Pierwsze kroki” (per osoba, nie per firma) i
+  // jednorazowy mail powitalny (warunkowy zapis chroni przed podwójną wysyłką).
+  onboardingGuideHiddenAt: timestamp("onboarding_guide_hidden_at", { withTimezone: true }),
+  welcomeEmailSentAt: timestamp("welcome_email_sent_at", { withTimezone: true }),
 });
 
 // Dane z formularza rejestracji do chwili potwierdzenia e mailem (spec 0023
@@ -1959,6 +1963,12 @@ export const projectQuote = pgTable(
     // widzi; ustawia ją publishSummary, zdejmuje unpublishQuote. Migracja 3
     // usunęła tymczasowy default now() z migracji 1.
     publishedToClientAt: timestamp("published_to_client_at", { withTimezone: true }),
+    // Spec 0088 AC-24, AC-25: kiedy klient pierwszy raz zobaczył opublikowaną wycenę na
+    // /panel/quotes. Ustawiane tylko z NULL na wartość, tylko przy niepustym published_to_client_at.
+    clientViewedAt: timestamp("client_viewed_at", { withTimezone: true }),
+    // Spec 0089 AC-10: kiedy firma producenta zobaczyła decyzję (accepted albo rejected) w panelu.
+    // Ustawiane tylko z NULL na wartość przy otwarciu /producer/panel/board/[id], nigdy cofane.
+    producerDecisionViewedAt: timestamp("producer_decision_viewed_at", { withTimezone: true }),
     producerOutcome: quoteProducerOutcomeEnum("producer_outcome"),
     producerOutcomeAt: timestamp("producer_outcome_at", { withTimezone: true }),
     submittedAt: timestamp("submitted_at", { withTimezone: true }).defaultNow().notNull(),
@@ -2000,6 +2010,26 @@ export const projectQuote = pgTable(
     uniqueIndex("project_quote_accepted_per_bulk_inquiry")
       .on(table.bulkProductInquiryId)
       .where(sql`${table.status} = 'accepted'`),
+  ],
+);
+
+// Spec 0088 AC-14, AC-15: które ogłoszenie ModularProjects dany użytkownik producenta już
+// otworzył (na osobę, nie na firmę). Wiersz powstaje najwyżej raz (ON CONFLICT DO NOTHING),
+// viewed_at się nie zmienia. Licznik w menu i etykieta „Nowe” liczą brak wiersza.
+export const projectRequestView = pgTable(
+  "project_request_view",
+  {
+    projectRequestId: uuid("project_request_id")
+      .notNull()
+      .references(() => projectRequest.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    viewedAt: timestamp("viewed_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.projectRequestId, table.userId] }),
+    index("project_request_view_user_idx").on(table.userId),
   ],
 );
 
@@ -2060,6 +2090,74 @@ export const inquiryAttachment = pgTable(
   ],
 );
 
+// Spec 0087: zgłoszenie problemu z Pomocy (panel producenta, panel inwestora, publiczna /help).
+// Kontekst (strona, identyfikator błędu, przeglądarka) dokleja akcja, nie użytkownik.
+// Zasada „guest wtedy i tylko wtedy, gdy brak user_id” jest sprawdzana w akcji, nie w CHECK,
+// bo `on delete set null` przy kasowaniu konta złamałby takie ograniczenie.
+export const supportTicket = pgTable(
+  "support_ticket",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    reference: text("reference").notNull(),
+    userId: text("user_id").references(() => users.id, { onDelete: "set null" }),
+    actorKind: text("actor_kind").notNull(),
+    contactEmail: text("contact_email").notNull(),
+    category: text("category").notNull(),
+    description: text("description").notNull(),
+    pagePath: text("page_path"),
+    errorId: text("error_id"),
+    userAgent: text("user_agent"),
+    locale: text("locale").notNull(),
+    ipHash: text("ip_hash"),
+    status: text("status").notNull().default("new"),
+    adminNote: text("admin_note"),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("support_ticket_reference_idx").on(table.reference),
+    check("support_ticket_actor_kind", sql`${table.actorKind} IN ('producer', 'client', 'guest')`),
+    check(
+      "support_ticket_category",
+      sql`${table.category} IN ('login', 'products', 'orders_offers', 'profile_verification', 'inquiries', 'offers_comparison', 'company_verification', 'files', 'other')`,
+    ),
+    check("support_ticket_description_length", sql`char_length(${table.description}) BETWEEN 10 AND 4000`),
+    check("support_ticket_page_path_length", sql`${table.pagePath} IS NULL OR char_length(${table.pagePath}) <= 500`),
+    check("support_ticket_error_id_length", sql`${table.errorId} IS NULL OR char_length(${table.errorId}) <= 100`),
+    check("support_ticket_user_agent_length", sql`${table.userAgent} IS NULL OR char_length(${table.userAgent}) <= 500`),
+    check("support_ticket_locale", sql`${table.locale} IN ('pl', 'en', 'de', 'nl')`),
+    check("support_ticket_status", sql`${table.status} IN ('new', 'in_progress', 'resolved')`),
+    index("support_ticket_status_created_idx").on(table.status, table.createdAt.desc()),
+    index("support_ticket_user_created_idx").on(table.userId, table.createdAt),
+    index("support_ticket_email_created_idx").on(table.contactEmail, table.createdAt),
+    index("support_ticket_ip_created_idx").on(table.ipHash, table.createdAt),
+  ],
+);
+
+// Spec 0087: zrzuty ekranu zgłoszenia (najwyżej 3, pilnuje akcja i polecenie SQL potwierdzenia).
+export const supportTicketAttachment = pgTable(
+  "support_ticket_attachment",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ticketId: uuid("ticket_id")
+      .notNull()
+      .references(() => supportTicket.id, { onDelete: "cascade" }),
+    r2Key: text("r2_key").notNull(),
+    fileName: text("file_name").notNull(),
+    mimeType: text("mime_type").notNull(),
+    sizeBytes: integer("size_bytes").notNull(),
+    purgedAt: timestamp("purged_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("support_ticket_attachment_r2_key_idx").on(table.r2Key),
+    index("support_ticket_attachment_ticket_idx").on(table.ticketId),
+    check("support_ticket_attachment_mime", sql`${table.mimeType} IN ('image/jpeg', 'image/png', 'image/webp')`),
+    check("support_ticket_attachment_size", sql`${table.sizeBytes} BETWEEN 1 AND 5242880`),
+  ],
+);
+
 // Spec 0085: zamiar bezpośredniego wgrania pliku do prywatnego R2. Jedno miejsce prawdy o
 // rozpoczętych wgraniach (limity z oknem 15 minut, limit dzienny gościa, wyścig dwóch potwierdzeń,
 // sprzątanie obiektów tymczasowych `uploads/<uuid>`).
@@ -2071,6 +2169,7 @@ export const uploadIntent = pgTable(
     projectRequestId: uuid("project_request_id").references(() => projectRequest.id),
     bulkProductInquiryId: uuid("bulk_product_inquiry_id").references(() => bulkProductInquiry.id),
     projectQuoteId: uuid("project_quote_id").references(() => projectQuote.id),
+    supportTicketId: uuid("support_ticket_id").references(() => supportTicket.id, { onDelete: "cascade" }),
     actorKind: text("actor_kind").notNull(),
     actorUserId: text("actor_user_id").references(() => users.id),
     r2Key: text("r2_key").notNull(),
@@ -2084,7 +2183,10 @@ export const uploadIntent = pgTable(
     purgedAt: timestamp("purged_at", { withTimezone: true }),
   },
   (table) => [
-    check("upload_intent_purpose", sql`${table.purpose} IN ('inquiry_attachment', 'project_quote_pdf')`),
+    check(
+      "upload_intent_purpose",
+      sql`${table.purpose} IN ('inquiry_attachment', 'project_quote_pdf', 'support_attachment')`,
+    ),
     check("upload_intent_actor_kind", sql`${table.actorKind} IN ('staff', 'client', 'guest', 'producer')`),
     check("upload_intent_guest_has_no_user", sql`(${table.actorKind} = 'guest') = (${table.actorUserId} IS NULL)`),
     check("upload_intent_size_range", sql`${table.declaredSizeBytes} BETWEEN 1 AND 20971520`),
@@ -2094,11 +2196,21 @@ export const uploadIntent = pgTable(
         ${table.purpose} = 'inquiry_attachment'
         AND ((${table.projectRequestId} IS NOT NULL)::int + (${table.bulkProductInquiryId} IS NOT NULL)::int) = 1
         AND ${table.projectQuoteId} IS NULL
+        AND ${table.supportTicketId} IS NULL
       ) OR (
         ${table.purpose} = 'project_quote_pdf'
         AND ${table.projectQuoteId} IS NOT NULL
         AND ${table.projectRequestId} IS NULL
         AND ${table.bulkProductInquiryId} IS NULL
+        AND ${table.supportTicketId} IS NULL
+      ) OR (
+        ${table.purpose} = 'support_attachment'
+        AND ${table.supportTicketId} IS NOT NULL
+        AND ${table.actorKind} IN ('client', 'producer')
+        AND ${table.actorUserId} IS NOT NULL
+        AND ${table.projectRequestId} IS NULL
+        AND ${table.bulkProductInquiryId} IS NULL
+        AND ${table.projectQuoteId} IS NULL
       )`,
     ),
     uniqueIndex("upload_intent_r2_key_idx").on(table.r2Key),
@@ -2114,6 +2226,9 @@ export const uploadIntent = pgTable(
     index("upload_intent_project_quote_idx")
       .on(table.projectQuoteId)
       .where(sql`${table.projectQuoteId} IS NOT NULL AND ${table.consumedAt} IS NULL AND ${table.purgedAt} IS NULL`),
+    index("upload_intent_support_ticket_idx")
+      .on(table.supportTicketId)
+      .where(sql`${table.supportTicketId} IS NOT NULL`),
   ],
 );
 

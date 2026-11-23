@@ -1,5 +1,5 @@
 import { Body, Button, Container, Head, Heading, Hr, Html, Link, Preview, Section, Text } from "@react-email/components";
-import { COMPANY_ADDRESS_LINES, SUPPORT_EMAIL, SUPPORT_PHONE } from "./contact";
+import { COMPANY_ADDRESS_LINES, helpPageUrl, SUPPORT_EMAIL, SUPPORT_PHONE } from "./contact";
 import type { TransactionalEmailProps } from "./types";
 
 // Wspólny wizualny szkielet wszystkich pięciu szablonów e mail transakcyjnych
@@ -99,7 +99,10 @@ export function TransactionalEmail({ preview, heading, body, ctaLabel, ctaHref, 
             <Link href={`mailto:${SUPPORT_EMAIL}`} style={{ color: COLORS.accent }}>
               {SUPPORT_EMAIL}
             </Link>{" "}
-            albo zadzwoń: {SUPPORT_PHONE}.
+            albo zadzwoń: {SUPPORT_PHONE}.{" "}
+            <Link href={helpPageUrl()} style={{ color: COLORS.accent }}>
+              Pomoc
+            </Link>
           </Text>
           {reference && (
             <Text style={{ color: COLORS.body, fontSize: 11, margin: "0 0 12px", textAlign: "center" }}>Nr referencyjny: {reference}</Text>

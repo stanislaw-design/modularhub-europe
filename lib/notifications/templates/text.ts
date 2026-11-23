@@ -1,4 +1,4 @@
-import { COMPANY_ADDRESS_LINES, SUPPORT_EMAIL, SUPPORT_PHONE } from "./contact";
+import { COMPANY_ADDRESS_LINES, helpPageUrl, SUPPORT_EMAIL, SUPPORT_PHONE } from "./contact";
 import type { TransactionalEmailProps } from "./types";
 
 // Wersja tekstowa TransactionalEmail (design feedback po spec 0051): ta sama
@@ -18,6 +18,7 @@ export function renderTransactionalEmailText({ heading, body, ctaLabel, ctaHref,
     "",
     "---",
     `Masz pytania albo coś nie zadziałało? Napisz do nas: ${SUPPORT_EMAIL} albo zadzwoń: ${SUPPORT_PHONE}.`,
+    `Pomoc: ${helpPageUrl()}`,
     ...(reference ? [`Nr referencyjny: ${reference}`] : []),
     ...COMPANY_ADDRESS_LINES,
   ];

@@ -2,12 +2,15 @@ import { getTranslations } from "next-intl/server";
 import { InquiryAttachmentsPanel } from "@/components/inquiry-attachments/InquiryAttachmentsPanel";
 import { getInquiryAttachmentLabels } from "@/components/inquiry-attachments/getInquiryAttachmentLabels";
 import { CancelRequestButton } from "@/components/klient/CancelRequestButton";
+import { MarkProjectQuotesViewed } from "@/components/panel/MarkSeen";
+import Link from "next/link";
 import { PanelEmptyState } from "@/components/klient/PanelEmptyState";
 import { ReopenRequestButton } from "@/components/klient/ReopenRequestButton";
 import { QuoteComparisonTable } from "@/components/klient/QuoteComparisonTable";
 import { RequestHeader } from "@/components/klient/RequestHeader";
 import { Button, Heading, Stack, Text } from "@/components/ui";
 import {
+  getClientB2bDetails,
   getClientIdForUser,
   getProjectRequestsWithQuotesForClient,
   type ClientRequestWithQuotes,
@@ -50,8 +53,21 @@ export default async function ClientPanelQuotesPage({
     getTranslations({ locale, namespace: "ClientPanelQuotesPage" }),
   ]);
 
-  const clientId = await getClientIdForUser(session.user.id);
+  const [clientId, b2b] = await Promise.all([
+    getClientIdForUser(session.user.id),
+    getClientB2bDetails(session.user.id),
+  ]);
   const items = clientId ? await getProjectRequestsWithQuotesForClient(clientId, locale as Locale) : [];
+  // Spec 0088 AC-28: komunikat nad listą, dopóki firma nie jest zweryfikowana.
+  const b2bStatus = b2b?.status ?? "not_submitted";
+  const verifyMessage =
+    b2bStatus === "not_submitted"
+      ? t("verifyNotSubmitted")
+      : b2bStatus === "pending"
+        ? t("verifyPending")
+        : b2bStatus === "rejected"
+          ? t("verifyRejected")
+          : null;
 
   const closedCutoff = closedVisibleCutoff();
   const shown = items.filter((item) => item.status !== "closed" || (item.closedAt !== null && item.closedAt.getTime() >= closedCutoff));
@@ -122,6 +138,8 @@ export default async function ClientPanelQuotesPage({
 
   return (
     <Stack gap={4}>
+      {/* Spec 0088 AC-25: oznaczenie „obejrzane” po zamontowaniu; etykiety „Nowa” pokazuje ten render. */}
+      <MarkProjectQuotesViewed />
       <div className="flex flex-wrap items-center justify-between gap-brand-3">
         <Heading level="h1" surface="v5">
           {t("heading")}
@@ -130,6 +148,24 @@ export default async function ClientPanelQuotesPage({
           {t("addRequest")}
         </Button>
       </div>
+      {verifyMessage && (
+        <div
+          role="status"
+          className={`flex flex-wrap items-center gap-x-brand-2 gap-y-1 rounded-data border p-brand-3 text-body text-brand-v5-ink ${
+            b2bStatus === "pending" ? "border-brand-v5-line" : "border-status-blocked"
+          }`}
+        >
+          <span>{verifyMessage}</span>
+          {b2bStatus !== "pending" && (
+            <Link
+              href={`/${locale}/panel/settings#firma`}
+              className="focus-ring inline-flex min-h-11 items-center rounded-data font-medium text-brand-v5-ink underline"
+            >
+              {t("verifyLink")}
+            </Link>
+          )}
+        </div>
+      )}
       {shown.length === 0 ? (
         <PanelEmptyState locale={locale} title={t("emptyTitle")} description={t("emptyDescription")} />
       ) : (

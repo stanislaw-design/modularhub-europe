@@ -8,6 +8,7 @@ import { Button, Card, Checkbox, Heading, Input, Label, Select, Stack, Text } fr
 import type { Country, CountryCode } from "@/lib/data/types";
 import { PRODUCER_PRODUCTION_SCALES, type ProducerProductionScale } from "@/lib/producer-production-scale";
 import { registerProducer, type RegistrationActionState } from "@/lib/auth-registration";
+import { LoginHelpLink } from "@/components/support/LoginHelpLink";
 
 interface ProducerRegistrationFormProps {
   locale: string;
@@ -45,6 +46,7 @@ export function ProducerRegistrationForm({ locale, callbackUrl, countries }: Pro
         <Text tone="muted" surface="v5">
           {t("checkInboxBody")}
         </Text>
+        <LoginHelpLink locale={locale} context="inbox" />
       </Stack>
     );
   }

@@ -6,6 +6,7 @@ import { ClientRegistrationForm } from "@/components/auth/ClientRegistrationForm
 import { ProducerRegistrationForm } from "@/components/auth/ProducerRegistrationForm";
 import { RegistrationRoleStep } from "@/components/auth/RegistrationRoleStep";
 import { getCountries } from "@/lib/data/countries";
+import { safeInternalPath } from "@/lib/safe-internal-path";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
 // Remove this opt-out after verifying the segment passes validation without it.
@@ -25,7 +26,7 @@ export default async function RegistrationPage({
   searchParams: Promise<{ role?: string; callbackUrl?: string }>;
 }) {
   const [{ locale }, { role, callbackUrl }] = await Promise.all([params, searchParams]);
-  const safeCallbackUrl = callbackUrl?.startsWith("/") ? callbackUrl : undefined;
+  const safeCallbackUrl = safeInternalPath(callbackUrl);
 
   if (role !== "client" && role !== "producer") {
     return (

@@ -27,7 +27,8 @@
       "platform": {
         "howItWorks": "So funktioniert es",
         "faq": "Häufige Fragen",
-        "contact": "Kontakt"
+        "contact": "Kontakt",
+        "help": "Hilfe"
       },
       "clientPanel": {
         "inquiries": "Meine Anfragen",
@@ -969,7 +970,11 @@
     "activeCounter": "Aktive Anfragen: {count} von {max}",
     "limitHint": "Schließen Sie eine Anfrage, um eine weitere hinzuzufügen.",
     "noQuotesYet": "Wir warten auf Angebote der Hersteller, Frist bis {date}.",
-    "closedGroupHeading": "Geschlossene Anfragen"
+    "closedGroupHeading": "Geschlossene Anfragen",
+    "verifyNotSubmitted": "Bestätigen Sie Ihre Firma, um ModularProjects zu nutzen.",
+    "verifyPending": "Wir prüfen Ihre Firma. Wir melden uns per E-Mail.",
+    "verifyRejected": "Ihre Firma konnte nicht verifiziert werden. Bitte korrigieren Sie die Firmendaten.",
+    "verifyLink": "Zu den Firmendaten"
   },
   "QuoteComparisonTable": {
     "caption": "Vergleich der Herstellerangebote",
@@ -1010,7 +1015,8 @@
     "attachmentsHeading": "Anhänge",
     "attachmentLabel": "Angebot von {producer} (PDF)",
     "pendingNote": "Wir warten auf die Bestätigung Ihrer Firmendaten. Der Hersteller erhält Ihren Kontakt direkt danach. Bis dahin können Sie Ihre Auswahl ändern.",
-    "connectedNote": "Die Parteien sind jetzt verbunden. Der Hersteller und ModularHub melden sich bei Ihnen. Bitte bestätigen Sie Preis, Umfang und Termin im System."
+    "connectedNote": "Die Parteien sind jetzt verbunden. Der Hersteller und ModularHub melden sich bei Ihnen. Bitte bestätigen Sie Preis, Umfang und Termin im System.",
+    "newLabel": "Neu"
   },
   "DownloadQuotePdfButton": {
     "download": "PDF herunterladen",
@@ -1917,21 +1923,35 @@
     "greeting": "Willkommen, {company}",
     "noProfile": "Für dieses Konto wurden keine Firmendaten gefunden.",
     "addProduct": "Produkt hinzufügen",
-    "reactionHeading": "Braucht Ihre Reaktion",
+    "reactionHeading": "Wichtigste Aktionen",
     "reactionEmpty": "Nichts wartet auf Ihre Reaktion",
-    "reactionCta": "Öffnen",
-    "needsOfferTitle": "{count, plural, one {# Anfrage wartet auf ein Angebot} other {# Anfragen warten auf ein Angebot}}",
-    "oldestToday": "Die älteste kam heute an",
-    "oldestDays": "Die älteste wartet seit {days} T.",
-    "decisionTitle": "Ein Kunde hat über Ihr Angebot entschieden",
-    "decisionDetail": "Entscheidung und nächste Schritte ansehen",
-    "boardTitle": "{count, plural, one {# ModularProjects-Anfrage wartet auf Ihr Angebot} other {# ModularProjects-Anfragen warten auf Ihr Angebot}}",
-    "boardDetail": "Reichen Sie das Angebot vor Fristablauf ein",
-    "capacityNotSubmitted": "Vervollständigen Sie das Kapazitätsprofil, um ModularProjects zu sehen",
-    "capacityPending": "Ihr Kapazitätsprofil wartet auf die Prüfung",
-    "capacityRejected": "Ihr Kapazitätsprofil wurde abgelehnt, bitte korrigieren",
-    "tileInquiries": "Offene Anfragen",
-    "tileInquiriesDetail": "Gesendete Angebote: {count}",
+    "reactionCtaWin": "Details ansehen",
+    "reactionCtaQuote": "Angebot abgeben",
+    "reactionCtaResult": "Ergebnis ansehen",
+    "reactionCtaCapacity": "Ergänzen",
+    "reactionShowMore": "Mehr anzeigen ({count})",
+    "decisionAcceptedTitle": "Der Kunde hat Ihr Angebot gewählt",
+    "decisionAcceptedPlatformTitle": "ModularHub hat Ihr Angebot gewählt",
+    "decisionRejectedTitle": "Der Kunde hat einen anderen Hersteller gewählt",
+    "decisionRejectedPlatformTitle": "ModularHub hat ein anderes Angebot gewählt",
+    "deadlineDaysTitle": "{days, plural, one {Die Angebotsfrist endet in # Tag} other {Die Angebotsfrist endet in # Tagen}}",
+    "deadlineTodayTitle": "Die Angebotsfrist endet heute",
+    "projectUnits": "{count, plural, one {# Haus} other {# Häuser}}",
+    "projectsHeading": "ModularProjects",
+    "projectsSeeAll": "Alle ansehen ({count})",
+    "projectsNew": "Neu",
+    "projectsDeadline": "Angebote bis {date}",
+    "projectsDeadlineDays": "{days, plural, one {in # Tag} other {in # Tagen}}",
+    "projectsDeadlineToday": "heute",
+    "projectsEmpty": "Es gibt keine neuen Projekte zum Anbieten",
+    "projectsEmptyLink": "Zu ModularProjects",
+    "projectsLocked": "Nach der Freigabe Ihrer Produktionskapazität sehen Sie hier Projekte von Investoren.",
+    "projectsLockedLink": "Zur Produktionskapazität",
+    "tileBoard": "ModularProjects zum Anbieten",
+    "tileBoardNew": "{count} neu",
+    "capacityNotSubmitted": "Füllen Sie Ihre Produktionskapazität aus, um ModularProjects zu sehen",
+    "capacityPending": "Ihre Produktionskapazität wartet auf die Prüfung",
+    "capacityRejected": "Ihre Produktionskapazität wurde abgelehnt, bitte korrigieren",
     "tileQuotes": "Meine Angebote",
     "tileQuotesDetail": "Warten auf den Kunden",
     "tileProducts": "Aktive Produkte",
@@ -1939,7 +1959,7 @@
     "checklistHeading": "Profil abschließen",
     "checklistProgress": "{done} von {total}",
     "taskCompany": "Firmendaten vervollständigen",
-    "taskCapacity": "Kapazitätsprofil bestätigen lassen",
+    "taskCapacity": "Produktionskapazität bestätigen lassen",
     "taskCertificate": "Zertifikat hinzufügen",
     "taskProducts": "Produkte vervollständigen"
   },
@@ -2017,29 +2037,35 @@
     "filterClear": "Filter zurücksetzen",
     "emptyFiltered": "Keine Anfragen entsprechen den gewählten Filtern.",
     "heading": "ModularProjects",
-    "intro": "ModularProjects Anfragen, die zu Ihrem Profil passen: Produktfamilien und Kapazität. Geben Sie für jede davon ein Angebot ab.",
+    "intro": "Investorenanfragen, die zu Ihren Produkten und Ihrer Produktionskapazität passen.",
     "notApprovedHeading": "ModularProjects steht nur volumenverifizierten Herstellern zur Verfügung",
-    "notApprovedDescription": "Fülle dein Produktionskapazitätsprofil aus, damit ein Administrator dich verifizieren kann.",
-    "completeProfileLink": "Kapazitätsprofil vervollständigen",
+    "notApprovedDescription": "Füllen Sie Ihre Produktionskapazität aus, damit ein Administrator Sie verifizieren kann.",
+    "completeProfileLink": "Produktionskapazität ausfüllen",
     "emptyMessage": "Keine Anfragen passen zu Ihrem Profil.",
-    "columnCountry": "Land",
-    "columnProjectType": "Projekttyp",
-    "columnUnits": "Einheiten",
-    "trustSignalNew": "Neu",
-    "trustSignalComplete": "Angaben vollständig",
+    "trustSignalNew": "Kontaktdaten unvollständig",
     "previousPage": "Zurück",
     "nextPage": "Weiter",
     "pageLabel": "Seite {current} von {total}",
     "paginationAriaLabel": "Seiten von ModularProjects",
-    "columnFamilies": "Familien",
-    "columnFloorArea": "Wohnfläche (m²)",
     "columnDeadline": "Angebotsfrist",
     "columnOwnQuote": "Ihr Angebot",
     "ownQuoteNone": "Nicht abgegeben",
-    "notDeliveringNote": "Dieses Land steht nicht auf Ihrer Lieferliste",
-    "notDeliveringLink": "Land im Kapazitätsprofil hinzufügen",
+    "notDeliveringNote": "Außerhalb Ihrer Lieferländer",
+    "notDeliveringLink": "Land in der Produktionskapazität hinzufügen",
     "onlyMyCountries": "Nur meine Lieferländer",
-    "hiddenByDelivery": "{count, plural, one {# Anfrage} other {# Anfragen}} außerhalb Ihrer Lieferländer ausgeblendet."
+    "hiddenByDelivery": "{count, plural, one {# Anfrage} other {# Anfragen}} außerhalb Ihrer Lieferländer ausgeblendet.",
+    "newLabel": "Neu",
+    "columnRequest": "Anfrage",
+    "outsideDelivery": "{count, plural, one {# Anfrage stammt} other {# Anfragen stammen}} aus Ländern außerhalb Ihrer Lieferliste.",
+    "columnCountry": "Land",
+    "columnProjectType": "Projekttyp",
+    "columnFamilies": "Familien",
+    "sortLabel": "Sortieren",
+    "sortNewest": "Neueste",
+    "sortOldest": "Älteste",
+    "sortDeadlineSoon": "Nächste Angebotsfrist",
+    "sortDeadlineLate": "Späteste Angebotsfrist",
+    "sortByDeadline": "Nach Angebotsfrist sortieren"
   },
   "ProducerBoardDetailPage": {
     "platformBuyerLabel": "Auftraggeber",
@@ -2068,7 +2094,7 @@
     "locationDetailLabel": "Standort",
     "extrasNoteLabel": "Zusätzliche Hinweise",
     "trustSignalLabel": "Kontaktdaten des Investors",
-    "trustSignalNew": "Neu",
+    "trustSignalNew": "Kontaktdaten unvollständig",
     "trustSignalComplete": "Angaben vollständig",
     "ownQuoteStatusLabel": "Dein Angebot",
     "ownQuoteStatusActive": "Aktiv",
@@ -2076,7 +2102,7 @@
     "ownQuoteStatusRejected": "Abgelehnt",
     "ownQuoteStatusSuperseded": "Ersetzt",
     "notDeliveringNote": "Dieses Land steht nicht auf Ihrer Lieferliste",
-    "notDeliveringLink": "Land im Kapazitätsprofil hinzufügen"
+    "notDeliveringLink": "Land in der Produktionskapazität hinzufügen"
   },
   "ProducerPlatformVariants": {
     "heading": "Ihre Angebotsvarianten",
@@ -2327,40 +2353,26 @@
   },
   "ProducerPanelSidebar": {
     "navAriaLabel": "Herstellerbereich",
-    "home": "Startseite",
-    "signOut": "Abmelden",
-    "openMenu": "Menü öffnen",
-    "closeMenu": "Menü schließen",
-    "menu": "Menü",
-    "collapseSidebar": "Menü einklappen",
-    "expandSidebar": "Menü ausklappen",
     "dashboard": "Übersicht",
-    "groupOrders": "Aufträge",
-    "groupOffer": "Angebot",
-    "groupCompany": "Unternehmen",
     "inquiries": "Anfragen",
     "board": "ModularProjects",
     "products": "Produkte",
-    "capacity": "Kapazitätsprofil",
-    "settings": "Firmeneinstellungen",
+    "capacity": "Produktionskapazität",
     "inquiriesBadgeLabel": "Anfragen, die Ihre Reaktion brauchen: {count}",
-    "boardBadgeLabel": "ModularProjects-Anfragen, die auf Ihr Angebot warten: {count}"
+    "boardBadgeLabel": "Neue ModularProjects-Anfragen, noch nicht geöffnet: {count}",
+    "capacityNotSubmittedLabel": "Produktionskapazität ausfüllen",
+    "capacityRejectedLabel": "Produktionskapazität abgelehnt, bitte korrigieren"
   },
   "ClientPanelSidebar": {
     "navAriaLabel": "Kundenbereich",
     "zapytania": "Anfragen",
     "ulubione": "Favoriten",
-    "profil": "Profil",
-    "unreadBadgeLabel": "Neues Angebot",
-    "home": "Startseite",
-    "signOut": "Abmelden",
-    "openMenu": "Menü öffnen",
-    "closeMenu": "Menü schließen",
-    "menu": "Menü",
-    "collapseSidebar": "Menü einklappen",
-    "expandSidebar": "Menü ausklappen",
     "quotes": "ModularProjects",
-    "weryfikacja": "Konto verifizieren"
+    "catalog": "Katalog durchsuchen",
+    "quotesBadgeLabel": "Neue ModularProjects-Angebote: {count}",
+    "inquiriesBadgeLabel": "Anfragen mit neuem Angebot: {count}",
+    "verificationNotSubmittedLabel": "Bestätigen Sie Ihre Firma, um ModularProjects zu nutzen",
+    "verificationRejectedLabel": "Firmendaten abgelehnt, bitte korrigieren"
   },
   "CaseChat": {
     "heading": "Gespräch mit dem Berater",
@@ -2746,7 +2758,7 @@
     "largeOrderLink": "ModularProjects-Anfrage"
   },
   "ProducerPanelCapacityPage": {
-    "heading": "Produktionskapazitätsprofil",
+    "heading": "Produktionskapazität",
     "intro": "Vervollständigen Sie Ihr Profil, damit der Administrator Sie verifizieren kann. Verifizierte Hersteller sehen die ModularProjects Anfragen, die zu ihren Produktfamilien und ihrer Kapazität passen. Lieferländer sind eine informative Angabe.",
     "noProducer": "Kein Herstellerkonto gefunden.",
     "status": {
@@ -3139,9 +3151,6 @@
     "save": "Änderungen speichern",
     "saved": "Gespeichert.",
     "saveError": "Die Firmendaten konnten nicht gespeichert werden.",
-    "communicationHeading": "Kommunikationssprache",
-    "communicationLocaleLabel": "Sprache der E-Mails zu Anfragen und Angeboten",
-    "communicationHint": "In dieser Sprache senden wir E-Mails zu Großaufträgen, Erinnerungen und dem Ergebnis der Auswahl. Die Sprache des Panels ändert sich dadurch nicht.",
     "emailTrackingHeading": "Öffnungen und Klicks in E-Mails messen",
     "emailTrackingStatusOn": "Die Einwilligung ist erteilt.",
     "emailTrackingStatusOff": "Die Einwilligung ist nicht erteilt.",
@@ -3299,7 +3308,7 @@
       "stepsLabel": "So geben Sie ein Angebot ab",
       "step1Title": "Firma registrieren",
       "step1Text": "Ein paar Minuten, kostenlos.",
-      "step2Title": "Kapazitätsprofil ausfüllen",
+      "step2Title": "Produktionskapazität ausfüllen",
       "step2Text": "Produktionskapazität, Technologie und Lieferländer.",
       "step3Title": "In der Anfragenübersicht anbieten",
       "step3Text": "Eine Preisspanne reicht völlig aus.",
@@ -3541,5 +3550,204 @@
     "heading": "Ihre Halle. Unsere Aufträge.",
     "body": "Sie fertigen Modulhäuser, Saunen oder Outdoor-Küchen? Investoren suchen Hersteller.",
     "cta": "Für Hersteller"
+  },
+  "SupportCategories": {
+    "login": "Anmeldung",
+    "products": "Produkte",
+    "orders_offers": "Aufträge und Angebote",
+    "profile_verification": "Profil und Prüfung",
+    "inquiries": "Anfragen",
+    "offers_comparison": "Angebote und Vergleich",
+    "company_verification": "Firmenprüfung",
+    "files": "Dateien",
+    "other": "Sonstiges"
+  },
+  "SupportTicketForm": {
+    "contextNote": "Die Seitenadresse und technische Browserdaten fügen wir selbst hinzu. Wir antworten innerhalb von 1 Werktag.",
+    "emailLabel": "E-Mail-Adresse für unsere Antwort",
+    "categoryLabel": "Worum geht es?",
+    "categoryPlaceholder": "Kategorie wählen",
+    "descriptionLabel": "Beschreibung des Problems",
+    "descriptionHint": "Was möchten Sie tun und was passiert stattdessen? 10 bis 4000 Zeichen.",
+    "screenshotsLabel": "Screenshots (optional)",
+    "screenshotsHint": "Bis zu {max} Bilder als JPEG, PNG oder WebP, je bis 5 MB.",
+    "addScreenshot": "Screenshot hinzufügen",
+    "removeScreenshot": "{name} entfernen",
+    "submit": "Meldung senden",
+    "submitting": "Wird gesendet…",
+    "errors": {
+      "categoryRequired": "Wählen Sie eine Kategorie.",
+      "descriptionRequired": "Beschreiben Sie das Problem.",
+      "descriptionTooShort": "Die Beschreibung braucht mindestens {min} Zeichen.",
+      "descriptionTooLong": "Die Beschreibung darf höchstens {max} Zeichen haben.",
+      "emailRequired": "Geben Sie eine E-Mail-Adresse ein.",
+      "emailInvalid": "Geben Sie eine gültige E-Mail-Adresse ein.",
+      "tooManyScreenshots": "Sie können höchstens {max} Screenshots hinzufügen.",
+      "screenshotType": "Erlaubt sind nur Bilder als JPEG, PNG oder WebP.",
+      "screenshotTooLarge": "Ein Screenshot darf höchstens 5 MB groß sein.",
+      "rateLimited": "In kurzer Zeit wurden viele Meldungen gesendet. Versuchen Sie es in einer Stunde erneut oder rufen Sie an: {phone}.",
+      "generic": "Die Meldung konnte nicht gesendet werden. Versuchen Sie es erneut oder rufen Sie an: {phone}."
+    },
+    "success": {
+      "heading": "Meldung gesendet. Nummer: {reference}",
+      "body": "Wir melden uns innerhalb von 1 Werktag, eine Bestätigung kommt auch per E-Mail. In dringenden Fällen rufen Sie an: {phone}.",
+      "uploading": "Screenshots werden angehängt…",
+      "screenshotFailed": "Meldung gesendet, aber der Screenshot wurde nicht angehängt.",
+      "retryUpload": "Erneut anhängen"
+    }
+  },
+  "HelpPage": {
+    "heading": "Hilfe",
+    "introProducer": "Antworten auf die häufigsten Fragen von Herstellern und ein schneller Weg zu unserem Team.",
+    "introClient": "Antworten auf die häufigsten Fragen von Investoren und ein schneller Weg zu unserem Team.",
+    "faqHeading": "Häufige Fragen",
+    "troubleshootHeading": "Etwas funktioniert nicht?",
+    "troubleshoot": {
+      "refresh": "Laden Sie die Seite neu.",
+      "relogin": "Melden Sie sich ab und mit einem neuen Link aus der E-Mail wieder an.",
+      "otherBrowser": "Versuchen Sie einen anderen Browser oder ein privates Fenster.",
+      "fileFormat": "Datei lädt nicht hoch? Prüfen Sie Format (PDF, JPEG, PNG, WebP) und Größe (bis 20 MB).",
+      "stillBroken": "Funktioniert es immer noch nicht? Senden Sie unten eine Meldung oder rufen Sie an:"
+    },
+    "phoneUrgent": "(in dringenden Fällen)",
+    "responsePromise": "Wir antworten innerhalb von 1 Werktag.",
+    "reportHeading": "Problem melden"
+  },
+  "ProducerHelpFaq": {
+    "q1": "Womit fange ich an?",
+    "a1": "Auf Ihrem Dashboard finden Sie den Leitfaden „Erste Schritte“. Er ist ein Vorschlag, keine Pflicht: Sie können die Schritte in beliebiger Reihenfolge erledigen oder ihn ausblenden.",
+    "q2": "Wann sehe ich Aufträge von Investoren?",
+    "a2": "Sobald Sie Ihre Produktionskapazität ausgefüllt haben (Lieferländer, Häuser pro Monat) und unser Team sie freigegeben hat. Dann zeigt der Menüpunkt „ModularProjects“ die Anfragen, die zu Ihrer Firma passen.",
+    "q3": "Wie läuft die Prüfung ab?",
+    "a3": "Wir prüfen Ihr Profil von Hand. Den Stand sehen Sie auf dem Dashboard. Wenn etwas korrigiert werden muss, sehen Sie den Grund und einen Link zum Profil.",
+    "q4": "Brauche ich Exporterfahrung?",
+    "a4": "Nein. Sie ist willkommen, aber bei Exportfragen helfen wir.",
+    "q5": "Muss ich Produkte anlegen, um Angebote abzugeben?",
+    "a5": "Nein. Produkte im Katalog helfen Investoren, Sie kennenzulernen, aber Angebote auf Aufträge geben Sie unabhängig davon ab.",
+    "q6": "Wann sieht ein Investor meine Kontaktdaten?",
+    "a6": "Wenn er Ihr Angebot wählt und wir beide Seiten verbinden.",
+    "q7": "Wie füge ich eine weitere Person aus meiner Firma hinzu?",
+    "a7": "Schreiben Sie uns über das Formular unten (Kategorie „Profil und Prüfung“), wir fügen sie hinzu.",
+    "q8": "Ich bekomme keine E-Mail mit dem Anmeldelink.",
+    "a8": "Prüfen Sie den Spamordner und den Tab „Werbung“. Der Link gilt nur begrenzte Zeit; danach fordern Sie auf der Anmeldeseite einen neuen an."
+  },
+  "ClientHelpFaq": {
+    "q1": "Wie funktioniert ModularHub?",
+    "a1": "Sie beschreiben Ihre Investition, und wir senden die Anfrage an passende, geprüfte Hersteller. Wir sammeln ihre Angebote und erstellen einen Vergleich. Wenn Sie einen Hersteller wählen, verbinden wir Sie, danach arbeiten Sie direkt zusammen.",
+    "q2": "Wie lange dauert das Sammeln der Angebote?",
+    "a2": "Hersteller haben meist 14 Tage für ein Angebot. Sobald die Angebote bereitstehen, informieren wir Sie per E-Mail.",
+    "q3": "Wozu die Firmenprüfung?",
+    "a3": "Damit können wir Sie mit dem gewählten Hersteller verbinden. Firmendaten und Steuernummer genügen.",
+    "q4": "Sind die Katalogpreise endgültig?",
+    "a4": "Nein. Es sind „ab“ Preise und Beispielentwürfe. Den endgültigen Preis nennt der Hersteller im Angebot.",
+    "q5": "Kann ich eine Anfrage ohne Konto senden?",
+    "a5": "Ja. Mit einem Konto verfolgen Sie Anfragen und Angebote an einem Ort.",
+    "q6": "Plant oder baut ModularHub vor Ort?",
+    "a6": "Das garantieren wir nicht, auf Wunsch können wir aber helfen.",
+    "q7": "Wer prüft die Vorschriften in meinem Land?",
+    "a7": "Eine erste Einschätzung erhalten Sie zusammen mit dem zusammenfassenden Angebot.",
+    "q8": "Ich bekomme keine E-Mail mit dem Anmeldelink.",
+    "a8": "Prüfen Sie den Spamordner und den Tab „Werbung“. Der Link gilt nur begrenzte Zeit; danach fordern Sie auf der Anmeldeseite einen neuen an."
+  },
+  "ClientHowItWorks": {
+    "heading": "So funktioniert es",
+    "stepLabel": "Schritt {number}",
+    "request": {
+      "title": "Investition beschreiben",
+      "body": "Sie füllen ein kurzes Formular aus: Standort, Anzahl der Häuser und Zeitraum."
+    },
+    "offers": {
+      "title": "Hersteller geben Angebote ab",
+      "body": "Passende und geprüfte Hersteller erstellen Angebote zu Ihrer Anfrage."
+    },
+    "compare": {
+      "title": "Vergleich",
+      "body": "Wir sammeln die Angebote und erstellen einen Vergleich, damit die Wahl leichter fällt."
+    },
+    "connect": {
+      "title": "Wahl und Verbindung",
+      "body": "Wenn Sie einen Hersteller wählen, verbinden wir Sie, danach arbeiten Sie direkt zusammen."
+    }
+  },
+  "PublicHelpPage": {
+    "metaTitle": "Hilfe | ModularHub Europe",
+    "heading": "Hilfe",
+    "panelHelpLink": "Sie sind angemeldet: zur Hilfe in Ihrem Bereich",
+    "loginHeading": "Probleme bei der Anmeldung",
+    "issues": {
+      "noEmail": {
+        "question": "Die E-Mail mit dem Link ist nicht angekommen",
+        "answer": "Prüfen Sie den Spamordner und den Tab „Werbung“. Prüfen Sie, ob die Adresse richtig eingegeben wurde. Kommt die E-Mail nicht innerhalb weniger Minuten, fordern Sie auf der Anmeldeseite einen neuen Link an."
+      },
+      "expired": {
+        "question": "Der Link ist abgelaufen",
+        "answer": "Der Anmeldelink gilt nur begrenzte Zeit. Fordern Sie auf der Anmeldeseite einen neuen an."
+      },
+      "wrongAddress": {
+        "question": "Falsche E-Mail-Adresse bei der Registrierung",
+        "answer": "Registrieren Sie sich erneut mit der richtigen Adresse oder schreiben Sie uns über das Formular unten."
+      }
+    },
+    "loginLink": "Zur Anmeldung",
+    "phoneHeading": "Rufen Sie uns an",
+    "responsePromise": "In dringenden Fällen rufen Sie an. Auf Meldungen antworten wir innerhalb von 1 Werktag.",
+    "reportHeading": "Schreiben Sie uns"
+  },
+  "LoginHelpLink": {
+    "login": "Probleme bei der Anmeldung? Zur Hilfe",
+    "inbox": "E-Mail nicht angekommen? Zur Hilfe"
+  },
+  "SupportHelpLink": {
+    "label": "Schreiben Sie uns über die Hilfe"
+  },
+  "PanelErrorPage": {
+    "heading": "Etwas ist schiefgelaufen",
+    "body": "Diese Ansicht konnte nicht geladen werden. Versuchen Sie es erneut. Tritt das Problem wieder auf, melden Sie es, die technischen Details fügen wir selbst hinzu.",
+    "retry": "Erneut versuchen",
+    "report": "Problem melden"
+  },
+  "SupportTicketConfirmationEmail": {
+    "subject": "Wir haben Ihre Meldung {reference} erhalten",
+    "heading": "Danke für Ihre Meldung",
+    "intro": "Ihre Meldung hat die Nummer {reference}.",
+    "descriptionLabel": "Ihre Beschreibung",
+    "promise": "Wir melden uns innerhalb von 1 Werktag. In dringenden Fällen: {phone}.",
+    "cta": "Zur Hilfe"
+  },
+  "SupportTicketTeamEmail": {
+    "subject": "Nowe zgłoszenie {reference}: {category}",
+    "roleLabel": "Rola",
+    "emailLabel": "E-mail",
+    "categoryLabel": "Kategoria",
+    "pageLabel": "Strona",
+    "errorLabel": "Identyfikator błędu",
+    "localeLabel": "Język",
+    "browserLabel": "Przeglądarka",
+    "descriptionLabel": "Opis",
+    "cta": "Otwórz zgłoszenie"
+  },
+  "PanelMenu": {
+    "accountMenuLabel": "Kontomenü: {name}",
+    "settingsProducer": "Firmeneinstellungen",
+    "settingsClient": "Kontoeinstellungen",
+    "language": "Sprache",
+    "languageNoteProducer": "E-Mails an Ihre Firma kommen dann auch in dieser Sprache",
+    "languageError": "Die Sprache konnte nicht geändert werden. Bitte versuchen Sie es erneut.",
+    "signOut": "Abmelden",
+    "adminCaption": "Admin",
+    "helpMenuLabel": "Hilfe",
+    "helpAndFaq": "Hilfe und FAQ",
+    "reportProblem": "Problem melden",
+    "callAriaLabel": "Anrufen: {name}, {phone}",
+    "openMenu": "Menü öffnen",
+    "openMenuWithNews": "Menü öffnen, es gibt Neuigkeiten",
+    "closeMenu": "Menü schließen",
+    "menu": "Menü",
+    "darkTheme": "Dunkles Design"
+  },
+  "ClientSettingsPage": {
+    "heading": "Kontoeinstellungen",
+    "sectionYou": "Sie",
+    "sectionCompany": "Firma"
   }
 }

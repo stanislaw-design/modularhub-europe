@@ -25,7 +25,6 @@ import {
   getNeedsOfferSummary,
   getPanelNavCounts,
   getProductCompleteness,
-  getSentOffersCount,
   summarizeProducts,
 } from "./producer-panel-summary";
 import { getMergedInquiriesForProducer } from "./producer-inquiry-list";
@@ -240,11 +239,9 @@ describe.skipIf(!process.env.DATABASE_URL)("producer panel summary", () => {
     expect(counts).toMatchObject({ unreadDecisionCount: 3, volumeVerificationStatus: "approved" });
   });
 
-  it("counts own active quotes and sent offers per producer", async () => {
+  it("counts own active quotes per producer", async () => {
     expect(await getActiveQuotesCount(producerA)).toBe(2);
     expect(await getActiveQuotesCount(producerB)).toBe(0);
-    expect(await getSentOffersCount(producerA)).toBe(1);
-    expect(await getSentOffersCount(producerB)).toBe(0);
   });
 
   it("reports what is missing on each product, in the AC-10 order", async () => {

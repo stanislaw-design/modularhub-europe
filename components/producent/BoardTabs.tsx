@@ -27,7 +27,7 @@ export function BoardTabs({ ariaLabel, tabs }: BoardTabsProps) {
               aria-current={tab.active ? "page" : undefined}
               className={`focus-ring inline-flex min-h-11 items-center gap-brand-2 border-b-2 px-brand-3 text-body font-medium ${
                 tab.active
-                  ? "border-brand-passage-blue text-brand-passage-blue"
+                  ? "border-brand-passage-blue text-brand-foundation-navy"
                   : "border-transparent text-brand-technical-graphite hover:text-brand-foundation-navy"
               }`}
             >

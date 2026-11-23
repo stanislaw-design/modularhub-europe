@@ -13,31 +13,33 @@ interface ProducerStatTilesProps {
   tiles: StatTile[];
 }
 
-// Trzy kafelki pod blokiem reakcji (spec 0074 AC-5): liczba, podpis, linijka
-// szczegółu. Cały kafelek jest linkiem (min. 44 px wysokości z samego układu).
+// Liczby pod sekcjami pulpitu (spec 0074 AC-5, 0089 AC-12): jeden cichy pasek zamiast osobnych
+// kafelków. Każda komórka jest linkiem (min. 44 px wysokości), liczba nie dominuje nad treścią.
 export function ProducerStatTiles({ tiles }: ProducerStatTilesProps) {
   return (
-    <ul className="grid gap-brand-3 sm:grid-cols-3">
-      {tiles.map((tile) => (
-        <li key={tile.key}>
-          <Link
-            href={tile.href}
-            className="focus-ring block h-full rounded-card transition-colors hover:bg-brand-steel/20"
-          >
-            <Card padding="md" className="h-full">
-              <Text tone="muted" className="text-label">
+    <Card padding="none" className="overflow-hidden">
+      <ul className="grid divide-y divide-brand-steel/60 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        {tiles.map((tile) => (
+          <li key={tile.key}>
+            <Link
+              href={tile.href}
+              className="focus-ring flex h-full flex-col gap-0.5 px-4 py-3 transition-colors hover:bg-brand-steel/20 sm:px-5"
+            >
+              <Text tone="muted" className="text-data">
                 {tile.label}
               </Text>
-              <p className="font-sans text-h2 font-medium text-brand-foundation-navy">{tile.value}</p>
-              {tile.detail && (
-                <Text tone="muted" className="text-label">
-                  {tile.detail}
-                </Text>
-              )}
-            </Card>
-          </Link>
-        </li>
-      ))}
-    </ul>
+              <span className="flex flex-wrap items-baseline gap-x-2">
+                <span className="font-display text-h3 font-semibold tabular-nums text-brand-foundation-navy">{tile.value}</span>
+                {tile.detail && (
+                  <Text as="span" tone="muted" className="text-data">
+                    {tile.detail}
+                  </Text>
+                )}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Card>
   );
 }

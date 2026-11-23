@@ -390,6 +390,15 @@ body {
   }
 }
 
+/* Publiczna /help (spec 0087): pytania po lewej, formularz po prawej, na całą szerokość ekranu.
+   Znacznik `.help-wide` stawia tylko app/[locale]/(customer)/help/page.tsx. */
+@media (min-width: 1024px) {
+  main:has(.help-wide) > .route-container {
+    max-width: none;
+    padding-inline: 2.5%;
+  }
+}
+
 /* Lista realizacji ModularProjects: siatka kart i filtry dostają prawie całą
    szerokość ekranu. Znacznik `.modularprojects-wide` stawia tylko
    app/[locale]/(customer)/modularprojects/page.tsx. */

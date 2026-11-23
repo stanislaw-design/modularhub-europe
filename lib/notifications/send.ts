@@ -40,7 +40,9 @@ export type NotificationEmailType =
   | "large_order_producer_reminder"
   | "large_order_team_deadline"
   | "crm_daily_digest"
-  | "commercial_display_team_new_inquiry";
+  | "commercial_display_team_new_inquiry"
+  | "support_ticket_confirmation"
+  | "support_ticket_team";
 
 export interface SendNotificationEmailInput {
   // Jeden adres albo lista (wspólny mail dzienny do wszystkich administratorów, spec 0080 AC-19).

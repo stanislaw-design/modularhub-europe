@@ -27,7 +27,8 @@
       "platform": {
         "howItWorks": "Jak to działa",
         "faq": "Najczęstsze pytania",
-        "contact": "Kontakt"
+        "contact": "Kontakt",
+        "help": "Pomoc"
       },
       "clientPanel": {
         "inquiries": "Moje zapytania",
@@ -977,7 +978,11 @@
     "activeCounter": "Aktywne zapytania: {count} z {max}",
     "limitHint": "Zamknij jedno zapytanie, żeby dodać kolejne.",
     "noQuotesYet": "Czekamy na oferty producentów, termin do {date}.",
-    "closedGroupHeading": "Zamknięte zapytania"
+    "closedGroupHeading": "Zamknięte zapytania",
+    "verifyNotSubmitted": "Potwierdź firmę, żeby korzystać z ModularProjects.",
+    "verifyPending": "Czekamy na weryfikację Twojej firmy. Damy znać mailem.",
+    "verifyRejected": "Nie udało się zweryfikować firmy. Popraw dane firmy.",
+    "verifyLink": "Przejdź do danych firmy"
   },
   "QuoteComparisonTable": {
     "caption": "Porównanie ofert producentów",
@@ -1018,7 +1023,8 @@
     "attachmentsHeading": "Załączniki",
     "attachmentLabel": "Oferta producenta {producer} (PDF)",
     "pendingNote": "Czekamy na potwierdzenie danych firmy, producent otrzyma Twój kontakt zaraz po niej. Do tego czasu możesz zmienić wybór.",
-    "connectedNote": "Strony zostały połączone. Producent i ModularHub skontaktują się z Tobą. Ustalenia o cenie, zakresie i terminie potwierdzaj w systemie."
+    "connectedNote": "Strony zostały połączone. Producent i ModularHub skontaktują się z Tobą. Ustalenia o cenie, zakresie i terminie potwierdzaj w systemie.",
+    "newLabel": "Nowa"
   },
   "DownloadQuotePdfButton": {
     "download": "Pobierz PDF",
@@ -1925,21 +1931,35 @@
     "greeting": "Witaj, {company}",
     "noProfile": "Nie znaleziono danych firmy dla tego konta.",
     "addProduct": "Dodaj produkt",
-    "reactionHeading": "Wymaga Twojej reakcji",
+    "reactionHeading": "Najważniejsze akcje",
     "reactionEmpty": "Nic nie czeka na Twoją reakcję",
-    "reactionCta": "Otwórz",
-    "needsOfferTitle": "{count, plural, one {# zapytanie czeka na ofertę} few {# zapytania czekają na ofertę} many {# zapytań czeka na ofertę} other {# zapytania czeka na ofertę}}",
-    "oldestToday": "Najstarsze wpłynęło dziś",
-    "oldestDays": "Najstarsze czeka {days} d.",
-    "decisionTitle": "Klient podjął decyzję w sprawie Twojej oferty",
-    "decisionDetail": "Sprawdź decyzję i dalsze kroki",
-    "boardTitle": "{count, plural, one {# zapytanie ModularProjects czeka na Twoją wycenę} few {# zapytania ModularProjects czekają na Twoją wycenę} many {# zapytań ModularProjects czeka na Twoją wycenę} other {# zapytania ModularProjects czeka na Twoją wycenę}}",
-    "boardDetail": "Złóż wycenę, zanim minie termin",
-    "capacityNotSubmitted": "Uzupełnij profil zdolności, żeby zobaczyć ModularProjects",
-    "capacityPending": "Profil zdolności czeka na weryfikację",
-    "capacityRejected": "Profil zdolności odrzucony, popraw go",
-    "tileInquiries": "Otwarte zapytania",
-    "tileInquiriesDetail": "Wysłane oferty: {count}",
+    "reactionCtaWin": "Zobacz szczegóły",
+    "reactionCtaQuote": "Wyceń",
+    "reactionCtaResult": "Zobacz wynik",
+    "reactionCtaCapacity": "Uzupełnij",
+    "reactionShowMore": "Pokaż więcej ({count})",
+    "decisionAcceptedTitle": "Klient wybrał Twoją ofertę",
+    "decisionAcceptedPlatformTitle": "ModularHub wybrał Twoją ofertę",
+    "decisionRejectedTitle": "Klient wybrał innego producenta",
+    "decisionRejectedPlatformTitle": "ModularHub wybrał inną ofertę",
+    "deadlineDaysTitle": "{days, plural, one {Termin oferty mija za # dzień} few {Termin oferty mija za # dni} many {Termin oferty mija za # dni} other {Termin oferty mija za # dnia}}",
+    "deadlineTodayTitle": "Termin oferty mija dziś",
+    "projectUnits": "{count, plural, one {# dom} few {# domy} many {# domów} other {# domu}}",
+    "projectsHeading": "ModularProjects",
+    "projectsSeeAll": "Zobacz wszystkie ({count})",
+    "projectsNew": "Nowe",
+    "projectsDeadline": "Oferty do {date}",
+    "projectsDeadlineDays": "{days, plural, one {za # dzień} few {za # dni} many {za # dni} other {za # dnia}}",
+    "projectsDeadlineToday": "dziś",
+    "projectsEmpty": "Nie ma nowych projektów do wyceny",
+    "projectsEmptyLink": "Przejdź do ModularProjects",
+    "projectsLocked": "Po zatwierdzeniu mocy produkcyjnych zobaczysz tu projekty inwestorów.",
+    "projectsLockedLink": "Uzupełnij moce produkcyjne",
+    "tileBoard": "ModularProjects do wyceny",
+    "tileBoardNew": "{count, plural, one {# nowy} few {# nowe} many {# nowych} other {# nowego}}",
+    "capacityNotSubmitted": "Uzupełnij moce produkcyjne, żeby zobaczyć ModularProjects",
+    "capacityPending": "Moce produkcyjne czekają na weryfikację",
+    "capacityRejected": "Moce produkcyjne odrzucone, popraw je",
     "tileQuotes": "Moje wyceny",
     "tileQuotesDetail": "Czekają na klienta",
     "tileProducts": "Aktywne produkty",
@@ -1947,7 +1967,7 @@
     "checklistHeading": "Dokończ profil",
     "checklistProgress": "{done} z {total}",
     "taskCompany": "Uzupełnij dane firmy",
-    "taskCapacity": "Zatwierdź profil zdolności",
+    "taskCapacity": "Zatwierdź moce produkcyjne",
     "taskCertificate": "Dodaj certyfikat",
     "taskProducts": "Uzupełnij produkty"
   },
@@ -2025,29 +2045,35 @@
     "filterClear": "Wyczyść filtry",
     "emptyFiltered": "Brak zapytań pasujących do wybranych filtrów.",
     "heading": "ModularProjects",
-    "intro": "Zapytania ModularProjects dopasowane do Twojego profilu: rodzin produktów i mocy. Złóż wycenę na dowolne z nich.",
+    "intro": "Zapytania inwestorów dopasowane do Twoich produktów i mocy produkcyjnych.",
     "notApprovedHeading": "ModularProjects jest dostępne tylko dla zweryfikowanych wolumenowo producentów",
-    "notApprovedDescription": "Uzupełnij swój profil zdolności produkcyjnej, żeby administrator mógł Cię zweryfikować.",
-    "completeProfileLink": "Uzupełnij profil zdolności",
+    "notApprovedDescription": "Uzupełnij moce produkcyjne, żeby administrator mógł Cię zweryfikować.",
+    "completeProfileLink": "Uzupełnij moce produkcyjne",
     "emptyMessage": "Brak zapytań dopasowanych do Twojego profilu.",
-    "columnCountry": "Kraj",
-    "columnProjectType": "Typ przedsięwzięcia",
-    "columnUnits": "Sztuki",
-    "trustSignalNew": "Nowe",
-    "trustSignalComplete": "Dane kompletne",
+    "trustSignalNew": "Dane kontaktowe niepełne",
     "previousPage": "Poprzednia",
     "nextPage": "Następna",
     "pageLabel": "Strona {current} z {total}",
     "paginationAriaLabel": "Strony ModularProjects",
-    "columnFamilies": "Rodziny",
-    "columnFloorArea": "Metraż (m²)",
     "columnDeadline": "Termin ofert",
     "columnOwnQuote": "Twoja oferta",
     "ownQuoteNone": "Nie złożono",
-    "notDeliveringNote": "Nie masz tego kraju na liście dostaw",
-    "notDeliveringLink": "Dodaj kraj w profilu zdolności",
+    "notDeliveringNote": "Poza Twoimi krajami dostaw",
+    "notDeliveringLink": "Dodaj kraj w mocach produkcyjnych",
     "onlyMyCountries": "Tylko moje kraje dostawy",
-    "hiddenByDelivery": "Ukryto {count, plural, one {# zapytanie} few {# zapytania} many {# zapytań} other {# zapytania}} spoza Twoich krajów dostawy."
+    "hiddenByDelivery": "Ukryto {count, plural, one {# zapytanie} few {# zapytania} many {# zapytań} other {# zapytania}} spoza Twoich krajów dostawy.",
+    "newLabel": "Nowe",
+    "columnRequest": "Zapytanie",
+    "outsideDelivery": "{count, plural, one {# zapytanie jest} few {# zapytania są} many {# zapytań jest} other {# zapytania jest}} z krajów spoza Twojej listy dostaw.",
+    "columnCountry": "Kraj",
+    "columnProjectType": "Typ przedsięwzięcia",
+    "columnFamilies": "Rodziny",
+    "sortLabel": "Sortuj",
+    "sortNewest": "Najnowsze",
+    "sortOldest": "Najstarsze",
+    "sortDeadlineSoon": "Najbliższy termin ofert",
+    "sortDeadlineLate": "Najdalszy termin ofert",
+    "sortByDeadline": "Sortuj po terminie ofert"
   },
   "ProducerBoardDetailPage": {
     "platformBuyerLabel": "Zamawiający",
@@ -2076,7 +2102,7 @@
     "locationDetailLabel": "Lokalizacja",
     "extrasNoteLabel": "Dodatkowe uwagi",
     "trustSignalLabel": "Dane kontaktowe inwestora",
-    "trustSignalNew": "Nowe",
+    "trustSignalNew": "Dane kontaktowe niepełne",
     "trustSignalComplete": "Dane kompletne",
     "ownQuoteStatusLabel": "Twoja wycena",
     "ownQuoteStatusActive": "Aktywna",
@@ -2084,7 +2110,7 @@
     "ownQuoteStatusRejected": "Odrzucona",
     "ownQuoteStatusSuperseded": "Zastąpiona nowszą",
     "notDeliveringNote": "Nie masz tego kraju na liście dostaw",
-    "notDeliveringLink": "Dodaj kraj w profilu zdolności"
+    "notDeliveringLink": "Dodaj kraj w mocach produkcyjnych"
   },
   "ProducerPlatformVariants": {
     "heading": "Twoje warianty oferty",
@@ -2335,40 +2361,26 @@
   },
   "ProducerPanelSidebar": {
     "navAriaLabel": "Panel producenta",
-    "home": "Strona Główna",
-    "signOut": "Wyloguj",
-    "openMenu": "Otwórz menu",
-    "closeMenu": "Zamknij menu",
-    "menu": "Menu",
-    "collapseSidebar": "Zwiń menu",
-    "expandSidebar": "Rozwiń menu",
     "dashboard": "Pulpit",
-    "groupOrders": "Zlecenia",
-    "groupOffer": "Oferta",
-    "groupCompany": "Firma",
     "inquiries": "Zapytania",
     "board": "ModularProjects",
     "products": "Produkty",
-    "capacity": "Profil zdolności",
-    "settings": "Ustawienia firmy",
+    "capacity": "Moce produkcyjne",
     "inquiriesBadgeLabel": "Zapytania wymagające Twojej reakcji: {count}",
-    "boardBadgeLabel": "Zapytania ModularProjects czekające na Twoją wycenę: {count}"
+    "boardBadgeLabel": "Nowe zapytania ModularProjects, jeszcze nieotwarte: {count}",
+    "capacityNotSubmittedLabel": "Uzupełnij moce produkcyjne",
+    "capacityRejectedLabel": "Moce produkcyjne odrzucone, popraw je"
   },
   "ClientPanelSidebar": {
     "navAriaLabel": "Panel klienta",
     "zapytania": "Zapytania",
     "ulubione": "Ulubione",
-    "profil": "Profil",
-    "unreadBadgeLabel": "Nowa oferta",
-    "home": "Strona Główna",
-    "signOut": "Wyloguj",
-    "openMenu": "Otwórz menu",
-    "closeMenu": "Zamknij menu",
-    "menu": "Menu",
-    "collapseSidebar": "Zwiń menu",
-    "expandSidebar": "Rozwiń menu",
     "quotes": "ModularProjects",
-    "weryfikacja": "Zweryfikuj konto"
+    "catalog": "Przeglądaj katalog",
+    "quotesBadgeLabel": "Nowe wyceny ModularProjects: {count}",
+    "inquiriesBadgeLabel": "Zapytania z nową ofertą: {count}",
+    "verificationNotSubmittedLabel": "Potwierdź firmę, żeby korzystać z ModularProjects",
+    "verificationRejectedLabel": "Dane firmy odrzucone, popraw je"
   },
   "CaseChat": {
     "heading": "Rozmowa z doradcą",
@@ -2754,7 +2766,7 @@
     "largeOrderLink": "Zapytanie ModularProjects"
   },
   "ProducerPanelCapacityPage": {
-    "heading": "Profil zdolności produkcyjnej",
+    "heading": "Moce produkcyjne",
     "intro": "Uzupełnij profil, żeby administrator mógł Cię zweryfikować. Zweryfikowani producenci widzą zapytania ModularProjects, które pasują do ich rodzin produktów i mocy. Kraje dostawy są deklaracją informacyjną.",
     "noProducer": "Nie znaleziono konta producenta.",
     "status": {
@@ -3147,9 +3159,6 @@
     "save": "Zapisz zmiany",
     "saved": "Zapisano.",
     "saveError": "Nie udało się zapisać danych firmy.",
-    "communicationHeading": "Język komunikacji",
-    "communicationLocaleLabel": "Język maili o zapytaniach i ofertach",
-    "communicationHint": "W tym języku wysyłamy maile o dużych zamówieniach, przypomnieniach i wyniku wyboru. Nie zmienia języka panelu.",
     "emailTrackingHeading": "Pomiar otwarć i kliknięć w mailach",
     "emailTrackingStatusOn": "Zgoda jest udzielona.",
     "emailTrackingStatusOff": "Zgoda nie jest udzielona.",
@@ -3307,7 +3316,7 @@
       "stepsLabel": "Jak złożyć ofertę",
       "step1Title": "Zarejestruj firmę",
       "step1Text": "Kilka minut, bez opłat.",
-      "step2Title": "Uzupełnij profil zdolności",
+      "step2Title": "Uzupełnij moce produkcyjne",
       "step2Text": "Moce produkcyjne, technologia i kraje dostaw.",
       "step3Title": "Wyceń na tablicy zapytań",
       "step3Text": "Widełki cenowe w pełni wystarczą.",
@@ -3549,5 +3558,204 @@
     "heading": "Twoja hala. Nasze zamówienia.",
     "body": "Produkujesz domy modułowe, sauny albo kuchnie ogrodowe? Inwestorzy szukają producentów.",
     "cta": "Dla producentów"
+  },
+  "SupportCategories": {
+    "login": "Logowanie",
+    "products": "Produkty",
+    "orders_offers": "Zlecenia i oferty",
+    "profile_verification": "Profil i weryfikacja",
+    "inquiries": "Zapytania",
+    "offers_comparison": "Oferty i porównanie",
+    "company_verification": "Weryfikacja firmy",
+    "files": "Pliki",
+    "other": "Inne"
+  },
+  "SupportTicketForm": {
+    "contextNote": "Sami dołączymy adres strony i dane techniczne przeglądarki. Odpowiadamy w ciągu 1 dnia roboczego.",
+    "emailLabel": "Adres e mail do odpowiedzi",
+    "categoryLabel": "Czego dotyczy problem?",
+    "categoryPlaceholder": "Wybierz kategorię",
+    "descriptionLabel": "Opis problemu",
+    "descriptionHint": "Co chcesz zrobić i co dzieje się zamiast tego? Od 10 do 4000 znaków.",
+    "screenshotsLabel": "Zrzuty ekranu (opcjonalnie)",
+    "screenshotsHint": "Do {max} obrazów JPEG, PNG albo WebP, każdy do 5 MB.",
+    "addScreenshot": "Dodaj zrzut ekranu",
+    "removeScreenshot": "Usuń {name}",
+    "submit": "Wyślij zgłoszenie",
+    "submitting": "Wysyłanie…",
+    "errors": {
+      "categoryRequired": "Wybierz kategorię.",
+      "descriptionRequired": "Opisz problem.",
+      "descriptionTooShort": "Opis musi mieć co najmniej {min} znaków.",
+      "descriptionTooLong": "Opis może mieć najwyżej {max} znaków.",
+      "emailRequired": "Podaj adres e mail.",
+      "emailInvalid": "Podaj poprawny adres e mail.",
+      "tooManyScreenshots": "Możesz dodać najwyżej {max} zrzuty ekranu.",
+      "screenshotType": "Dozwolone są obrazy JPEG, PNG albo WebP.",
+      "screenshotTooLarge": "Zrzut ekranu może mieć najwyżej 5 MB.",
+      "rateLimited": "W krótkim czasie wysłano już dużo zgłoszeń. Spróbuj za godzinę albo zadzwoń: {phone}.",
+      "generic": "Nie udało się wysłać zgłoszenia. Spróbuj ponownie albo zadzwoń: {phone}."
+    },
+    "success": {
+      "heading": "Zgłoszenie wysłane. Numer: {reference}",
+      "body": "Odezwiemy się w ciągu 1 dnia roboczego, potwierdzenie przyszło też mailem. W pilnych sprawach zadzwoń: {phone}.",
+      "uploading": "Dołączamy zrzuty ekranu…",
+      "screenshotFailed": "Zgłoszenie wysłane, ale zrzut nie został dołączony.",
+      "retryUpload": "Spróbuj dołączyć ponownie"
+    }
+  },
+  "HelpPage": {
+    "heading": "Pomoc",
+    "introProducer": "Odpowiedzi na najczęstsze pytania producentów i szybki kontakt z naszym zespołem.",
+    "introClient": "Odpowiedzi na najczęstsze pytania inwestorów i szybki kontakt z naszym zespołem.",
+    "faqHeading": "Najczęstsze pytania",
+    "troubleshootHeading": "Coś nie działa?",
+    "troubleshoot": {
+      "refresh": "Odśwież stronę.",
+      "relogin": "Wyloguj się i zaloguj ponownie nowym linkiem z maila.",
+      "otherBrowser": "Spróbuj w innej przeglądarce albo w oknie prywatnym.",
+      "fileFormat": "Plik się nie wgrywa? Sprawdź format (PDF, JPEG, PNG, WebP) i rozmiar (do 20 MB).",
+      "stillBroken": "Dalej nie działa? Wyślij zgłoszenie poniżej albo zadzwoń:"
+    },
+    "phoneUrgent": "(w pilnych sprawach)",
+    "responsePromise": "Odpowiadamy w ciągu 1 dnia roboczego.",
+    "reportHeading": "Zgłoś problem"
+  },
+  "ProducerHelpFaq": {
+    "q1": "Od czego zacząć?",
+    "a1": "Na pulpicie masz przewodnik „Pierwsze kroki”. To podpowiedź, nie obowiązek: kroki możesz robić w dowolnej kolejności albo go ukryć.",
+    "q2": "Kiedy zobaczę zlecenia od inwestorów?",
+    "a2": "Gdy uzupełnisz moce produkcyjne (kraje dostaw, liczba domów na miesiąc), a nasz zespół je zatwierdzi. Wtedy w menu „ModularProjects” zobaczysz zapytania dopasowane do Twojej firmy.",
+    "q3": "Jak wygląda weryfikacja?",
+    "a3": "Sprawdzamy profil ręcznie. Stan widzisz na pulpicie. Jeśli coś trzeba poprawić, zobaczysz powód i link do profilu.",
+    "q4": "Czy muszę mieć doświadczenie w eksporcie?",
+    "a4": "Nie. Mile widziane, ale w sprawach eksportu pomagamy.",
+    "q5": "Czy muszę dodać produkty, żeby składać oferty?",
+    "a5": "Nie. Produkty w katalogu pomagają inwestorom poznać Twoją ofertę, ale oferty na zlecenia składasz niezależnie od nich.",
+    "q6": "Kiedy inwestor zobaczy moje dane kontaktowe?",
+    "a6": "Gdy wybierze Twoją ofertę, a my połączymy obie strony.",
+    "q7": "Jak dodać do konta kolejną osobę z firmy?",
+    "a7": "Napisz do nas przez formularz poniżej (kategoria „Profil i weryfikacja”), dodamy ją.",
+    "q8": "Nie dostaję maila z linkiem do logowania.",
+    "a8": "Sprawdź spam i zakładkę „Oferty”. Link działa przez ograniczony czas, po jego wygaśnięciu poproś o nowy na stronie logowania."
+  },
+  "ClientHelpFaq": {
+    "q1": "Jak działa ModularHub?",
+    "a1": "Opisujesz inwestycję, a my wysyłamy zapytanie do dopasowanych, zweryfikowanych producentów. Zbieramy ich oferty i przygotowujemy porównanie. Gdy wybierzesz producenta, łączymy Was, a dalej współpracujecie bezpośrednio.",
+    "q2": "Ile trwa zbieranie ofert?",
+    "a2": "Producenci mają zwykle 14 dni na złożenie oferty. Gdy oferty będą gotowe, damy Ci znać mailem.",
+    "q3": "Po co weryfikacja firmy?",
+    "a3": "Dzięki niej możemy połączyć Cię z wybranym producentem. Wystarczą dane firmy i NIP.",
+    "q4": "Czy ceny w katalogu są ostateczne?",
+    "a4": "Nie. To ceny „od” i projekty poglądowe. Ostateczną cenę podaje producent w ofercie.",
+    "q5": "Czy mogę wysłać zapytanie bez konta?",
+    "a5": "Tak. Konto przyda się, żeby śledzić zapytania i oferty w jednym miejscu.",
+    "q6": "Czy ModularHub projektuje albo buduje na miejscu?",
+    "a6": "Tego nie gwarantujemy, ale na życzenie możemy pomóc.",
+    "q7": "Kto sprawdza przepisy w moim kraju?",
+    "a7": "Wstępną ocenę dostaniesz razem z ofertą podsumowującą.",
+    "q8": "Nie dostaję maila z linkiem do logowania.",
+    "a8": "Sprawdź spam i zakładkę „Oferty”. Link działa przez ograniczony czas, po jego wygaśnięciu poproś o nowy na stronie logowania."
+  },
+  "ClientHowItWorks": {
+    "heading": "Jak to działa",
+    "stepLabel": "Krok {number}",
+    "request": {
+      "title": "Opisz inwestycję",
+      "body": "Wypełniasz krótki formularz: lokalizacja, liczba domów i termin."
+    },
+    "offers": {
+      "title": "Producenci składają oferty",
+      "body": "Dopasowani i zweryfikowani producenci przygotowują oferty na Twoje zapytanie."
+    },
+    "compare": {
+      "title": "Porównanie",
+      "body": "Zbieramy oferty i przygotowujemy porównanie, żeby łatwiej było wybrać."
+    },
+    "connect": {
+      "title": "Wybór i połączenie",
+      "body": "Gdy wybierzesz producenta, łączymy Was, a dalej współpracujecie bezpośrednio."
+    }
+  },
+  "PublicHelpPage": {
+    "metaTitle": "Pomoc | ModularHub Europe",
+    "heading": "Pomoc",
+    "panelHelpLink": "Masz aktywną sesję: przejdź do Pomocy w swoim panelu",
+    "loginHeading": "Problemy z logowaniem",
+    "issues": {
+      "noEmail": {
+        "question": "Mail z linkiem nie dotarł",
+        "answer": "Sprawdź folder spam i zakładkę „Oferty”. Upewnij się, że adres był wpisany poprawnie. Jeśli mail nie dotrze w ciągu kilku minut, poproś o nowy link na stronie logowania."
+      },
+      "expired": {
+        "question": "Link wygasł",
+        "answer": "Link do logowania działa przez ograniczony czas. Poproś o nowy na stronie logowania."
+      },
+      "wrongAddress": {
+        "question": "Zły adres e mail przy rejestracji",
+        "answer": "Zarejestruj się ponownie z poprawnym adresem albo napisz do nas przez formularz poniżej."
+      }
+    },
+    "loginLink": "Przejdź do logowania",
+    "phoneHeading": "Zadzwoń do nas",
+    "responsePromise": "W pilnych sprawach zadzwoń. Na zgłoszenia odpowiadamy w ciągu 1 dnia roboczego.",
+    "reportHeading": "Napisz do nas"
+  },
+  "LoginHelpLink": {
+    "login": "Problem z logowaniem? Zobacz pomoc",
+    "inbox": "Mail nie dotarł? Zobacz pomoc"
+  },
+  "SupportHelpLink": {
+    "label": "Napisz do nas przez Pomoc"
+  },
+  "PanelErrorPage": {
+    "heading": "Coś poszło nie tak",
+    "body": "Nie udało się wczytać tego ekranu. Spróbuj ponownie. Jeśli problem wraca, zgłoś go, a szczegóły techniczne dołączymy sami.",
+    "retry": "Spróbuj ponownie",
+    "report": "Zgłoś problem"
+  },
+  "SupportTicketConfirmationEmail": {
+    "subject": "Otrzymaliśmy Twoje zgłoszenie {reference}",
+    "heading": "Dziękujemy za zgłoszenie",
+    "intro": "Twoje zgłoszenie ma numer {reference}.",
+    "descriptionLabel": "Twój opis",
+    "promise": "Odezwiemy się w ciągu 1 dnia roboczego. W pilnych sprawach: {phone}.",
+    "cta": "Przejdź do Pomocy"
+  },
+  "SupportTicketTeamEmail": {
+    "subject": "Nowe zgłoszenie {reference}: {category}",
+    "roleLabel": "Rola",
+    "emailLabel": "E-mail",
+    "categoryLabel": "Kategoria",
+    "pageLabel": "Strona",
+    "errorLabel": "Identyfikator błędu",
+    "localeLabel": "Język",
+    "browserLabel": "Przeglądarka",
+    "descriptionLabel": "Opis",
+    "cta": "Otwórz zgłoszenie"
+  },
+  "PanelMenu": {
+    "accountMenuLabel": "Menu konta: {name}",
+    "settingsProducer": "Ustawienia firmy",
+    "settingsClient": "Ustawienia konta",
+    "language": "Język",
+    "languageNoteProducer": "Maile do firmy też będą w tym języku",
+    "languageError": "Nie udało się zmienić języka. Spróbuj ponownie.",
+    "signOut": "Wyloguj",
+    "adminCaption": "Admin",
+    "helpMenuLabel": "Pomoc",
+    "helpAndFaq": "Pomoc i FAQ",
+    "reportProblem": "Zgłoś problem",
+    "callAriaLabel": "Zadzwoń: {name}, {phone}",
+    "openMenu": "Otwórz menu",
+    "openMenuWithNews": "Otwórz menu, są nowości",
+    "closeMenu": "Zamknij menu",
+    "menu": "Menu",
+    "darkTheme": "Ciemny motyw"
+  },
+  "ClientSettingsPage": {
+    "heading": "Ustawienia konta",
+    "sectionYou": "Ty",
+    "sectionCompany": "Firma"
   }
 }

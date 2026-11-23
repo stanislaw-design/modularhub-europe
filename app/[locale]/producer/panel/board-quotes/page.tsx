@@ -58,7 +58,10 @@ export default async function ProducerPanelBoardQuotesPage({
 
   return (
     <Stack gap={4}>
-      <Heading level="h1">{t("heading")}</Heading>
+      {/* Jak na zakładce „Dostępne zapytania”: tytuł tylko dla czytników ekranu, widoczne są zakładki. */}
+      <Heading level="h1" className="sr-only">
+        {t("heading")}
+      </Heading>
       <BoardTabs
         ariaLabel={tTabs("ariaLabel")}
         tabs={[

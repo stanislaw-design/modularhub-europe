@@ -990,7 +990,7 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/db/queries: project request boar
       expect(items.find((item) => item.id === openRequestId)?.deliversToCountry).toBe(true);
     });
 
-    // Spec 0074 AC-9: przełącznik "Tylko moje kraje dostawy" ukrywa i liczy ukryte.
+    // Spec 0074 AC-9: przełącznik "Tylko moje kraje dostawy" ukrywa i liczy ukryte; ta sama liczba bez przełącznika zasila belkę.
     it("hides requests outside the delivery countries when asked and reports how many it hid", async () => {
       await db.delete(producerDeliveryCountry).where(eq(producerDeliveryCountry.producerId, producerId));
       let hiddenWithoutCountries = 0;
@@ -1003,10 +1003,12 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/db/queries: project request boar
         // Producent bez krajów dostawy nie widzi żadnego, a ukrytych jest co najmniej tyle,
         // ile było otwartych przy pierwszym zliczeniu.
         expect(mine.items).toHaveLength(0);
-        expect(mine.hiddenByDeliveryCount).toBeGreaterThanOrEqual(all.totalCount);
-        expect(mine.hiddenByDeliveryCount).toBeGreaterThanOrEqual(1);
-        expect(all.hiddenByDeliveryCount).toBe(0);
-        hiddenWithoutCountries = mine.hiddenByDeliveryCount;
+        expect(mine.outsideDeliveryCount).toBeGreaterThanOrEqual(all.totalCount);
+        expect(mine.outsideDeliveryCount).toBeGreaterThanOrEqual(1);
+        // Bez przełącznika nic nie jest ukryte, ale ta sama liczba zasila belkę nad listą.
+        expect(all.items.length).toBeGreaterThanOrEqual(1);
+        expect(all.outsideDeliveryCount).toBeGreaterThanOrEqual(1);
+        hiddenWithoutCountries = mine.outsideDeliveryCount;
       } finally {
         await db.insert(producerDeliveryCountry).values({ producerId, countryCode: "PL" });
       }
@@ -1015,7 +1017,36 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/db/queries: project request boar
       // Wspólna baza dev może mieć prawdziwe otwarte zapytania spoza PL (np. DE, NL), które
       // producent testowy zawsze "ukrywa", więc nie oczekujemy zera. Z krajem PL ukrytych jest
       // mniej niż bez żadnego kraju, bo zapytanie z fixture przestało być ukryte.
-      expect(mine.hiddenByDeliveryCount).toBeLessThan(hiddenWithoutCountries);
+      expect(mine.outsideDeliveryCount).toBeLessThan(hiddenWithoutCountries);
+    });
+
+    // Lista pokazuje tylko zapytania przed terminem, jak licznik zakładki (po terminie nie da się wycenić).
+    it("leaves requests past their offer deadline off the board", async () => {
+      const [before] = await db.select({ deadlineAt: projectRequest.deadlineAt }).from(projectRequest).where(eq(projectRequest.id, openRequestId));
+      await db.update(projectRequest).set({ deadlineAt: new Date(Date.now() - 60_000) }).where(eq(projectRequest.id, openRequestId));
+      try {
+        const { items } = await getOpenProjectRequestsForBoard({ producerId, page: 1 });
+        expect(items.find((item) => item.id === openRequestId)).toBeUndefined();
+      } finally {
+        await db.update(projectRequest).set({ deadlineAt: before.deadlineAt }).where(eq(projectRequest.id, openRequestId));
+      }
+      const { items } = await getOpenProjectRequestsForBoard({ producerId, page: 1 });
+      expect(items.find((item) => item.id === openRequestId)).toBeDefined();
+    });
+
+    // Sortowanie listy (parametr `sort`): każda kolejność jest monotoniczna po swojej kolumnie.
+    it("sorts the board by creation date or offer deadline", async () => {
+      const times = async (sort: "newest" | "oldest" | "deadline-soon" | "deadline-late", key: "createdAt" | "deadlineAt") =>
+        (await getOpenProjectRequestsForBoard({ producerId, page: 1, sort })).items.map((item) => item[key].getTime());
+      const ascending = (values: number[]) => values.every((value, index) => index === 0 || values[index - 1] <= value);
+      const descending = (values: number[]) => values.every((value, index) => index === 0 || values[index - 1] >= value);
+
+      const soon = await times("deadline-soon", "deadlineAt");
+      expect(soon.length).toBeGreaterThanOrEqual(1);
+      expect(ascending(soon)).toBe(true);
+      expect(descending(await times("deadline-late", "deadlineAt"))).toBe(true);
+      expect(ascending(await times("oldest", "createdAt"))).toBe(true);
+      expect(descending(await times("newest", "createdAt"))).toBe(true);
     });
 
     // Spec 0070 AC-10: producent bez dopasowania nie dostaje niczego z tablicy.

@@ -171,16 +171,4 @@ describe("spec 0070 message namespaces are translated, not copied", () => {
       });
     }
   }
-
-  // Spec 0077 AC-29: pole języka komunikacji w ustawieniach firmy producenta.
-  it("ProducerSettingsPage communication language keys are translated in every language", () => {
-    const get = (catalog: unknown) => namespace(catalog, "ProducerSettingsPage") as Record<string, string>;
-    for (const key of ["communicationHeading", "communicationLocaleLabel", "communicationHint"]) {
-      expect(get(pl)[key]?.trim(), `pl:${key}`).toBeTruthy();
-      for (const catalog of [en, de, nl]) {
-        expect(get(catalog)[key]?.trim(), key).toBeTruthy();
-        expect(isCopyOfPolish(get(catalog)[key], get(pl)[key]), key).toBe(false);
-      }
-    }
-  });
 });

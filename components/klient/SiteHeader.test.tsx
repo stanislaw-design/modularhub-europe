@@ -139,7 +139,7 @@ describe("SiteHeader (spec 0030)", () => {
     expect(within(menu).getByRole("link", { name: "Moje zapytania" })).toHaveAttribute("href", "/pl/panel/inquiries");
     expect(within(menu).getByRole("link", { name: "Weryfikacja firmy" })).toHaveAttribute(
       "href",
-      "/pl/panel/verification"
+      "/pl/panel/settings#firma"
     );
     expect(screen.getAllByRole("link", { name: /Ulubione/ })).toHaveLength(1);
     expect(within(menu).getByRole("heading", { name: "Dla producentów" })).toBeInTheDocument();

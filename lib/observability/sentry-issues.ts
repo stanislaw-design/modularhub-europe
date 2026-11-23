@@ -73,3 +73,12 @@ export async function getRecentSentryIssues(): Promise<SentryIssuesResult> {
     return { ok: false };
   }
 }
+
+// Spec 0087 AC-22: link do wyszukania zdarzenia po identyfikatorze (z formularza zgłoszenia).
+// Bez `SENTRY_ORG` zwraca undefined, a admin widzi sam identyfikator do skopiowania.
+export function sentryEventSearchUrl(eventId: string): string | undefined {
+  const org = process.env.SENTRY_ORG;
+  if (!org || !/^[A-Za-z0-9_-]+$/.test(eventId)) return undefined;
+  const baseUrl = (process.env.SENTRY_URL || "https://sentry.io").replace(/\/$/, "");
+  return `${baseUrl}/organizations/${encodeURIComponent(org)}/issues/?query=${encodeURIComponent(eventId)}`;
+}

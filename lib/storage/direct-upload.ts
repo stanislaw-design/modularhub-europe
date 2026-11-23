@@ -15,13 +15,15 @@ export const INTENT_TTL_MS = 60 * 60 * 1000;
 export const PENDING_WINDOW_MINUTES = 15;
 export const TEMP_KEY_PREFIX = "uploads/";
 
-export type IntentPurpose = "inquiry_attachment" | "project_quote_pdf";
+export type IntentPurpose = "inquiry_attachment" | "project_quote_pdf" | "support_attachment";
 export type IntentActorKind = "staff" | "client" | "guest" | "producer";
 
 export interface IntentTarget {
   projectRequestId?: string;
   bulkProductInquiryId?: string;
   projectQuoteId?: string;
+  // Spec 0087: zrzuty ekranu zgłoszenia problemu.
+  supportTicketId?: string;
 }
 
 export interface UploadIntentRow {
@@ -30,6 +32,7 @@ export interface UploadIntentRow {
   projectRequestId: string | null;
   bulkProductInquiryId: string | null;
   projectQuoteId: string | null;
+  supportTicketId: string | null;
   actorKind: IntentActorKind;
   actorUserId: string | null;
   r2Key: string;
@@ -46,6 +49,7 @@ export interface UploadIntentRow {
 function targetMatch(target: IntentTarget) {
   if (target.projectRequestId) return sql`"project_request_id" = ${target.projectRequestId}`;
   if (target.bulkProductInquiryId) return sql`"bulk_product_inquiry_id" = ${target.bulkProductInquiryId}`;
+  if (target.supportTicketId) return sql`"support_ticket_id" = ${target.supportTicketId}`;
   return sql`"project_quote_id" = ${target.projectQuoteId ?? null}`;
 }
 
@@ -112,12 +116,12 @@ export async function createIntent(input: CreateIntentInput): Promise<{ id: stri
   const expiresAt = new Date(Date.now() + INTENT_TTL_MS);
   await db.execute(sql`
     INSERT INTO "upload_intent" (
-      "id", "purpose", "project_request_id", "bulk_product_inquiry_id", "project_quote_id",
+      "id", "purpose", "project_request_id", "bulk_product_inquiry_id", "project_quote_id", "support_ticket_id",
       "actor_kind", "actor_user_id", "r2_key", "mime_type", "declared_size_bytes", "filename",
       "consent_confirmed", "expires_at"
     ) VALUES (
       ${id}, ${input.purpose}, ${input.target.projectRequestId ?? null}, ${input.target.bulkProductInquiryId ?? null},
-      ${input.target.projectQuoteId ?? null}, ${input.actorKind}, ${input.actorUserId}, ${r2Key}, ${input.mimeType},
+      ${input.target.projectQuoteId ?? null}, ${input.target.supportTicketId ?? null}, ${input.actorKind}, ${input.actorUserId}, ${r2Key}, ${input.mimeType},
       ${input.declaredSizeBytes}, ${input.filename}, ${input.consentConfirmed}, ${expiresAt.toISOString()}
     )
   `);
@@ -131,6 +135,7 @@ export async function loadIntent(intentId: string): Promise<UploadIntentRow | nu
     project_request_id: string | null;
     bulk_product_inquiry_id: string | null;
     project_quote_id: string | null;
+    support_ticket_id: string | null;
     actor_kind: IntentActorKind;
     actor_user_id: string | null;
     r2_key: string;
@@ -151,6 +156,7 @@ export async function loadIntent(intentId: string): Promise<UploadIntentRow | nu
     projectRequestId: row.project_request_id,
     bulkProductInquiryId: row.bulk_product_inquiry_id,
     projectQuoteId: row.project_quote_id,
+    supportTicketId: row.support_ticket_id ?? null,
     actorKind: row.actor_kind,
     actorUserId: row.actor_user_id,
     r2Key: row.r2_key,

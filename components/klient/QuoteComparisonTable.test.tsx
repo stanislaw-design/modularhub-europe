@@ -26,6 +26,7 @@ function quote(overrides: Partial<ClientReceivedQuote> = {}): ClientReceivedQuot
     submittedAt: new Date("2026-10-10T10:00:00Z"),
     contactRevealedAt: null,
     hasPdf: false,
+    isNew: false,
     priceTaxMode: "net",
     vatRatePercent: null,
     scopeIncluded: "Dom w stanie deweloperskim",

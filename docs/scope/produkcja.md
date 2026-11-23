@@ -90,6 +90,9 @@ Start jest pilotem na Polsce. Pozostałe kraje z mocka silnika zgodności i wers
 | 74 | Przegląd danych zgodności projekt po projekcie | Slice 2 | planned |
 | 75 | Bezpośrednie wgrywanie plików do R2 (załączniki zapytań i PDF oferty) | Slice 12 | in progress |
 | 76 | Kuchnie ogrodowe: nowa rodzina produktu do prezentacji | Slice 2 | in progress |
+| 77 | Onboarding producenta i inwestora oraz Pomoc w panelach | Utwardzenie przed startem | in progress |
+| 78 | Pasek boczny paneli: menu konta, menu pomocy i liczniki nowości | Utwardzenie przed startem | in progress |
+| 79 | Pulpit producenta wokół ModularProjects: trzy najnowsze projekty i najważniejsze akcje | Utwardzenie przed startem | in progress |
 
 ## Foundations
 
@@ -954,8 +957,49 @@ Nowa rodzina `outdoor-kitchen` z 10 modelami z katalogu dla inwestora: 4 kuchnie
 - [ ] Zweryfikuj: `/check verify kuchnie ogrodowe`
 - [ ] Testuj: `/test kuchnie ogrodowe`
 
+### 77. Onboarding producenta i inwestora oraz Pomoc w panelach · full · in progress
+Nowy producent ląduje na pulpicie z przewodnikiem „Pierwsze kroki” (5 kroków, podpowiedź, nie blokada, można ukryć), nowy inwestor na stronie startowej prowadzącej do opisania inwestycji. Maile powitalne i alert dla zespołu o nowym producencie i inwestorze B2B. Strona Pomoc w obu panelach i publiczna `/help` (FAQ per rola, „Coś nie działa?”, telefon, formularz zgłoszenia z automatycznym kontekstem), zgłoszenia w `/internal/support`. Powstało z `/architect`, from spec 0087.
+**Done when:** nowy producent i inwestor po pierwszym logowaniu widzą swój ekran startowy i dostają jeden mail powitalny, zespół dostaje alert, zgłoszenie z panelu i z publicznej `/help` trafia do `/internal/support` z kontekstem i mailem, `callbackUrl` odrzuca obce adresy, a wszystkie teksty są w pl, en, de i nl.
+- [x] Zaprojektuj (spec): [0087](../specs/0087-onboarding-i-pomoc/index.md)
+- [ ] Build it: `/develop onboarding i pomoc`
+  - [x] Etap 1, fundament: migracja (`support_ticket`, załączniki, cel w `upload_intent`, kolumny w `users`), `safeInternalPath`, identyfikator błędu w `lib/observability`, satisfies AC-1, AC-6, AC-18, AC-25 (kod w `lib/safe-internal-path.ts`, `lib/observability/errors.ts`, migracje `drizzle/0074_faithful_black_tarantula.sql` i `drizzle/0075_support_ticket_audit.sql` zastosowane na dev, na produkcji jeszcze nie; domyślne `callbackUrl` producenta i klienta zmienia Etap 3)
+  - [x] Etap 2, zgłoszenia od końca do końca: formularz i Pomoc w panelu producenta, maile, ekran `/internal/support`, Pomoc inwestora, publiczna `/help`, zrzuty ekranu, linki z błędów i `error.tsx`, satisfies AC-13 do AC-23 (kod w `lib/support-ticket-actions.ts`, `lib/support-ticket-admin-actions.ts`, `lib/notifications/support-ticket.ts`, `components/support/`, `app/[locale]/internal/support/`; sprawdzone na dev 2026-11-21: zgłoszenie gościa, pułapka, limit, zgłoszenie producenta z dwoma zrzutami, ekran admina ze zmianą statusu i audytem)
+  - [ ] Etap 3, onboarding: przewodnik producenta, strona startowa inwestora, puste stany, nowe domyślne przekierowania, satisfies AC-1 do AC-9
+  - [ ] Etap 4, maile i porządki: `source` w ścieżkach `pending_registration`, mail powitalny, alert dla zespołu, blok „Co dalej” w mailu gościa, retencja w cronie, tłumaczenia, satisfies AC-10 do AC-12, AC-24, AC-25
+- [ ] Zweryfikuj: `/check verify onboarding i pomoc`
+- [ ] Testuj: `/test onboarding i pomoc`
+
+### 78. Pasek boczny paneli: menu konta, menu pomocy i liczniki nowości · full · in progress
+Dół paska w panelach producenta i inwestora to jeden rząd: przycisk konta (inicjał i nazwa, menu z ustawieniami, językiem, motywem i wylogowaniem) oraz „?” (Pomoc, zgłoszenie problemu, telefon). Nawigacja się kurczy (ustawienia, profil i weryfikacja w menu konta, bez nagłówków grup i bez zwijania), liczniki ModularProjects pokazują tylko rzeczy jeszcze nieotwarte, telefon dostaje belkę z kropką nowości zamiast dolnego paska. Admin dostaje tylko przycisk konta. Powstało z `/architect`, from spec 0088.
+**Done when:** w trzech panelach dół paska to nowy rząd, licznik ModularProjects producenta spada po otwarciu ogłoszenia (osobno dla każdego członka firmy), inwestor widzi licznik nowych wycen, `/panel/profile` i `/panel/verification` prowadzą do `/panel/settings`, migracja nie zmienia liczników w dniu wdrożenia, a wszystko działa na ekranie 320px w obu motywach.
+- [x] Zaprojektuj (spec): [0088](../specs/0088-pasek-boczny-paneli/index.md)
+- [ ] Build it: `/develop pasek boczny paneli`
+  - [x] Dane i wspólne klocki: migracja (`project_request_view`, `project_quote.client_viewed_at`, wypełnienie), `components/panel/` (menu konta, menu „?”, belka mobilna), motyw systemowy, stała telefonu, satisfies AC-2 do AC-5, AC-8, AC-31, AC-32 (kod w `components/panel/`, `lib/panel-seen-actions.ts`, `lib/client-panel-summary.ts`, `lib/support-contact.ts`; migracja `drizzle/0076_tan_red_shift.sql` zastosowana na dev, na produkcji jeszcze nie; motyw to przełącznik jasny/ciemny zamiast trzech opcji, decyzja właściciela 2026-11-21)
+  - [x] Producent od początku do końca: nowy pasek i layout, „Moce produkcyjne”, język z zapisem maili, zapis „otwarte”, licznik i etykieta „Nowe”, satisfies AC-1, AC-6, AC-7, AC-9 do AC-21
+  - [x] Inwestor: nowy pasek, `/panel/settings` z przekierowaniami, komunikat weryfikacji, zapis „obejrzane”, licznik i etykieta „Nowa”, satisfies AC-22 do AC-29
+  - [ ] Admin i testy: dolny rząd admina ze zwijaniem, przepisane testy pasków, testy akcji i liczników, poprawione E2E, satisfies AC-30 oraz scenariusze z Feature design
+- [ ] Zweryfikuj: `/check verify pasek boczny paneli`
+- [ ] Testuj: `/test pasek boczny paneli`
+
+### 79. Pulpit producenta wokół ModularProjects: trzy najnowsze projekty i najważniejsze akcje · full · in progress
+Pulpit producenta pokazuje to, co producenci dziś wyceniają: sekcję z trzema najnowszymi projektami ModularProjects do wyceny (najpierw nieotwarte przez tę osobę) i listę „Najważniejsze akcje” w stałej kolejności (wybrana oferta, termin w ciągu 3 dni, odrzucona oferta, profil zdolności), trzy widoczne, reszta pod „Pokaż więcej”. Zapytania o produkt i stare zapytania znikają z pulpitu, pierwszy kafelek to „ModularProjects do wyceny”. Powstało z `/architect`, from spec 0089.
+**Done when:** producent widzi na pulpicie trzy najnowsze projekty do wyceny z nieotwartymi na górze, wybraną albo odrzuconą ofertę jako akcję, która znika po otwarciu projektu przez kogokolwiek z firmy, migracja nie pokazuje starych decyzji w dniu wdrożenia, a wszystko działa na 320px w czterech językach.
+- [x] Zaprojektuj (spec): [0089](../specs/0089-pulpit-producenta-modularprojects/index.md)
+- [x] Build it: `/develop pulpit producenta ModularProjects`
+  - [x] Dane: migracja `project_quote.producer_decision_viewed_at` z wypełnieniem, wspólna definicja „projektu do wyceny”, satisfies AC-1, AC-11, AC-15
+  - [x] Sekcja trzech projektów: zapytanie z sortowaniem, karta, „Zobacz wszystkie (N)”, stany puste, układ, satisfies AC-2 do AC-5, AC-13, AC-14
+  - [x] Najważniejsze akcje: terminy i decyzje, kolejność grup, limit z rozwijaniem, zapis „widziane” przy otwarciu projektu, satisfies AC-6 do AC-10
+  - [x] Kafelek, teksty i testy: „ModularProjects do wyceny”, usunięte klucze, E2E, dopisek w 0074, satisfies AC-12, AC-14, AC-15
+- [ ] Zweryfikuj: `/check verify pulpit producenta ModularProjects`
+- [ ] Testuj: `/test pulpit producenta ModularProjects`
+
 ## Deferred
 Poza zakresem tej epiki, świadomie odłożone.
+- **„Zapytania” w menu producenta po przejściu na ModularProjects**: pozycja i jej licznik dalej liczą stare zapytania i zapytania o produkt; czy zapytania o produkt dołączyć do ModularProjects, a „Zapytania” schować (from spec 0089) · needs a decision
+- **Linijka „Dopasowanie według … · aktualne na DD.MM · Zmień” na stronie ModularProjects producenta**: przypomina o aktualizacji mocy produkcyjnych w chwili, gdy widać ich skutek (from spec 0088) · needs a decision
+- **Dolny pasek nawigacji w panelach na telefonie**: wrócić, gdy PostHog pokaże ponad 50% wizyt z telefonu i przechodzenie między działami (from spec 0088) · needs a decision
+- **„Zobacz swoją stronę publiczną” w menu konta producenta**: gdy producent będzie miał własną stronę publiczną (from spec 0088) · needs a decision
+- **Język maili producenta na osobę zamiast na firmę**: gdy członkowie jednej firmy będą mówić różnymi językami (from spec 0088) · needs a decision
 - **Dane strukturalne `Product` na stronach produktów**: ceny "od" i "na zapytanie" wymagają decyzji o schemacie `Offer` (from spec 0073) · needs a decision
 - **Filtr i sortowanie po cenie dla Outdoor TV**: wrócą, gdy produkty dostaną ceny, razem z regułą dla "cena na zapytanie" (from spec 0071) · needs a decision
 - **Filtr kraju dla Outdoor TV w widoku grupowym "Wszystko"**: dziś ukrywa produkty bez wierszy `product_country_eligibility`, do rozstrzygnięcia przy dodawaniu dostawy (from spec 0071) · needs a decision

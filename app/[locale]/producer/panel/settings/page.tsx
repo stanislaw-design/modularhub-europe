@@ -2,14 +2,12 @@ import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { Card, Heading, Stack, Text } from "@/components/ui";
 import { ProducerCertificationsSection } from "@/components/producent/ProducerCertificationsSection";
-import { CommunicationLocaleForm } from "@/components/producent/CommunicationLocaleForm";
 import { EmailTrackingConsentForm } from "@/components/producent/EmailTrackingConsentForm";
 import { ProducerCompanyForm } from "@/components/producent/ProducerCompanyForm";
 import { getProducerCertifications, getProducerIdForUser, getProducerProfile } from "@/lib/db/queries";
 import { requirePanelProducerSession } from "@/lib/panel-session";
 import { getEmailTrackingConsentState } from "@/lib/analytics/user-consent";
 import { setProducerEmailTrackingConsent } from "@/lib/producer-email-tracking-actions";
-import { setProducerCommunicationLocale } from "@/lib/producer-communication-locale-actions";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
 // Remove this opt-out after verifying the segment passes validation without it.
@@ -17,7 +15,7 @@ import { setProducerCommunicationLocale } from "@/lib/producer-communication-loc
 export const instant = false;
 
 // Ustawienia firmy (spec 0074 AC-11): nazwa i technologia do zmiany formularzem,
-// NIP i kraje dostawy tylko do odczytu (kraje zmienia się w Profilu zdolności),
+// NIP i kraje dostawy tylko do odczytu (kraje zmienia się w Mocach produkcyjnych),
 // certyfikaty bez zmian logiki. Status weryfikacji firmy nie jest już pokazywany.
 export default async function ProducerSettingsPage({
   params,
@@ -51,18 +49,7 @@ export default async function ProducerSettingsPage({
       <Heading level="h1">{t("heading")}</Heading>
       {/* Nullable od spec 0040: konto bez ustawionej technologii zaczyna z pustym wyborem. */}
       <ProducerCompanyForm initialName={profile.name} initialTechnology={profile.technology} />
-      <CommunicationLocaleForm
-        initialLocale={profile.communicationLocale}
-        onSave={setProducerCommunicationLocale}
-        labels={{
-          heading: t("communicationHeading"),
-          label: t("communicationLocaleLabel"),
-          hint: t("communicationHint"),
-          save: t("save"),
-          saved: t("saved"),
-          saveError: t("saveError"),
-        }}
-      />
+      {/* Spec 0088 AC-19: język maili firmy ustawia się teraz w menu konta (zapis przy zmianie języka panelu). */}
       {/* Spec 0079 AC-19: zgoda per użytkownik (nie per firma), dobrowolna. */}
       <EmailTrackingConsentForm
         initialActive={emailTrackingConsent.active}

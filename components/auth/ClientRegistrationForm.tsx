@@ -6,6 +6,7 @@ import { useActionState, useState } from "react";
 import Link from "next/link";
 import { Button, Card, Checkbox, Heading, Input, Label, Stack, Text } from "@/components/ui";
 import { registerClient, type RegistrationActionState } from "@/lib/auth-registration";
+import { LoginHelpLink } from "@/components/support/LoginHelpLink";
 
 interface ClientRegistrationFormProps {
   locale: string;
@@ -41,6 +42,7 @@ export function ClientRegistrationForm({ locale, callbackUrl }: ClientRegistrati
         <Text tone="muted" surface="v5">
           {t("checkInboxBody")}
         </Text>
+        <LoginHelpLink locale={locale} context="inbox" />
       </Stack>
     );
   }

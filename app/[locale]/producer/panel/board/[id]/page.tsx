@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { notFound, redirect } from "next/navigation";
+import { MarkProjectRequestViewed } from "@/components/panel/MarkSeen";
 import { InquiryAttachmentsPanel } from "@/components/inquiry-attachments/InquiryAttachmentsPanel";
 import { getInquiryAttachmentLabels } from "@/components/inquiry-attachments/getInquiryAttachmentLabels";
 import { PlatformVariantsPanel } from "@/components/producent/PlatformVariantsPanel";
@@ -104,6 +105,8 @@ export default async function ProducerBoardDetailPage({
 
   return (
     <Stack gap={5}>
+      {/* Spec 0088 AC-15: zapis „otwarte” po zamontowaniu, dostęp sprawdzony powyżej i w akcji. */}
+      <MarkProjectRequestViewed requestId={id} />
       <Link
         href={`/${locale}/producer/panel/board`}
         className="focus-ring inline-flex w-fit items-center gap-brand-1 rounded-data text-body text-brand-technical-graphite hover:text-brand-foundation-navy"
