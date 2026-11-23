@@ -192,7 +192,6 @@ describe("SaunaCategoryPage translations (spec 0068)", () => {
     for (const locale of ["en", "de", "nl"]) {
       const messages = load(locale);
       expect(keysOf(messages.SaunaCategoryPage).sort(), locale).toEqual(expected);
-      expect(keysOf(messages.SearchCard)).toContain("categoryLinkSpa");
       expect(keysOf(messages.CompareSelectionBar)).toEqual(expect.arrayContaining(["compareCtaSauna", "needTwoHintSauna"]));
     }
   });

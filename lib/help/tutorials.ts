@@ -216,17 +216,26 @@ const FIRST_OFFER = build({
     },
     {
       id: "terms",
-      title: "Ustal warunki i wyślij wycenę",
+      title: "Ustal warunki",
       actions: [
         { text: "**Oferta ważna do**: data, do której trzymasz cenę (wymagane).", marker: 1 },
-        { text: "Jeśli chcesz, podaj **Okno dostawy od** i **Okno dostawy do**, **Plan płatności** oraz **Gwarancja**.", marker: 2 },
+        { text: "Jeśli znasz termin, podaj **Okno dostawy od** i **Okno dostawy do**.", marker: 2 },
+        { text: "Jeśli chcesz, opisz **Plan płatności** i **Gwarancja**, a w polu **Notatka** dopisz resztę.", marker: 3 },
+      ],
+      alt: "Sekcja Warunki w formularzu wyceny. Znacznik 1 wskazuje pole Oferta ważna do, znacznik 2 pole Okno dostawy od, znacznik 3 pole Gwarancja.",
+    },
+    {
+      id: "submit",
+      title: "Wyślij wycenę",
+      actions: [
         {
           text: "Dopóki czegoś brakuje, nad przyciskiem stoi lista **Aby wysłać ofertę, uzupełnij:**. Kliknij pozycję na liście, a kursor przejdzie do tego pola.",
-          marker: 3,
+          marker: 1,
         },
-        { text: "Kliknij **Wyślij wycenę**. Po komunikacie **Wycena wysłana.** zamknij okno.", marker: 4 },
+        { text: "Gdy lista zniknie, kliknij **Wyślij wycenę**. Po komunikacie **Wycena wysłana.** zamknij okno.", marker: 2 },
       ],
-      alt: "Dół formularza wyceny. Znacznik 1 wskazuje pole Oferta ważna do, znacznik 2 pole Okno dostawy od, znacznik 3 listę Aby wysłać ofertę uzupełnij, znacznik 4 przycisk Wyślij wycenę.",
+      note: "Jeśli masz ofertę w PDF, dołącz ją przyciskiem **Wybierz plik** nad listą. To nie jest wymagane.",
+      alt: "Dół formularza wyceny. Znacznik 1 wskazuje listę Aby wysłać ofertę uzupełnij z brakującym polem, znacznik 2 przycisk Wyślij wycenę.",
     },
     {
       id: "variants-table",

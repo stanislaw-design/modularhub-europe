@@ -1,6 +1,6 @@
 "use client";
 
-import { ChefHat, Container, Flame, House, Tv, type LucideIcon } from "lucide-react";
+import { ChefHat, Flame, House, Tv, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { OUTDOOR_TV_PATH } from "@/lib/product-family-groups";
@@ -21,11 +21,16 @@ interface MenuItem {
   hash?: string;
   // Aktywny także na podstronach (np. karta produktu pod /sauna).
   prefix?: boolean;
+  // Spec 0090 AC-20: link zapytania liczony jako request_cta_clicked (source "menu").
+  requestCta?: boolean;
+  // Jak w grupie: brak sesji liczy się jako "anonymous".
+  audience?: Array<Role | "anonymous">;
 }
 
 interface MenuGroup {
   key: string;
-  titleKey: string;
+  // Grupa bez tytułu to zwykła lista głównych pozycji menu.
+  titleKey?: string;
   items: MenuItem[];
   // Wyciszona grupa stoi na końcu listy i nie przyciąga wzroku (AC-5).
   muted?: boolean;
@@ -36,49 +41,36 @@ interface MenuGroup {
 
 const DEFAULT_FAMILY = "dom";
 
-// Stała kolejność grup, role ją tylko filtrują (spec 0072 Key invariants).
+// Stała kolejność grup, role ją tylko filtrują (spec 0072 Key invariants). Układ
+// według spec 0090 AC-18: Inspiracje z podmenu, potem zapytanie, realizacje,
+// producenci i kontakt; zalogowany inwestor dostaje swoje zapytania i ustawienia.
 const GROUPS: MenuGroup[] = [
   {
-    key: "catalog",
-    titleKey: "nav.groups.catalog",
+    key: "inspirations",
+    titleKey: "nav.groups.inspirations",
     items: [
-      { key: "houses", labelKey: "nav.catalog.houses", path: "/results", family: "dom", icon: House },
-      { key: "saunas", labelKey: "nav.catalog.saunas", path: "/sauna", prefix: true, icon: Flame },
-      // Tymczasowo tylko oferta komercyjna (OUTDOOR_TV_PATH, lib/product-family-groups.ts).
-      { key: "outdoorTv", labelKey: "nav.catalog.outdoorTv", path: OUTDOOR_TV_PATH, icon: Tv },
+      { key: "houses", labelKey: "nav.inspirations.houses", path: "/results", family: "dom", icon: House },
+      { key: "saunas", labelKey: "nav.inspirations.saunas", path: "/sauna", prefix: true, icon: Flame },
       // Spec 0086 AC-15: aktywny także na stronach produktów /outdoor-kitchen/[slug].
       {
         key: "outdoorKitchen",
-        labelKey: "nav.catalog.outdoorKitchen",
+        labelKey: "nav.inspirations.outdoorKitchen",
         path: "/outdoor-kitchen",
         prefix: true,
         icon: ChefHat,
       },
-      {
-        key: "containers",
-        labelKey: "nav.catalog.containers",
-        path: "/results",
-        family: "kontenery-modulowe",
-        icon: Container,
-      },
+      // Tymczasowo tylko oferta komercyjna (OUTDOOR_TV_PATH, lib/product-family-groups.ts).
+      { key: "displays", labelKey: "nav.inspirations.displays", path: OUTDOOR_TV_PATH, icon: Tv },
     ],
   },
   {
-    key: "orders",
-    titleKey: "nav.groups.orders",
+    key: "main",
     items: [
-      { key: "largeOrder", labelKey: "nav.orders.largeOrder", path: "/project-request" },
-      { key: "modularProjects", labelKey: "nav.orders.modularProjects", path: "/modularprojects" },
-      { key: "verifiedManufacturers", labelKey: "nav.orders.verifiedManufacturers", path: "/verified-manufacturers" },
-    ],
-  },
-  {
-    key: "platform",
-    titleKey: "nav.groups.platform",
-    items: [
-      { key: "howItWorks", labelKey: "nav.platform.howItWorks", path: "", hash: "jak-to-dziala" },
-      { key: "faq", labelKey: "nav.platform.faq", path: "", hash: "faq" },
-      { key: "contact", labelKey: "nav.platform.contact", path: "/contact" },
+      { key: "request", labelKey: "nav.main.request", path: "/project-request", requestCta: true },
+      { key: "realizations", labelKey: "nav.main.realizations", path: "/modularprojects", prefix: true },
+      // Strona dla producentów, nie sam formularz: najpierw powód, potem rejestracja.
+      { key: "producers", labelKey: "nav.main.producers", path: "/producer", audience: ["anonymous", "client"] },
+      { key: "contact", labelKey: "nav.main.contact", path: "/contact" },
     ],
   },
   {
@@ -86,17 +78,9 @@ const GROUPS: MenuGroup[] = [
     titleKey: "nav.groups.clientPanel",
     audience: ["client"],
     items: [
-      { key: "inquiries", labelKey: "nav.clientPanel.inquiries", path: "/panel/inquiries", prefix: true },
-      { key: "verification", labelKey: "nav.clientPanel.verification", path: "/panel/settings", hash: "firma" },
+      { key: "quotes", labelKey: "nav.clientPanel.quotes", path: "/panel/quotes", prefix: true },
+      { key: "settings", labelKey: "nav.clientPanel.settings", path: "/panel/settings", prefix: true },
     ],
-  },
-  {
-    key: "producers",
-    titleKey: "nav.groups.producers",
-    audience: ["anonymous", "client"],
-    muted: true,
-    // Strona dla producentów, nie sam formularz: najpierw powód, potem rejestracja.
-    items: [{ key: "join", labelKey: "nav.producers.join", path: "/producer" }],
   },
   {
     key: "producerPanel",
@@ -139,13 +123,16 @@ export function SiteHeaderMenuNav({ locale, role, onNavigate }: SiteHeaderMenuNa
     return `/${locale}${item.path}${query}${hash}`;
   }
 
-  const groups = GROUPS.filter((group) => !group.audience || group.audience.includes(audience));
+  const visible = (entry: { audience?: Array<Role | "anonymous"> }) => !entry.audience || entry.audience.includes(audience);
+  const groups = GROUPS.filter(visible).map((group) => ({ ...group, items: group.items.filter(visible) }));
 
   return (
     <nav aria-label={t("mainNav")} className="flex flex-col gap-brand-4">
       {groups.map((group) => (
         <div key={group.key}>
-          <h2 className="mb-brand-1 text-body font-semibold text-brand-v5-muted">{t(group.titleKey)}</h2>
+          {group.titleKey ? (
+            <h2 className="mb-brand-1 text-body font-semibold text-brand-v5-muted">{t(group.titleKey)}</h2>
+          ) : null}
           <ul className="flex flex-col">
             {group.items.map((item) => {
               const active = isActive(item);
@@ -161,6 +148,7 @@ export function SiteHeaderMenuNav({ locale, role, onNavigate }: SiteHeaderMenuNa
                     href={hrefFor(item)}
                     onClick={onNavigate}
                     aria-current={active ? "page" : undefined}
+                    data-request-cta={item.requestCta ? "menu" : undefined}
                     className={`focus-ring flex min-h-11 items-center gap-brand-1 rounded-data text-body font-medium ${tone}`}
                   >
                     {Icon && <Icon className="size-4 shrink-0" aria-hidden="true" />}

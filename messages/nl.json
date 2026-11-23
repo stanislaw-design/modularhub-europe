@@ -5,38 +5,31 @@
   "SiteHeader": {
     "nav": {
       "groups": {
-        "catalog": "Catalogus",
-        "orders": "Bestellingen",
-        "platform": "Platform",
-        "clientPanel": "Klantpaneel",
-        "producers": "Voor producenten",
+        "inspirations": "Inspiratie",
+        "modularProjects": "ModularProjects",
+        "clientPanel": "Mijn account",
         "producerPanel": "Producentenpaneel"
       },
-      "catalog": {
-        "houses": "Modulaire huizen",
+      "inspirations": {
+        "houses": "Woningen",
         "saunas": "Sauna's",
-        "outdoorTv": "Outdoor TV",
-        "containers": "Modulaire containers",
-        "outdoorKitchen": "Buitenkeukens"
+        "outdoorKitchen": "Buitenkeukens",
+        "displays": "Schermen"
       },
-      "orders": {
-        "largeOrder": "ModularProjects-aanvraag",
-        "modularProjects": "ModularProjects referenties",
-        "verifiedManufacturers": "Geverifieerde fabrikanten"
-      },
-      "platform": {
-        "howItWorks": "Hoe het werkt",
-        "faq": "Veelgestelde vragen",
-        "contact": "Contact",
-        "help": "Hulp"
+      "main": {
+        "request": "Project indienen",
+        "realizations": "Projecten",
+        "producers": "Voor producenten",
+        "contact": "Contact"
       },
       "clientPanel": {
-        "inquiries": "Mijn aanvragen",
-        "favorites": "Favorieten",
-        "verification": "Bedrijfsverificatie"
+        "quotes": "Mijn aanvragen",
+        "settings": "Instellingen"
       },
-      "producers": {
-        "join": "Word producent"
+      "footer": {
+        "howItWorks": "Hoe het werkt",
+        "faq": "Veelgestelde vragen",
+        "help": "Hulp"
       },
       "producerPanel": {
         "home": "Producentenpaneel",
@@ -44,7 +37,6 @@
         "inquiries": "Aanvragen"
       }
     },
-    "favorites": "Favorieten",
     "adminPanel": "Beheerderspaneel",
     "myProfile": "Mijn profiel",
     "producerPanel": "Producentenpaneel",
@@ -1575,95 +1567,6 @@
     "searchAriaLabel": "Zoeken",
     "clearFilters": "Filters wissen"
   },
-  "SearchCard": {
-    "budgetAny": "Elk budget",
-    "budgetUpTo50k": "tot €50K",
-    "budget50to100k": "€50K–100K",
-    "budget100to150k": "€100K–150K",
-    "budget150to250k": "€150K–250K",
-    "budgetOver250k": "boven €250K",
-    "categoryHome": "Woningen",
-    "categoryMore": "Meer dan een woning",
-    "categoryAriaLabel": "Productcategorie",
-    "whereLabel": "Waar bouwt u?",
-    "wherePlaceholder": "Elk land",
-    "whereAriaLabel": "Doelland",
-    "budgetLabel": "Budget",
-    "budgetAriaLabel": "Budget",
-    "areaLabel": "Oppervlakte",
-    "areaPlaceholder": "Elke",
-    "searchButton": "Woningen zoeken",
-    "categoryLinksAriaLabel": "Categorieën binnen Meer dan een woning",
-    "categoryLinkSpa": "Sauna's",
-    "categoryLinkContainers": "Modulaire containers",
-    "categoryLinkOutdoorTv": "Outdoor TV",
-    "categoryLinkOutdoorKitchen": "Buitenkeukens"
-  },
-  "FloatingSearchButton": {
-    "prompt": "Waar bent u vandaag naar op zoek?",
-    "buttonAriaLabel": "Ga naar de zoekresultaten"
-  },
-  "Testimonials": {
-    "heading": "Wat onze klanten zeggen",
-    "subheading": "Illustratieve reviews, in afwachting van onze eerste echte klanten.",
-    "countryPl": "Polen",
-    "countryDe": "Duitsland",
-    "countryNl": "Nederland",
-    "quote1": "Ik stuurde in één avond een aanvraag naar drie producenten, in plaats van elk apart te schrijven. De antwoorden kwamen binnen twee dagen.",
-    "quote2": "Eén aanvraag naar meerdere producenten in plaats van elk apart schrijven bespaarde me weken aan correspondentie.",
-    "quote3": "Ik vond het fijn dat ik meteen de uitgesplitste prijs zag — woning, transport, montage — in plaats van één mysterieus totaalbedrag.",
-    "quote4": "Door drie projecten naast elkaar te vergelijken zag ik dat ik te veel betaalde voor vierkante meters die ik niet nodig had.",
-    "quote5": "Het platform is onafhankelijk van de producenten, dus ik voelde dat het me adviseerde in plaats van iets verkocht."
-  },
-  "ClosingCta": {
-    "eyebrow": "Weet u niet waar te beginnen?",
-    "heading": "Ontvang binnen 48 uur 3 passende aanbiedingen",
-    "body": "Vertel ons wat u nodig heeft en wij bekijken voor u gepersonaliseerde aanbiedingen van de beste producenten.",
-    "cta": "Ontvang gratis aanbiedingen",
-    "step1Title": "Vertel ons wat u nodig heeft",
-    "step1Description": "Beantwoord een paar vragen over uw droomwoning.",
-    "step2Title": "Wij selecteren de beste producenten",
-    "step2Description": "Wij kiezen gecontroleerde producenten die bij uw project passen.",
-    "step3Title": "U ontvangt aanbiedingen",
-    "step3Description": "U ontvangt aanbiedingen en kiest de beste optie voor uzelf."
-  },
-  "HowItWorksExplainer": {
-    "heading": "Zo werkt ModularHub",
-    "subheading": "Vijf stappen van uw eerste zoekopdracht tot de sleuteloverdracht.",
-    "stage1Title": "Zoeken",
-    "stage1Description": "Kies een oppervlakte in de zoekfunctie en bekijk de passende woningen. Het bouwland geeft u op in de aanvraag.",
-    "stage2Title": "Vergelijken",
-    "stage2Description": "Zet tot drie projecten naast elkaar: prijs, oppervlakte, niveau.",
-    "stage3Title": "Conformiteit ontdekken",
-    "stage3Description": "Een voorlopige conformiteitsbeoordeling van het project ontvangt u in uw samenvattende offerte.",
-    "stage4Title": "Aanbiedingen aanvragen",
-    "stage4Description": "Stuur in één keer een aanvraag naar de gekozen producenten.",
-    "stage5Title": "Woning ontvangen",
-    "stage5Description": "Volg productie, transport en montage tot aan de sleuteloverdracht.",
-    "actorYou": "U doet",
-    "actorUs": "Wij doen",
-    "actorProducer": "Producent doet",
-    "cta": "Begin met zoeken"
-  },
-  "CategoryShowcase": {
-    "headingUnderline": "Meer",
-    "headingRest": "dan een woning",
-    "spaName": "Sauna's",
-    "spaDescription": "Modulaire sauna's voor uw tuin",
-    "containersName": "Modulaire containers",
-    "containersDescription": "Horeca, dienstverlening en wonen, kant-en-klaar te plaatsen",
-    "imageAlt": "Voorbeeldproject uit de categorie {category}",
-    "viewOffers": "Bekijk aanbiedingen",
-    "viewOffersShort": "Bekijk",
-    "productCount": {
-      "one": "1 product",
-      "few": "{count} producten",
-      "many": "{count} producten"
-    },
-    "priceFrom": "vanaf €{price}",
-    "nextCategory": "Volgende categorie",
-    "dotLabel": "Ga naar {category}"
-  },
   "FamilyTabs": {
     "navAriaLabel": "Productfamilie",
     "home": "Woningen",
@@ -1764,12 +1667,13 @@
   },
   "Hero": {
     "trustVerified": "Geverifieerde producenten",
-    "trustPricing": "Transparante prijzen",
     "headingLine1": "Uw",
-    "headingUnderline1": "woning.",
-    "headingLine2": "Verstandig",
-    "headingUnderline2": "gekozen.",
-    "subheading": "Vergelijk gecontroleerde modulaire woningen uit heel Europa."
+    "headingUnderline1": "project.",
+    "headingLine2": "Onze",
+    "headingUnderline2": "producenten.",
+    "subheading": "Beschrijf uw investering één keer. Geverifieerde modulaire producenten dienen offertes in, en wij bundelen ze in één overzicht.",
+    "trustOneRequest": "Eén aanvraag, offertes van meerdere producenten",
+    "trustSummary": "Alle offertes op één plek samengevat"
   },
   "ComplianceEngineShowcase": {
     "headingBefore": "Een voorlopige",
@@ -1784,25 +1688,6 @@
     "step2Text": "We stemmen het bouwland en de eisen met u af.",
     "step3Title": "U ontvangt een samenvattende offerte",
     "step3Text": "Deze bevat een voorlopige conformiteitsbeoordeling van het project."
-  },
-  "CompareHomesTeaser": {
-    "heading": "Vergelijk woningen naast elkaar",
-    "subheading": "Zet tot drie projecten naast elkaar en bekijk de verschillen in prijs, oppervlakte en kamers op één scherm.",
-    "compareButton": "Woningen vergelijken",
-    "captionCompare": "Voorbeeldvergelijking van {count} woningen: prijs, oppervlakte en aantal kamers",
-    "featureColumnSr": "Kenmerk",
-    "priceFromRow": "Prijs vanaf",
-    "floorAreaRow": "Oppervlakte",
-    "roomsRow": "Kamers",
-    "pricePerM2Row": "Prijs per m²",
-    "bedroomsRow": "Slaapkamers",
-    "warrantyRow": "Garantie op de constructie",
-    "perSquareMeter": "{price} / m²",
-    "warrantyYears": "{count, plural, one {# jaar} other {# jaar}}",
-    "bestLowest": "Laagste",
-    "bestLargest": "Grootste",
-    "bestMost": "Meeste",
-    "bestLongest": "Langste"
   },
   "ProducerShowcase": {
     "heading": "Geverifieerde producenten",
@@ -1831,11 +1716,6 @@
     "deliveryTo": "Levering: {countries}",
     "modelsHeading": "Modellen van deze producent",
     "noModels": "Deze producent heeft momenteel geen gepubliceerde modellen."
-  },
-  "PopularHomes": {
-    "heading": "Populaire woningen",
-    "subheading": "Geselecteerde projecten van geverifieerde producenten, met prijs en afwerkingsniveau.",
-    "viewAll": "Alle woningen bekijken"
   },
   "PanelTabs": {
     "navAriaLabel": "Klantenpaneel",
@@ -3767,5 +3647,48 @@
     "heading": "Accountinstellingen",
     "sectionYou": "U",
     "sectionCompany": "Bedrijf"
+  },
+  "EntryDoors": {
+    "project": {
+      "title": "Ik heb een project",
+      "description": "U hebt tekeningen of een beschrijving. Dien ze in en producenten maken offertes."
+    },
+    "idea": {
+      "title": "Ik zoek ideeën",
+      "description": "Bekijk woningen, sauna's en buitenkeukens voordat u uw investering beschrijft."
+    }
+  },
+  "InspirationTeaser": {
+    "heading": "Inspiratie",
+    "subheading": "Modellen van geverifieerde producenten. Noem ze in uw aanvraag als vertrekpunt.",
+    "viewAll": "Bekijk alle inspiratie"
+  },
+  "ModularProjectsSteps": {
+    "heading": "Zo werkt ModularProjects",
+    "subheading": "Eén route voor elke investering, van één villa tot een heel park.",
+    "actorYou": "U",
+    "actorProducers": "Producenten",
+    "actorUs": "ModularHub",
+    "step1Title": "U beschrijft de investering",
+    "step1Description": "Aantal woningen, locatie, planning en wat u al hebt: tekeningen, een beschrijving of ideeën uit de catalogus.",
+    "step2Title": "Producenten dienen offertes in",
+    "step2Description": "Geverifieerde modulaire producenten prijzen uw project, elk afzonderlijk.",
+    "step3Title": "U krijgt een overzicht",
+    "step3Description": "Wij verzamelen de offertes op één plek, zodat u omvang, planning en prijzen vergelijkt.",
+    "step4Title": "Wij brengen u in contact met de producent",
+    "step4Description": "U kiest een offerte en wij brengen u in contact met die producent."
+  },
+  "MarketStats": {
+    "heading": "De modulaire producenten waarmee we werken",
+    "producersLabel": "{count, plural, one {geverifieerde producent} other {geverifieerde producenten}}",
+    "modelsLabel": "{count, plural, one {gepubliceerd model} other {gepubliceerde modellen}}",
+    "countriesLabel": "{count, plural, one {land waar we investeringen aannemen} other {landen waar we investeringen aannemen}}"
+  },
+  "ClosingDoors": {
+    "heading": "Waar begint u?",
+    "body": "Met een klaar project gaat u meteen naar de aanvraag. Zonder project begint u met inspiratie."
+  },
+  "FloatingRequestButton": {
+    "label": "Project indienen"
   }
 }

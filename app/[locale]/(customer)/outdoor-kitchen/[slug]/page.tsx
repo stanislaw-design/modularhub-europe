@@ -235,7 +235,7 @@ export default async function OutdoorKitchenPage({
               </div>
 
               <Card padding="lg" surface="v5" className="flex flex-col gap-brand-3 border-brand-v5-amber-strong/30">
-                <Button as="a" href={zapytanieHref} size="lg" surface="v5" className="w-full">
+                <Button as="a" href={zapytanieHref} data-request-cta="product" size="lg" surface="v5" className="w-full">
                   {t("askInModularProjects")}
                 </Button>
               </Card>
@@ -344,7 +344,7 @@ export default async function OutdoorKitchenPage({
           {project.name}
         </DataText>
         <div className="flex shrink-0 items-center gap-brand-2">
-          <Button as="a" href={zapytanieHref} size="md" surface="v5" className="shrink-0">
+          <Button as="a" href={zapytanieHref} data-request-cta="product" size="md" surface="v5" className="shrink-0">
             {t("askInModularProjects")}
           </Button>
         </div>

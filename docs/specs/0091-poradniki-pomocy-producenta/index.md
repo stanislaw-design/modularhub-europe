@@ -142,7 +142,7 @@ interface Tutorial {
 Podejście: pionowe plasterki od końca do końca (Tracer Bullet), jak w spec 0087, bo to epika produkcyjna. Pierwszy plaster to jeden poradnik w całości (dane, strona, skrypt, zrzuty), bo skrypt zrzutów jest największym ryzykiem. Potem układ Pomocy, wyszukiwarka i drugi poradnik.
 
 1. [x] Model danych poradników (`lib/help/tutorials.ts`, typy, `getTutorials`, `getTutorial`, zapas `pl`) i treść poradnika `first-offer` (AC-15), z nazwami sprawdzonymi w `messages/pl.json`. Satisfies **AC-9**, **AC-15**, **AC-16**.
-2. Skrypt `scripts/help-screenshots.ts` i `npm run help:screenshots`: seed, cookie sesji i motywu, nakładka znaczników, zdjęcia kroków `first-offer`, sprzątanie w `finally`; wygenerowanie i commit plików. Satisfies **AC-10**, **AC-11**, **AC-12**.
+2. [x] Skrypt `scripts/help-screenshots.ts` i `npm run help:screenshots`: seed, cookie sesji i motywu, nakładka znaczników, zdjęcia kroków `first-offer`, sprzątanie w `finally`; wygenerowanie i commit plików. Satisfies **AC-10**, **AC-11**, **AC-12**.
 3. Podstrona `app/[locale]/producer/panel/help/[slug]/page.tsx`, `HelpTutorialPage`, `TutorialScreenshot` z powiększeniem, notka języka, link do zgłoszenia z `from`; test istnienia plików. Satisfies **AC-6**, **AC-7**, **AC-8**, **AC-9**, **AC-13**.
 4. Nowy układ Pomocy: sekcja „Poradniki krok po kroku” i `HelpTutorialCard` w `HelpPageContent` (tylko gdy rola ma poradniki). Satisfies **AC-1**, **AC-2**.
 5. Wyszukiwarka: normalizacja tekstu (z testem), indeks z poradników i FAQ, `HelpSearch`, kontrolowane `openIds` w `Accordion`, stan pusty, `aria-live`, Escape; w obu rolach. Satisfies **AC-2**, **AC-3**, **AC-4**, **AC-5**.

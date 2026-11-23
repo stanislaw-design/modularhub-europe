@@ -17,7 +17,8 @@ async function getCachedSitemapProducts() {
   return getSitemapProducts();
 }
 
-const PUBLIC_PATHS = ["", "/results", "/producers", "/verified-manufacturers", "/sauna", "/project-request", "/contact", "/modularprojects", "/commercial-displays", "/outdoor-kitchen"];
+// Spec 0090 AC-15: bez /producers i /verified-manufacturers (przekierowane, AC-14).
+const PUBLIC_PATHS = ["", "/results", "/sauna", "/project-request", "/contact", "/modularprojects", "/commercial-displays", "/outdoor-kitchen"];
 
 function localizedEntry(
   base: string,

@@ -5,38 +5,31 @@
   "SiteHeader": {
     "nav": {
       "groups": {
-        "catalog": "Katalog",
-        "orders": "Zamówienia",
-        "platform": "Platforma",
-        "clientPanel": "Panel klienta",
-        "producers": "Dla producentów",
+        "inspirations": "Inspiracje",
+        "modularProjects": "ModularProjects",
+        "clientPanel": "Moje konto",
         "producerPanel": "Panel producenta"
       },
-      "catalog": {
-        "houses": "Domy modułowe",
+      "inspirations": {
+        "houses": "Domy",
         "saunas": "Sauny",
-        "outdoorTv": "Outdoor TV",
-        "containers": "Kontenery modułowe",
-        "outdoorKitchen": "Kuchnie ogrodowe"
+        "outdoorKitchen": "Kuchnie ogrodowe",
+        "displays": "Ekrany"
       },
-      "orders": {
-        "largeOrder": "Zapytanie ModularProjects",
-        "modularProjects": "Realizacje ModularProjects",
-        "verifiedManufacturers": "Zweryfikowani producenci"
-      },
-      "platform": {
-        "howItWorks": "Jak to działa",
-        "faq": "Najczęstsze pytania",
-        "contact": "Kontakt",
-        "help": "Pomoc"
+      "main": {
+        "request": "Zgłoś projekt",
+        "realizations": "Realizacje",
+        "producers": "Dla producentów",
+        "contact": "Kontakt"
       },
       "clientPanel": {
-        "inquiries": "Moje zapytania",
-        "favorites": "Ulubione",
-        "verification": "Weryfikacja firmy"
+        "quotes": "Moje zapytania",
+        "settings": "Ustawienia"
       },
-      "producers": {
-        "join": "Dołącz jako producent"
+      "footer": {
+        "howItWorks": "Jak to działa",
+        "faq": "Najczęstsze pytania",
+        "help": "Pomoc"
       },
       "producerPanel": {
         "home": "Panel producenta",
@@ -44,7 +37,6 @@
         "inquiries": "Zapytania"
       }
     },
-    "favorites": "Ulubione",
     "adminPanel": "Panel administratora",
     "myProfile": "Mój profil",
     "producerPanel": "Panel producenta",
@@ -1590,95 +1582,6 @@
     "searchAriaLabel": "Szukaj",
     "clearFilters": "Wyczyść filtry"
   },
-  "SearchCard": {
-    "budgetAny": "Dowolny budżet",
-    "budgetUpTo50k": "do 50K €",
-    "budget50to100k": "50K–100K €",
-    "budget100to150k": "100K–150K €",
-    "budget150to250k": "150K–250K €",
-    "budgetOver250k": "powyżej 250K €",
-    "categoryHome": "Domy",
-    "categoryMore": "Więcej niż dom",
-    "categoryAriaLabel": "Kategoria produktu",
-    "whereLabel": "Gdzie budujesz?",
-    "wherePlaceholder": "Dowolny kraj",
-    "whereAriaLabel": "Kraj docelowy",
-    "budgetLabel": "Budżet",
-    "budgetAriaLabel": "Budżet",
-    "areaLabel": "Powierzchnia",
-    "areaPlaceholder": "Dowolna",
-    "searchButton": "Szukaj domów",
-    "categoryLinksAriaLabel": "Kategorie w grupie Więcej niż dom",
-    "categoryLinkSpa": "Sauny",
-    "categoryLinkContainers": "Kontenery",
-    "categoryLinkOutdoorTv": "Outdoor TV",
-    "categoryLinkOutdoorKitchen": "Kuchnie ogrodowe"
-  },
-  "FloatingSearchButton": {
-    "prompt": "Czego dziś szukasz?",
-    "buttonAriaLabel": "Przejdź do wyników wyszukiwania"
-  },
-  "Testimonials": {
-    "heading": "Co mówią nasi klienci",
-    "subheading": "Opinie ilustracyjne, w oczekiwaniu na pierwszych klientów.",
-    "countryPl": "Polska",
-    "countryDe": "Niemcy",
-    "countryNl": "Holandia",
-    "quote1": "Zapytanie do trzech producentów wysłałam w jeden wieczór, zamiast pisać do każdego osobno. Odpowiedzi przyszły w dwa dni.",
-    "quote2": "Jedno zapytanie do kilku producentów zamiast pisania do każdego osobno oszczędziło mi tygodni korespondencji.",
-    "quote3": "Podobało mi się, że od razu widziałam rozbitą cenę — dom, transport, montaż — a nie jeden tajemniczy zakres.",
-    "quote4": "Porównanie trzech projektów obok siebie pokazało mi, że dopłacałem za metry, których nie potrzebowałem.",
-    "quote5": "Platforma niezależna od producentów, więc czułam, że doradzają mi, a nie sprzedają."
-  },
-  "ClosingCta": {
-    "eyebrow": "Nie wiesz, od czego zacząć?",
-    "heading": "Otrzymaj 3 dopasowane oferty w 48 godzin",
-    "body": "Powiedz nam, czego potrzebujesz, a my przejrzymy dla Ciebie spersonalizowane oferty od najlepszych producentów.",
-    "cta": "Otrzymaj darmowe oferty",
-    "step1Title": "Powiedz nam, czego potrzebujesz",
-    "step1Description": "Odpowiedz na kilka pytań o Twój wymarzony dom.",
-    "step2Title": "Dobieramy najlepszych producentów",
-    "step2Description": "Wybieramy sprawdzonych producentów dopasowanych do Twojego projektu.",
-    "step3Title": "Otrzymujesz oferty",
-    "step3Description": "Otrzymujesz oferty i wybierasz najlepszą opcję dla siebie."
-  },
-  "HowItWorksExplainer": {
-    "heading": "Jak działa ModularHub",
-    "subheading": "Pięć kroków od pierwszego wyszukiwania do odbioru kluczy.",
-    "stage1Title": "Szukaj",
-    "stage1Description": "Wybierz metraż w wyszukiwarce, przejrzyj dopasowane domy. Kraj budowy podasz w zapytaniu.",
-    "stage2Title": "Porównaj",
-    "stage2Description": "Zestaw do trzech projektów obok siebie: cena, metraż, standard.",
-    "stage3Title": "Poznaj zgodność",
-    "stage3Description": "Wstępną ocenę zgodności projektu dostajesz w ofercie podsumowującej.",
-    "stage4Title": "Zapytaj o oferty",
-    "stage4Description": "Wyślij jedno zapytanie do wybranych producentów naraz.",
-    "stage5Title": "Odbierz dom",
-    "stage5Description": "Śledź produkcję, transport i montaż aż po odbiór kluczy.",
-    "actorYou": "Robisz Ty",
-    "actorUs": "Robimy my",
-    "actorProducer": "Robi producent",
-    "cta": "Zacznij od wyszukiwania"
-  },
-  "CategoryShowcase": {
-    "headingUnderline": "Więcej",
-    "headingRest": "niż dom",
-    "spaName": "Sauny",
-    "spaDescription": "Sauny modułowe do Twojego ogrodu",
-    "containersName": "Kontenery modułowe",
-    "containersDescription": "Gastronomiczne, usługowe i mieszkalne, gotowe do ustawienia",
-    "imageAlt": "Przykładowa realizacja z kategorii {category}",
-    "viewOffers": "Zobacz oferty",
-    "viewOffersShort": "Zobacz",
-    "productCount": {
-      "one": "1 produkt",
-      "few": "{count} produkty",
-      "many": "{count} produktów"
-    },
-    "priceFrom": "od {price} €",
-    "nextCategory": "Następna kategoria",
-    "dotLabel": "Przejdź do kategorii {category}"
-  },
   "FamilyTabs": {
     "navAriaLabel": "Rodzina produktu",
     "home": "Domy",
@@ -1779,12 +1682,13 @@
   },
   "Hero": {
     "trustVerified": "Zweryfikowani producenci",
-    "trustPricing": "Przejrzyste ceny",
     "headingLine1": "Twój",
-    "headingUnderline1": "dom.",
-    "headingLine2": "Mądrze",
-    "headingUnderline2": "wybrany.",
-    "subheading": "Porównaj sprawdzone domy modułowe z całej Europy."
+    "headingUnderline1": "projekt.",
+    "headingLine2": "Nasi",
+    "headingUnderline2": "producenci.",
+    "subheading": "Opisz inwestycję raz. Zweryfikowani producenci modułowi składają oferty, a my zbieramy je w jedno podsumowanie.",
+    "trustOneRequest": "Jedno zapytanie, oferty kilku producentów",
+    "trustSummary": "Podsumowanie ofert w jednym miejscu"
   },
   "ComplianceEngineShowcase": {
     "headingBefore": "Wstępna ocena",
@@ -1799,25 +1703,6 @@
     "step2Text": "Ustalamy z Tobą kraj budowy i wymagania.",
     "step3Title": "Dostajesz ofertę podsumowującą",
     "step3Text": "Zawiera wstępną ocenę zgodności projektu."
-  },
-  "CompareHomesTeaser": {
-    "heading": "Porównaj domy obok siebie",
-    "subheading": "Zestaw do trzech projektów i zobacz różnice w cenie, metrażu i pokojach na jednym ekranie.",
-    "compareButton": "Porównaj domy",
-    "captionCompare": "Przykładowe porównanie {count} domów: cena, metraż i liczba pokoi",
-    "featureColumnSr": "Cecha",
-    "priceFromRow": "Cena od",
-    "floorAreaRow": "Metraż",
-    "roomsRow": "Pokoje",
-    "pricePerM2Row": "Cena za m²",
-    "bedroomsRow": "Sypialnie",
-    "warrantyRow": "Gwarancja konstrukcji",
-    "perSquareMeter": "{price} / m²",
-    "warrantyYears": "{count, plural, one {# rok} few {# lata} many {# lat} other {# lat}}",
-    "bestLowest": "Najniższa",
-    "bestLargest": "Największy",
-    "bestMost": "Najwięcej",
-    "bestLongest": "Najdłuższa"
   },
   "ProducerShowcase": {
     "heading": "Zweryfikowani producenci",
@@ -1846,11 +1731,6 @@
     "deliveryTo": "Dostawa: {countries}",
     "modelsHeading": "Modele producenta",
     "noModels": "Ten producent nie ma teraz opublikowanych modeli."
-  },
-  "PopularHomes": {
-    "heading": "Popularne domy",
-    "subheading": "Wybrane projekty od zweryfikowanych producentów, z ceną i standardem wykończenia.",
-    "viewAll": "Zobacz wszystkie domy"
   },
   "PanelTabs": {
     "navAriaLabel": "Panel klienta",
@@ -3775,5 +3655,48 @@
     "heading": "Ustawienia konta",
     "sectionYou": "Ty",
     "sectionCompany": "Firma"
+  },
+  "EntryDoors": {
+    "project": {
+      "title": "Mam projekt",
+      "description": "Masz rysunki albo opis inwestycji. Zgłoś je, a producenci przygotują oferty."
+    },
+    "idea": {
+      "title": "Szukam pomysłu",
+      "description": "Przejrzyj domy, sauny i kuchnie ogrodowe, zanim opiszesz swoją inwestycję."
+    }
+  },
+  "InspirationTeaser": {
+    "heading": "Inspiracje",
+    "subheading": "Modele zweryfikowanych producentów. Wskaż je w zapytaniu jako punkt wyjścia.",
+    "viewAll": "Zobacz wszystkie inspiracje"
+  },
+  "ModularProjectsSteps": {
+    "heading": "Jak działa ModularProjects",
+    "subheading": "Jedna droga dla każdej inwestycji, od jednej willi po osiedle.",
+    "actorYou": "Ty",
+    "actorProducers": "Producenci",
+    "actorUs": "ModularHub",
+    "step1Title": "Opisujesz inwestycję",
+    "step1Description": "Liczba domów, lokalizacja, termin i to, co już masz: rysunki, opis albo inspiracje z katalogu.",
+    "step2Title": "Producenci składają oferty",
+    "step2Description": "Zweryfikowani producenci modułowi wyceniają Twój projekt, każdy osobno.",
+    "step3Title": "Dostajesz podsumowanie",
+    "step3Description": "Zbieramy oferty w jednym miejscu, żebyś porównał zakres, terminy i ceny.",
+    "step4Title": "Łączymy Cię z producentem",
+    "step4Description": "Wybierasz ofertę, a my kontaktujemy Cię z tym producentem."
+  },
+  "MarketStats": {
+    "heading": "Producenci modułowi, z którymi pracujemy",
+    "producersLabel": "{count, plural, one {zweryfikowany producent} few {zweryfikowanych producentów} many {zweryfikowanych producentów} other {zweryfikowanego producenta}}",
+    "modelsLabel": "{count, plural, one {opublikowany model} few {opublikowane modele} many {opublikowanych modeli} other {opublikowanego modelu}}",
+    "countriesLabel": "{count, plural, one {kraj, w którym przyjmujemy inwestycje} few {kraje, w których przyjmujemy inwestycje} many {krajów, w których przyjmujemy inwestycje} other {kraju, w którym przyjmujemy inwestycje}}"
+  },
+  "ClosingDoors": {
+    "heading": "Od czego zaczynasz?",
+    "body": "Z gotowym projektem przejdź od razu do zapytania. Bez projektu zacznij od inspiracji."
+  },
+  "FloatingRequestButton": {
+    "label": "Zgłoś projekt"
   }
 }

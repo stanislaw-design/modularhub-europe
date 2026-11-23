@@ -12,6 +12,10 @@ export const RETIRED_ROUTES: readonly [prefix: string, target: string | null][] 
   // Kawałek 2: porównanie i ulubione.
   ["compare", "results"],
   ["panel/favorites", "panel/quotes"],
+  // Kawałek 4: lista producentów i ich profile (nazwa producenta bez linku od kawałka 2)
+  // oraz dawna lista zweryfikowanych producentów.
+  ["producers", ""],
+  ["verified-manufacturers", "results"],
 ];
 
 // Ścieżka bez prefiksu języka, np. "inquiry/sent". Zwraca cel albo null, gdy adres żyje.

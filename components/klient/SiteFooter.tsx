@@ -25,37 +25,36 @@ interface FooterColumn {
 
 // Te same etykiety co w menu nagłówka (namespace SiteHeader, klucze nav.*):
 // stopka nie ma własnej kopii nazw, więc obie nawigacje nie rozjadą się w
-// tłumaczeniach. Kolejność grup jak w menu, bez grup zależnych od roli.
+// tłumaczeniach. Układ jak w menu (spec 0090 AC-18), bez grup zależnych od roli
+// i bez adresów wyłączonej ścieżki (AC-14).
 function buildColumns(locale: string): FooterColumn[] {
   return [
     {
-      key: "catalog",
-      titleKey: "nav.groups.catalog",
+      key: "inspirations",
+      titleKey: "nav.groups.inspirations",
       links: [
-        { labelKey: "nav.catalog.houses", href: `/${locale}/results?family=dom` },
-        { labelKey: "nav.catalog.saunas", href: `/${locale}/sauna` },
-        { labelKey: "nav.catalog.outdoorTv", href: `/${locale}${OUTDOOR_TV_PATH}` },
-        { labelKey: "nav.catalog.outdoorKitchen", href: `/${locale}/outdoor-kitchen` },
-        { labelKey: "nav.catalog.containers", href: `/${locale}/results?family=kontenery-modulowe` },
+        { labelKey: "nav.inspirations.houses", href: `/${locale}/results?family=dom` },
+        { labelKey: "nav.inspirations.saunas", href: `/${locale}/sauna` },
+        { labelKey: "nav.inspirations.outdoorKitchen", href: `/${locale}/outdoor-kitchen` },
+        { labelKey: "nav.inspirations.displays", href: `/${locale}${OUTDOOR_TV_PATH}` },
       ],
     },
     {
-      key: "orders",
-      titleKey: "nav.groups.orders",
+      key: "modularProjects",
+      titleKey: "nav.groups.modularProjects",
       links: [
-        { labelKey: "nav.orders.largeOrder", href: `/${locale}/project-request` },
-        { labelKey: "nav.orders.modularProjects", href: `/${locale}/modularprojects` },
-        { labelKey: "nav.orders.verifiedManufacturers", href: `/${locale}/verified-manufacturers` },
+        { labelKey: "nav.main.request", href: `/${locale}/project-request` },
+        { labelKey: "nav.main.realizations", href: `/${locale}/modularprojects` },
+        { labelKey: "nav.footer.howItWorks", href: `/${locale}#jak-to-dziala` },
       ],
     },
     {
       key: "platform",
       titleKey: "nav.groups.platform",
       links: [
-        { labelKey: "nav.platform.howItWorks", href: `/${locale}#jak-to-dziala` },
-        { labelKey: "nav.platform.faq", href: `/${locale}#faq` },
-        { labelKey: "nav.platform.contact", href: `/${locale}/contact` },
-        { labelKey: "nav.platform.help", href: `/${locale}/help` },
+        { labelKey: "nav.footer.faq", href: `/${locale}#faq` },
+        { labelKey: "nav.main.contact", href: `/${locale}/contact` },
+        { labelKey: "nav.footer.help", href: `/${locale}/help` },
       ],
     },
   ];
@@ -84,13 +83,13 @@ export async function SiteFooter({ locale, contactEmail }: SiteFooterProps) {
   const columns = buildColumns(locale);
   // Inwestor to klient z weryfikacją firmy (B2B): osobnej roli konta nie ma,
   // więc zakłada zwykłe konto klienta i od razu trafia do weryfikacji firmy.
+  // Bez osobnego wejścia "klient prywatny": strona prowadzi tylko inwestora (spec 0090).
   const joinLinks = [
     { key: "producer", href: `/${locale}/producer` },
     {
       key: "investor",
       href: `/${locale}/registration?role=client&callbackUrl=${encodeURIComponent(`/${locale}/panel/settings`)}`,
     },
-    { key: "client", href: `/${locale}/registration?role=client` },
   ];
   const year = await getCurrentYear();
 

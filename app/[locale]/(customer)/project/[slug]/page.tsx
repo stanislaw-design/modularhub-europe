@@ -430,7 +430,7 @@ export default async function ProjektPage({
                 ariaLabel={t("variantPickerAriaLabel")}
               />
               <Card padding="lg" surface="v5" className="flex flex-col gap-brand-3 border-brand-v5-amber-strong/30">
-                <Button as="a" href={zapytanieHref} size="lg" surface="v5" className="w-full">
+                <Button as="a" href={zapytanieHref} data-request-cta="product" size="lg" surface="v5" className="w-full">
                   {t("askInModularProjects")}
                 </Button>
                 <div className="flex flex-col gap-1">
@@ -621,7 +621,7 @@ export default async function ProjektPage({
         {commercialUses.length > 0 && (
           <div id="zastosowania" className="scroll-mt-20 lg:scroll-mt-36">
             <ProducerCommercialUses items={commercialUses} heading={t("commercialUsesHeading")}>
-              <Button as="a" href={zapytanieHref} surface="v5" className="w-fit">
+              <Button as="a" href={zapytanieHref} data-request-cta="product" surface="v5" className="w-fit">
                 {t("askInModularProjects")}
               </Button>
             </ProducerCommercialUses>
@@ -657,7 +657,7 @@ export default async function ProjektPage({
         <DataText surface="v5" className="min-w-0 truncate text-body-l font-semibold">
           {project.name}
         </DataText>
-        <Button as="a" href={zapytanieHref} size="md" surface="v5" className="shrink-0">
+        <Button as="a" href={zapytanieHref} data-request-cta="product" size="md" surface="v5" className="shrink-0">
           {t("askInModularProjects")}
         </Button>
       </div>

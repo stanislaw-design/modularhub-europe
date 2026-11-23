@@ -55,4 +55,7 @@ export type EventName =
   | "notification_email_failed"
   | "onboarding_guide_hidden"
   | "support_ticket_submitted"
-  | "support_phone_clicked";
+  | "support_phone_clicked"
+  // Spec 0090 AC-20: zdarzenia z przeglądarki (lib/observability/analytics-client.ts).
+  | "entry_door_selected"
+  | "request_cta_clicked";

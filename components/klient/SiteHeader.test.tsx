@@ -76,29 +76,28 @@ describe("SiteHeader (spec 0030)", () => {
     expect(screen.getByRole("group", { name: "Konto" })).toBeInTheDocument();
   });
 
-  it("groups the menu into Katalog, Zamówienia, Platforma and a muted Dla producentów for an anonymous visitor (spec 0072 AC-2 to AC-5)", async () => {
+  it("puts Inspiracje with four entries first, then request, projects, producers and contact for an anonymous visitor (spec 0090 AC-18)", async () => {
     renderHeader({ locale: "pl", session: null });
     await openMenu();
 
     const menu = screen.getByRole("navigation", { name: "Nawigacja" });
     const headings = within(menu).getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
-    expect(headings).toEqual(["Katalog", "Zamówienia", "Platforma", "Dla producentów"]);
+    expect(headings).toEqual(["Inspiracje"]);
 
-    const href = (name: string) => within(menu).getByRole("link", { name }).getAttribute("href");
-    expect(href("Domy modułowe")).toBe("/pl/results?family=dom");
-    expect(href("Sauny")).toBe("/pl/sauna");
-    expect(href("Outdoor TV")).toBe("/pl/commercial-displays");
-    expect(href("Kontenery modułowe")).toBe("/pl/results?family=kontenery-modulowe");
-    expect(href("Zapytanie ModularProjects")).toBe("/pl/project-request");
-    expect(href("Zweryfikowani producenci")).toBe("/pl/verified-manufacturers");
-    expect(href("Jak to działa")).toBe("/pl#jak-to-dziala");
-    expect(href("Najczęstsze pytania")).toBe("/pl#faq");
-    expect(href("Kontakt")).toBe("/pl/contact");
-    expect(href("Dołącz jako producent")).toBe("/pl/producer");
-    expect(within(menu).getByRole("link", { name: "Dołącz jako producent" }).className).toContain(
-      "text-brand-v5-muted"
-    );
-    expect(screen.queryByText("Producenci")).not.toBeInTheDocument();
+    const links = within(menu).getAllByRole("link").map((link) => [link.textContent, link.getAttribute("href")]);
+    expect(links).toEqual([
+      ["Domy", "/pl/results?family=dom"],
+      ["Sauny", "/pl/sauna"],
+      ["Kuchnie ogrodowe", "/pl/outdoor-kitchen"],
+      ["Ekrany", "/pl/commercial-displays"],
+      ["Zgłoś projekt", "/pl/project-request"],
+      ["Realizacje", "/pl/modularprojects"],
+      ["Dla producentów", "/pl/producer"],
+      ["Kontakt", "/pl/contact"],
+    ]);
+    // AC-20: link zapytania liczony jako request_cta_clicked z menu.
+    expect(within(menu).getByRole("link", { name: "Zgłoś projekt" })).toHaveAttribute("data-request-cta", "menu");
+    expect(within(menu).queryByRole("link", { name: /Ulubione|producenci/ })).not.toBeInTheDocument();
   });
 
   it("gives every menu link a 44px touch target (spec 0072 AC-12)", async () => {
@@ -116,7 +115,7 @@ describe("SiteHeader (spec 0030)", () => {
     await openMenu();
 
     const menu = screen.getByRole("navigation", { name: "Nawigacja" });
-    expect(within(menu).queryByRole("link", { name: "Dołącz jako producent" })).not.toBeInTheDocument();
+    expect(within(menu).queryByRole("link", { name: "Dla producentów" })).not.toBeInTheDocument();
     expect(within(menu).getByRole("heading", { name: "Panel producenta" })).toBeInTheDocument();
     expect(within(menu).getByRole("link", { name: "Panel producenta" })).toHaveAttribute("href", "/pl/producer/panel");
     expect(within(menu).getByRole("link", { name: "Moje produkty" })).toHaveAttribute(
@@ -127,22 +126,19 @@ describe("SiteHeader (spec 0030)", () => {
       "href",
       "/pl/producer/panel/inquiries"
     );
-    expect(within(menu).queryByRole("heading", { name: "Panel klienta" })).not.toBeInTheDocument();
+    expect(within(menu).queryByRole("heading", { name: "Moje konto" })).not.toBeInTheDocument();
   });
 
-  it("shows the client panel group for a client, with no Favorites link anywhere (AC-7, spec 0090 AC-18)", async () => {
+  it("shows the investor's requests and settings for a client, with no Favorites link anywhere (AC-7, spec 0090 AC-18)", async () => {
     renderHeader({ locale: "pl", session: { user: { role: "client" } } });
     await openMenu();
 
     const menu = screen.getByRole("navigation", { name: "Nawigacja" });
-    expect(within(menu).getByRole("heading", { name: "Panel klienta" })).toBeInTheDocument();
-    expect(within(menu).getByRole("link", { name: "Moje zapytania" })).toHaveAttribute("href", "/pl/panel/inquiries");
-    expect(within(menu).getByRole("link", { name: "Weryfikacja firmy" })).toHaveAttribute(
-      "href",
-      "/pl/panel/settings#firma"
-    );
+    expect(within(menu).getByRole("heading", { name: "Moje konto" })).toBeInTheDocument();
+    expect(within(menu).getByRole("link", { name: "Moje zapytania" })).toHaveAttribute("href", "/pl/panel/quotes");
+    expect(within(menu).getByRole("link", { name: "Ustawienia" })).toHaveAttribute("href", "/pl/panel/settings");
     expect(screen.queryByRole("link", { name: /Ulubione/ })).not.toBeInTheDocument();
-    expect(within(menu).getByRole("heading", { name: "Dla producentów" })).toBeInTheDocument();
+    expect(within(menu).getByRole("link", { name: "Dla producentów" })).toBeInTheDocument();
   });
 
   it("gives an admin neither producer nor client groups (AC-6, AC-7)", async () => {
@@ -151,7 +147,7 @@ describe("SiteHeader (spec 0030)", () => {
 
     const menu = screen.getByRole("navigation", { name: "Nawigacja" });
     const headings = within(menu).getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
-    expect(headings).toEqual(["Katalog", "Zamówienia", "Platforma"]);
+    expect(headings).toEqual(["Inspiracje"]);
   });
 
   it("marks the item matching the current route with aria-current, never an anchor link (AC-8)", async () => {
@@ -161,8 +157,7 @@ describe("SiteHeader (spec 0030)", () => {
     let user = await openMenu();
     let menu = screen.getByRole("navigation", { name: "Nawigacja" });
     expect(within(menu).getByRole("link", { name: "Sauny" })).toHaveAttribute("aria-current", "page");
-    expect(within(menu).getByRole("link", { name: "Domy modułowe" })).not.toHaveAttribute("aria-current");
-    expect(within(menu).getByRole("link", { name: "Najczęstsze pytania" })).not.toHaveAttribute("aria-current");
+    expect(within(menu).getByRole("link", { name: "Domy" })).not.toHaveAttribute("aria-current");
     unmount();
 
     nav.pathname = "/pl/commercial-displays";
@@ -170,8 +165,8 @@ describe("SiteHeader (spec 0030)", () => {
     renderHeader({ locale: "pl", session: null });
     user = await openMenu();
     menu = screen.getByRole("navigation", { name: "Nawigacja" });
-    expect(within(menu).getByRole("link", { name: "Outdoor TV" })).toHaveAttribute("aria-current", "page");
-    expect(within(menu).getByRole("link", { name: "Domy modułowe" })).not.toHaveAttribute("aria-current");
+    expect(within(menu).getByRole("link", { name: "Ekrany" })).toHaveAttribute("aria-current", "page");
+    expect(within(menu).getByRole("link", { name: "Domy" })).not.toHaveAttribute("aria-current");
     void user;
   });
 
@@ -182,7 +177,7 @@ describe("SiteHeader (spec 0030)", () => {
     await openMenu();
 
     const menu = screen.getByRole("navigation", { name: "Nawigacja" });
-    expect(within(menu).getByRole("link", { name: "Domy modułowe" })).toHaveAttribute("aria-current", "page");
+    expect(within(menu).getByRole("link", { name: "Domy" })).toHaveAttribute("aria-current", "page");
   });
 
   it("puts the sign-in link next to the CTA pill instead of the Account group, and drops Favorites entirely, when there is no session", async () => {
@@ -246,7 +241,7 @@ describe("SiteHeader (spec 0030)", () => {
   it("replaces the 'Załóż konto' CTA with 'Mój profil' for a client session, and drops it from the menu's Account group so it is never shown twice", async () => {
     renderHeader({ locale: "pl", session: { user: { role: "client" } } });
 
-    expect(screen.getByRole("link", { name: "Mój profil" })).toHaveAttribute("href", "/pl/panel/inquiries");
+    expect(screen.getByRole("link", { name: "Mój profil" })).toHaveAttribute("href", "/pl/panel/quotes");
     expect(screen.queryByRole("link", { name: "Załóż konto" })).not.toBeInTheDocument();
 
     await openMenu();

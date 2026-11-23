@@ -1,28 +1,19 @@
-import { CategoryShowcase } from "@/components/klient/CategoryShowcase";
-import { FeaturedProjectShowcase } from "@/components/klient/FeaturedProjectShowcase";
-import { ClosingCta } from "@/components/klient/ClosingCta";
-import { ComplianceEngineShowcase } from "@/components/klient/ComplianceEngineShowcase";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { ClosingDoors } from "@/components/klient/ClosingDoors";
+import { EntryDoors } from "@/components/klient/EntryDoors";
 import { Faq } from "@/components/klient/Faq";
-import { FloatingSearchButton } from "@/components/klient/FloatingSearchButton";
+import { FeaturedProjectShowcase } from "@/components/klient/FeaturedProjectShowcase";
+import { FloatingRequestButton } from "@/components/klient/FloatingRequestButton";
 import { Hero } from "@/components/klient/Hero";
 import { HomeStructuredData } from "@/components/klient/HomeStructuredData";
-import { HowItWorksExplainer } from "@/components/klient/HowItWorksExplainer";
-import { PopularHomes } from "@/components/klient/PopularHomes";
+import { InspirationTeaser } from "@/components/klient/InspirationTeaser";
+import { MarketStats } from "@/components/klient/MarketStats";
+import { ModularProjectsSteps } from "@/components/klient/ModularProjectsSteps";
 import { ProducerInvite } from "@/components/klient/ProducerInvite";
-import { ProducerShowcase } from "@/components/klient/ProducerShowcase";
-import { SearchCard } from "@/components/klient/SearchCard";
-import { Testimonials } from "@/components/klient/Testimonials";
-import { getCountries } from "@/lib/data/countries";
-import { getProducersCached, getProjectsCached } from "@/lib/data/public-cache";
+import { getMarketStatsCached, getProjectsCached } from "@/lib/data/public-cache";
 import { routing, type Locale } from "@/lib/i18n/routing";
 import { captureError } from "@/lib/observability/errors";
-
-// Sekcje wyłączone na razie (spec 0073 AC-7). categoryShowcase ("Więcej niż dom",
-// spec 0029): wróci po decyzji produktowej o kategoriach. testimonials ("Co mówią nasi
-// klienci"): wróci dopiero z prawdziwymi opiniami klientów.
-const HOME_SECTIONS = { categoryShowcase: false, testimonials: false } as const;
 
 const OG_IMAGE = "/images/og/home.jpg";
 
@@ -60,45 +51,50 @@ export async function generateMetadata({
   };
 }
 
+// Spec 0090 AC-1 do AC-3: strona główna inwestora. Dwoje drzwi (zapytanie albo
+// inspiracje) w hero i na końcu, między nimi inspiracje, proces ModularProjects
+// i liczby producentów bez nazw.
 export default async function KlientHomePage({
   params,
 }: {
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  const countries = await getCountries(locale as Locale);
-  // Awaria jednego zapytania (np. limit bazy) ukrywa tylko zależne od niego sekcje, nie całą
+  // Awaria jednego zapytania (np. limit bazy) ukrywa tylko zależną od niego sekcję, nie całą
   // stronę (spec 0073 AC-8). Błąd idzie do Sentry z area/section, żeby ukrycie nie było ciche.
-  const [projectsResult, producersResult] = await Promise.allSettled([
+  const [housesResult, otherFamiliesResult, statsResult] = await Promise.allSettled([
     getProjectsCached({ locale: locale as Locale }),
-    getProducersCached(locale as Locale),
+    getProjectsCached({ locale: locale as Locale, family: "wiecej-niz-dom" }),
+    getMarketStatsCached(),
   ]);
-  if (projectsResult.status === "rejected") {
-    captureError(projectsResult.reason, { area: "home", section: "projects" });
+  if (housesResult.status === "rejected") {
+    captureError(housesResult.reason, { area: "home", section: "projects" });
   }
-  if (producersResult.status === "rejected") {
-    captureError(producersResult.reason, { area: "home", section: "producers" });
+  if (otherFamiliesResult.status === "rejected") {
+    captureError(otherFamiliesResult.reason, { area: "home", section: "projects-more-than-house" });
   }
-  const projects = projectsResult.status === "fulfilled" ? projectsResult.value : [];
-  const producers = producersResult.status === "fulfilled" ? producersResult.value : [];
+  if (statsResult.status === "rejected") {
+    captureError(statsResult.reason, { area: "home", section: "market-stats" });
+  }
+  const inspirationProjects = [
+    ...(housesResult.status === "fulfilled" ? housesResult.value : []),
+    ...(otherFamiliesResult.status === "fulfilled" ? otherFamiliesResult.value : []),
+  ];
 
   return (
     <div className="flex flex-col">
       <HomeStructuredData locale={locale} />
       <Hero>
-        <SearchCard locale={locale} countries={countries} />
+        <EntryDoors locale={locale} location="hero" />
       </Hero>
       <FeaturedProjectShowcase locale={locale} />
-      <PopularHomes locale={locale} projects={projects} countries={countries} />
-      {HOME_SECTIONS.categoryShowcase ? <CategoryShowcase locale={locale} /> : null}
-      <ComplianceEngineShowcase locale={locale} />
-      <HowItWorksExplainer locale={locale} />
-      <ProducerShowcase producers={producers} locale={locale} />
+      <InspirationTeaser locale={locale} projects={inspirationProjects} />
+      <ModularProjectsSteps />
+      {statsResult.status === "fulfilled" ? <MarketStats locale={locale} stats={statsResult.value} /> : null}
       <ProducerInvite locale={locale} />
-      <ClosingCta />
-      {HOME_SECTIONS.testimonials ? <Testimonials /> : null}
+      <ClosingDoors locale={locale} />
       <Faq />
-      <FloatingSearchButton locale={locale} />
+      <FloatingRequestButton locale={locale} />
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { FileCheck2, ShieldCheck, Wallet } from "lucide-react";
+import { FileText, SendHorizontal, ShieldCheck } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Image from "next/image";
 import type { ReactNode } from "react";
@@ -24,8 +24,9 @@ export async function Hero({ children }: HeroProps) {
   const t = await getTranslations("Hero");
   const trustBadges = [
     { icon: ShieldCheck, label: t("trustVerified") },
-    { icon: Wallet, label: t("trustPricing") },
-    { icon: FileCheck2, label: "Compliance Engine™" },
+    // Spec 0090: bez cen i bez oceny zgodności, więc odznaki mówią o samym procesie.
+    { icon: SendHorizontal, label: t("trustOneRequest") },
+    { icon: FileText, label: t("trustSummary") },
   ];
 
   return (
@@ -72,7 +73,7 @@ export async function Hero({ children }: HeroProps) {
         aria-hidden="true"
         className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgba(0,0,0,0.65)_0%,rgba(0,0,0,0.25)_45%,transparent_70%),linear-gradient(to_right,rgba(0,0,0,0.45)_0%,transparent_60%)]"
       />
-      {/* Sentinel FloatingSearchButton observes to know when the hero has
+      {/* Sentinel FloatingRequestButton observes to know when the hero has
           scrolled out of view — a plain marker rather than watching Hero's
           own root, so its visibility threshold doesn't shift if Hero's
           height/padding changes later. */}

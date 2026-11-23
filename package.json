@@ -12,6 +12,7 @@
     "test:e2e": "playwright test",
     "check:azure-ai": "tsx --env-file=.env.local scripts/check-azure-ai.ts",
     "check:translations": "tsx --env-file=.env.local scripts/check-translations.ts",
+    "help:screenshots": "tsx --env-file=.env.local scripts/help-screenshots.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/migrate.ts",
     "db:studio": "drizzle-kit studio",

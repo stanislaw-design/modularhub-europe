@@ -1,5 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
-import { getProducerById, getProducerPhotoUrl, getProducers } from "@/lib/data/producers";
+import { getMarketStats, getProducerById, getProducerPhotoUrl, getProducers } from "@/lib/data/producers";
 import { productTag, producerTag } from "@/lib/cache-tags";
 import { getInteriorStylesForProduct, getProducerContentItems, getProductOptionGroups } from "@/lib/db/queries";
 import {
@@ -174,6 +174,14 @@ export async function getProducersCached(locale: Locale = "pl") {
   cacheLife("public");
   cacheTag("producers");
   return getProducers(locale);
+}
+
+// Spec 0090 AC-2: liczby na stronie głównej, w tym samym cache co lista producentów.
+export async function getMarketStatsCached() {
+  "use cache";
+  cacheLife("public");
+  cacheTag("producers", "products");
+  return getMarketStats();
 }
 
 export async function getProducerPhotoUrlCached(producerId: string) {

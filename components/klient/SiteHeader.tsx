@@ -61,7 +61,7 @@ export function SiteHeader({ locale }: SiteHeaderProps) {
     session?.user.role === "admin"
       ? { label: t("adminPanel"), href: `/${locale}/internal`, icon: false }
       : session?.user.role === "client"
-        ? { label: t("myProfile"), href: `/${locale}/panel/inquiries`, icon: true }
+        ? { label: t("myProfile"), href: `/${locale}/panel/quotes`, icon: true }
         : session?.user.role === "producer"
           ? { label: t("producerPanel"), href: `/${locale}/producer/panel`, icon: true }
           : { label: t("start"), href: `/${locale}/registration`, icon: false };

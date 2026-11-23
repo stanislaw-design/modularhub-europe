@@ -73,3 +73,28 @@ _Steps derived from spec 0090 acceptance criteria. `/check verify` runs these; `
 
 ### Acceptance-criteria coverage
 - AC-10: tytuł, opis i canonical w czterech językach, `noindex` dla każdego parametru (poza utm, gclid, fbclid) · AC-11: karta (zdjęcie, nazwa, rodzina, metraż; sauna: liczba miejsc), filtry rodzina i metraż, stare parametry ignorowane · AC-12: `/sauna` tylko liczba miejsc, `/outdoor-kitchen` bez filtra (kuchnie nie mają wymiaru wielkości, typ dzieli listę na sekcje), wstępy dla inwestora, `noindex` tylko dla widoku z filtrem
+
+## Kawałek 4: strona główna, menu, stopka
+
+### UI / manual
+- [ ] `/pl` (i `/en`, `/de`, `/nl`): w hero dwoje drzwi zamiast karty wyszukiwania, „Mam projekt” prowadzi do `/{locale}/project-request`, „Szukam pomysłu” do `/{locale}/results`; zdjęcie tła i przezroczysty nagłówek bez zmian → AC-1
+- [ ] `/pl`: kolejność sekcji: hero, Realizacje ModularProjects (`FeaturedProjectShowcase`), Inspiracje (do czterech kart z różnych rodzin, bez ceny i producenta), „Jak działa ModularProjects” (cztery kroki), liczby (producenci, modele, kraje), zaproszenie producentów, zamknięcie z tymi samymi drzwiami, FAQ → AC-2
+- [ ] `/pl`: brak sekcji zgodności, porównania dwóch domów, starego „Jak to działa” z pięcioma krokami, listy producentów z nazwami i starego zamknięcia „3 dopasowane oferty”; brak kwoty w EUR → AC-2, AC-22
+- [ ] `/pl`: po przewinięciu hero pojawia się pływający „Zgłoś projekt” (prowadzi do `/pl/project-request`), znika przy stopce; nie ma okrągłego przycisku wyszukiwania → AC-3
+- [ ] Menu (komputer i telefon), niezalogowany: „Inspiracje” (Domy, Sauny, Kuchnie ogrodowe, Ekrany), potem „Zgłoś projekt”, „Realizacje”, „Dla producentów”, „Kontakt”; brak „Ulubionych”, „Zweryfikowanych producentów”, „Kontenerów” → AC-18
+- [ ] Menu, zalogowany inwestor: grupa „Moje konto” z „Moje zapytania” (`/panel/quotes`) i „Ustawienia”; przycisk „Mój profil” w nagłówku prowadzi do `/panel/quotes`; producent nie widzi „Dla producentów” → AC-18
+- [ ] Stopka: kolumny Inspiracje, ModularProjects, Platforma; brak linków do `/verified-manufacturers`, `/producers`, `/inquiry`, `/compare`, `/plot`; w „Dołącz do platformy” tylko producent i inwestor → AC-18
+- [ ] Tytuł, opis i canonical strony głównej w czterech językach bez „darmowe”, „przejrzyste ceny”, „ocena zgodności” (pełny test fraz w kawałku 5) → AC-4
+
+### Commands
+- [ ] `curl -sI http://localhost:3000/pl/producers`, `/de/producers/<uuid>?tab=x` → 308 na `/pl` i `/de` bez parametrów → AC-14
+- [ ] `curl -sI "http://localhost:3000/pl/verified-manufacturers?q=dom"` → 308 na `/pl/results` bez parametrów → AC-14
+- [ ] `curl -s http://localhost:3000/sitemap.xml | grep -c "producers\|verified-manufacturers"` → 0; produkty i `modularprojects` zostają → AC-15
+- [ ] Zgoda na analitykę włączona: klik „Mam projekt” w hero → jedno `entry_door_selected` `{door: project, location: hero}` w PostHog (przez `/ingest`); klik pływającego przycisku → `request_cta_clicked` `{source: floating}`; przycisk na stronie produktu → `source: product`, na `/commercial-displays` → `commercial_displays`, w menu → `menu` → AC-20
+- [ ] Bez zgody: te same kliki nie wywołują żadnego żądania do `/ingest` → AC-20
+- [ ] `npx vitest run "app/[locale]/(customer)/page.test.tsx" components/klient/SiteHeader.test.tsx components/klient/Hero.test.tsx lib/observability lib/inspiration-teaser.test.ts lib/retired-route-links.test.ts proxy.test.ts app/sitemap.test.ts` → zielone → AC-1, AC-2, AC-14, AC-15, AC-17, AC-18, AC-20
+- [ ] `node --env-file=.env.local node_modules/@playwright/test/cli.js test e2e/strona-glowna.spec.ts` → zielone → AC-1, AC-2, AC-3, AC-14
+- [ ] `npm run build`, `npm run test`, `npm run check:translations` → przechodzą → AC-21
+
+### Acceptance-criteria coverage
+- AC-1: drzwi w hero · AC-2: kolejność i skład sekcji, liczby z bazy (`getMarketStats`) · AC-3: `FloatingRequestButton` · AC-14: `/producers`, `/producers/*`, `/verified-manufacturers` · AC-15: mapa strony · AC-18: menu, stopka, przycisk konta · AC-20: `entry_door_selected` i `request_cta_clicked` (nasłuch kliknięć w `AnalyticsTracker`, atrybuty `data-*`)

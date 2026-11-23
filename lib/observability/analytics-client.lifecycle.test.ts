@@ -87,3 +87,54 @@ describe("stopAnalytics", () => {
     expect(posthogMock.opt_out_capturing).not.toHaveBeenCalled();
   });
 });
+
+// Spec 0090 AC-20: zdarzenia kliknięć drzwi i przycisków zapytania.
+describe("trackClientEvent", () => {
+  const door = { name: "entry_door_selected", properties: { door: "project", location: "hero" } } as const;
+
+  it("sends nothing without consent", async () => {
+    const { startAnalytics, trackClientEvent } = await loadClient();
+    await startAnalytics();
+
+    trackClientEvent(door);
+
+    expect(posthogMock.init).not.toHaveBeenCalled();
+    expect(posthogMock.capture).not.toHaveBeenCalled();
+  });
+
+  it("skips the event, without waiting, when PostHog has not loaded yet", async () => {
+    window.localStorage.setItem("mh-analytics-consent", "granted");
+    const { trackClientEvent } = await loadClient();
+
+    trackClientEvent(door);
+
+    expect(posthogMock.capture).not.toHaveBeenCalled();
+  });
+
+  it("sends one event over sendBeacon with consent, with no personal data", async () => {
+    window.localStorage.setItem("mh-analytics-consent", "granted");
+    const { startAnalytics, trackClientEvent } = await loadClient();
+    await startAnalytics();
+
+    trackClientEvent({ name: "request_cta_clicked", properties: { source: "floating" } });
+
+    expect(posthogMock.capture).toHaveBeenCalledTimes(1);
+    expect(posthogMock.capture).toHaveBeenCalledWith(
+      "request_cta_clicked",
+      { source: "floating", environment: "production" },
+      { transport: "sendBeacon" },
+    );
+  });
+
+  it("stops sending once consent is withdrawn", async () => {
+    window.localStorage.setItem("mh-analytics-consent", "granted");
+    const { startAnalytics, stopAnalytics, trackClientEvent } = await loadClient();
+    await startAnalytics();
+    window.localStorage.setItem("mh-analytics-consent", "denied");
+    await stopAnalytics();
+
+    trackClientEvent(door);
+
+    expect(posthogMock.capture).not.toHaveBeenCalled();
+  });
+});

@@ -211,6 +211,7 @@ export default async function CommercialDisplaysPage({ params }: { params: Promi
             <div className="mt-brand-1 flex flex-wrap gap-brand-2">
               <a
                 href={inquiryHref}
+                data-request-cta="commercial_displays"
                 className="focus-ring inline-flex h-12 items-center gap-brand-1 rounded-v5-pill bg-brand-v5-amber px-brand-4 text-body-l font-semibold text-brand-v5-amber-foreground hover:bg-brand-v5-amber-strong"
               >
                 <ClipboardList className="size-5" aria-hidden="true" />
@@ -472,6 +473,7 @@ export default async function CommercialDisplaysPage({ params }: { params: Promi
           <div className="flex lg:col-span-7 lg:justify-end">
             <a
               href={inquiryHref}
+              data-request-cta="commercial_displays"
               className="focus-ring inline-flex h-12 items-center gap-brand-1 rounded-v5-pill bg-brand-v5-amber px-brand-4 text-body-l font-semibold text-brand-v5-amber-foreground hover:bg-brand-v5-amber-strong"
             >
               <ClipboardList className="size-5" aria-hidden="true" />

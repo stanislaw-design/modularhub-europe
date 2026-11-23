@@ -277,3 +277,24 @@ export async function getProducerById(id: string, locale: Locale = "pl"): Promis
     completedMap.get(id) ?? 0,
   );
 }
+
+export interface MarketStats {
+  verifiedProducers: number;
+  publishedModels: number;
+}
+
+// Spec 0090 AC-2: liczby producentów na stronie głównej, bez nazw. Zweryfikowany
+// producent to ten sam zbiór co dawna sekcja producentów (zatwierdzony, nieusunięty,
+// nie marka własna ModularHub, z co najmniej jednym opublikowanym produktem). Modele
+// liczą każdy opublikowany produkt nieusuniętego producenta. Jedno zapytanie.
+export async function getMarketStats(): Promise<MarketStats> {
+  const [row] = await db
+    .select({
+      verifiedProducers: sql<number>`count(distinct ${product.producerId}) filter (where ${producer.verificationStatus} = 'approved' and ${producer.isPlatformBrand} = false)`.mapWith(Number),
+      publishedModels: sql<number>`count(*)`.mapWith(Number),
+    })
+    .from(product)
+    .innerJoin(producer, eq(product.producerId, producer.id))
+    .where(and(eq(product.status, "published"), isNull(product.deletedAt), isNull(producer.deletedAt)));
+  return { verifiedProducers: row?.verifiedProducers ?? 0, publishedModels: row?.publishedModels ?? 0 };
+}

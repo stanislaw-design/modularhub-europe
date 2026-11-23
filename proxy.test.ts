@@ -271,6 +271,26 @@ describe("retired individual purchase routes (spec 0090 AC-14)", () => {
     expect(location("/pl/klient/panel/ulubione").pathname).toBe("/pl/panel/quotes");
   });
 
+  // Kawałek 4: producenci i dawna lista zweryfikowanych producentów.
+  it.each(["pl", "de"])("redirects /%s/producers and a producer profile to the home page of the language", (locale) => {
+    expect(location(`/${locale}/producers`).pathname).toBe(`/${locale}`);
+    const profile = location(`/${locale}/producers/0b6c1a4e-1111-4222-8333-444455556666?tab=models`);
+    expect(profile.pathname).toBe(`/${locale}`);
+    expect(profile.search).toBe("");
+  });
+
+  it.each(["pl", "de"])("redirects /%s/verified-manufacturers to the inspiration wall, dropping filters", (locale) => {
+    const target = location(`/${locale}/verified-manufacturers?q=dom&family=dom`);
+    expect(target.pathname).toBe(`/${locale}/results`);
+    expect(target.search).toBe("");
+  });
+
+  it("leaves /producer (the producer landing page) and its registration alone", () => {
+    proxy(request("/pl/producer"));
+    proxy(request("/pl/producer/registration"));
+    expect(intlMiddlewareMock).toHaveBeenCalledTimes(2);
+  });
+
   it("does not catch /comparemore or the producer panel", () => {
     proxy(request("/pl/comparemore"));
     proxy(request("/pl/producer/panel"));

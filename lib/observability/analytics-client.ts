@@ -1,6 +1,7 @@
 import type { PostHog } from "posthog-js";
 import { readConsent } from "./analytics-consent";
 import { isAnalyticsEnabled } from "./analytics-enabled";
+import type { EventName } from "./types";
 
 // Spec 0079: jedyny moduł, który w przeglądarce wie o posthog-js (reguła ESLint
 // ze spec 0021 zostaje bez wyjątków). Biblioteka jest pobierana dynamicznym
@@ -58,6 +59,8 @@ export function pageTypeFromPath(pathname: string): PageType {
 }
 
 let posthogPromise: Promise<PostHog> | null = null;
+// Biblioteka już załadowana: zdarzenia kliknięć wysyłamy synchronicznie albo wcale.
+let loadedPosthog: PostHog | null = null;
 let started = false;
 let lastPageview: PageviewProperties | null = null;
 let pagehideBound = false;
@@ -81,6 +84,7 @@ function loadPosthog(): Promise<PostHog> {
       person_profiles: "identified_only",
       opt_out_capturing_by_default: true,
     });
+    loadedPosthog = posthog;
     return posthog;
   });
   return posthogPromise;
@@ -158,6 +162,50 @@ export async function trackPageview(properties: PageviewProperties): Promise<voi
     if (lastPageview) posthog.capture("$pageleave", lastPageview);
     posthog.capture("$pageview", { ...properties, environment: "production" });
     lastPageview = properties;
+  } catch {
+    // Pomiar nigdy nie psuje strony.
+  }
+}
+
+// --- zdarzenia kliknięć (spec 0090 AC-20) ------------------------------------
+
+export type EntryDoor = "project" | "idea";
+export type EntryDoorLocation = "hero" | "closing";
+export type RequestCtaSource = "product" | "commercial_displays" | "floating" | "menu";
+
+export type ClientEvent =
+  | { name: Extract<EventName, "entry_door_selected">; properties: { door: EntryDoor; location: EntryDoorLocation } }
+  | { name: Extract<EventName, "request_cta_clicked">; properties: { source: RequestCtaSource } };
+
+const ENTRY_DOORS: readonly EntryDoor[] = ["project", "idea"];
+const ENTRY_DOOR_LOCATIONS: readonly EntryDoorLocation[] = ["hero", "closing"];
+const REQUEST_CTA_SOURCES: readonly RequestCtaSource[] = ["product", "commercial_displays", "floating", "menu"];
+
+function oneOf<T extends string>(values: readonly T[], value: string | undefined): value is T {
+  return value !== undefined && (values as readonly string[]).includes(value);
+}
+
+// Link niesie zdarzenie w atrybutach data (komponenty serwerowe nie mają onClick):
+// `data-entry-door` + `data-entry-location` albo `data-request-cta`. Nieznana
+// wartość daje null, więc literówka w kodzie nie wysyła śmieci do PostHog.
+export function clientEventFromDataset(dataset: DOMStringMap): ClientEvent | null {
+  if (dataset.entryDoor !== undefined) {
+    if (!oneOf(ENTRY_DOORS, dataset.entryDoor) || !oneOf(ENTRY_DOOR_LOCATIONS, dataset.entryLocation)) return null;
+    return { name: "entry_door_selected", properties: { door: dataset.entryDoor, location: dataset.entryLocation } };
+  }
+  if (dataset.requestCta !== undefined) {
+    if (!oneOf(REQUEST_CTA_SOURCES, dataset.requestCta)) return null;
+    return { name: "request_cta_clicked", properties: { source: dataset.requestCta } };
+  }
+  return null;
+}
+
+// Klik od razu przenosi na inną stronę, więc zdarzenie idzie przez sendBeacon i nic
+// nie czeka. Bez zgody albo zanim PostHog się załadował zdarzenie jest pomijane.
+export function trackClientEvent(event: ClientEvent): void {
+  if (!started || !loadedPosthog || readConsent() !== "granted") return;
+  try {
+    loadedPosthog.capture(event.name, { ...event.properties, environment: "production" }, { transport: "sendBeacon" });
   } catch {
     // Pomiar nigdy nie psuje strony.
   }

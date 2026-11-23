@@ -19,6 +19,8 @@ const EXCLUDED_PREFIXES = [
   "app/[locale]/(customer)/inquiry/",
   "app/[locale]/(customer)/compare/",
   "app/[locale]/panel/favorites/",
+  "app/[locale]/(customer)/producers/",
+  "app/[locale]/(customer)/verified-manufacturers/",
   "components/internal/",
   "components/producent/",
 ];
@@ -27,6 +29,8 @@ const RETIRED_CODE_FILES = new Set([
   "components/klient/ShortlistActionBar.tsx",
   // Porównanie, nieużywane od kawałka 2 (ResultsSelection go już nie renderuje).
   "components/klient/CompareSelectionBar.tsx",
+  // Karta producenta, renderowana już tylko przez wyłączoną listę /producers (kawałek 4).
+  "components/klient/ProducerShowcaseCard.tsx",
 ]);
 
 function listSourceFiles(dir: string): string[] {
@@ -67,6 +71,9 @@ describe("retired route links (spec 0090 AC-17)", () => {
     expect(pattern!.test("`/${locale}/project-request`")).toBe(false);
     expect(pattern!.test("href={`/${locale}/compare?projects=1`}")).toBe(true);
     expect(pattern!.test('path: "/panel/favorites", prefix: true')).toBe(true);
+    expect(pattern!.test("href={`/${locale}/producers/${producer.id}`}")).toBe(true);
+    expect(pattern!.test('path: "/verified-manufacturers"')).toBe(true);
+    expect(pattern!.test("href={`/${locale}/producer/registration`}")).toBe(false);
   });
 
   it("no public or investor panel file links to a redirected address", () => {

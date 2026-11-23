@@ -5,38 +5,31 @@
   "SiteHeader": {
     "nav": {
       "groups": {
-        "catalog": "Catalogue",
-        "orders": "Orders",
-        "platform": "Platform",
-        "clientPanel": "Client panel",
-        "producers": "For producers",
+        "inspirations": "Inspiration",
+        "modularProjects": "ModularProjects",
+        "clientPanel": "My account",
         "producerPanel": "Producer panel"
       },
-      "catalog": {
-        "houses": "Modular houses",
+      "inspirations": {
+        "houses": "Houses",
         "saunas": "Saunas",
-        "outdoorTv": "Outdoor TV",
-        "containers": "Modular containers",
-        "outdoorKitchen": "Outdoor kitchens"
+        "outdoorKitchen": "Outdoor kitchens",
+        "displays": "Displays"
       },
-      "orders": {
-        "largeOrder": "ModularProjects request",
-        "modularProjects": "ModularProjects showcase",
-        "verifiedManufacturers": "Verified manufacturers"
-      },
-      "platform": {
-        "howItWorks": "How it works",
-        "faq": "Frequently asked questions",
-        "contact": "Contact",
-        "help": "Help"
+      "main": {
+        "request": "Submit a project",
+        "realizations": "Projects",
+        "producers": "For producers",
+        "contact": "Contact"
       },
       "clientPanel": {
-        "inquiries": "My enquiries",
-        "favorites": "Favourites",
-        "verification": "Company verification"
+        "quotes": "My requests",
+        "settings": "Settings"
       },
-      "producers": {
-        "join": "Join as a producer"
+      "footer": {
+        "howItWorks": "How it works",
+        "faq": "Frequently asked questions",
+        "help": "Help"
       },
       "producerPanel": {
         "home": "Producer panel",
@@ -44,7 +37,6 @@
         "inquiries": "Enquiries"
       }
     },
-    "favorites": "Favorites",
     "adminPanel": "Admin panel",
     "myProfile": "My profile",
     "producerPanel": "Producer panel",
@@ -1575,95 +1567,6 @@
     "searchAriaLabel": "Search",
     "clearFilters": "Clear filters"
   },
-  "SearchCard": {
-    "budgetAny": "Any budget",
-    "budgetUpTo50k": "up to €50K",
-    "budget50to100k": "€50K–100K",
-    "budget100to150k": "€100K–150K",
-    "budget150to250k": "€150K–250K",
-    "budgetOver250k": "over €250K",
-    "categoryHome": "Houses",
-    "categoryMore": "More than a house",
-    "categoryAriaLabel": "Product category",
-    "whereLabel": "Where are you building?",
-    "wherePlaceholder": "Any country",
-    "whereAriaLabel": "Target country",
-    "budgetLabel": "Budget",
-    "budgetAriaLabel": "Budget",
-    "areaLabel": "Floor area",
-    "areaPlaceholder": "Any",
-    "searchButton": "Search houses",
-    "categoryLinksAriaLabel": "Categories within More than a house",
-    "categoryLinkSpa": "Saunas",
-    "categoryLinkContainers": "Modular containers",
-    "categoryLinkOutdoorTv": "Outdoor TV",
-    "categoryLinkOutdoorKitchen": "Outdoor kitchens"
-  },
-  "FloatingSearchButton": {
-    "prompt": "What are you looking for today?",
-    "buttonAriaLabel": "Go to search results"
-  },
-  "Testimonials": {
-    "heading": "What our clients say",
-    "subheading": "Illustrative reviews, pending our first real clients.",
-    "countryPl": "Poland",
-    "countryDe": "Germany",
-    "countryNl": "Netherlands",
-    "quote1": "I sent an inquiry to three producers in one evening instead of writing to each one separately. Replies came in two days.",
-    "quote2": "One inquiry to several producers instead of writing to each separately saved me weeks of correspondence.",
-    "quote3": "I liked that I immediately saw the broken-down price — house, transport, assembly — instead of one mysterious total.",
-    "quote4": "Comparing three projects side by side showed me I was overpaying for square meters I didn't need.",
-    "quote5": "The platform is independent from the producers, so I felt like it was advising me, not selling to me."
-  },
-  "ClosingCta": {
-    "eyebrow": "Not sure where to start?",
-    "heading": "Get 3 matched offers within 48 hours",
-    "body": "Tell us what you need, and we'll review personalized offers from the best producers for you.",
-    "cta": "Get free offers",
-    "step1Title": "Tell us what you need",
-    "step1Description": "Answer a few questions about your dream house.",
-    "step2Title": "We match the best producers",
-    "step2Description": "We select vetted producers matched to your project.",
-    "step3Title": "You receive offers",
-    "step3Description": "You receive offers and pick the best option for yourself."
-  },
-  "HowItWorksExplainer": {
-    "heading": "How ModularHub works",
-    "subheading": "Five steps from your first search to receiving the keys.",
-    "stage1Title": "Search",
-    "stage1Description": "Choose a floor area in the search and browse the matching homes. You give the building country in the inquiry.",
-    "stage2Title": "Compare",
-    "stage2Description": "Set up to three projects side by side: price, floor area, standard.",
-    "stage3Title": "Learn about compliance",
-    "stage3Description": "You get a preliminary compliance assessment of the project in your summary offer.",
-    "stage4Title": "Ask for offers",
-    "stage4Description": "Send one inquiry to your chosen producers at once.",
-    "stage5Title": "Receive the house",
-    "stage5Description": "Track production, transport, and assembly all the way to the handover.",
-    "actorYou": "You do",
-    "actorUs": "We do",
-    "actorProducer": "Producer does",
-    "cta": "Start searching"
-  },
-  "CategoryShowcase": {
-    "headingUnderline": "More",
-    "headingRest": "than a house",
-    "spaName": "Saunas",
-    "spaDescription": "Modular saunas for your garden",
-    "containersName": "Modular containers",
-    "containersDescription": "Catering, service, and residential, ready to install",
-    "imageAlt": "Example project from the {category} category",
-    "viewOffers": "See offers",
-    "viewOffersShort": "See",
-    "productCount": {
-      "one": "1 product",
-      "few": "{count} products",
-      "many": "{count} products"
-    },
-    "priceFrom": "from €{price}",
-    "nextCategory": "Next category",
-    "dotLabel": "Go to {category}"
-  },
   "FamilyTabs": {
     "navAriaLabel": "Product family",
     "home": "Houses",
@@ -1764,12 +1667,13 @@
   },
   "Hero": {
     "trustVerified": "Verified producers",
-    "trustPricing": "Transparent pricing",
     "headingLine1": "Your",
-    "headingUnderline1": "house.",
-    "headingLine2": "Wisely",
-    "headingUnderline2": "chosen.",
-    "subheading": "Compare vetted modular houses from all over Europe."
+    "headingUnderline1": "project.",
+    "headingLine2": "Our",
+    "headingUnderline2": "producers.",
+    "subheading": "Describe your investment once. Verified modular producers submit offers, and we bring them together in one summary.",
+    "trustOneRequest": "One request, offers from several producers",
+    "trustSummary": "All offers summarised in one place"
   },
   "ComplianceEngineShowcase": {
     "headingBefore": "A preliminary",
@@ -1784,25 +1688,6 @@
     "step2Text": "We agree the building country and requirements with you.",
     "step3Title": "You receive a summary offer",
     "step3Text": "It includes a preliminary compliance assessment of the project."
-  },
-  "CompareHomesTeaser": {
-    "heading": "Compare houses side by side",
-    "subheading": "Set up to three projects and see the differences in price, floor area, and rooms on one screen.",
-    "compareButton": "Compare houses",
-    "captionCompare": "Example comparison of {count} houses: price, floor area, and room count",
-    "featureColumnSr": "Feature",
-    "priceFromRow": "Price from",
-    "floorAreaRow": "Floor area",
-    "roomsRow": "Rooms",
-    "pricePerM2Row": "Price per m²",
-    "bedroomsRow": "Bedrooms",
-    "warrantyRow": "Structural warranty",
-    "perSquareMeter": "{price} / m²",
-    "warrantyYears": "{count, plural, one {# year} other {# years}}",
-    "bestLowest": "Lowest",
-    "bestLargest": "Largest",
-    "bestMost": "Most",
-    "bestLongest": "Longest"
   },
   "ProducerShowcase": {
     "heading": "Verified producers",
@@ -1831,11 +1716,6 @@
     "deliveryTo": "Delivery: {countries}",
     "modelsHeading": "Models by this producer",
     "noModels": "This producer has no published models right now."
-  },
-  "PopularHomes": {
-    "heading": "Popular houses",
-    "subheading": "Selected projects from verified producers, with price and finishing standard.",
-    "viewAll": "See all houses"
   },
   "PanelTabs": {
     "navAriaLabel": "Client panel",
@@ -3767,5 +3647,48 @@
     "heading": "Account settings",
     "sectionYou": "You",
     "sectionCompany": "Company"
+  },
+  "EntryDoors": {
+    "project": {
+      "title": "I have a project",
+      "description": "You have drawings or a description. Submit them and producers prepare offers."
+    },
+    "idea": {
+      "title": "I'm looking for ideas",
+      "description": "Browse houses, saunas and outdoor kitchens before you describe your investment."
+    }
+  },
+  "InspirationTeaser": {
+    "heading": "Inspiration",
+    "subheading": "Models from verified producers. Point to them in your request as a starting point.",
+    "viewAll": "See all inspiration"
+  },
+  "ModularProjectsSteps": {
+    "heading": "How ModularProjects works",
+    "subheading": "One path for every investment, from a single villa to a whole resort.",
+    "actorYou": "You",
+    "actorProducers": "Producers",
+    "actorUs": "ModularHub",
+    "step1Title": "You describe the investment",
+    "step1Description": "Number of houses, location, timing and what you already have: drawings, a description or ideas from the catalogue.",
+    "step2Title": "Producers submit offers",
+    "step2Description": "Verified modular producers price your project, each one separately.",
+    "step3Title": "You get a summary",
+    "step3Description": "We collect the offers in one place so you can compare scope, timing and prices.",
+    "step4Title": "We connect you with the producer",
+    "step4Description": "You choose an offer and we put you in touch with that producer."
+  },
+  "MarketStats": {
+    "heading": "The modular producers we work with",
+    "producersLabel": "{count, plural, one {verified producer} other {verified producers}}",
+    "modelsLabel": "{count, plural, one {published model} other {published models}}",
+    "countriesLabel": "{count, plural, one {country where we take on investments} other {countries where we take on investments}}"
+  },
+  "ClosingDoors": {
+    "heading": "Where do you start?",
+    "body": "With a ready project, go straight to the request. Without one, start with inspiration."
+  },
+  "FloatingRequestButton": {
+    "label": "Submit a project"
   }
 }
