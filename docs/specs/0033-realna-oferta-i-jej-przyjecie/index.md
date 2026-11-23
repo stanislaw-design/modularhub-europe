@@ -1,7 +1,7 @@
 # 0033. Realna oferta i jej przyjęcie
 
 **Date**: 2026-09-10
-**Status**: In Progress
+**Status**: Superseded by [kierunek inwestycje](../../scope/kierunek-inwestycje.md) (2026-11-23, wcześniej: In Progress). Oferta na zapytanie indywidualne i jej przyjęcie przez klienta ustępują ofertom składanym wyłącznie w procesie ModularProjects (spec 0070).
 
 ## Summary
 

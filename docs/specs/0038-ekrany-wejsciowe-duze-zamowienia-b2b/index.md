@@ -1,7 +1,7 @@
 # 0038. Ekrany wejściowe dla dużych zamówień B2B
 
 **Date**: 2026-09-13
-**Status**: In Progress
+**Status**: In Progress (Partially superseded by [kierunek inwestycje](../../scope/kierunek-inwestycje.md) 2026-11-23: nieaktualne kafel „10+ domów”, przeglądanie według producenta na `/verified-manufacturers` i modal zapytania ilościowego na stronie projektu; w mocy: formularz `/project-request`)
 
 ## Summary
 

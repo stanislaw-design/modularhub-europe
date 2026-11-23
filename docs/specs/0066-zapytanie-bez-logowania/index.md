@@ -1,7 +1,7 @@
 # 0066. Zapytanie o ofertę bez logowania
 
 **Date**: 2026-10-05
-**Status**: In Progress
+**Status**: Superseded by [kierunek inwestycje](../../scope/kierunek-inwestycje.md) (2026-11-23, wcześniej: In Progress). Wejście gościa do sprawy doradczej ze spec 0048 odpada razem z tą ścieżką; zapytanie bez konta zapewnia proces ModularProjects.
 
 ## Summary
 

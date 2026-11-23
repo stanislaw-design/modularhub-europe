@@ -1,7 +1,7 @@
 # 0048. Zarządzany przepływ doradczy: klient, ModularHub i producent
 
 **Date**: 2026-09-21
-**Status**: In Progress
+**Status**: Superseded by [kierunek inwestycje](../../scope/kierunek-inwestycje.md) (2026-11-23, wcześniej: In Progress). Osobna ścieżka zapytania o pojedynczy dom jest w 100% wyłączona z nawigacji i przebiegu; czy usuwamy kod, rozstrzyga projekt przebiegu strony (etap 2).
 
 ## Summary
 

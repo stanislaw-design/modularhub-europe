@@ -2,7 +2,7 @@
 
 **Date**: 2026-11-11
 **Updated**: 2026-11-12 (formularz niczego nie pyta, wszystkie pytania są kartami doradcy)
-**Status**: In Progress
+**Status**: Superseded by [kierunek inwestycje](../scope/kierunek-inwestycje.md) (2026-11-23, wcześniej: In Progress). Formularz `/inquiry` i karty doradcy należą do wyłączonej ścieżki zapytania o pojedynczy produkt.
 
 ## Summary
 

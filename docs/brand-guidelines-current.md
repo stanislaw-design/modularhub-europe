@@ -4,7 +4,7 @@
 **Kierunek:** Option A / black-led engineered confidence  
 **Data decyzji:** 22.08.2026
 
-Ten dokument zastępuje wcześniejsze wartości kolorów i typografii wszędzie tam, gdzie starsze wytyczne v3 lub marketingowe tokeny v4 są z nim sprzeczne. Strategia marki, język komunikacji oraz znaczenie statusów produktowych pozostają bez zmian.
+Ten dokument zastępuje wcześniejsze wartości kolorów i typografii wszędzie tam, gdzie starsze wytyczne v3 lub marketingowe tokeny v4 są z nim sprzeczne. To jedyna obowiązująca wersja wytycznych marki (potwierdzone 2026-11-23); [brand-guidelines-v3.md](brand-guidelines-v3.md) i [brand-guidelines.md](brand-guidelines.md) są archiwalne. Strategię i ton komunikacji opisuje [kierunek-inwestycje.md](scope/kierunek-inwestycje.md).
 
 ## Charakter
 

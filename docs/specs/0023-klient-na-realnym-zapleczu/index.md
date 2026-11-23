@@ -1,7 +1,7 @@
 # 0023. Klient na realnym zapleczu
 
 **Date**: 2026-09-03
-**Status**: In Progress
+**Status**: In Progress (Partially superseded by [kierunek inwestycje](../../scope/kierunek-inwestycje.md) 2026-11-23: nieaktualne zapytanie klienta o konkretne domy wysyłane do producenta; w mocy: logowanie, konta i odczyt katalogu z bazy)
 
 ## Summary
 

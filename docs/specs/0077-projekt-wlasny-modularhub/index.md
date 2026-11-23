@@ -1,7 +1,7 @@
 # 0077. Projekt własny ModularHub w ModularProjects
 
 **Date**: 2026-10-25
-**Status**: In Progress
+**Status**: In Progress (Partially superseded by [kierunek inwestycje](../../scope/kierunek-inwestycje.md) 2026-11-23: nieaktualne tylko warunek `unit_count >= 3` w CHECK liczby domów; w mocy: projekt własny ModularHub)
 
 ## Summary
 

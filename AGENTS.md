@@ -102,14 +102,14 @@ MCP servers: playwright (connected), Neon (connected), Sentry (connected)
 
 <!-- Nested AGENTS.md files are listed here as they are created -->
 
-- [components/klient/AGENTS.md](components/klient/AGENTS.md): feature specific components for the customer buying journey (results, shortlist, plot analysis, offer, realizacja)
+- [components/klient/AGENTS.md](components/klient/AGENTS.md): feature specific customer-facing components (home, results, project pages, inquiry forms); shortlist, plot analysis, binding offer and realizacja belong to the individual purchase path retired by the 2026-11-23 direction
 - [components/producent/AGENTS.md](components/producent/AGENTS.md): feature specific components for the producer side (registration, project wizard, export readiness, gap closure, inquiries/offers, fulfillment, product catalog)
 - [components/ui/AGENTS.md](components/ui/AGENTS.md): generic design system primitives (Button, Card, StageTimeline, …) both journeys compose
 - [lib/data/AGENTS.md](lib/data/AGENTS.md): the mock/fixture data access layer for the Facade epic
 - [lib/db/AGENTS.md](lib/db/AGENTS.md): the real (production) database client, Neon Postgres and Drizzle ORM
 - [lib/observability/AGENTS.md](lib/observability/AGENTS.md): the one sanctioned path to error tracking (Sentry) and business event analytics (PostHog)
 - [lib/storage/AGENTS.md](lib/storage/AGENTS.md): the Cloudflare R2 file storage layer (client, upload validation), spec 0031
-- [lib/cases/AGENTS.md](lib/cases/AGENTS.md): the managed advisory case flow (access control, messaging, email throttling), spec 0048
+- [lib/cases/AGENTS.md](lib/cases/AGENTS.md): the managed advisory case flow (access control, messaging, email throttling), spec 0048; this is the individual inquiry path the 2026-11-23 direction excludes, code kept until the site flow design decides
 - [lib/notifications/AGENTS.md](lib/notifications/AGENTS.md): the shared transactional email sender plus one function per triggering event, spec 0051
 - [app/[locale]/internal/AGENTS.md](app/[locale]/internal/AGENTS.md): the admin panel (dashboard, cases, monitoring, notifications, producers, products, large orders and volume/B2B approvals), spec 0055 and 0070
 - [app/[locale]/internal/products/AGENTS.md](app/[locale]/internal/products/AGENTS.md): admin screen for managing product photos, spec 0031

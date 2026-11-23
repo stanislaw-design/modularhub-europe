@@ -1,7 +1,7 @@
 # 0051. Cena od zamiast zakresu wariantu
 
 **Date**: 2026-09-23
-**Status**: In Progress
+**Status**: In Progress (Partially superseded by [kierunek inwestycje](../../scope/kierunek-inwestycje.md) 2026-11-23: nieaktualne „cena od” pokazywana klientowi, którą zastąpią klasy cenowe w zakresach €/m²; w mocy: dane cenowe w bazie)
 
 ## Summary
 

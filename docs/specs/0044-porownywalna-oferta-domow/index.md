@@ -2,7 +2,7 @@
 
 **Date**: 2026-09-17
 
-**Status**: Draft
+**Status**: Superseded by [kierunek inwestycje](../../scope/kierunek-inwestycje.md) (2026-11-23, wcześniej: Draft). Ceny standardów na liście i porównanie 2 do 3 domów to model kupującego jeden dom, wprost wyłączony przez kierunek.
 
 **Source**: przegląd ofert Treevia, FastHome, FiModular, Polska Fabryka Domów, Modularen i MOBI HOUSE z 2026-09-17; szczegóły i linki w [rationale.md](rationale.md).
 

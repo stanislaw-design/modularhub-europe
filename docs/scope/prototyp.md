@@ -2,6 +2,8 @@
 
 Platforma prowadząca transgraniczny zakup domu modułowego w Europie: łączy klienta kupującego dom i producenta, który go wytwarza, w jedną kontrolowaną ścieżkę od wyceny do odbioru.
 
+> ⚠️ **Kierunek 2026-11-23:** ta epika opisuje pierwotny model klienta kupującego jeden dom. Ścieżka klienta z funkcji 5–10 (wyniki z filtrem prawnym, shortlista, analiza działki, oferta wiążąca, realizacja) należy do wycofanej ścieżki indywidualnej; obowiązuje [kierunek-inwestycje.md](kierunek-inwestycje.md). Epika zostaje jako zapis historii, statusy funkcji nie są zmieniane.
+
 Ta epika to pierwszy etap budowy, w całości na danych przykładowych. Drugi etap, prawdziwe zaplecze i utwardzenie produkcyjne, ma własną epikę: [Produkcja](produkcja.md). Przegląd obu epik: [index](index.md).
 
 **Build approach:** Facade (najpierw pełny, klikalny interfejs na danych przykładowych; prawdziwe zaplecze podłączane ekran po ekranie w kolejnym etapie).

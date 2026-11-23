@@ -2,7 +2,7 @@
 
 **Date**: 2026-10-09
 **Updated**: 2026-11-23 (lista tablicy tylko przed terminem i bez wyboru klienta, dopisek przy AC-12); 2026-10-13 (klient zamyka własne zapytanie, limit trzech zapytań liczy też `published`, czytelna lista zapytań w panelu klienta, AC-37 do AC-43, zmiana AC-19; wcześniej tego dnia: link i tekst znacznika kraju dostawy, AC-36; 2026-10-12: jedna dokładna liczba domów, załączniki inwestora)
-**Status**: In Progress
+**Status**: In Progress (Partially superseded by [kierunek inwestycje](../../scope/kierunek-inwestycje.md) 2026-11-23: nieaktualne tylko próg „od 3 domów” z AC-8 (`CHECK >= 3`, teksty „od 3 domów”, wskazówka dla 1 do 2 domów); w mocy: cały proces przetargu)
 
 ## Summary
 

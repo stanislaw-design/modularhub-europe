@@ -1,7 +1,7 @@
 # 0024. Panel klienta
 
 **Date**: 2026-09-03
-**Status**: In Progress
+**Status**: In Progress (Partially superseded by [kierunek inwestycje](../../scope/kierunek-inwestycje.md) 2026-11-23: nieaktualne ulubione i porównanie domów; w mocy: lista własnych zapytań i profil zostają dla inwestora)
 
 ## Summary
 

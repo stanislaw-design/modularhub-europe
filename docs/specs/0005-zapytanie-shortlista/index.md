@@ -1,7 +1,7 @@
 # 0005. Zapytanie / shortlista: wybór projektów i wysyłka zapytania
 
 **Date**: 2026-08-14
-**Status**: Accepted
+**Status**: Superseded by [kierunek inwestycje](../../scope/kierunek-inwestycje.md) (2026-11-23, wcześniej: Accepted). Zapytanie klienta indywidualnego o 1 do 3 konkretnych domów zastępuje jedno zapytanie ModularProjects (proces 0070).
 
 ## Summary
 

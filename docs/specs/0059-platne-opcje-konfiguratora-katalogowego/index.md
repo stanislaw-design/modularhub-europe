@@ -1,7 +1,7 @@
 # 0059. Płatne opcje konfiguratora produktów katalogowych
 
 **Date**: 2026-09-30
-**Status**: In Progress
+**Status**: In Progress (Partially superseded by [kierunek inwestycje](../../scope/kierunek-inwestycje.md) 2026-11-23: nieaktualne ceny opcji pokazywane klientowi na stronie; w mocy: dane grup i opcji)
 
 ## Summary
 

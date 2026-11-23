@@ -1,7 +1,7 @@
 # 0004. Wyniki z filtrem prawnym: strona przeglądania ofert
 
 **Date**: 2026-08-13
-**Status**: Accepted
+**Status**: Superseded by [kierunek inwestycje](../../scope/kierunek-inwestycje.md) (2026-11-23, wcześniej: Accepted). Filtr kraju zniknął już w spec 0082, a karta z ceną pojedynczego domu ustępuje ścianie inspiracji dla inwestora.
 
 ## Summary
 

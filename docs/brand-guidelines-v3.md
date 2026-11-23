@@ -1,6 +1,6 @@
 # ModularHub Europe — Brand Guidelines v3
 
-> **Dokument historyczny.** Aktualne kolory i typografia dla całego serwisu są opisane w `docs/brand-guidelines-current.md`. W razie konfliktu obowiązuje dokument aktualny; strategia, głos marki i język statusów z tego pliku pozostają ważne.
+> **Dokument historyczny.** Aktualne kolory i typografia dla całego serwisu są opisane w `docs/brand-guidelines-current.md`. Od 2026-11-23 ten plik jest **archiwalny w całości**, także strategia, głos marki i język statusów: opisują model transgranicznego zakupu pojedynczego domu. Strategię i ton strony opisuje [kierunek-inwestycje.md](scope/kierunek-inwestycje.md).
 
 **Status:** kierunek roboczy / system oparty na logo v3  
 **Wersja:** 3.0 — 11.08.2026  

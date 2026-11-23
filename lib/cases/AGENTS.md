@@ -2,6 +2,8 @@
 
 The managed advisory case flow (spec 0048, "zarządzany przepływ doradczy"): an inquiry becomes a "case" routed through an advisor, with per-channel messaging between client, advisor, and producer. Backs `app/[locale]/panel/` (client case view), `app/[locale]/internal/` ([AGENTS.md](../../app/[locale]/internal/AGENTS.md), advisor/admin case view), and the case email notifications below.
 
+> Since 2026-11-23 this advisory flow is the individual inquiry path that [docs/scope/kierunek-inwestycje.md](../../docs/scope/kierunek-inwestycje.md) excludes from navigation and the site flow (spec 0048 Superseded). The code stays until the site flow design decides whether to remove it; don't build new features on it.
+
 ## Key files
 
 | File | Owns |

@@ -1,7 +1,7 @@
 # 0042. Nowy uklad strony projektu (client)
 
 **Date**: 2026-09-15
-**Status**: In Progress
+**Status**: In Progress (Partially superseded by [kierunek inwestycje](../../scope/kierunek-inwestycje.md) 2026-11-23: nieaktualne cena per standard pokazywana na stronie i eksponowanie producenta, bo inwestor nie widzi dokładnych cen producentów; w mocy: układ, rzuty, galeria i zakresy standardów)
 
 ## Summary
 

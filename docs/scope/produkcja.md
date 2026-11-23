@@ -10,6 +10,8 @@ Start jest pilotem na Polsce. Pozostałe kraje z mocka silnika zgodności i wers
 > ⚠️ **Reprioritized 2026-09-02** (nadal etap testowy, produkt jest przed inwestorami): strona klienta idzie teraz przed automatyzacją strony producenta. Dane producenta (konta, produkty) na start trafiają do bazy ręcznie, z pomocą Claude i Neon MCP, zamiast przez samoobsługowy formularz rejestracji/kreatora — pierwsze oferty i tak robi ręcznie zamawiający. Stąd nowy Slice 1 (funkcja 7, redefiniuje wcześniejszy „rdzeń pętli") i nowy Slice 2 (funkcje 8–10, dopracowanie klienta), przed dawną kolejnością Slice 1 (oferta, płatności, pliki, zgodność, transport, realizacja, powiadomienia, panel admina, weryfikacja firmy), która zostaje bez zmian w treści, tylko przesunięta niżej (dziś Slice 3–11).
 >
 > ⚠️ **Rozszerzenie zakresu produktowego 2026-09-02**: platforma rozszerza się z jednej rodziny produktu (dom) na trzy — domy, spa modułowe, pergole, każda z własnymi podkategoriami. To nowa funkcja 6 (Foundation, przed Slice 1), bo dotyka modelu danych, kreatora producenta i silnika zgodności naraz i musi być rozstrzygnięta raz, zanim funkcja 7 zacznie ręcznie zasiewać dane producentów.
+>
+> ⚠️ **Kierunek 2026-11-23:** strona publiczna służy inwestorom, a każda wizyta prowadzi do jednego zapytania ModularProjects ([kierunek-inwestycje.md](kierunek-inwestycje.md), dokument nadrzędny wobec tej epiki). Funkcje zakładające klienta indywidualnego, próg liczby domów, transakcje przez platformę albo oceny zgodności dla klienta mają przy sobie adnotację „⚠️ Kierunek 2026-11-23”; ich statusy zostają, dopóki nie rozstrzygnie ich `/architect`.
 
 ## At a glance
 
@@ -242,6 +244,9 @@ Zastępuje pierwotny plan symetrycznego „rdzenia pętli" (obie strony przez sa
 ## Slice 2: dopracowanie strony klienta
 
 ### 8. Dopracowanie wyszukiwania i wyników (klient)
+
+> ⚠️ **Kierunek 2026-11-23:** filtry techniczne, filtr ceny i sortowanie po cenie wypadają; ściana inspiracji ma trzy filtry: rodzaj obiektu, wielkość, styl (spec 0026 Partially superseded).
+
 Rozszerzenie dzisiejszej strony wyników (epika Prototyp, funkcja 6 — dziś tylko kraj i widełki metrażu) o głębsze wyszukiwanie i filtrowanie na prawdziwych danych z funkcji 7, w tym filtrowanie po rodzinie produktu i podkategorii z funkcji 6: więcej kryteriów, sortowanie, ewentualnie wyszukiwanie tekstowe — konkretny zakres do ustalenia w spec.
 **Done when:** klient może zawęzić i posortować wyniki więcej niż jednym kryterium (w tym rodziną produktu) na realnych danych z bazy, a pusta lista i błędne parametry URL zachowują dzisiejszy łagodny fallback (bez błędu).
 - [x] Zaprojektuj (spec): [0026](../specs/0026-dopracowanie-wyszukiwania-i-wynikow/index.md) (enum dla heatSource/ventilation/energyClass, CategoryFilterBar i podkategorie podłączone do prawdziwych danych, filtr ceny, sortowanie, wyszukiwanie pełnotekstowe Postgres tsvector+GIN, jednorazowy backfill istniejących produktów przez Neon MCP)
@@ -276,6 +281,9 @@ Zbiera rozproszone dziś w Deferred obu epik pozycje wpływające na wiarygodno�
 - [ ] Zaprojektuj (spec): `/architect treść i luki funkcjonalne klienta`
 
 ### 24. Panel klienta (moje zapytania i ulubione)
+
+> ⚠️ **Kierunek 2026-11-23:** ulubione i porównywanie domów wypadają; lista własnych zapytań i profil zostają dla inwestora (spec 0024 Partially superseded).
+
 Miejsce dla zalogowanego klienta, żeby zobaczyć swoje wysłane zapytania i zapisywać domy do ulubionych. Dziś (funkcja 7) klient ma konto i może wysłać zapytanie, ale po wysłaniu nie ma żadnego miejsca, żeby je ponownie zobaczyć, i nie ma sposobu zapisania interesującego domu bez od razu wysyłania zapytania — a dom to zwykle duża inwestycja, więc klienci wracają do przeglądanych opcji więcej niż raz. Zakres (dane ulubionych to nowa tabela, struktura strony) do ustalenia w spec.
 **Done when:** zalogowany klient widzi w jednym miejscu listę własnych wysłanych zapytań (produkty, status), może oznaczyć dowolny dom jako ulubiony z wyników lub ze strony szczegółów i przejrzeć listę ulubionych, a każdy klient widzi wyłącznie własne dane.
 - [x] Zaprojektuj (spec): [0024](../specs/0024-panel-klienta/index.md) (trzy osobne podstrony pod wspólnym layoutem panelu, zapytania/ulubione/profil, nowa tabela `favorite`, porównanie side by side dla 2+ ulubionych, wejście z już istniejącego przycisku "Ulubione" w nagłówku)
@@ -503,6 +511,9 @@ Producent odpowiada na zapytanie prawdziwą ofertą zapisaną w bazie; klient j�
 ## Slice 3b: zarządzany przepływ doradczy
 
 ### 41. Zarządzany przepływ doradczy: klient, ModularHub i producent · full · in progress
+
+> ⚠️ **Kierunek 2026-11-23:** osobna ścieżka zapytania o pojedynczy dom jest wyłączona z nawigacji i przebiegu (spec 0048 Superseded); los kodu rozstrzyga projekt przebiegu strony.
+
 Zapytanie klienta o pojedyncze domy trafia wyłącznie do ModularHub, nie do producentów. Doradca zbiera potrzeby w komunikatorze na stronie, przygotowuje brief, który klient zatwierdza, brief idzie do producentów, oni odpowiadają we wspólnym formacie oferty, ModularHub kontroluje oferty i buduje porównanie, a klient wybiera finalistę i wchodzi z nim we wspólną rozmowę trójstronną. Zastępuje dla pojedynczych domów dzisiejszy bezpośredni przepływ z funkcji 7 i 11 (stare zapytania zostają jako `legacy_direct`). Kontrakt, utworzenie zamówienia, transport i przewoźnicy zostają poza zakresem. Funkcja dodana ze [spec 0048](../specs/0048-zarzadzany-przeplyw-doradczy/index.md).
 **Done when:** klient wysyła zapytanie z pełnym adresem działki do ModularHub, rozmawia z doradcą i zatwierdza brief, dwaj producenci dostają zaproszenia i składają oferty, doradca publikuje porównanie, klient wybiera finalistę i wchodzi do wspólnej rozmowy; producent nigdy nie widzi danych klienta ani cudzych ofert przed zgodą klienta, a stare zapytania i ścieżka B2B działają bez zmian.
 - [x] Zaprojektuj (spec): [0048](../specs/0048-zarzadzany-przeplyw-doradczy/index.md) (rozszerzone `inquiry` jako korzeń sprawy; własny komunikator w Neon z pollingiem co 5 sekund; brief, oferta i porównanie jako niezmienne wersje; prywatny bucket R2 na pliki rozmów; osłona `legacy_direct` na starych zapytaniach producenta)
@@ -517,6 +528,9 @@ Zapytanie klienta o pojedyncze domy trafia wyłącznie do ModularHub, nie do pro
 - [ ] Testuj: `/test zarządzany przepływ doradczy`
 
 ### 56. Zapytanie o ofertę bez logowania · in progress
+
+> ⚠️ **Kierunek 2026-11-23:** zapytanie gościa do sprawy doradczej odpada razem ze ścieżką 0048 (spec 0066 Superseded).
+
 Dziś niezalogowana osoba musi założyć konto, zanim wyśle zapytanie, więc część odpada na bramce i nie zostawia nawet e maila. Ta funkcja pozwala wysłać zapytanie jako gość (imię, e mail, telefon, adres działki), a założenie konta proponuje dopiero po wysłaniu (przycisk na ekranie potwierdzenia i w mailu). Sprawa gościa powstaje bez konta, doradca widzi ją ze znacznikiem „e mail niepotwierdzony", a po zalogowaniu linkiem sprawa dowiązuje się do konta po e mailu. Funkcja dodana ze [spec 0066](../specs/0066-zapytanie-bez-logowania/index.md).
 **Done when:** niezalogowany odwiedzający wysyła zapytanie bez konta i widzi ekran potwierdzenia z propozycją konta, doradca widzi sprawę gościa, a po zalogowaniu linkiem magicznym (także przy pierwszym logowaniu) sprawa jest w panelu klienta i czat działa; ten sam e mail istniejącego klienta dostaje sprawę z mailem „czy to Ty", a limity i pole pułapka chronią przed spamem.
 - [x] Zaprojektuj (spec): [0066](../specs/0066-zapytanie-bez-logowania/index.md) (sprawa gościa z `client_id` NULL i migawką kontaktu, dowiązanie po e mailu przy logowaniu, konto na jawne kliknięcie, limity w bazie bez nowej usługi)
@@ -532,6 +546,9 @@ Dziś niezalogowana osoba musi założyć konto, zanim wyśle zapytanie, więc c
 ## Slice 4: płatności
 
 ### 12. Realne płatności · needs a decision · full
+
+> ⚠️ **Kierunek 2026-11-23:** płatność za analizę działki i prowizja od przyjętej oferty nie pasują do roli „łączymy i porównujemy”; model opłat od inwestora jest otwarty.
+
 Prawdziwa integracja płatnicza za usługi jednorazowe (analiza działki, domykanie luk) i pobranie prowizji platformy od zaakceptowanej oferty, zastępująca dzisiejszą makietę „zapłać”.
 **Done when:** płatność za usługę jednorazową i prowizja od zamówienia są realnie autoryzowane i rozliczone, a status płatności jest widoczny użytkownikowi i trwale zapisany (basis: PSD2, Directive (EU) 2015/2366, wymóg silnego uwierzytelnienia płatności elektronicznych; Consumer Rights Directive 2011/83/EU dla sprzedaży na odległość na terenie UE).
 - [ ] Zaprojektuj (spec): `/architect realne płatności`
@@ -553,6 +570,9 @@ Rzuty, zdjęcia i dokumenty producenta trwale przechowywane i pobieralne, zastę
 ## Slice 6: silnik zgodności
 
 ### 14. Realny silnik zgodności (Polska, pilot) · needs a decision · full
+
+> ⚠️ **Kierunek 2026-11-23:** inwestor nie dostaje ocen zgodności (spec 0082); wstępna ocena trafia do oferty podsumowującej.
+
 Rzeczywiste, aktualizowalne wymagania prawne dla Polski zamiast trzech statycznych wierszy mocka, z widoczną ścieżką aktualizacji, gdy przepisy się zmienią. Zakres per rodzina produktu (dom / spa modułowe / pergola) ustalony w funkcji 6 — różne rodziny mogą mieć różny reżim prawny (np. pergola bez pozwolenia poniżej pewnego metrażu).
 **Done when:** status gotowości eksportowej dla Polski pochodzi z rzeczywistego źródła danych, nie z fixture'u, dla każdej rodziny produktu w zakresie funkcji 6, a zmiana źródłowych danych jest widoczna na ekranie bez zmiany kodu.
 - [ ] Zaprojektuj (spec): `/architect realny silnik zgodności`
@@ -560,6 +580,9 @@ Rzeczywiste, aktualizowalne wymagania prawne dla Polski zamiast trzech statyczny
 ## Slice 7: transport
 
 ### 15. Realna wycena transportu · needs a decision
+
+> ⚠️ **Kierunek 2026-11-23:** wycena transportu nie jest po naszej stronie: po wyborze producenta inwestor ustala transport z nim.
+
 Wycena transportu z rzeczywistego źródła (sieć przewoźników lub API cenowe) zamiast stałej stawki per kraj dostawy.
 **Done when:** widełki cenowe transportu na ofercie pochodzą z rzeczywistego źródła wyceny, a zmiana trasy lub kraju zmienia wynik bez zmiany kodu.
 - [ ] Zaprojektuj (spec): `/architect realna wycena transportu`
@@ -567,6 +590,9 @@ Wycena transportu z rzeczywistego źródła (sieć przewoźników lub API cenowe
 ## Slice 8: realizacja
 
 ### 16. Realizacja i statusy na prawdziwym zapleczu · needs a decision
+
+> ⚠️ **Kierunek 2026-11-23:** oś realizacji nie jest naszą rolą: po połączeniu stron inwestor działa z producentem sam (spec 0007 Superseded).
+
 Oś statusów (produkcja, transport, montaż, odbiór, gwarancja) czytana z bazy danych i aktualizowana przez producenta lub operatora, zamiast dzisiejszego mocka i `localStorage`.
 **Done when:** zmiana statusu zamówienia przez producenta jest trwale zapisana i natychmiast widoczna klientowi na osi statusów, a historia zmian jest zachowana.
 - [ ] Zaprojektuj (spec): `/architect realizacja i statusy na prawdziwym zapleczu`
@@ -711,6 +737,9 @@ Dziś jeden płaski wpis "Zgodność z Bbl" wygląda jak certyfikat, a jest dekl
 ## Slice 12: duże zamówienia B2B
 
 ### 32. Model danych dla dużych zamówień B2B · full · in progress
+
+> ⚠️ **Kierunek 2026-11-23:** próg dużego zamówienia (10+, później 3) znika; każde zapytanie, także pojedyncza willa, idzie tą samą ścieżką (spec 0037 Partially superseded).
+
 Fundament danych pod nową, dużą funkcję platformy: inwestorzy tacy jak Lammert (10 i więcej domów naraz, np. pod resort czy osiedle) mogą wysłać wolne zapytanie do wszystkich sprawdzonych, dużych producentów naraz albo zapytać o konkretny model w większej ilości sztuk, bez zakładania konta; producenci deklarują realną zdolność produkcyjną i odpowiadają wycenami. Sam model danych (tabele, pola, reguły) jest pierwszą z kilku zaplanowanych decyzji tej dużej inicjatywy; ekrany wejściowe, odznaka "Verified Volume Manufacturer" i inteligentne dopasowywanie producentów to osobne, przyszłe funkcje, patrz spec 0037 Follow-up.
 **Done when:** inwestor może wysłać oba typy zapytań bez logowania, zweryfikowani wolumenowo producenci zostają automatycznie powiązani z wolnym zapytaniem w swoim kraju i mogą na nie odpowiedzieć wyceną, klient widzi odpowiedzi po zalogowaniu tym samym e mailem, a zaakceptowanie wyceny wymaga zatwierdzonej weryfikacji B2B klienta.
 - [x] Zaprojektuj (spec): [0037](../specs/0037-model-danych-duzych-zamowien-b2b/index.md)
@@ -722,6 +751,9 @@ Fundament danych pod nową, dużą funkcję platformy: inwestorzy tacy jak Lamme
 - [x] Testuj: `/test model danych dla dużych zamówień B2B` (`lib/db/pg-error.test.ts`, `lib/producer-capacity-profile-specs.test.ts`, `lib/project-request-specs.test.ts`, `lib/project-request-actions.test.ts`, `lib/project-quote-actions.test.ts`, `lib/db/schema.test.ts`)
 
 ### 33. Ekrany wejściowe dla dużych zamówień B2B · full · in progress
+
+> ⚠️ **Kierunek 2026-11-23:** kafel „10+ domów” i przeglądanie według producenta na `/verified-manufacturers` są nieaktualne; formularz `/project-request` zostaje (spec 0038 Partially superseded).
+
 Pierwsze widoczne wejście do modelu danych z funkcji 32: nowa sekcja na stronie głównej z dwoma kaflami (dla inwestora "10+ domów", dla producenta "Duże moce produkcyjne", zgodnie z dostarczonym obrazem referencyjnym), oraz pełna, publiczna strona formularza wolnego zapytania pod `/project-request`, wołająca wprost już istniejącą funkcję `submitProjectRequest`. Kafel producenta prowadzi dziś do zwykłej rejestracji; prawdziwy ekran zgłaszania zdolności produkcyjnej to osobna, przyszła decyzja (patrz spec 0038 Follow-up).
 **Done when:** strona główna pokazuje sekcję z obydwoma kaflami zaraz po Hero, kafel inwestora prowadzi do `/project-request` z pełnym formularzem wysyłającym do istniejącego modelu danych, kafel producenta prowadzi do rejestracji producenta, formularz zawiera zdanie o udostępnieniu danych producentom, a oba ekrany mają prawdziwe tłumaczenia pl/en/nl i metadane SEO.
 - [x] Zaprojektuj (spec): [0038](../specs/0038-ekrany-wejsciowe-duze-zamowienia-b2b/index.md)
@@ -767,6 +799,9 @@ Producent dołącza do swojej wyceny (funkcja 49) opcjonalny plik PDF przygotowa
 - [x] Testuj: `/test opcjonalny PDF wyceny w tablicy ogłoszeń B2B` (2026-10-03, 150/150 plików testowych zielonych, nowy regresyjny test e2e na próg 10-20 MB)
 
 ### 60. Przetarg na duże zamówienia z podsumowaniem ModularHub · full · in progress
+
+> ⚠️ **Kierunek 2026-11-23:** próg „od 3 domów” znika (AC-8 spec 0070); reszta procesu przetargu bez zmian.
+
 Zmienia model dużych zamówień (od 3 domów) z otwartej tablicy (funkcja 49) na przetarg: zapytanie trafia do producentów dopasowanych regułami (kraj dostawy, rodzina, standard, moc), producenci składają oferty w jednym formacie przed terminem, ModularHub publikuje klientowi podsumowanie z porównaniem, klient wybiera, a ModularHub łączy strony i zapisuje zwycięzcę. Dodaje ekrany admina (duże zamówienia, zatwierdzenia producentów i klientów B2B), brakujące formularze (profil zdolności z krajami dostawy, NIP klienta), maile w czterech językach i przypomnienia. Rynek główny to Niemcy i Holandia, pilotaż z jednym dużym inwestorem. Strony prawne (polityka, regulamin z zasadą dostępu do przetargów, Impressum, cookies) to osobna specyfikacja po dokumencie od prawnika.
 **Done when:** inwestor składa zapytanie od 3 domów (sam albo przez doradcę), dopasowani producenci dostają mail i składają oferty we wspólnym formacie przed terminem, zespół publikuje podsumowanie, klient wybiera ofertę i dostaje połączenie z producentem po zatwierdzeniu B2B, a zespół widzi w panelu admina każde zapytanie, ofertę i wybór.
 - [x] Zaprojektuj (spec): [0070](../specs/0070-przetarg-duze-zamowienia/index.md)

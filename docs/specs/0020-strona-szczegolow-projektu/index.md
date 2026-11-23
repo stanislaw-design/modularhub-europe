@@ -1,7 +1,7 @@
 # 0020. Strona szczegolow projektu (client)
 
 **Date**: 2026-08-29
-**Status**: In Progress
+**Status**: In Progress (Partially superseded by [kierunek inwestycje](../../scope/kierunek-inwestycje.md) 2026-11-23: nieaktualne trzy akcje strony (zapytanie, shortlista, działka) i panel zgodności prawnej; w mocy: galeria i dane projektu zostają jako inspiracja)
 
 ## Summary
 
