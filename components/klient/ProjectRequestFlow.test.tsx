@@ -144,12 +144,23 @@ describe("ProjectRequestFlow", () => {
     expect(submit).toBeEnabled();
   });
 
-  it("keeps the final step's submit button disabled while unitCount is below the minimum of 3 (AC-8)", async () => {
+  it("accepts a single house and shows no hint for small projects (spec 0090 AC-5)", async () => {
     const user = userEvent.setup();
     render(<ProjectRequestFlow locale="pl" countries={countries} />);
 
     await goToDetailsStep(user);
-    await user.type(screen.getByLabelText(/liczba domów/i), "2");
+    await user.type(screen.getByLabelText(/liczba domów/i), "1");
+
+    expect(screen.getByRole("button", { name: "Wyślij zapytanie" })).toBeEnabled();
+    expect(screen.queryByRole("link", { name: /katalogu/i })).toBeNull();
+  });
+
+  it("keeps the final step's submit button disabled for zero houses (spec 0090 AC-5)", async () => {
+    const user = userEvent.setup();
+    render(<ProjectRequestFlow locale="pl" countries={countries} />);
+
+    await goToDetailsStep(user);
+    await user.type(screen.getByLabelText(/liczba domów/i), "0");
 
     expect(screen.getByRole("button", { name: "Wyślij zapytanie" })).toBeDisabled();
   });

@@ -217,6 +217,47 @@ describe("proxy (spec 0028)", () => {
 });
 
 // Spec 0079 AC-4: /ingest (PostHog) nigdy nie przechodzi przez proxy.ts.
+describe("retired individual purchase routes (spec 0090 AC-14)", () => {
+  function location(path: string) {
+    const response = proxy(request(path));
+    expect(response.status).toBe(308);
+    expect(intlMiddlewareMock).not.toHaveBeenCalled();
+    return new URL(response.headers.get("location")!);
+  }
+
+  it.each(["pl", "de", "en", "nl"])("redirects /%s/inquiry to the ModularProjects request in the same language", (locale) => {
+    const target = location(`/${locale}/inquiry`);
+    expect(target.pathname).toBe(`/${locale}/project-request`);
+  });
+
+  it("redirects a nested /inquiry path and drops the old query string", () => {
+    const target = location("/pl/inquiry/sent?projects=abc&country=DE");
+    expect(target.pathname).toBe("/pl/project-request");
+    expect(target.search).toBe("");
+  });
+
+  it("sends the old Polish /klient/zapytanie straight to the target in one hop", () => {
+    const target = location("/pl/klient/zapytanie?projects=abc");
+    expect(target.pathname).toBe("/pl/project-request");
+    expect(target.search).toBe("");
+  });
+
+  it("leaves /inquiry/claim alone until its own piece (checked before /inquiry)", () => {
+    proxy(request("/pl/inquiry/claim/token-1"));
+    expect(intlMiddlewareMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not catch a path that only starts with the same letters", () => {
+    proxy(request("/pl/inquiry-help"));
+    expect(intlMiddlewareMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not touch /project-request itself", () => {
+    proxy(request("/pl/project-request?inspiration=%2Fpl%2Fproject%2Fx"));
+    expect(intlMiddlewareMock).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("proxy matcher", () => {
   const pattern = new RegExp(`^${config.matcher[0]}$`);
 

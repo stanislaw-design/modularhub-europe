@@ -20,7 +20,7 @@
         "outdoorKitchen": "Kuchnie ogrodowe"
       },
       "orders": {
-        "largeOrder": "Zapytanie ModularProjects (od 3 domów)",
+        "largeOrder": "Zapytanie ModularProjects",
         "modularProjects": "Realizacje ModularProjects",
         "verifiedManufacturers": "Zweryfikowani producenci"
       },
@@ -1163,7 +1163,9 @@
     "collaborationHeading": "Sposób współpracy",
     "commercialUsesHeading": "Zastosowania komercyjne",
     "optionsShowMore": "Pokaż więcej opcji ({count})",
-    "optionsShowLess": "Pokaż mniej opcji"
+    "optionsShowLess": "Pokaż mniej opcji",
+    "askInModularProjects": "Zapytaj w ModularProjects",
+    "requestNote": "Ten model trafi do zapytania jako inspiracja. Opiszesz w nim całą inwestycję."
   },
   "OutdoorTvPage": {
     "price": "Cena",
@@ -1189,7 +1191,8 @@
       "wPraktyce": "W praktyce",
       "partner": "Partner",
       "faq": "Dokumenty i pytania"
-    }
+    },
+    "askInModularProjects": "Zapytaj w ModularProjects"
   },
   "ProjectVideoSection": {
     "realUseHeading": "Jak to wygląda w praktyce",
@@ -1487,7 +1490,8 @@
       "dokumenty": "Dokumenty i pytania"
     },
     "optionsShowMore": "Pokaż więcej opcji ({count})",
-    "optionsShowLess": "Pokaż mniej opcji"
+    "optionsShowLess": "Pokaż mniej opcji",
+    "askInModularProjects": "Zapytaj w ModularProjects"
   },
   "SaunaCategoryPage": {
     "metaTitle": "Sauny | ModularHub Europe",
@@ -1879,7 +1883,7 @@
     "sectionContactHeading": "Twoje dane",
     "sectionInvestorHeading": "Status inwestora",
     "investorLabel": "Jestem inwestorem",
-    "investorDescription": "Planujesz zamówienie od 3 domów wzwyż.",
+    "investorDescription": "Planujesz inwestycję w domy modułowe, od jednej willi po cały park.",
     "nameLabel": "Imię i nazwisko",
     "phoneLabel": "Telefon",
     "companyNameLabel": "Nazwa firmy",
@@ -2254,12 +2258,12 @@
     "moreProjectsLabel": "Inne projekty ModularProjects"
   },
   "ProjectRequestPage": {
-    "metaTitle": "ModularProjects: zgłoś duży projekt (od 3 domów) | ModularHub Europe",
-    "metaDescription": "Wyślij jedno zapytanie ModularProjects o duży projekt inwestycyjny (3 i więcej domów modułowych) do zweryfikowanych producentów w Europie, bez zakładania konta."
+    "metaTitle": "ModularProjects: zgłoś projekt inwestycyjny | ModularHub Europe",
+    "metaDescription": "Wyślij jedno zapytanie ModularProjects o projekt inwestycyjny z domami modułowymi, od jednego domu po cały park, do zweryfikowanych producentów w Europie, bez zakładania konta."
   },
   "ProjectRequestFlow": {
     "heading": "Zgłoś duży projekt w ModularProjects",
-    "intro": "ModularProjects to jedno zapytanie o projekt obejmujący 3 i więcej domów modułowych — trafi ono do zweryfikowanych, gotowych na wolumen producentów.",
+    "intro": "ModularProjects to jedno zapytanie o Twój projekt inwestycyjny, od jednego domu po cały park. Trafi ono do zweryfikowanych producentów.",
     "sentHeading": "Zapytanie wysłane",
     "backToHome": "Wróć do strony głównej",
     "sectionAboutHeading": "O projekcie",
@@ -2269,9 +2273,7 @@
     "locationDetailLabel": "Lokalizacja (opcjonalnie)",
     "sectionDetailsHeading": "Szczegóły",
     "unitCountLabel": "Liczba domów",
-    "unitCountHint": "Podaj jedną dokładną liczbę, od 3 domów. Nie znasz jej jeszcze? Wpisz liczbę pierwszego etapu, a resztę opisz w uwagach.",
-    "unitCountSmallHint": "Przy 1 lub 2 domach użyj zwykłej ścieżki zapytania:",
-    "unitCountSmallHintLink": "wybierz projekt w katalogu i zapytaj producenta.",
+    "unitCountHint": "Podaj jedną dokładną liczbę domów. Nie znasz jej jeszcze? Wpisz liczbę pierwszego etapu, a resztę opisz w uwagach.",
     "floorAreaMinLabel": "Powierzchnia od (m², opcjonalnie)",
     "floorAreaMaxLabel": "Powierzchnia do (m², opcjonalnie)",
     "completionStandardLabel": "Standard wykończenia (opcjonalnie)",
@@ -2308,7 +2310,8 @@
     "stepperLabel": "Postęp formularza",
     "stepAnnouncement": "Krok {current} z {total}: {label}",
     "locationDetailVisibilityHint": "Ta informacja jest widoczna dla wszystkich zweryfikowanych wolumenowo producentów w ModularProjects — nie wpisuj tu danych, które Cię identyfikują.",
-    "extrasNoteVisibilityHint": "Ta notatka jest widoczna dla wszystkich zweryfikowanych wolumenowo producentów w ModularProjects — nie wpisuj tu danych, które Cię identyfikują."
+    "extrasNoteVisibilityHint": "Ta notatka jest widoczna dla wszystkich zweryfikowanych wolumenowo producentów w ModularProjects — nie wpisuj tu danych, które Cię identyfikują.",
+    "inspirationLine": "Inspiracja: {url}"
   },
   "ProjectRequestConfirmationCard": {
     "statusLabel": "Wysłano",
@@ -2346,7 +2349,7 @@
     "nameLabel": "Imię i nazwisko",
     "phoneLabel": "Telefon (opcjonalnie)",
     "unitCountLabel": "Liczba domów",
-    "unitCountHint": "Podaj jedną dokładną liczbę, od 3 domów. Nie znasz jej jeszcze? Wpisz liczbę pierwszego etapu, a resztę opisz w uwagach.",
+    "unitCountHint": "Podaj jedną dokładną liczbę domów. Nie znasz jej jeszcze? Wpisz liczbę pierwszego etapu, a resztę opisz w uwagach.",
     "unitCountSmallHint": "Przy 1 lub 2 domach użyj zwykłej ścieżki zapytania:",
     "unitCountSmallHintLink": "wybierz projekt w katalogu i zapytaj producenta.",
     "deliveryCountryLabel": "Kraj dostawy",
@@ -2762,7 +2765,7 @@
     "producerText": "Chcesz dodać swoje produkty do katalogu? Zacznij od rejestracji, a pytania wyślij na adres powyżej.",
     "producerLink": "Dołącz jako producent",
     "largeOrderHeading": "Mam projekt na ModularProjects",
-    "largeOrderText": "Planujesz zamówić wiele jednostek naraz (od 3 domów)? Opisz projekt w zapytaniu ModularProjects.",
+    "largeOrderText": "Planujesz inwestycję, od jednego domu po wiele jednostek? Opisz projekt w zapytaniu ModularProjects.",
     "largeOrderLink": "Zapytanie ModularProjects"
   },
   "ProducerPanelCapacityPage": {
@@ -3259,7 +3262,7 @@
   },
   "ModularProjectsPage": {
     "metaTitle": "Realizacje ModularProjects | ModularHub Europe",
-    "metaDescription": "Duże realizacje ModularHub Europe: zdjęcia wizualizacji, projektu konstrukcji i budowy. Zobacz, jak powstają projekty od 3 domów.",
+    "metaDescription": "Realizacje ModularHub Europe: zdjęcia wizualizacji, projektu konstrukcji i budowy. Zobacz, jak powstają projekty inwestycyjne z domów modułowych.",
     "heading": "Realizacje ModularProjects",
     "intro": "Tak wyglądają duże projekty realizowane przez ModularHub Europe. Zobacz wizualizacje, projekt konstrukcji i zdjęcia z budowy.",
     "empty": "Pierwsze realizacje pojawią się tutaj wkrótce.",
@@ -3489,7 +3492,8 @@
       "partner": "Partner",
       "dokumenty": "Dokumenty i pytania"
     },
-    "onRequestOptionsNote": "Wybrane dodatki wycenimy w ofercie, cena powyżej ich nie obejmuje."
+    "onRequestOptionsNote": "Wybrane dodatki wycenimy w ofercie, cena powyżej ich nie obejmuje.",
+    "askInModularProjects": "Zapytaj w ModularProjects"
   },
   "OutdoorKitchenSpecs": {
     "heading": "Wymiary i wyposażenie",

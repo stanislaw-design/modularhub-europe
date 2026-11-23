@@ -142,8 +142,8 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/project-request-actions: createR
     expect(await db.select().from(projectRequest).where(eq(projectRequest.contactEmail, email))).toHaveLength(0);
   });
 
-  it("applies the same validation as the public form (fewer than 3 homes is refused)", async () => {
-    const result = await createRequestOnBehalf({ ...requestInput(freshEmail()), unitCount: 2 });
+  it("applies the same validation as the public form (zero homes is refused, spec 0090 AC-5)", async () => {
+    const result = await createRequestOnBehalf({ ...requestInput(freshEmail()), unitCount: 0 });
     expect(result.ok).toBe(false);
   });
 

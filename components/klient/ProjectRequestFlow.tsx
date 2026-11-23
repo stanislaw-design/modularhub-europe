@@ -1,8 +1,8 @@
 "use client";
 
 import { useCountryHint } from "@/components/klient/useCountryHint";
+import { useInspirationHint } from "@/components/klient/useInspirationHint";
 import { Building2, CheckCircle2, Mail, SlidersHorizontal, type LucideIcon } from "lucide-react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { type FormEvent, type ReactNode, type RefObject, useEffect, useRef, useState, useTransition } from "react";
 import { useClientContactPrefill } from "@/components/klient/useAccountSession";
@@ -98,6 +98,7 @@ export function ProjectRequestFlow({ locale, countries, prefill: prefillProp }: 
   const [deliveryWindowFrom, setDeliveryWindowFrom] = useState("");
   const [deliveryWindowTo, setDeliveryWindowTo] = useState("");
   const [extrasNote, setExtrasNote] = useState("");
+  useInspirationHint(locale, (url) => t("inspirationLine", { url }), setExtrasNote);
   const [intendedUse, setIntendedUse] = useState<IntendedUseValue>(EMPTY_INTENDED_USE);
   const [contactName, setContactName] = useState(prefill?.name ?? "");
   const [contactEmail, setContactEmail] = useState(prefill?.email ?? "");
@@ -132,7 +133,7 @@ export function ProjectRequestFlow({ locale, countries, prefill: prefillProp }: 
 
   const emailValid = EMAIL_PATTERN.test(contactEmail);
   const unitCountValue = Number(unitCount);
-  const unitCountValid = unitCount.trim().length > 0 && Number.isInteger(unitCountValue) && unitCountValue >= 3;
+  const unitCountValid = unitCount.trim().length > 0 && Number.isInteger(unitCountValue) && unitCountValue >= 1;
 
   const contactValid = contactName.trim().length > 0 && emailValid;
   const aboutValid = countryCode !== null && projectType !== null && families.length > 0;
@@ -430,7 +431,7 @@ export function ProjectRequestFlow({ locale, countries, prefill: prefillProp }: 
                 <Input
                   id="project-request-unit-count"
                   type="number"
-                  min={3}
+                  min={1}
                   step={1}
                   required
                   surface="v5"
@@ -440,14 +441,6 @@ export function ProjectRequestFlow({ locale, countries, prefill: prefillProp }: 
                 <Text tone="muted" surface="v5" className="text-data">
                   {t("unitCountHint")}
                 </Text>
-                {unitCount.trim().length > 0 && !unitCountValid && (
-                  <Text tone="muted" surface="v5" className="text-data">
-                    {t("unitCountSmallHint")}{" "}
-                    <Link href={`/${locale}/results`} className="underline">
-                      {t("unitCountSmallHintLink")}
-                    </Link>
-                  </Text>
-                )}
               </Stack>
               <div className="grid grid-cols-1 gap-brand-3 sm:grid-cols-2">
                 <Stack gap={1}>

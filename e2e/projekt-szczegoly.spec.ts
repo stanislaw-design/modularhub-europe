@@ -20,9 +20,10 @@ test.describe("/pl/project/[id]", () => {
       "Producent",
     ]);
 
-    await expect(page.getByRole("link", { name: "Wyślij zapytanie" }).first()).toHaveAttribute(
+    // Spec 0090 AC-8: zapytanie idzie do ModularProjects z tą stroną jako inspiracją.
+    await expect(page.getByRole("link", { name: "Zapytaj w ModularProjects" }).first()).toHaveAttribute(
       "href",
-      "/pl/inquiry?projects=prj-modulor-family-90"
+      "/pl/project-request?inspiration=%2Fpl%2Fproject%2Fprj-modulor-family-90"
     );
     // "Dodaj do shortlisty"/"Sprawdź działkę pod ten projekt" used to also
     // close the page as a button row; that row is gone (redundant with the

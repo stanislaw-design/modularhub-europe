@@ -448,7 +448,7 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/db/schema: project_request / bul
     );
   });
 
-  it("rejects a project_request with unitCount below 3", async () => {
+  it("rejects a project_request with unitCount below 1 (spec 0090 AC-5)", async () => {
     await expectRejectionToMatch(
       db.insert(projectRequest).values({
         contactName: "Schema Check",
@@ -456,7 +456,7 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/db/schema: project_request / bul
         countryCode: "PL",
         projectType: "resort",
         families: ["dom"],
-        unitCount: 2,
+        unitCount: 0,
       }),
       /project_request_unit_count/,
     );

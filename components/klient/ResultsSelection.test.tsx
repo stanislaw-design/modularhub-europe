@@ -37,99 +37,22 @@ const items: ResultItem[] = [
 ].map((item) => ({ ...item, countryName: "Polska" }));
 
 describe("ResultsSelection", () => {
-  it("shows no action bar and no checked boxes when nothing is selected (AC-2)", () => {
-    render(<ResultsSelection serverItems={items} locale="pl" family="dom" />);
+  it("has no inquiry selection and no shortlist bar leading to /inquiry (spec 0090 AC-14)", () => {
+    render(<ResultsSelection serverItems={items} locale="pl" family="dom" countryCode="DE" sizeMin={50} sizeMax={100} />);
+
+    expect(screen.queryByRole("checkbox", { name: /do zapytania/ })).not.toBeInTheDocument();
     expect(screen.queryByText(/Zaznaczono:/)).not.toBeInTheDocument();
-    for (const checkbox of screen.getAllByRole("checkbox")) {
-      expect(checkbox).not.toBeChecked();
-    }
+    expect(document.querySelector('a[href*="/inquiry"]')).toBeNull();
   });
 
-  it("shows a pinned action bar with the count once at least 1 project is selected, and does not navigate on toggle (AC-1, AC-2)", async () => {
-    const user = userEvent.setup();
-    render(<ResultsSelection serverItems={items} locale="pl" family="dom" />);
-
-    await user.click(screen.getByRole("checkbox", { name: "Zaznacz Dom Jeden do zapytania" }));
-
-    expect(screen.getByText("Zaznaczono: 1/3")).toBeInTheDocument();
-    expect(push).not.toHaveBeenCalled();
-  });
-
-  it("hides the action bar again once the last selection is unchecked (AC-2)", async () => {
-    const user = userEvent.setup();
-    render(<ResultsSelection serverItems={items} locale="pl" family="dom" />);
-    const checkbox = screen.getByRole("checkbox", { name: "Zaznacz Dom Jeden do zapytania" });
-
-    await user.click(checkbox);
-    expect(screen.getByText("Zaznaczono: 1/3")).toBeInTheDocument();
-
-    await user.click(checkbox);
-    expect(screen.queryByText(/Zaznaczono:/)).not.toBeInTheDocument();
-  });
-
-  it("disables the remaining unselected checkboxes once 3 are selected, and unblocks them when one is deselected (AC-3)", async () => {
-    const user = userEvent.setup();
-    render(<ResultsSelection serverItems={items} locale="pl" family="dom" />);
-
-    await user.click(screen.getByRole("checkbox", { name: "Zaznacz Dom Jeden do zapytania" }));
-    await user.click(screen.getByRole("checkbox", { name: "Zaznacz Dom Dwa do zapytania" }));
-    await user.click(screen.getByRole("checkbox", { name: "Zaznacz Dom Trzy do zapytania" }));
-
-    expect(screen.getByText("Zaznaczono: 3/3")).toBeInTheDocument();
-    const fourthCheckbox = screen.getByRole("checkbox", { name: "Zaznacz Dom Cztery do zapytania" });
-    expect(fourthCheckbox).toBeDisabled();
-
-    await user.click(screen.getByRole("checkbox", { name: "Zaznacz Dom Jeden do zapytania" }));
-
-    expect(screen.getByText("Zaznaczono: 2/3")).toBeInTheDocument();
-    expect(fourthCheckbox).toBeEnabled();
-  });
-
-  it("never disables an already selected checkbox at the limit, only the unselected ones (AC-3)", async () => {
-    const user = userEvent.setup();
-    render(<ResultsSelection serverItems={items} locale="pl" family="dom" />);
-
-    await user.click(screen.getByRole("checkbox", { name: "Zaznacz Dom Jeden do zapytania" }));
-    await user.click(screen.getByRole("checkbox", { name: "Zaznacz Dom Dwa do zapytania" }));
-    await user.click(screen.getByRole("checkbox", { name: "Zaznacz Dom Trzy do zapytania" }));
-
-    const firstCheckbox = screen.getByRole("checkbox", { name: "Zaznacz Dom Jeden do zapytania" });
-    expect(firstCheckbox).toBeEnabled();
-    expect(firstCheckbox).toBeChecked();
-  });
-
-  it("navigates with the selected project ids when the ModularHub request button is clicked (AC-4)", async () => {
-    const user = userEvent.setup();
-    render(
-      <ResultsSelection
-        serverItems={items}
-        locale="pl"
-        countryCode="DE"
-        sizeMin={50}
-        sizeMax={100}
-        family="dom"
-       
-      />
-    );
-
-    await user.click(screen.getByRole("checkbox", { name: "Zaznacz Dom Jeden do zapytania" }));
-    await user.click(screen.getByRole("checkbox", { name: "Zaznacz Dom Dwa do zapytania" }));
-    await user.click(screen.getByRole("button", { name: "Wyślij zapytanie" }));
-
-    expect(push).toHaveBeenCalledWith(
-      "/pl/inquiry?projects=id1%2Cid2&country=DE&sizeMin=50&sizeMax=100"
-    );
-  });
-
-  it("keeps the compare selection independent from the inquiry selection (spec 0044 AC-4)", async () => {
+  it("still lets a home be picked for comparison (spec 0044 AC-4, until piece 2)", async () => {
     const user = userEvent.setup();
     render(<ResultsSelection serverItems={items} locale="pl" family="dom" />);
 
     await user.click(screen.getByRole("checkbox", { name: "Porównaj Dom Jeden z innymi domami" }));
 
     expect(screen.getByText("Do porównania: 1/3")).toBeInTheDocument();
-    expect(screen.queryByText(/Zaznaczono:/)).not.toBeInTheDocument();
-    expect(screen.getByRole("checkbox", { name: "Zaznacz Dom Jeden do zapytania" })).not.toBeChecked();
+    expect(push).not.toHaveBeenCalled();
   });
 
   it("disables the compare CTA until at least 2 homes are selected, then navigates to /compare (spec 0044 AC-5)", async () => {

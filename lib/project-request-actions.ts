@@ -94,7 +94,7 @@ const submitProjectRequestSchema = z
     locationDetail: z.string().trim().min(1).optional(),
     projectType: z.enum(PROJECT_TYPES),
     families: projectRequestFamiliesSchema,
-    unitCount: z.number().int().min(3, "Minimalna liczba domów to 3."),
+    unitCount: z.number().int().min(1, "Podaj liczbę domów, co najmniej 1."),
     floorAreaM2Min: z.number().positive().optional(),
     floorAreaM2Max: z.number().positive().optional(),
     completionStandard: z.enum(COMPLETION_STANDARDS).optional(),

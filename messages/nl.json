@@ -20,7 +20,7 @@
         "outdoorKitchen": "Buitenkeukens"
       },
       "orders": {
-        "largeOrder": "ModularProjects-aanvraag (vanaf 3 huizen)",
+        "largeOrder": "ModularProjects-aanvraag",
         "modularProjects": "ModularProjects referenties",
         "verifiedManufacturers": "Geverifieerde fabrikanten"
       },
@@ -1148,7 +1148,9 @@
     "collaborationHeading": "Zo werken we samen",
     "commercialUsesHeading": "Commercieel gebruik",
     "optionsShowMore": "Meer opties tonen ({count})",
-    "optionsShowLess": "Minder opties tonen"
+    "optionsShowLess": "Minder opties tonen",
+    "askInModularProjects": "Vraag aan via ModularProjects",
+    "requestNote": "Dit model gaat als inspiratie mee in uw aanvraag. Daar beschrijft u de hele investering."
   },
   "OutdoorTvPage": {
     "price": "Prijs",
@@ -1174,7 +1176,8 @@
       "wPraktyce": "In de praktijk",
       "partner": "Partner",
       "faq": "Documenten en vragen"
-    }
+    },
+    "askInModularProjects": "Vraag aan via ModularProjects"
   },
   "ProjectVideoSection": {
     "realUseHeading": "Zo ziet het eruit in de praktijk",
@@ -1472,7 +1475,8 @@
       "dokumenty": "Documenten en vragen"
     },
     "optionsShowMore": "Meer opties tonen ({count})",
-    "optionsShowLess": "Minder opties tonen"
+    "optionsShowLess": "Minder opties tonen",
+    "askInModularProjects": "Vraag aan via ModularProjects"
   },
   "SaunaCategoryPage": {
     "metaTitle": "Sauna's | ModularHub Europe",
@@ -1864,7 +1868,7 @@
     "sectionContactHeading": "Uw gegevens",
     "sectionInvestorHeading": "Investeerdersstatus",
     "investorLabel": "Ik ben een investeerder",
-    "investorDescription": "U plant een bestelling van 3 of meer woningen.",
+    "investorDescription": "U plant een investering in modulaire woningen, van één villa tot een heel park.",
     "nameLabel": "Volledige naam",
     "phoneLabel": "Telefoon",
     "companyNameLabel": "Bedrijfsnaam",
@@ -2246,12 +2250,12 @@
     "moreProjectsLabel": "Andere ModularProjects-projecten"
   },
   "ProjectRequestPage": {
-    "metaTitle": "ModularProjects: dien een groot project in (vanaf 3 woningen) | ModularHub Europe",
-    "metaDescription": "Stuur één ModularProjects-aanvraag voor een groot investeringsproject (3 of meer modulaire woningen) naar geverifieerde producenten in heel Europa, geen account nodig."
+    "metaTitle": "ModularProjects: dien een investeringsproject in | ModularHub Europe",
+    "metaDescription": "Stuur één ModularProjects-aanvraag voor een investeringsproject met modulaire woningen, van één woning tot een heel park, naar geverifieerde producenten in heel Europa, geen account nodig."
   },
   "ProjectRequestFlow": {
     "heading": "Dien een groot project in bij ModularProjects",
-    "intro": "ModularProjects is één aanvraag voor een project met 3 of meer modulaire woningen. Ze gaat naar geverifieerde producenten die volume aankunnen.",
+    "intro": "ModularProjects is één aanvraag voor uw investeringsproject, van één woning tot een heel park. Ze gaat naar geverifieerde producenten.",
     "sentHeading": "Aanvraag verzonden",
     "backToHome": "Terug naar de startpagina",
     "sectionAboutHeading": "Over het project",
@@ -2261,9 +2265,7 @@
     "locationDetailLabel": "Locatie (optioneel)",
     "sectionDetailsHeading": "Details",
     "unitCountLabel": "Aantal woningen",
-    "unitCountHint": "Geef één exact aantal op, vanaf 3 woningen. Nog niet bekend? Vul het aantal voor de eerste fase in en beschrijf de rest in de opmerkingen.",
-    "unitCountSmallHint": "Bij 1 of 2 woningen gebruikt u de gewone aanvraagroute:",
-    "unitCountSmallHintLink": "kies een project in de catalogus en vraag de producent.",
+    "unitCountHint": "Geef één exact aantal woningen op. Nog niet bekend? Vul het aantal voor de eerste fase in en beschrijf de rest in de opmerkingen.",
     "floorAreaMinLabel": "Woonoppervlak vanaf (m², optioneel)",
     "floorAreaMaxLabel": "Woonoppervlak tot (m², optioneel)",
     "completionStandardLabel": "Afbouwniveau (optioneel)",
@@ -2300,7 +2302,8 @@
     "stepperLabel": "Voortgang formulier",
     "stepAnnouncement": "Stap {current} van {total}: {label}",
     "locationDetailVisibilityHint": "Deze informatie is zichtbaar voor elke volumegeverifieerde producent in ModularProjects — vul hier geen gegevens in die jou persoonlijk identificeren.",
-    "extrasNoteVisibilityHint": "Deze notitie is zichtbaar voor elke volumegeverifieerde producent in ModularProjects — vul hier geen gegevens in die jou persoonlijk identificeren."
+    "extrasNoteVisibilityHint": "Deze notitie is zichtbaar voor elke volumegeverifieerde producent in ModularProjects — vul hier geen gegevens in die jou persoonlijk identificeren.",
+    "inspirationLine": "Inspiratie: {url}"
   },
   "ProjectRequestConfirmationCard": {
     "statusLabel": "Verzonden",
@@ -2338,7 +2341,7 @@
     "nameLabel": "Volledige naam",
     "phoneLabel": "Telefoon (optioneel)",
     "unitCountLabel": "Aantal woningen",
-    "unitCountHint": "Geef één exact aantal op, vanaf 3 woningen. Nog niet bekend? Vul het aantal voor de eerste fase in en beschrijf de rest in de opmerkingen.",
+    "unitCountHint": "Geef één exact aantal woningen op. Nog niet bekend? Vul het aantal voor de eerste fase in en beschrijf de rest in de opmerkingen.",
     "unitCountSmallHint": "Bij 1 of 2 woningen gebruikt u de gewone aanvraagroute:",
     "unitCountSmallHintLink": "kies een project in de catalogus en vraag de producent.",
     "deliveryCountryLabel": "Land van levering",
@@ -2754,7 +2757,7 @@
     "producerText": "Wilt u uw producten aan de catalogus toevoegen? Begin met de registratie en stuur vragen naar het adres hierboven.",
     "producerLink": "Word producent",
     "largeOrderHeading": "Ik heb een ModularProjects-project",
-    "largeOrderText": "Wilt u veel eenheden tegelijk bestellen (vanaf 3 huizen)? Beschrijf het project in een ModularProjects-aanvraag.",
+    "largeOrderText": "Plant u een investering, van één woning tot veel eenheden? Beschrijf het project in een ModularProjects-aanvraag.",
     "largeOrderLink": "ModularProjects-aanvraag"
   },
   "ProducerPanelCapacityPage": {
@@ -3251,7 +3254,7 @@
   },
   "ModularProjectsPage": {
     "metaTitle": "ModularProjects referenties | ModularHub Europe",
-    "metaDescription": "Grote projecten van ModularHub Europe: visualisaties, constructieontwerp en bouwfoto's. Zie hoe projecten vanaf 3 huizen tot stand komen.",
+    "metaDescription": "Projecten van ModularHub Europe: visualisaties, constructieontwerp en bouwfoto's. Zie hoe investeringsprojecten met modulaire woningen tot stand komen.",
     "heading": "ModularProjects referenties",
     "intro": "Zo zien de grote projecten eruit die ModularHub Europe realiseert. Bekijk visualisaties, het constructieontwerp en foto's van de bouw.",
     "empty": "De eerste projecten verschijnen hier binnenkort.",
@@ -3481,7 +3484,8 @@
       "partner": "Partner",
       "dokumenty": "Documenten en vragen"
     },
-    "onRequestOptionsNote": "De gekozen extra's prijzen we in de offerte, de prijs hierboven is zonder deze extra's."
+    "onRequestOptionsNote": "De gekozen extra's prijzen we in de offerte, de prijs hierboven is zonder deze extra's.",
+    "askInModularProjects": "Vraag aan via ModularProjects"
   },
   "OutdoorKitchenSpecs": {
     "heading": "Afmetingen en uitrusting",

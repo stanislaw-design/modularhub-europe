@@ -5,7 +5,6 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { Button, Card, DataText, Heading, Text } from "@/components/ui";
-import { BulkProductInquiryModal } from "@/components/klient/BulkProductInquiryModal";
 import { FavoriteButton } from "@/components/klient/FavoriteButton";
 import { ProducerRealizationsSection } from "@/components/klient/ProducerRealizationsSection";
 import { ProjectCertifications } from "@/components/klient/ProjectCertifications";
@@ -24,6 +23,7 @@ import { ProjectTechnicalSpecs } from "@/components/klient/ProjectTechnicalSpecs
 import { ProjectTimeline } from "@/components/klient/ProjectTimeline";
 import { ProjectVariantPicker } from "@/components/klient/ProjectVariantPicker";
 import { getCountries } from "@/lib/data/countries";
+import { projectRequestHref } from "@/lib/project-request-href";
 import { getProductAltSubject } from "@/lib/product-alt";
 import {
   flattenSelectedProductOptionIds,
@@ -38,7 +38,6 @@ import {
   getInteriorStylesForProductCached,
   getProducerByIdCached,
   getProducerContentItemsCached,
-  getProducerVolumeProfileCached,
   getProductEnvelopeParametersCached,
   getProductOptionGroupsCached,
   getProductOptionLayoutsCached,
@@ -176,11 +175,10 @@ export default async function ProjektPage({
 
   const { countryCode } = parseResultsSearchParams(rawSearchParams);
 
-  const [countries, producer, volumeProfile, optionGroups, optionLayouts, envelopeParameters, interiorStyles, collaborationSteps, commercialUses] =
+  const [countries, producer, optionGroups, optionLayouts, envelopeParameters, interiorStyles, collaborationSteps, commercialUses] =
     await Promise.all([
       getCountries(),
       getProducerByIdCached(project.producerId, locale as Locale),
-      getProducerVolumeProfileCached(project.producerId, locale as Locale),
       getProductOptionGroupsCached(project.id, locale as Locale),
       // Wersje układu wnętrz (spec 0069): pusta mapa dla produktu bez opcji
       // niosących układ, wtedy strona wygląda jak przed tą zmianą.
@@ -320,17 +318,8 @@ export default async function ProjektPage({
     project.family === "dom" ? `${familyLabel} ${tOptions(`category.${project.category}`).toLowerCase()}` : familyLabel;
 
   const query = countryCode ? `&country=${countryCode}` : "";
-  // Wariant przenosi się dalej do linku zapytania (AC-1), żeby wybór nie
-  // zgubił się przy przejściu do formularza. Po variant.id, nie
-  // completionStandard (spec 0059 AC-9): dla produktów katalogowych z wieloma
-  // wariantami completionStandard jest zawsze "katalogowy" dla każdego z nich,
-  // więc nie odróżniałby, który wariant klient faktycznie skonfigurował —
-  // ten sam powód co komentarz w ProjectVariantPicker.tsx.
-  const variantQuery = selectedVariant ? `&wariant=${selectedVariant.id}` : "";
-  // Spec 0081 AC-12: link "zapytanie" niesie też opcje i stylistykę, żeby producent dostał pełną konfigurację.
-  const optionsQuery = selectedOptionIds.length > 0 ? `&opcje=${selectedOptionIds.join(",")}` : "";
-  const styleQuery = chosenStyle ? `&stylistyka=${chosenStyle.id}` : "";
-  const zapytanieHref = `/${locale}/inquiry?projects=${project.id}${query}${variantQuery}${optionsQuery}${styleQuery}`;
+  // Spec 0090 AC-8: zapytanie idzie do ModularProjects, ta strona jedzie jako inspiracja.
+  const zapytanieHref = projectRequestHref(locale, `/${locale}/project/${project.slug ?? project.id}`);
   const shortlistHref = `/${locale}/results?projects=${project.id}${query}`;
 
   // Spec 0059 AC-3, AC-4: cena = cena bazowa WYBRANEGO wariantu + suma
@@ -560,14 +549,14 @@ export default async function ProjektPage({
                   </>)
                 )}
                 <Button as="a" href={zapytanieHref} size="lg" surface="v5" className="mt-brand-1 w-full">
-                  {t("sendInquiry")}
+                  {t("askInModularProjects")}
                 </Button>
                 <Button as="a" href={shortlistHref} variant="ghost" surface="v5" className="w-full">
                   {t("compareWithAnother")}
                 </Button>
                 <div className="flex flex-col gap-1">
                   <Text tone="muted" surface="v5" className="text-data">
-                    {t("inquiryGoesToAdvisor")}
+                    {t("requestNote")}
                   </Text>
                   <Text tone="muted" surface="v5" className="text-data">
                     · {t("noPurchaseObligation")}
@@ -755,7 +744,9 @@ export default async function ProjektPage({
         {commercialUses.length > 0 && (
           <div id="zastosowania" className="scroll-mt-20 lg:scroll-mt-36">
             <ProducerCommercialUses items={commercialUses} heading={t("commercialUsesHeading")}>
-              <BulkProductInquiryModal productId={project.id} countries={countries} />
+              <Button as="a" href={zapytanieHref} surface="v5" className="w-fit">
+                {t("askInModularProjects")}
+              </Button>
             </ProducerCommercialUses>
           </div>
         )}
@@ -778,21 +769,6 @@ export default async function ProjektPage({
           floorAreaM2={project.floorAreaM2}
           locale={locale}
         />
-
-        {volumeProfile && (
-          <div className="flex flex-col gap-brand-2 rounded-v5-card border border-brand-v5-amber-strong/30 bg-brand-v5-amber/5 p-brand-4">
-            <Heading level="h2" surface="v5" className="text-h3">
-              {t("bulkInquiryHeading")}
-            </Heading>
-            <Text tone="muted" surface="v5">
-              {t("bulkInquiryBody")}
-            </Text>
-            <BulkProductInquiryModal
-              productId={project.id}
-              countries={countries}
-            />
-          </div>
-        )}
 
       </div>
       </div>
@@ -829,7 +805,7 @@ export default async function ProjektPage({
             className="shrink-0 border border-brand-v5-line"
           />
           <Button as="a" href={zapytanieHref} size="md" surface="v5" className="shrink-0">
-            {t("sendInquiry")}
+            {t("askInModularProjects")}
           </Button>
         </div>
       </div>

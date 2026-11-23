@@ -20,7 +20,7 @@
         "outdoorKitchen": "Outdoor kitchens"
       },
       "orders": {
-        "largeOrder": "ModularProjects request (from 3 houses)",
+        "largeOrder": "ModularProjects request",
         "modularProjects": "ModularProjects showcase",
         "verifiedManufacturers": "Verified manufacturers"
       },
@@ -1148,7 +1148,9 @@
     "collaborationHeading": "How we work together",
     "commercialUsesHeading": "Commercial uses",
     "optionsShowMore": "Show more options ({count})",
-    "optionsShowLess": "Show fewer options"
+    "optionsShowLess": "Show fewer options",
+    "askInModularProjects": "Ask in ModularProjects",
+    "requestNote": "This model goes into your request as inspiration. You describe the whole investment there."
   },
   "OutdoorTvPage": {
     "price": "Price",
@@ -1174,7 +1176,8 @@
       "wPraktyce": "In real use",
       "partner": "Partner",
       "faq": "Documents and questions"
-    }
+    },
+    "askInModularProjects": "Ask in ModularProjects"
   },
   "ProjectVideoSection": {
     "realUseHeading": "How it looks in real use",
@@ -1472,7 +1475,8 @@
       "dokumenty": "Documents and questions"
     },
     "optionsShowMore": "Show more options ({count})",
-    "optionsShowLess": "Show fewer options"
+    "optionsShowLess": "Show fewer options",
+    "askInModularProjects": "Ask in ModularProjects"
   },
   "SaunaCategoryPage": {
     "metaTitle": "Saunas | ModularHub Europe",
@@ -1864,7 +1868,7 @@
     "sectionContactHeading": "Your details",
     "sectionInvestorHeading": "Investor status",
     "investorLabel": "I'm an investor",
-    "investorDescription": "You're planning an order of 3 or more homes.",
+    "investorDescription": "You're planning an investment in modular homes, from a single villa to a whole park.",
     "nameLabel": "Full name",
     "phoneLabel": "Phone",
     "companyNameLabel": "Company name",
@@ -2246,12 +2250,12 @@
     "moreProjectsLabel": "Other ModularProjects projects"
   },
   "ProjectRequestPage": {
-    "metaTitle": "ModularProjects: submit a large project (from 3 homes) | ModularHub Europe",
-    "metaDescription": "Send one ModularProjects request for a large investment project (3 or more modular homes) to verified producers across Europe, no account needed."
+    "metaTitle": "ModularProjects: submit an investment project | ModularHub Europe",
+    "metaDescription": "Send one ModularProjects request for an investment project with modular homes, from a single home to a whole park, to verified producers across Europe, no account needed."
   },
   "ProjectRequestFlow": {
     "heading": "Submit a large project to ModularProjects",
-    "intro": "ModularProjects is a single inquiry for a project of 3 or more modular homes. It goes to verified, volume ready producers.",
+    "intro": "ModularProjects is a single inquiry for your investment project, from one home to a whole park. It goes to verified producers.",
     "sentHeading": "Request sent",
     "backToHome": "Back to homepage",
     "sectionAboutHeading": "About the project",
@@ -2261,9 +2265,7 @@
     "locationDetailLabel": "Location (optional)",
     "sectionDetailsHeading": "Details",
     "unitCountLabel": "Number of homes",
-    "unitCountHint": "Enter one exact number, from 3 homes. Don't know it yet? Enter the number for the first stage and describe the rest in the notes.",
-    "unitCountSmallHint": "For 1 or 2 homes, use the regular inquiry path:",
-    "unitCountSmallHintLink": "pick a project in the catalog and ask the producer.",
+    "unitCountHint": "Enter one exact number of homes. Don't know it yet? Enter the number for the first stage and describe the rest in the notes.",
     "floorAreaMinLabel": "Floor area from (m², optional)",
     "floorAreaMaxLabel": "Floor area to (m², optional)",
     "completionStandardLabel": "Completion standard (optional)",
@@ -2300,7 +2302,8 @@
     "stepperLabel": "Form progress",
     "stepAnnouncement": "Step {current} of {total}: {label}",
     "locationDetailVisibilityHint": "This detail is visible to every volume-verified producer in ModularProjects — don't enter anything that identifies you personally.",
-    "extrasNoteVisibilityHint": "This note is visible to every volume-verified producer in ModularProjects — don't enter anything that identifies you personally."
+    "extrasNoteVisibilityHint": "This note is visible to every volume-verified producer in ModularProjects — don't enter anything that identifies you personally.",
+    "inspirationLine": "Inspiration: {url}"
   },
   "ProjectRequestConfirmationCard": {
     "statusLabel": "Sent",
@@ -2338,7 +2341,7 @@
     "nameLabel": "Full name",
     "phoneLabel": "Phone (optional)",
     "unitCountLabel": "Number of homes",
-    "unitCountHint": "Enter one exact number, from 3 homes. Don't know it yet? Enter the number for the first stage and describe the rest in the notes.",
+    "unitCountHint": "Enter one exact number of homes. Don't know it yet? Enter the number for the first stage and describe the rest in the notes.",
     "unitCountSmallHint": "For 1 or 2 homes, use the regular inquiry path:",
     "unitCountSmallHintLink": "pick a project in the catalog and ask the producer.",
     "deliveryCountryLabel": "Delivery country",
@@ -2754,7 +2757,7 @@
     "producerText": "Want to add your products to the catalogue? Start with registration, and send any questions to the address above.",
     "producerLink": "Join as a producer",
     "largeOrderHeading": "I have a ModularProjects project",
-    "largeOrderText": "Planning to order many units at once (from 3 houses)? Describe the project in a ModularProjects request.",
+    "largeOrderText": "Planning an investment, from one home to many units? Describe the project in a ModularProjects request.",
     "largeOrderLink": "ModularProjects request"
   },
   "ProducerPanelCapacityPage": {
@@ -3251,7 +3254,7 @@
   },
   "ModularProjectsPage": {
     "metaTitle": "ModularProjects showcase | ModularHub Europe",
-    "metaDescription": "Large projects delivered through ModularHub Europe: renderings, structural design and construction photos. See how projects of 3 or more houses come to life.",
+    "metaDescription": "Projects delivered through ModularHub Europe: renderings, structural design and construction photos. See how modular investment projects come to life.",
     "heading": "ModularProjects showcase",
     "intro": "This is what the large projects delivered by ModularHub Europe look like. See renderings, the structural design and photos from the build.",
     "empty": "The first projects will appear here soon.",
@@ -3481,7 +3484,8 @@
       "partner": "Partner",
       "dokumenty": "Documents and questions"
     },
-    "onRequestOptionsNote": "We will price the selected add ons in the offer; the price above does not include them."
+    "onRequestOptionsNote": "We will price the selected add ons in the offer; the price above does not include them.",
+    "askInModularProjects": "Ask in ModularProjects"
   },
   "OutdoorKitchenSpecs": {
     "heading": "Dimensions and equipment",

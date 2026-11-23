@@ -260,15 +260,15 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/platform-project-actions: real D
       expect(isBulkRequestEmailLimitError(limitError)).toBe(true);
     });
 
-    it("zachowuje próg trzech domów dla zapytań klientów (AC-2)", async () => {
+    it("odrzuca zapytanie klienta bez żadnego domu (spec 0090 AC-5)", async () => {
       await expect(
         db.insert(projectRequest).values({
           contactName: "Klient",
-          contactEmail: `psa-two-${crypto.randomUUID()}@example.test`,
+          contactEmail: `psa-zero-${crypto.randomUUID()}@example.test`,
           countryCode: "PL",
           projectType: "resort",
           families: ["dom"],
-          unitCount: 2,
+          unitCount: 0,
         }),
       ).rejects.toThrow();
     });

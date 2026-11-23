@@ -1768,7 +1768,7 @@ export const projectRequest = pgTable(
     locationDetail: text("location_detail"),
     projectType: projectTypeEnum("project_type").notNull(),
     families: jsonb("families").$type<(typeof productFamilyEnum.enumValues)[number][]>().notNull(),
-    // Spec 0070 AC-8: jedna dokładna liczba domów (od 3). Dawne kolumny zakresu
+    // Spec 0070 AC-8: jedna dokładna liczba domów (od 1, spec 0090 AC-5). Dawne kolumny zakresu
     // zniknęły w migracji 0060 (zwężenie, zadanie 24).
     unitCount: integer("unit_count").notNull(),
     floorAreaM2Min: real("floor_area_m2_min"),
@@ -1809,7 +1809,7 @@ export const projectRequest = pgTable(
     check("project_request_families_not_empty", sql`jsonb_array_length(${table.families}) > 0`),
     check(
       "project_request_unit_count",
-      sql`${table.unitCount} >= 1 AND (${table.isPlatformOwned} OR ${table.unitCount} >= 3)`,
+      sql`${table.unitCount} >= 1`,
     ),
     check(
       "project_request_platform_title",

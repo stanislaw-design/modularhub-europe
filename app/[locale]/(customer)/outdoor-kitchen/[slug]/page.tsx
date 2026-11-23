@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { projectRequestHref } from "@/lib/project-request-href";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { Button, Card, DataText, Heading, Text } from "@/components/ui";
 import { FavoriteButton } from "@/components/klient/FavoriteButton";
@@ -181,9 +182,8 @@ export default async function OutdoorKitchenPage({
     return `/${locale}/outdoor-kitchen/${slug}?${query.toString()}`;
   }
 
-  const zapytanieHref = `/${locale}/inquiry?projects=${project.id}${
-    selectedVariant ? `&wariant=${selectedVariant.id}` : ""
-  }`;
+  // Spec 0090 AC-8: zapytanie idzie do ModularProjects, ta strona jedzie jako inspiracja.
+  const zapytanieHref = projectRequestHref(locale, `/${locale}/outdoor-kitchen/${project.slug ?? project.id}`);
 
   // Spec 0059 AC-3, AC-4: cena = cena bazowa wariantu + suma zaznaczonych opcji
   // (np. wyspa przy Premium 360: 8 750 € + 1 804 €).
@@ -320,7 +320,7 @@ export default async function OutdoorKitchenPage({
                   </>
                 )}
                 <Button as="a" href={zapytanieHref} size="lg" surface="v5" className="mt-brand-1 w-full">
-                  {t("sendInquiry")}
+                  {t("askInModularProjects")}
                 </Button>
               </Card>
             </div>
@@ -451,7 +451,7 @@ export default async function OutdoorKitchenPage({
             className="shrink-0 border border-brand-v5-line"
           />
           <Button as="a" href={zapytanieHref} size="md" surface="v5" className="shrink-0">
-            {t("sendInquiry")}
+            {t("askInModularProjects")}
           </Button>
         </div>
       </div>

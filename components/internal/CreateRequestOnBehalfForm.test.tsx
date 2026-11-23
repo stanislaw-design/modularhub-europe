@@ -14,10 +14,9 @@ vi.mock("@/lib/inquiry-attachment-actions", () => ({ requestInquiryAttachmentUpl
 const mockedCreate = vi.mocked(createRequestOnBehalf);
 
 const countries = [{ code: "DE", name: "Niemcy" }];
-const products = [{ id: "11111111-1111-4111-8111-111111111111", name: "Dom A", producerName: "Producent X" }];
 
 function renderForm() {
-  return render(<CreateRequestOnBehalfForm locale="pl" countries={countries} products={products} />);
+  return render(<CreateRequestOnBehalfForm locale="pl" countries={countries} />);
 }
 
 function select(name: string): HTMLSelectElement {
@@ -52,7 +51,7 @@ describe("CreateRequestOnBehalfForm", () => {
     fireEvent.change(select("clientLocale"), { target: { value: "de" } });
     fireEvent.change(select("countryCode"), { target: { value: "DE" } });
     fireEvent.change(select("projectType"), { target: { value: "resort" } });
-    await user.type(screen.getByLabelText("Liczba domów (od 3)"), "6");
+    await user.type(screen.getByLabelText("Liczba domów"), "1");
     await user.click(screen.getByRole("checkbox", { name: "Dom" }));
     await user.click(screen.getByRole("button", { name: "Złóż zapytanie w imieniu klienta" }));
 
@@ -66,7 +65,7 @@ describe("CreateRequestOnBehalfForm", () => {
       countryCode: "DE",
       projectType: "resort",
       families: ["dom"],
-      unitCount: 6,
+      unitCount: 1,
     });
     // Najpierw krok "Pliki" (AC-34), szczegóły dopiero po przycisku.
     expect(await screen.findByRole("heading", { name: "Pliki do zapytania" })).toBeInTheDocument();
@@ -75,29 +74,11 @@ describe("CreateRequestOnBehalfForm", () => {
     expect(pushMock).toHaveBeenCalledWith("/pl/internal/large-orders/req-9?kind=request");
   });
 
-  it("switches to a product inquiry: shows the product list, hides project fields and sends kind product", async () => {
-    const user = userEvent.setup();
-    mockedCreate.mockResolvedValue({ ok: true, id: "inq-1", kind: "product" });
+  it("offers only a free request, no product inquiry (spec 0090 AC-16)", () => {
     renderForm();
-
-    await user.click(screen.getByRole("radio", { name: "Zapytanie o konkretny produkt" }));
-    expect(select("projectType")).toBeNull();
-    fireEvent.change(select("productId"), { target: { value: products[0].id } });
-    fireEvent.change(select("clientLocale"), { target: { value: "nl" } });
-    fireEvent.change(select("countryCode"), { target: { value: "DE" } });
-    await user.type(screen.getByLabelText("Liczba domów (od 3)"), "4");
-    await user.click(screen.getByRole("button", { name: "Złóż zapytanie w imieniu klienta" }));
-
-    await waitFor(() => expect(mockedCreate).toHaveBeenCalledTimes(1));
-    expect(mockedCreate.mock.calls[0][0]).toMatchObject({
-      kind: "product",
-      productId: products[0].id,
-      deliveryCountryCode: "DE",
-      locale: "nl",
-      unitCount: 4,
-    });
-    await user.click(await screen.findByRole("button", { name: "Przejdź do szczegółów zapytania" }));
-    expect(pushMock).toHaveBeenCalledWith("/pl/internal/large-orders/inq-1?kind=product");
+    expect(screen.queryByRole("radio")).toBeNull();
+    expect(select("productId")).toBeNull();
+    expect(select("projectType")).not.toBeNull();
   });
 
   it("shows the action error and stays on the form (e.g. the three request limit)", async () => {

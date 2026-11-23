@@ -1,0 +1,2 @@
+ALTER TABLE "project_request" DROP CONSTRAINT "project_request_unit_count";--> statement-breakpoint
+ALTER TABLE "project_request" ADD CONSTRAINT "project_request_unit_count" CHECK ("project_request"."unit_count" >= 1);

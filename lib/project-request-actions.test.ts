@@ -114,34 +114,34 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/project-request-actions: real DB
       expect(rows).toHaveLength(0);
     });
 
-    it("rejects unitCount below 3", async () => {
+    it("rejects unitCount below 1 (spec 0090 AC-5)", async () => {
       const result = await submitProjectRequest({
         contactName: "Too Few",
         contactEmail: `pra-${crypto.randomUUID()}@example.test`,
         countryCode: "PL",
         projectType: "resort",
         families: ["dom"],
-        unitCount: 2,
+        unitCount: 0,
       });
 
       expect(result.ok).toBe(false);
     });
 
-    it("accepts exactly 3 homes and stores one exact number, a range field is ignored (AC-8)", async () => {
+    it("accepts a single home and stores one exact number, a range field is ignored (AC-8, spec 0090 AC-5)", async () => {
       const email = `pra-${crypto.randomUUID()}@example.test`;
       const result = await submitProjectRequest({
-        contactName: "Three Homes",
+        contactName: "One Home",
         contactEmail: email,
         countryCode: "PL",
         projectType: "resort",
         families: ["dom"],
-        unitCount: 3,
+        unitCount: 1,
         ...({ unitCountMax: 10 } as object),
       });
 
       expect(result.ok).toBe(true);
       const [row] = await db.select().from(projectRequest).where(eq(projectRequest.contactEmail, email));
-      expect(row.unitCount).toBe(3);
+      expect(row.unitCount).toBe(1);
       // Pole zakresu z wejścia jest ignorowane, a kolumny zakresu już nie istnieją (migracja 0060).
       expect("unitCountMax" in row).toBe(false);
       await cleanupRequestsFor(email);

@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { PageviewAttribution } from "@/components/analytics/PageviewAttribution";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { projectRequestHref } from "@/lib/project-request-href";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { Button, Card, DataText, Heading, Text } from "@/components/ui";
 import { FavoriteButton } from "@/components/klient/FavoriteButton";
@@ -166,9 +167,8 @@ export default async function OutdoorTvPage({
     katalogowy: t("variantFallbackLabel"),
   };
 
-  const zapytanieHref = `/${locale}/inquiry?projects=${project.id}${
-    selectedVariant ? `&wariant=${selectedVariant.completionStandard}` : ""
-  }`;
+  // Spec 0090 AC-8: zapytanie idzie do ModularProjects, ta strona jedzie jako inspiracja.
+  const zapytanieHref = projectRequestHref(locale, `/${locale}/outdoor-tv/${project.slug ?? project.id}`);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -290,7 +290,7 @@ export default async function OutdoorTvPage({
                     </>
                   )}
                   <Button as="a" href={zapytanieHref} size="lg" surface="v5" className="mt-brand-1 w-full sm:w-fit">
-                    {t("sendInquiry")}
+                    {t("askInModularProjects")}
                   </Button>
                 </Card>
               </div>

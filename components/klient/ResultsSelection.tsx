@@ -10,9 +10,7 @@ import { CompareSelectionBar } from "./CompareSelectionBar";
 import { EmptyResults } from "./EmptyResults";
 import { ResultCard } from "./ResultCard";
 import { ResultsHeader } from "./ResultsHeader";
-import { ShortlistActionBar } from "./ShortlistActionBar";
 
-const MAX_SELECTED = 3;
 const MAX_COMPARE = 3;
 
 export interface ResultItem {
@@ -24,6 +22,7 @@ interface ResultsSelectionProps {
   serverItems: ResultItem[];
   locale: string;
   countryCode?: CountryCode;
+  /** Nieużywane od spec 0090 (pasek shortlisty do starego zapytania zniknął); zostaje do kroku porządkowego. */
   sizeMin?: SizeThreshold;
   sizeMax?: SizeThreshold;
   family: FamilyFilterValue;
@@ -44,29 +43,18 @@ export function ResultsSelection({
   serverItems,
   locale,
   countryCode,
-  sizeMin,
-  sizeMax,
   family,
   hideHeader = false,
   emptyClearHref,
   compareKind,
 }: ResultsSelectionProps) {
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  // Zaznaczenie do porównania (spec 0044 AC-4) żyje w osobnym stanie od
-  // zaznaczenia "do zapytania" wyżej — te same karty, dwa niezależne zamiary,
-  // żadnego współdzielonego checkboxa ani etykiety.
+  // Spec 0090 AC-14: zaznaczenie "do zapytania" i pasek shortlisty prowadzący do starego zapytania
+  // zniknęły; zapytanie idzie przez /project-request. Zostaje tylko porównanie (spec 0044 AC-4),
+  // które znika w kawałku 2.
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const items = serverItems;
   const effectiveCompareKind = compareKind ?? (family === "dom" ? "dom" : undefined);
   const showCompare = effectiveCompareKind !== undefined;
-
-  function toggle(id: string) {
-    setSelectedIds((prev) => {
-      if (prev.includes(id)) return prev.filter((existing) => existing !== id);
-      if (prev.length >= MAX_SELECTED) return prev;
-      return [...prev, id];
-    });
-  }
 
   function toggleCompare(id: string) {
     setCompareIds((prev) => {
@@ -76,7 +64,6 @@ export function ResultsSelection({
     });
   }
 
-  const limitReached = selectedIds.length >= MAX_SELECTED;
   const compareLimitReached = compareIds.length >= MAX_COMPARE;
 
   if (items.length === 0) {
@@ -100,10 +87,9 @@ export function ResultsSelection({
           onClear={() => setCompareIds([])}
         />
       )}
-      {/* Clearance for ResultsFilterBar, now permanently pinned to the
-          bottom (spec less polish, see components/klient/AGENTS.md); more
-          when ShortlistActionBar stacks above it too (selection made). */}
-      <div className={selectedIds.length > 0 ? "pb-48" : "pb-24"}>
+      {/* Clearance for ResultsFilterBar, permanently pinned to the bottom
+          (spec less polish, see components/klient/AGENTS.md). */}
+      <div className="pb-24">
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))] gap-brand-4">
           {items.map(({ project, countryName }, index) => (
             <ScrollReveal
@@ -115,9 +101,6 @@ export function ResultsSelection({
                 project={project}
                 countryName={countryName}
                 locale={locale}
-                selected={selectedIds.includes(project.id)}
-                selectionDisabled={limitReached && !selectedIds.includes(project.id)}
-                onToggleSelect={() => toggle(project.id)}
                 compareSelected={showCompare ? compareIds.includes(project.id) : undefined}
                 compareSelectionDisabled={compareLimitReached && !compareIds.includes(project.id)}
                 onToggleCompare={showCompare ? () => toggleCompare(project.id) : undefined}
@@ -127,17 +110,6 @@ export function ResultsSelection({
             </ScrollReveal>
           ))}
         </div>
-        {selectedIds.length > 0 && (
-          <ShortlistActionBar
-            locale={locale}
-            selectedCount={selectedIds.length}
-            maxSelected={MAX_SELECTED}
-            projectIds={selectedIds}
-            countryCode={countryCode}
-            sizeMin={sizeMin}
-            sizeMax={sizeMax}
-          />
-        )}
       </div>
     </Stack>
   );
