@@ -125,7 +125,8 @@ test.describe("spec 0091: poradniki w Pomocy", () => {
     expect(await images.count()).toBe(9);
     for (let i = 0; i < 9; i++) {
       await images.nth(i).scrollIntoViewIfNeeded();
-      expect(await images.nth(i).evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBe(1440);
+      // Zrzuty ładują się leniwie, więc czekamy, aż po przewinięciu naprawdę się załadują.
+      await expect.poll(() => images.nth(i).evaluate((img: HTMLImageElement) => (img.complete ? img.naturalWidth : 0)), { timeout: 30_000 }).toBe(1440);
       expect((await images.nth(i).getAttribute("alt"))?.length ?? 0).toBeGreaterThan(20);
     }
 
