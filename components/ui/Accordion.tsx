@@ -18,13 +18,20 @@ interface AccordionProps {
   // "v5" (domyślnie) to flow klienta; "v3" to panel producenta, którego tryb ciemny odwraca
   // tylko tokeny v3 (surface/muted v5 zostają jasne), więc karta v5 byłaby tam biała z jasnym tekstem.
   surface?: "v3" | "v5";
+  // Spec 0091 AC-4: opcjonalne sterowanie z zewnątrz. Gdy podane, wiersze z tej listy są
+  // rozwinięte, a pozostałe zwinięte (też pierwszy w wariancie „ruled”); gdy brak, działa
+  // jak dotąd. Disclosure z Headless UI nie ma trybu kontrolowanego, więc zmiana stanu
+  // wymuszonego odtwarza wiersz przez `key`, a użytkownik dalej może go zwinąć i rozwinąć.
+  openIds?: readonly string[];
 }
 
 // First shared expandable-list pattern in the project (spec 0002's
 // Consequences flagged this as deferred until a screen needed it); built on
 // Headless UI Disclosure, same library and data-[open] convention as
 // Select.tsx's Listbox, so keyboard support and aria-expanded come free.
-export function Accordion({ items, className, variant = "card", surface = "v5" }: AccordionProps) {
+export function Accordion({ items, className, variant = "card", surface = "v5", openIds }: AccordionProps) {
+  const forcedOpen = (id: string) => openIds?.includes(id) ?? false;
+  const rowKey = (id: string) => (openIds ? `${id}:${forcedOpen(id) ? "open" : "closed"}` : id);
   if (variant === "ruled") {
     return (
       <div
@@ -32,9 +39,9 @@ export function Accordion({ items, className, variant = "card", surface = "v5" }
       >
         {items.map((item, index) => (
           <Disclosure
-            key={item.id}
+            key={rowKey(item.id)}
             as="div"
-            defaultOpen={index === 0}
+            defaultOpen={openIds ? forcedOpen(item.id) : index === 0}
             className="border-b border-brand-v5-line"
           >
             {({ open }) => (
@@ -91,7 +98,7 @@ export function Accordion({ items, className, variant = "card", surface = "v5" }
       } ${className ?? ""}`}
     >
       {items.map((item) => (
-        <Disclosure key={item.id} as="div" className="px-brand-3">
+        <Disclosure key={rowKey(item.id)} as="div" defaultOpen={forcedOpen(item.id)} className="px-brand-3">
           <DisclosureButton
             className={`group focus-ring flex w-full items-center justify-between gap-brand-3 py-brand-3 text-left text-body-l font-semibold ${
               v3 ? "text-brand-foundation-navy" : "text-brand-v5-ink"
