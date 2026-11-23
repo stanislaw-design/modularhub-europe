@@ -1,7 +1,7 @@
 # 0073. Strona główna: gotowość produkcyjna (treść, niezawodność, SEO)
 
 **Date**: 2026-10-19
-**Status**: Accepted
+**Status**: Accepted (Partially superseded by [0090](../0090-przebieg-strony-inwestora/index.md) 2026-11-23: sekcje strony głównej (zgodność, porównanie, producenci z nazwami); niezawodność i SEO w mocy)
 
 ## Summary
 

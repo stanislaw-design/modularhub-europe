@@ -1,7 +1,7 @@
 # 0034. Przyklejony pasek wyszukiwania na wynikach
 
 **Date**: 2026-09-11
-**Status**: Proposed
+**Status**: Proposed (Partially superseded by [0090](../0090-przebieg-strony-inwestora/index.md) 2026-11-23: filtry paska (zostają tylko rodzina i metraż))
 
 ## Summary
 

@@ -1,7 +1,7 @@
 # 0015. Redesign strony startowej w kierunku premium (jasny, oparty na zdjęciach)
 
 **Date**: 2026-08-23
-**Status**: In Progress (AC-2, AC-13: Superseded by [0025](../0025-hero-fotograficzne-strony-startowej.md), reszta w mocy)
+**Status**: In Progress (AC-2, AC-13: Superseded by [0025](../0025-hero-fotograficzne-strony-startowej.md), reszta w mocy) (Partially superseded by [0090](../0090-przebieg-strony-inwestora/index.md) 2026-11-23: sekcje strony głównej i karta wyszukiwania)
 
 ## Summary
 

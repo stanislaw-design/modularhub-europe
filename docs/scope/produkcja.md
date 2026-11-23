@@ -95,6 +95,7 @@ Start jest pilotem na Polsce. Pozostałe kraje z mocka silnika zgodności i wers
 | 77 | Onboarding producenta i inwestora oraz Pomoc w panelach | Utwardzenie przed startem | in progress |
 | 78 | Pasek boczny paneli: menu konta, menu pomocy i liczniki nowości | Utwardzenie przed startem | in progress |
 | 79 | Pulpit producenta wokół ModularProjects: trzy najnowsze projekty i najważniejsze akcje | Utwardzenie przed startem | in progress |
+| 80 | Przebieg strony publicznej pod inwestora (kierunek, etap 2) | Kierunek inwestycje | in progress |
 
 ## Foundations
 
@@ -1027,6 +1028,21 @@ Pulpit producenta pokazuje to, co producenci dziś wyceniają: sekcję z trzema 
   - [x] Kafelek, teksty i testy: „ModularProjects do wyceny”, usunięte klucze, E2E, dopisek w 0074, satisfies AC-12, AC-14, AC-15
 - [ ] Zweryfikuj: `/check verify pulpit producenta ModularProjects`
 - [ ] Testuj: `/test pulpit producenta ModularProjects`
+
+## Kierunek inwestycje
+
+### 80. Przebieg strony publicznej pod inwestora (kierunek, etap 2) · full · in progress
+Każda wizyta prowadzi do jednego zapytania ModularProjects: dwoje drzwi na stronie głównej, ściana inspiracji bez cen i producenta, strony produktu jako szczegół inspiracji, bez progu liczby domów; stara ścieżka klienta indywidualnego wyłączona przekierowaniami, kod usuwany osobnym krokiem po etapie 3 ([kierunek-inwestycje.md](kierunek-inwestycje.md)).
+**Done when:** inwestor z jedną willą albo dużym projektem dochodzi do zapytania z każdej strony publicznej, strona nie pokazuje kwot z danych producenta, a żaden link nie prowadzi do adresów starej ścieżki.
+- [x] Zaprojektuj (spec): [0090](../specs/0090-przebieg-strony-inwestora/index.md)
+- [ ] Zbuduj: `/develop przebieg strony pod inwestora`
+  - [ ] Kawałek 1, jedna ścieżka: próg od 1 domu, parametr `inspiration`, przyciski „Zapytaj w ModularProjects”, przekierowanie `/inquiry`, satisfies AC-5, AC-6, AC-8, AC-13, AC-14, AC-16, AC-17
+  - [ ] Kawałek 2, ceny, ulubione i porównanie znikają wszędzie, satisfies AC-7, AC-8, AC-9, AC-14, AC-18, AC-19, AC-22
+  - [ ] Kawałek 3, ściana inspiracji i kategorie, satisfies AC-10, AC-11, AC-12
+  - [ ] Kawałek 4, strona główna, menu, stopka, analityka, satisfies AC-1, AC-2, AC-3, AC-14, AC-15, AC-18, AC-20
+  - [ ] Kawałek 5, panel, teksty i SEO, regresja, satisfies AC-4, AC-14, AC-17, AC-19, AC-21
+- [ ] Zweryfikuj: `/check verify przebieg strony pod inwestora`
+- [ ] Testuj: `/test przebieg strony pod inwestora`
 
 ## Deferred
 Poza zakresem tej epiki, świadomie odłożone.
