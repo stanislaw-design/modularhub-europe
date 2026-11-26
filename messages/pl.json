@@ -1682,6 +1682,8 @@
     "genericError": "Nie udało się zapisać decyzji. Spróbuj ponownie."
   },
   "Hero": {
+    "eyebrowService": "ModularProjects",
+    "eyebrowTagline": "inwestycje modułowe w Europie",
     "trustVerified": "Zweryfikowani producenci",
     "headingLine1": "Twój",
     "headingUnderline1": "projekt.",
@@ -1689,7 +1691,10 @@
     "headingUnderline2": "producenci.",
     "subheading": "Opisz inwestycję raz. Zweryfikowani producenci modułowi składają oferty, a my zbieramy je w jedno podsumowanie.",
     "trustOneRequest": "Jedno zapytanie, oferty kilku producentów",
-    "trustSummary": "Podsumowanie ofert w jednym miejscu"
+    "trustSummary": "Podsumowanie ofert w jednym miejscu",
+    "statProducers": "{count, plural, one {producent} few {producenci} many {producentów} other {producenta}}",
+    "statModels": "{count, plural, one {model w katalogu} few {modele w katalogu} many {modeli w katalogu} other {modelu w katalogu}}",
+    "statCountries": "{count, plural, one {kraj w Europie} few {kraje w Europie} many {krajów w Europie} other {kraju w Europie}}"
   },
   "ComplianceEngineShowcase": {
     "headingBefore": "Wstępna ocena",
@@ -3676,11 +3681,11 @@
   "EntryDoors": {
     "project": {
       "title": "Mam projekt",
-      "description": "Masz rysunki albo opis inwestycji. Zgłoś je, a producenci przygotują oferty."
+      "description": "Masz rysunki albo opis? Producenci przygotują oferty."
     },
     "idea": {
       "title": "Szukam pomysłu",
-      "description": "Przejrzyj domy, sauny i kuchnie ogrodowe, zanim opiszesz swoją inwestycję."
+      "description": "Przejrzyj domy, sauny i kuchnie ogrodowe."
     }
   },
   "InspirationTeaser": {
@@ -3793,5 +3798,42 @@
       "outdoor-kitchen": "kuchnia ogrodowa"
     },
     "cta": "Otwórz zapytania"
+  },
+  "InvestmentGroupCard": {
+    "title": "Inwestycja",
+    "submittedLabel": "złożona",
+    "positionsCount": "{count, plural, one {# pozycja} few {# pozycje} many {# pozycji} other {# pozycji}}",
+    "units": "{count, plural, one {# sztuka} few {# sztuki} many {# sztuk} other {# sztuki}}",
+    "quotesCount": "{count, plural, =0 {bez ofert} one {# oferta} few {# oferty} many {# ofert} other {# oferty}}",
+    "ownProject": "Własny projekt ({family})",
+    "families": {
+      "dom": "dom",
+      "spa-modulowe": "spa modułowe",
+      "kontenery-modulowe": "kontener modułowy",
+      "outdoor-tv": "telewizor zewnętrzny",
+      "outdoor-kitchen": "kuchnia ogrodowa"
+    },
+    "positionsHeading": "Pozycje inwestycji",
+    "positionHint": "Każda pozycja to osobne zapytanie z własnymi ofertami. Rozwiń pozycję, żeby zobaczyć oferty i pliki."
+  },
+  "CancelGroupDialog": {
+    "trigger": "Anuluj całą inwestycję",
+    "title": "Anulować całą inwestycję?",
+    "description": "Zamkniemy wszystkie pozycje, które jeszcze zbierają oferty. Producenci z ofertą dostaną informację, że zapytanie jest zamknięte. Pozycje już zamknięte albo połączone z producentem zostaną bez zmian.",
+    "keep": "Nie anuluj",
+    "confirm": "Anuluj inwestycję",
+    "closing": "Zamykanie…",
+    "result": "Zamknięto: {closed}, pominięto: {skipped}.",
+    "done": "Zamknij",
+    "genericError": "Nie udało się anulować inwestycji. Spróbuj ponownie."
+  },
+  "LargeOrderTeamClientCancelledGroupEmail": {
+    "subject": "Klient anulował inwestycję ModularProjects ({count, plural, one {# pozycja} few {# pozycje} many {# pozycji} other {# pozycji}}, {country})",
+    "intro": "Klient sam anulował całą inwestycję. Zamknięte pozycje mają status zamkniętego z powodem rezygnacji klienta, pozycje już rozstrzygnięte zostały bez zmian.",
+    "unitsDetail": "Liczba sztuk: {count}",
+    "publishedNote": "podsumowanie było opublikowane",
+    "pendingSelectionNote": "wybór czekał na zatwierdzenie danych firmy",
+    "ownProject": "Własny projekt",
+    "cta": "Otwórz duże zamówienia w panelu"
   }
 }

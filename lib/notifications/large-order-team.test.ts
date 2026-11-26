@@ -7,6 +7,7 @@ vi.mock("@/lib/observability", () => ({ captureError: captureErrorMock }));
 
 import {
   hasTeamRecipient,
+  notifyTeamOfClientCancelledGroup,
   notifyTeamOfClientCancelledRequest,
   notifyTeamOfDeadlinePassed,
   notifyTeamOfNewLargeOrder,
@@ -236,5 +237,43 @@ describe("notifyTeamOfDeadlinePassed", () => {
     const withOffers = sendNotificationEmailMock.mock.calls[1][0];
     expect(withOffers.text).toContain("3");
     expect(withOffers.text).not.toContain("Nie ma żadnej oferty");
+  });
+});
+
+// Spec 0092 AC-25: anulowanie całej inwestycji to jeden zbiorczy mail, z tym samym warunkiem co
+// mail pojedynczy (opublikowane podsumowanie albo wybór czekający na połączenie).
+describe("notifyTeamOfClientCancelledGroup", () => {
+  const originalEnv = { ...process.env };
+  const positions = [
+    { id: "11111111-1111-4111-8111-111111111111", positionIndex: 1, name: "Dom Aldea", unitCount: 10, wasPublished: true, hadPendingSelection: false },
+    { id: "22222222-2222-4222-8222-222222222222", positionIndex: 2, name: null, unitCount: 1, wasPublished: false, hadPendingSelection: false },
+  ];
+
+  beforeEach(() => {
+    process.env.OPERATIONS_NOTIFY_EMAIL = "ops@example.test";
+    process.env.AUTH_URL = "https://hub.example.test";
+  });
+
+  afterEach(() => {
+    process.env = { ...originalEnv };
+    sendNotificationEmailMock.mockClear();
+  });
+
+  it("stays silent when no closed position was published or waiting on a selection", async () => {
+    await notifyTeamOfClientCancelledGroup({ groupId: "g1", countryCode: "NL", closed: [positions[1]] });
+    expect(sendNotificationEmailMock).not.toHaveBeenCalled();
+  });
+
+  it("sends one Polish email listing every closed position with a link to each", async () => {
+    await notifyTeamOfClientCancelledGroup({ groupId: "g1", countryCode: "NL", closed: positions });
+
+    expect(sendNotificationEmailMock).toHaveBeenCalledTimes(1);
+    const call = sendNotificationEmailMock.mock.calls[0][0];
+    expect(call).toMatchObject({ to: "ops@example.test", emailType: "large_order_team_client_cancelled_group", entityId: "g1" });
+    expect(call.subject).toBe("Klient anulował inwestycję ModularProjects (2 pozycje, NL)");
+    expect(call.text).toContain("1. Dom Aldea");
+    expect(call.text).toContain("podsumowanie było opublikowane");
+    expect(call.text).toContain("2. Własny projekt");
+    expect(call.text).toContain(`https://hub.example.test/pl/internal/large-orders/${positions[0].id}?kind=request`);
   });
 });

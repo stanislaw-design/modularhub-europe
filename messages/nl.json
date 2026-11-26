@@ -1667,6 +1667,8 @@
     "genericError": "De beslissing kon niet worden opgeslagen. Probeer het opnieuw."
   },
   "Hero": {
+    "eyebrowService": "ModularProjects",
+    "eyebrowTagline": "modulaire investeringen in Europa",
     "trustVerified": "Geverifieerde producenten",
     "headingLine1": "Uw",
     "headingUnderline1": "project.",
@@ -1674,7 +1676,10 @@
     "headingUnderline2": "producenten.",
     "subheading": "Beschrijf uw investering één keer. Geverifieerde modulaire producenten dienen offertes in, en wij bundelen ze in één overzicht.",
     "trustOneRequest": "Eén aanvraag, offertes van meerdere producenten",
-    "trustSummary": "Alle offertes op één plek samengevat"
+    "trustSummary": "Alle offertes op één plek samengevat",
+    "statProducers": "{count, plural, one {producent} other {producenten}}",
+    "statModels": "{count, plural, one {model in de catalogus} other {modellen in de catalogus}}",
+    "statCountries": "{count, plural, one {land in Europa} other {landen in Europa}}"
   },
   "ComplianceEngineShowcase": {
     "headingBefore": "Een voorlopige",
@@ -3668,11 +3673,11 @@
   "EntryDoors": {
     "project": {
       "title": "Ik heb een project",
-      "description": "U hebt tekeningen of een beschrijving. Dien ze in en producenten maken offertes."
+      "description": "Tekeningen of een omschrijving? Producenten maken offertes."
     },
     "idea": {
       "title": "Ik zoek ideeën",
-      "description": "Bekijk woningen, sauna's en buitenkeukens voordat u uw investering beschrijft."
+      "description": "Bekijk woningen, sauna's en buitenkeukens."
     }
   },
   "InspirationTeaser": {
@@ -3785,5 +3790,42 @@
       "outdoor-kitchen": "buitenkeuken"
     },
     "cta": "Aanvragen openen"
+  },
+  "InvestmentGroupCard": {
+    "title": "Investering",
+    "submittedLabel": "ingediend",
+    "positionsCount": "{count, plural, one {# positie} other {# posities}}",
+    "units": "{count, plural, one {# stuk} other {# stuks}}",
+    "quotesCount": "{count, plural, =0 {geen offertes} one {# offerte} other {# offertes}}",
+    "ownProject": "Eigen project ({family})",
+    "families": {
+      "dom": "woning",
+      "spa-modulowe": "modulaire spa",
+      "kontenery-modulowe": "modulaire container",
+      "outdoor-tv": "buiten-tv",
+      "outdoor-kitchen": "buitenkeuken"
+    },
+    "positionsHeading": "Posities van de investering",
+    "positionHint": "Elke positie is een aparte aanvraag met eigen offertes. Klap een positie open om de offertes en bestanden te zien."
+  },
+  "CancelGroupDialog": {
+    "trigger": "Hele investering annuleren",
+    "title": "Hele investering annuleren?",
+    "description": "We sluiten alle posities die nog offertes verzamelen. Fabrikanten met een offerte horen dat de aanvraag is gesloten. Posities die al gesloten zijn of al met een fabrikant verbonden zijn, blijven ongewijzigd.",
+    "keep": "Niet annuleren",
+    "confirm": "Investering annuleren",
+    "closing": "Bezig met sluiten…",
+    "result": "Gesloten: {closed}, overgeslagen: {skipped}.",
+    "done": "Sluiten",
+    "genericError": "De investering kon niet worden geannuleerd. Probeer het opnieuw."
+  },
+  "LargeOrderTeamClientCancelledGroupEmail": {
+    "subject": "Klant heeft een ModularProjects-investering geannuleerd ({count, plural, one {# positie} other {# posities}}, {country})",
+    "intro": "De klant heeft de hele investering geannuleerd. Gesloten posities hebben de status gesloten met als reden geannuleerd door de klant, posities die al beslist waren, bleven ongewijzigd.",
+    "unitsDetail": "Aantal: {count}",
+    "publishedNote": "de samenvatting was gepubliceerd",
+    "pendingSelectionNote": "de keuze wachtte op goedkeuring van de bedrijfsgegevens",
+    "ownProject": "Eigen project",
+    "cta": "Grote orders openen in het panel"
   }
 }

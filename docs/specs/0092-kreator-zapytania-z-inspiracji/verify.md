@@ -55,4 +55,24 @@ Skrypt tworzy w bazie dev inwestycję przez prawdziwą akcję `submitProjectRequ
 
 Uwaga: trwałe usuwanie plików wspólnych działa przez dzisiejsze zadanie czyszczące (pliki usunięte ponad 30 dni temu, bez względu na rodzica). Spec 0070 nie ma kasowania plików przy zamknięciu zapytania, więc dla grupy nie trzeba nic dopisywać.
 
+## Kawałek 4: panel inwestora
+
+### UI / ręcznie
+- [ ] Inwestor (e mail z `create`), `/pl/panel/quotes` → jedna karta „Inwestycja: Holandia” z miejscem, liczbą pozycji i datą; cztery wiersze (miniatura albo grafika zastępcza, nazwa albo „Własny projekt (dom)”, liczba sztuk, liczba ofert, stan) → AC-24
+- [ ] Rozwinięcie wiersza → dzisiejszy widok zapytania: nagłówek, „Zamknij zapytanie”, oferty, pliki pozycji → AC-24
+- [ ] Zapytanie bez grupy (np. stare albo złożone przez admina) → osobna karta jak przed zmianą → AC-24, AC-28
+- [ ] „Pliki wspólne inwestycji” na karcie: dodanie pliku z panelu (zgoda, etykieta pliku widoczna po wgraniu), plik widać u producenta każdej pozycji → AC-18, AC-25
+- [ ] „Zamknij zapytanie” w jednym wierszu → zamyka tylko tę pozycję, reszta dalej zbiera oferty → AC-25
+- [ ] „Anuluj całą inwestycję” → okno z opisem skutków → „Anuluj inwestycję” → „Zamknięto: X, pominięto: Y.” (pominięte to pozycje już zamknięte albo połączone) → „Zamknij” → karta w „Zamknięte zapytania”; zespół dostaje jeden mail zbiorczy tylko, gdy któraś pozycja miała opublikowane podsumowanie albo wybór czekający na połączenie → AC-25
+- [ ] Drugi klient (inny e mail) nie widzi tej inwestycji w swoim panelu → AC-24
+- [ ] „Dodaj pozycję” na karcie: jeszcze go nie ma; wejdzie z kawałkiem 2 (koszyk przypisany do inwestycji). Akcja serwera `addPositionToGroup` jest gotowa i przetestowana → AC-26
+
+### Komendy
+- [ ] `npx vitest run lib/project-request-group-panel-actions.test.ts` → przechodzi: anulowanie całości zamyka aktywne pozycje, pomija rozstrzygnięte, jeden mail zespołu; obcy klient i gość dostają `not_found`; nowa pozycja kopiuje dane grupy, ma właściciela i własny termin, maile pojedynczego zapytania; z dwóch równoczesnych dodań przy 9 pozycjach przechodzi jedno z numerem 10, drugie `group_full`; przy 15 aktywnych `email_limit` z `remaining` 0 → AC-25, AC-26
+- [ ] `npx vitest run components/klient/InvestmentGroupCard.test.tsx lib/notifications/large-order-team.test.ts` → karta inwestycji z wierszami pozycji i grafiką zastępczą, mail zbiorczy zespołu → AC-15, AC-24, AC-25
+- [ ] E2E (serwer na `http://localhost:3000` albo `PLAYWRIGHT_BASE_URL`): `node --env-file=.env.local node_modules/@playwright/test/cli.js test e2e/inwestycja-0092.spec.ts` → producent widzi swoją pozycję, inspirację i plik wspólny (pobranie), nie widzi innych pozycji; model spoza katalogu z dopiskiem i grafiką zastępczą; admin widzi znacznik i pozycje, ukrywa plik wspólny dla całej grupy; inwestor widzi kartę, anuluje całość, zapytanie bez grupy zostaje otwarte → AC-12, AC-15, AC-18, AC-22 do AC-25, AC-28
+- [ ] `npm run build`, `npm run test`, `npm run check:translations` → przechodzą → AC-28
+
+Uwaga do regresji (2026-11-26, przebieg na `next start` na porcie 3200, bo port 3000 i serwer dev były zajęte): `e2e/przetarg-cala-sciezka-0070.spec.ts` szuka formularza oferty na stronie, a od commitu 64140e9 (sprzed tej pracy) oferta jest w oknie „Złóż ofertę”; w `e2e/wynik-i-zamkniecie-0070.spec.ts` sam scenariusz przechodzi, pada sprzątanie na wierszach `email_message` (spec 0079). `e2e/zalaczniki-0070.spec.ts` (wgranie gościa, 0 wgranych plików) i `e2e/zz-verify-0077.spec.ts` (przekierowanie spoza `/internal`) najpewniej padły przez inny port (CORS bucketu R2 i `AUTH_URL` ustawione na `localhost:3000`); powtórzyć na porcie 3000 przed `/check verify`.
+
 Kroki dla kawałka 2 (kreator) dopisze `/develop` przy jego budowie.

@@ -1,7 +1,8 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { inArray, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
+import { auth } from "@/auth";
 import { z } from "zod";
 import { db } from "@/lib/db/client";
 import { product, projectRequest, projectRequestGroup } from "@/lib/db/schema";
@@ -27,7 +28,18 @@ import {
   issueUploadToken,
   resolveSignedInClientId,
 } from "@/lib/project-request-shared";
-import { computeTrustSignal, isBulkRequestEmailLimitError, normalizeContactEmail } from "@/lib/project-request-specs";
+import {
+  computeTrustSignal,
+  isBulkRequestEmailLimitError,
+  isProjectRequestGroupFullError,
+  normalizeContactEmail,
+} from "@/lib/project-request-specs";
+import { getClientIdForUser } from "@/lib/db/queries";
+import { closeLargeOrder } from "@/lib/large-order-close";
+import { notifyClientOfRequestReceived } from "@/lib/notifications/large-order-client";
+import { notifyProducersOfNewLargeOrder } from "@/lib/notifications/large-order-producer";
+import { notifyTeamOfClientCancelledGroup, notifyTeamOfNewLargeOrder } from "@/lib/notifications/large-order-team";
+import { linkRequestsToClientOnLogin } from "@/lib/project-quote-actions";
 
 // Spec 0092 AC-13, AC-14, AC-15, AC-17: wysyłka kreatora. Jedna grupa i N zwykłych zapytań 0070
 // w jednym db.batch (neon-http nie ma db.transaction; batch to jedna transakcja, więc błąd
@@ -308,5 +320,270 @@ export async function submitProjectRequestGroup(input: SubmitProjectRequestGroup
     requests: requests.map(({ id, positionIndex }) => ({ id, positionIndex })),
     groupUploadToken: issueUploadToken("group", groupId, GROUP_UPLOAD_TOKEN_TTL_MS),
     uploadTokens,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Panel inwestora (spec 0092 kawałek 4): anulowanie całej inwestycji i nowa pozycja.
+// Grupa nie ma właściciela; właścicielem jest klient przypisany do jej zapytań (client_id).
+// ---------------------------------------------------------------------------
+
+const ACTIVE_STATUSES = ["open", "quoted", "published"] as const;
+
+// Zalogowany klient plus dowiązanie zapytań złożonych tym samym adresem bez logowania (jak
+// cancelRequest, spec 0037 AC-7). null: brak sesji klienta.
+async function resolveGroupClient(): Promise<string | null> {
+  const session = await auth();
+  if (!session || session.user.role !== "client") return null;
+  const clientId = await getClientIdForUser(session.user.id);
+  if (!clientId) return null;
+  if (session.user.email) await linkRequestsToClientOnLogin(normalizeContactEmail(session.user.email), clientId);
+  return clientId;
+}
+
+export interface CancelGroupResult {
+  ok: boolean;
+  errorCode?: "not_found";
+  // AC-25: ile aktywnych zapytań grupy zamknęła ta chwila i ile pominęła (już zamknięte,
+  // rozstrzygnięte albo przypisane do innego klienta).
+  closed?: number;
+  skipped?: number;
+}
+
+// AC-25: zamyka każde aktywne zapytanie grupy tą samą ścieżką co pojedyncze anulowanie
+// (closeLargeOrder z warunkiem właściciela i statusu w SQL, neutralny mail do producentów z
+// aktywną ofertą), a zespół dostaje jeden zbiorczy mail zamiast jednego na zapytanie.
+export async function cancelGroup(groupId: string): Promise<CancelGroupResult> {
+  if (!z.uuid().safeParse(groupId).success) return { ok: false, errorCode: "not_found" };
+  try {
+    const clientId = await resolveGroupClient();
+    if (!clientId) return { ok: false, errorCode: "not_found" };
+
+    const [group] = await db
+      .select({ countryCode: projectRequestGroup.countryCode })
+      .from(projectRequestGroup)
+      .where(eq(projectRequestGroup.id, groupId));
+    const requests = await db
+      .select({
+        id: projectRequest.id,
+        clientId: projectRequest.clientId,
+        status: projectRequest.status,
+        selectedQuoteId: projectRequest.selectedQuoteId,
+        positionIndex: projectRequest.positionIndex,
+        name: projectRequest.inspirationName,
+        unitCount: projectRequest.unitCount,
+      })
+      .from(projectRequest)
+      .where(eq(projectRequest.groupId, groupId))
+      .orderBy(asc(projectRequest.positionIndex));
+    if (!group || !requests.some((request) => request.clientId === clientId)) return { ok: false, errorCode: "not_found" };
+
+    const closedPositions: Parameters<typeof notifyTeamOfClientCancelledGroup>[0]["closed"] = [];
+    let skipped = 0;
+    // Kolejno, nie równolegle: każde zamknięcie wysyła własny neutralny mail do producentów.
+    for (const request of requests) {
+      const own = request.clientId === clientId;
+      const active = (ACTIVE_STATUSES as readonly string[]).includes(request.status);
+      const closed =
+        own && active
+          ? await closeLargeOrder({ kind: "request", id: request.id, reason: "client_cancelled", fromStatuses: ACTIVE_STATUSES, clientId })
+          : false;
+      if (!closed) {
+        skipped += 1;
+        continue;
+      }
+      trackEvent("request_cancelled_by_client", { kind: "request", grouped: true }, request.id);
+      closedPositions.push({
+        id: request.id,
+        positionIndex: request.positionIndex ?? 0,
+        name: request.name,
+        unitCount: request.unitCount,
+        wasPublished: request.status === "published",
+        hadPendingSelection: request.selectedQuoteId !== null,
+      });
+    }
+
+    if (closedPositions.length > 0) {
+      await notifyTeamOfClientCancelledGroup({ groupId, countryCode: group.countryCode, closed: closedPositions });
+    }
+    return { ok: true, closed: closedPositions.length, skipped };
+  } catch (error) {
+    captureError(error, { path: "cancelGroup" });
+    return { ok: false, errorCode: "not_found" };
+  }
+}
+
+const addPositionToGroupSchema = z.object({
+  groupId: z.uuid(),
+  position: groupPositionSchema,
+});
+
+export interface AddPositionToGroupInput {
+  groupId: string;
+  position: GroupPositionInput;
+}
+
+export interface AddPositionToGroupResult {
+  ok: boolean;
+  requestId?: string;
+  positionIndex?: number;
+  uploadToken?: string;
+  errorCode?: "not_found" | "group_full" | "email_limit" | "validation" | "generic";
+  error?: string;
+  // Przy email_limit: ile pozycji można teraz wysłać (AC-17).
+  remaining?: number;
+}
+
+// Informacje ogólne grupy z powrotem w kształcie wejścia kreatora, żeby nowa pozycja dziedziczyła
+// je tą samą funkcją co przy wysyłce (mergePositionWithGeneral).
+function groupGeneralFromRow(row: typeof projectRequestGroup.$inferSelect) {
+  const value = <T,>(input: T | null): T | undefined => (input === null ? undefined : input);
+  return groupGeneralSchema.safeParse({
+    countryCode: row.countryCode,
+    locationDetail: value(row.locationDetail),
+    projectType: row.projectType,
+    startWindowFrom: value(row.startWindowFrom),
+    startWindowTo: value(row.startWindowTo),
+    deliveryWindowFrom: value(row.deliveryWindowFrom),
+    deliveryWindowTo: value(row.deliveryWindowTo),
+    floorAreaM2Min: value(row.floorAreaM2Min),
+    floorAreaM2Max: value(row.floorAreaM2Max),
+    completionStandard: value(row.completionStandard),
+    intendedUse: value(row.intendedUse),
+    intendedUseMonths: value(row.intendedUseMonths),
+    extrasNote: value(row.extrasNote),
+  });
+}
+
+// AC-26: nowe zapytanie w istniejącej grupie z kopią jej danych, kontaktem grupy, client_id
+// właściciela i własnym terminem 14 dni. Numer pozycji i limit 10 nadaje wyzwalacz w bazie
+// (project_request_group_full), limit 15 aktywnych zapytań na e mail też. Maile jak przy
+// pojedynczym zapytaniu.
+export async function addPositionToGroup(input: AddPositionToGroupInput): Promise<AddPositionToGroupResult> {
+  if (!z.uuid().safeParse(input?.groupId).success) return { ok: false, errorCode: "not_found" };
+  const parsed = addPositionToGroupSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, errorCode: "validation", error: parsed.error.issues[0]?.message ?? "Sprawdź dane pozycji." };
+  }
+  const { groupId, position } = parsed.data;
+
+  let clientId: string | null;
+  let group: typeof projectRequestGroup.$inferSelect | undefined;
+  try {
+    clientId = await resolveGroupClient();
+    if (!clientId) return { ok: false, errorCode: "not_found" };
+    [group] = await db.select().from(projectRequestGroup).where(eq(projectRequestGroup.id, groupId));
+    const [owned] = await db
+      .select({ id: projectRequest.id })
+      .from(projectRequest)
+      .where(and(eq(projectRequest.groupId, groupId), eq(projectRequest.clientId, clientId)))
+      .limit(1);
+    if (!group || !owned) return { ok: false, errorCode: "not_found" };
+  } catch (error) {
+    captureError(error, { path: "addPositionToGroup:load" });
+    return { ok: false, errorCode: "generic", error: GENERIC_ERROR };
+  }
+
+  const general = groupGeneralFromRow(group);
+  if (!general.success) {
+    captureError(new Error("Dane grupy nie przechodzą schematu informacji ogólnych."), { path: "addPositionToGroup:general" });
+    return { ok: false, errorCode: "generic", error: GENERIC_ERROR };
+  }
+
+  let inserted: { id: string; positionIndex: number | null; deadlineAt: Date };
+  try {
+    const inspirations = await loadInspirations(position.inspirationProductId ? [position.inspirationProductId] : []);
+    const inspiration = position.inspirationProductId ? inspirations.get(position.inspirationProductId) : undefined;
+    const isOwnProject = !position.inspirationProductId;
+    [inserted] = await db
+      .insert(projectRequest)
+      .values({
+        clientId,
+        groupId,
+        contactName: group.contactName,
+        contactEmail: group.contactEmail,
+        contactPhone: group.contactPhone,
+        countryCode: group.countryCode,
+        locationDetail: group.locationDetail,
+        projectType: group.projectType,
+        families: [inspiration?.family ?? position.family],
+        unitCount: position.unitCount,
+        ...mergePositionWithGeneral(general.data, position),
+        extrasNote: group.extrasNote,
+        ...intendedUseColumns(general.data),
+        trustSignal: computeTrustSignal(group.contactEmail, group.contactPhone),
+        contactLocale: group.contactLocale,
+        inspirationProductId: inspiration ? inspiration.id : null,
+        inspirationName: isOwnProject ? null : (inspiration?.name ?? position.fallbackName ?? null),
+        inspirationImageUrl: inspiration?.imageUrl ?? null,
+        positionNote: position.note ?? null,
+      })
+      .returning({ id: projectRequest.id, positionIndex: projectRequest.positionIndex, deadlineAt: projectRequest.deadlineAt });
+  } catch (error) {
+    if (isProjectRequestGroupFullError(error)) {
+      return { ok: false, errorCode: "group_full", error: `Inwestycja ma już ${PROJECT_REQUEST_GROUP_MAX_POSITIONS} pozycji.` };
+    }
+    if (isBulkRequestEmailLimitError(error)) {
+      let remaining = 0;
+      try {
+        remaining = remainingRequestSlots(await countActiveRequestsForEmail(group.contactEmail));
+      } catch (countError) {
+        captureError(countError, { path: "addPositionToGroup:remaining" });
+      }
+      return {
+        ok: false,
+        errorCode: "email_limit",
+        remaining,
+        error: `Możesz teraz wysłać jeszcze ${remaining} pozycji. Usuń nadmiarowe albo zamknij starsze zapytania w panelu.`,
+      };
+    }
+    captureError(error, { path: "addPositionToGroup" });
+    return { ok: false, errorCode: "generic", error: GENERIC_ERROR };
+  }
+
+  // Zapytanie istnieje: maile i zdarzenie nie zmieniają wyniku dla inwestora.
+  trackEvent(
+    "project_request_submitted",
+    { countryCode: group.countryCode, unitCount: position.unitCount, grouped: true },
+    inserted.id,
+  );
+  try {
+    await notifyTeamOfNewLargeOrder({
+      kind: "request",
+      id: inserted.id,
+      countryCode: group.countryCode,
+      unitCount: position.unitCount,
+      deadlineAt: inserted.deadlineAt,
+      contactLocale: group.contactLocale,
+      matchedProducerCount: await countMatchedProducers(inserted.id),
+    });
+  } catch (error) {
+    captureError(error, { path: "addPositionToGroup:notifyTeam" });
+  }
+  try {
+    await notifyProducersOfNewLargeOrder({ kind: "request", id: inserted.id });
+  } catch (error) {
+    captureError(error, { path: "addPositionToGroup:notifyProducers" });
+  }
+  try {
+    await notifyClientOfRequestReceived({
+      kind: "request",
+      id: inserted.id,
+      email: group.contactEmail,
+      name: group.contactName,
+      locale: group.contactLocale,
+      countryCode: group.countryCode,
+      unitCount: position.unitCount,
+      deadlineAt: inserted.deadlineAt,
+    });
+  } catch (error) {
+    captureError(error, { path: "addPositionToGroup:notifyClient" });
+  }
+
+  return {
+    ok: true,
+    requestId: inserted.id,
+    positionIndex: inserted.positionIndex ?? undefined,
+    uploadToken: issueUploadToken("request", inserted.id, GROUP_UPLOAD_TOKEN_TTL_MS),
   };
 }

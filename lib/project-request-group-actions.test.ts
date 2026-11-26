@@ -16,6 +16,18 @@ const notifyProducersMock = vi.hoisted(() => vi.fn().mockResolvedValue(undefined
 // tabeli document okładka pochodzi z product.cover_image_url, tak jak na karcie ściany.
 const documentPhotosMock = vi.hoisted(() => vi.fn(async () => new Map()));
 vi.mock("@/lib/data/projects", () => ({ resolveProductDocumentPhotos: documentPhotosMock }));
+// Kawałek 4 dołożył do tego modułu akcje panelu (anulowanie grupy, nowa pozycja); ich maile i
+// dowiązanie po e mailu (project-quote-actions ciągnie next-auth) są tu tylko atrapami.
+vi.mock("@/lib/project-quote-actions", () => ({ linkRequestsToClientOnLogin: vi.fn().mockResolvedValue(undefined) }));
+vi.mock("@/lib/notifications/large-order-team", () => ({
+  notifyTeamOfClientCancelledGroup: vi.fn().mockResolvedValue(undefined),
+  notifyTeamOfNewLargeOrder: vi.fn().mockResolvedValue(undefined),
+}));
+vi.mock("@/lib/notifications/large-order-producer", () => ({
+  notifyProducersOfClosedRequest: vi.fn().mockResolvedValue(undefined),
+  notifyProducersOfNewLargeOrder: vi.fn().mockResolvedValue(undefined),
+}));
+vi.mock("@/lib/notifications/large-order-client", () => ({ notifyClientOfRequestReceived: vi.fn().mockResolvedValue(undefined) }));
 vi.mock("@/lib/notifications/large-order-group", () => ({
   notifyClientOfGroupReceived: notifyClientMock,
   notifyTeamOfNewGroup: notifyTeamMock,

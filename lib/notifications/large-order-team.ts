@@ -230,3 +230,63 @@ export async function notifyTeamOfDeadlinePassed(order: DeadlinePassedForTeam): 
     return false;
   }
 }
+
+export interface ClientCancelledGroupPosition {
+  id: string;
+  positionIndex: number;
+  // Nazwa inspiracji; null przy własnym projekcie.
+  name: string | null;
+  unitCount: number;
+  wasPublished: boolean;
+  hadPendingSelection: boolean;
+}
+
+export interface ClientCancelledGroupForTeam {
+  groupId: string;
+  countryCode: string;
+  closed: ClientCancelledGroupPosition[];
+}
+
+// Spec 0092 AC-25: klient anulował całą inwestycję. Jeden zbiorczy mail zamiast jednego na każde
+// zamknięte zapytanie, z tym samym warunkiem co mail pojedynczy (0070): wysyłamy, gdy choć jedna
+// zamknięta pozycja miała opublikowane podsumowanie albo wybór czekający na połączenie.
+export async function notifyTeamOfClientCancelledGroup(group: ClientCancelledGroupForTeam): Promise<void> {
+  if (!group.closed.some((position) => position.wasPublished || position.hadPendingSelection)) return;
+  const to = teamRecipient();
+  if (!to) return;
+  try {
+    const t = await getTranslations({ locale: "pl", namespace: "LargeOrderTeamClientCancelledGroupEmail" });
+    const subject = t("subject", { count: group.closed.length, country: group.countryCode });
+    const content: TransactionalEmailProps = {
+      preview: subject,
+      heading: subject,
+      body: t("intro"),
+      items: group.closed.map((position) => ({
+        title: `${position.positionIndex}. ${position.name ?? t("ownProject")}`,
+        detail: [
+          t("unitsDetail", { count: position.unitCount }),
+          position.wasPublished ? t("publishedNote") : undefined,
+          position.hadPendingSelection ? t("pendingSelectionNote") : undefined,
+        ]
+          .filter((line) => line !== undefined)
+          .join(" · "),
+        href: `${baseUrl()}/pl/internal/large-orders/${position.id}?kind=request`,
+      })),
+      ctaLabel: t("cta"),
+      ctaHref: `${baseUrl()}/pl/internal/large-orders`,
+      reference: shortReference(group.groupId),
+    };
+
+    await sendNotificationEmail({
+      to,
+      subject,
+      html: await render(TransactionalEmail(content)),
+      text: renderTransactionalEmailText(content),
+      emailType: "large_order_team_client_cancelled_group",
+      entityId: group.groupId,
+      distinctId: group.groupId,
+    });
+  } catch (error) {
+    captureError(error, { path: "notifications:notifyTeamOfClientCancelledGroup" });
+  }
+}

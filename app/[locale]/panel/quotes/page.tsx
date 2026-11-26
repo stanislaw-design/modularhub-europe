@@ -1,7 +1,9 @@
 import { getTranslations } from "next-intl/server";
 import { InquiryAttachmentsPanel } from "@/components/inquiry-attachments/InquiryAttachmentsPanel";
 import { getInquiryAttachmentLabels } from "@/components/inquiry-attachments/getInquiryAttachmentLabels";
+import { CancelGroupButton } from "@/components/klient/CancelGroupButton";
 import { CancelRequestButton } from "@/components/klient/CancelRequestButton";
+import { InvestmentGroupCard } from "@/components/klient/InvestmentGroupCard";
 import { MarkProjectQuotesViewed } from "@/components/panel/MarkSeen";
 import Link from "next/link";
 import { PanelEmptyState } from "@/components/klient/PanelEmptyState";
@@ -13,6 +15,8 @@ import {
   getClientB2bDetails,
   getClientIdForUser,
   getProjectRequestsWithQuotesForClient,
+  type ClientProjectRequestWithQuotes,
+  type ClientRequestGroup,
   type ClientRequestWithQuotes,
 } from "@/lib/db/queries";
 import { listInquiryAttachments, type InquiryAttachmentItem } from "@/lib/inquiry-attachment-actions";
@@ -71,21 +75,51 @@ export default async function ClientPanelQuotesPage({
 
   const closedCutoff = closedVisibleCutoff();
   const shown = items.filter((item) => item.status !== "closed" || (item.closedAt !== null && item.closedAt.getTime() >= closedCutoff));
-  const current = shown.filter((item) => item.status !== "closed");
-  const closed = shown.filter((item) => item.status === "closed");
+
+  // Spec 0092 AC-24: pozycje jednej inwestycji składają się w jedną kartę, zapytania bez grupy
+  // zostają pojedynczymi kartami. Inwestycja jest „zamknięta”, gdy zamknięte są wszystkie jej
+  // widoczne pozycje.
+  type Entry =
+    | { type: "single"; item: ClientRequestWithQuotes; createdAt: number }
+    | { type: "group"; group: ClientRequestGroup; items: ClientProjectRequestWithQuotes[]; createdAt: number };
+  const groupEntries = new Map<string, Extract<Entry, { type: "group" }>>();
+  const entries: Entry[] = [];
+  for (const item of shown) {
+    if (item.source === "project_request" && item.group) {
+      const existing = groupEntries.get(item.group.id);
+      if (existing) {
+        existing.items.push(item);
+      } else {
+        const entry = { type: "group" as const, group: item.group, items: [item], createdAt: item.group.createdAt.getTime() };
+        groupEntries.set(item.group.id, entry);
+        entries.push(entry);
+      }
+    } else {
+      entries.push({ type: "single", item, createdAt: item.createdAt.getTime() });
+    }
+  }
+  for (const entry of groupEntries.values()) entry.items.sort((a, b) => (a.positionIndex ?? 0) - (b.positionIndex ?? 0));
+  entries.sort((a, b) => b.createdAt - a.createdAt);
+  const isClosedEntry = (entry: Entry) =>
+    entry.type === "single" ? entry.item.status === "closed" : entry.items.every((item) => item.status === "closed");
+  const current = entries.filter((entry) => !isClosedEntry(entry));
+  const closed = entries.filter(isClosedEntry);
   const activeCount = items.filter((item) => ACTIVE_STATUSES.includes(item.status)).length;
   const dateFormatter = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
 
   // Pliki zapytań (spec 0070 część D): lista i etykiety raz na stronę, nie w pętli kart.
   const attachmentLabels = await getInquiryAttachmentLabels(locale);
-  const attachmentsByRequest = new Map<string, InquiryAttachmentItem[]>(
-    await Promise.all(
+  const [attachmentsByRequest, attachmentsByGroup] = await Promise.all([
+    Promise.all(
       shown.map(async (item) => [
         item.id,
         await listInquiryAttachments(item.source === "project_request" ? "request" : "product", item.id),
       ] as const),
-    ),
-  );
+    ).then((pairs) => new Map<string, InquiryAttachmentItem[]>(pairs)),
+    Promise.all(
+      [...groupEntries.keys()].map(async (groupId) => [groupId, await listInquiryAttachments("group", groupId)] as const),
+    ).then((pairs) => new Map<string, InquiryAttachmentItem[]>(pairs)),
+  ]);
   // Klient zmienia pliki tylko, dopóki zapytanie jest aktywne, bez wyboru oferty, przed
   // terminem i przed publikacją podsumowania (AC-28, AC-33).
   const nowMs = getNow();
@@ -136,6 +170,33 @@ export default async function ClientPanelQuotesPage({
     );
   }
 
+  function renderEntry(entry: Entry) {
+    if (entry.type === "single") return renderCard(entry.item);
+    const { group, items: positions } = entry;
+    const hasActive = positions.some((item) => ACTIVE_STATUSES.includes(item.status));
+    return (
+      <InvestmentGroupCard
+        key={`group-${group.id}`}
+        group={group}
+        locale={locale}
+        positions={positions.map((item) => ({ item, details: renderCard(item) }))}
+        actions={hasActive ? <CancelGroupButton groupId={group.id} /> : undefined}
+        files={
+          <InquiryAttachmentsPanel
+            kind="group"
+            inquiryId={group.id}
+            items={attachmentsByGroup.get(group.id) ?? []}
+            viewer="client"
+            labels={attachmentLabels}
+            locale={locale}
+            canChange={positions.some(canChangeFiles)}
+            shared
+          />
+        }
+      />
+    );
+  }
+
   return (
     <Stack gap={4}>
       {/* Spec 0088 AC-25: oznaczenie „obejrzane” po zamontowaniu; etykiety „Nowa” pokazuje ten render. */}
@@ -180,13 +241,13 @@ export default async function ClientPanelQuotesPage({
               </Text>
             )}
           </div>
-          {current.map(renderCard)}
+          {current.map(renderEntry)}
           {closed.length > 0 && (
             <Stack gap={4}>
               <Heading level="h2" surface="v5">
                 {t("closedGroupHeading")}
               </Heading>
-              {closed.map(renderCard)}
+              {closed.map(renderEntry)}
             </Stack>
           )}
         </Stack>

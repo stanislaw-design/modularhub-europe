@@ -1667,6 +1667,8 @@
     "genericError": "Couldn't save your decision. Please try again."
   },
   "Hero": {
+    "eyebrowService": "ModularProjects",
+    "eyebrowTagline": "modular investments across Europe",
     "trustVerified": "Verified producers",
     "headingLine1": "Your",
     "headingUnderline1": "project.",
@@ -1674,7 +1676,10 @@
     "headingUnderline2": "producers.",
     "subheading": "Describe your investment once. Verified modular producers submit offers, and we bring them together in one summary.",
     "trustOneRequest": "One request, offers from several producers",
-    "trustSummary": "All offers summarised in one place"
+    "trustSummary": "All offers summarised in one place",
+    "statProducers": "{count, plural, one {producer} other {producers}}",
+    "statModels": "{count, plural, one {model in the catalogue} other {models in the catalogue}}",
+    "statCountries": "{count, plural, one {country in Europe} other {countries in Europe}}"
   },
   "ComplianceEngineShowcase": {
     "headingBefore": "A preliminary",
@@ -3668,11 +3673,11 @@
   "EntryDoors": {
     "project": {
       "title": "I have a project",
-      "description": "You have drawings or a description. Submit them and producers prepare offers."
+      "description": "Have drawings or a brief? Producers prepare offers."
     },
     "idea": {
       "title": "I'm looking for ideas",
-      "description": "Browse houses, saunas and outdoor kitchens before you describe your investment."
+      "description": "Browse houses, saunas and outdoor kitchens."
     }
   },
   "InspirationTeaser": {
@@ -3785,5 +3790,42 @@
       "outdoor-kitchen": "outdoor kitchen"
     },
     "cta": "Open the requests"
+  },
+  "InvestmentGroupCard": {
+    "title": "Investment",
+    "submittedLabel": "submitted",
+    "positionsCount": "{count, plural, one {# item} other {# items}}",
+    "units": "{count, plural, one {# unit} other {# units}}",
+    "quotesCount": "{count, plural, =0 {no offers} one {# offer} other {# offers}}",
+    "ownProject": "Own project ({family})",
+    "families": {
+      "dom": "house",
+      "spa-modulowe": "modular spa",
+      "kontenery-modulowe": "modular container",
+      "outdoor-tv": "outdoor TV",
+      "outdoor-kitchen": "outdoor kitchen"
+    },
+    "positionsHeading": "Investment items",
+    "positionHint": "Each item is a separate request with its own offers. Expand an item to see its offers and files."
+  },
+  "CancelGroupDialog": {
+    "trigger": "Cancel the whole investment",
+    "title": "Cancel the whole investment?",
+    "description": "We will close every item that is still collecting offers. Producers with an offer will be told the request is closed. Items already closed or connected with a producer stay as they are.",
+    "keep": "Keep it",
+    "confirm": "Cancel investment",
+    "closing": "Closing…",
+    "result": "Closed: {closed}, skipped: {skipped}.",
+    "done": "Close",
+    "genericError": "We could not cancel the investment. Please try again."
+  },
+  "LargeOrderTeamClientCancelledGroupEmail": {
+    "subject": "Client cancelled a ModularProjects investment ({count, plural, one {# item} other {# items}}, {country})",
+    "intro": "The client cancelled the whole investment. Closed items now have the status closed with the reason cancelled by client, items already decided stayed as they were.",
+    "unitsDetail": "Quantity: {count}",
+    "publishedNote": "the summary had been published",
+    "pendingSelectionNote": "the choice was waiting for company data approval",
+    "ownProject": "Own project",
+    "cta": "Open large orders in the panel"
   }
 }

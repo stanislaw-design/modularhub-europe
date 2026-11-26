@@ -10,6 +10,7 @@ import { resolveTranslatedText } from "@/lib/i18n/resolve-translated-text";
 import {
   producerContentItem,
   producerContentItemTranslation,
+  projectRequestGroup,
   producerInteriorStyle,
   producerInteriorStyleImage,
   producerInteriorStyleMaterial,
@@ -1773,6 +1774,19 @@ export interface ClientProjectRequestWithQuotes extends ClientRequestListFields 
   status: (typeof projectRequest.$inferSelect)["status"];
   createdAt: Date;
   quotes: ClientReceivedQuote[];
+  // Spec 0092 AC-24: pozycja inwestycji z kreatora. Grupa nie ma właściciela, panel składa ją
+  // z zapytań klienta (client_id zapytań), więc pokazuje tylko jego własne pozycje.
+  group: ClientRequestGroup | null;
+  positionIndex: number | null;
+  inspirationName: string | null;
+  inspirationImageUrl: string | null;
+}
+
+export interface ClientRequestGroup {
+  id: string;
+  countryCode: string;
+  locationDetail: string | null;
+  createdAt: Date;
 }
 
 export interface ClientBulkInquiryWithQuotes extends ClientRequestListFields {
@@ -1813,8 +1827,16 @@ export async function getProjectRequestsWithQuotesForClient(
         closedReason: projectRequest.closedReason,
         selectedQuoteId: projectRequest.selectedQuoteId,
         summaryPublishedAt: projectRequest.summaryPublishedAt,
+        positionIndex: projectRequest.positionIndex,
+        inspirationName: projectRequest.inspirationName,
+        inspirationImageUrl: projectRequest.inspirationImageUrl,
+        groupId: projectRequestGroup.id,
+        groupCountryCode: projectRequestGroup.countryCode,
+        groupLocationDetail: projectRequestGroup.locationDetail,
+        groupCreatedAt: projectRequestGroup.createdAt,
       })
       .from(projectRequest)
+      .leftJoin(projectRequestGroup, eq(projectRequestGroup.id, projectRequest.groupId))
       .where(eq(projectRequest.clientId, clientId))
       .orderBy(desc(projectRequest.createdAt)),
     db
@@ -1973,6 +1995,13 @@ export async function getProjectRequestsWithQuotesForClient(
     selectedQuoteId: row.selectedQuoteId,
     summaryPublishedAt: row.summaryPublishedAt,
     quotes: quotesByParentId.get(row.id) ?? [],
+    group:
+      row.groupId && row.groupCountryCode && row.groupCreatedAt
+        ? { id: row.groupId, countryCode: row.groupCountryCode, locationDetail: row.groupLocationDetail, createdAt: row.groupCreatedAt }
+        : null,
+    positionIndex: row.positionIndex,
+    inspirationName: row.inspirationName,
+    inspirationImageUrl: row.inspirationImageUrl,
   }));
   const bulkInquiryItems: ClientRequestWithQuotes[] = bulkRows.map((row) => ({
     source: "bulk_product_inquiry",
