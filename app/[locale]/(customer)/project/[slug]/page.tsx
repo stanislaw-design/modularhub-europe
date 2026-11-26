@@ -654,10 +654,10 @@ export default async function ProjektPage({
           scrollowania do hero (spec 0090 AC-7, AC-8: bez ceny i ulubionych). Desktop ma
           przycisk w panelu po prawej. */}
       <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-brand-2 border-t-2 border-brand-v5-ink bg-brand-v5-surface px-brand-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-brand-3 lg:hidden">
-        <DataText surface="v5" className="min-w-0 truncate text-body-l font-semibold">
+        <DataText surface="v5" className="min-w-0 truncate text-body-l font-semibold max-[420px]:hidden">
           {project.name}
         </DataText>
-        <Button as="a" href={zapytanieHref} data-request-cta="product" size="md" surface="v5" className="shrink-0">
+        <Button as="a" href={zapytanieHref} data-request-cta="product" size="md" surface="v5" className="shrink-0 max-[420px]:w-full">
           {t("askInModularProjects")}
         </Button>
       </div>

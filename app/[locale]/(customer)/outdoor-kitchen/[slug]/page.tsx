@@ -340,11 +340,11 @@ export default async function OutdoorKitchenPage({
       {/* Sticky CTA na mobile (jak /project/[slug]): nazwa i "Zapytaj w
           ModularProjects" pod ręką (spec 0090: bez ceny i ulubionych); desktop ma je w przyklejonym panelu. */}
       <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-brand-2 border-t-2 border-brand-v5-ink bg-brand-v5-surface px-brand-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-brand-3 lg:hidden">
-        <DataText surface="v5" className="min-w-0 truncate text-body-l font-semibold">
+        <DataText surface="v5" className="min-w-0 truncate text-body-l font-semibold max-[420px]:hidden">
           {project.name}
         </DataText>
-        <div className="flex shrink-0 items-center gap-brand-2">
-          <Button as="a" href={zapytanieHref} data-request-cta="product" size="md" surface="v5" className="shrink-0">
+        <div className="flex shrink-0 items-center gap-brand-2 max-[420px]:w-full">
+          <Button as="a" href={zapytanieHref} data-request-cta="product" size="md" surface="v5" className="shrink-0 max-[420px]:w-full">
             {t("askInModularProjects")}
           </Button>
         </div>

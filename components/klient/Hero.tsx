@@ -44,7 +44,7 @@ export async function Hero({ children }: HeroProps) {
             duration, then reverts to visible — so descenders/diacritics/the
             underline are never clipped once the heading settles. */}
         <div className="hero-heading-mask">
-          <h1 className="hero-heading-in whitespace-nowrap font-display text-[clamp(1.75rem,4.6vw,5.25rem)] leading-[0.97] font-bold tracking-[-0.04em] text-brand-v4-surface [text-shadow:0_2px_12px_rgba(0,0,0,0.35)]">
+          <h1 className="hero-heading-in font-display text-balance sm:whitespace-nowrap text-[clamp(1.75rem,4.6vw,5.25rem)] leading-[0.97] font-bold tracking-[-0.04em] text-brand-v4-surface [text-shadow:0_2px_12px_rgba(0,0,0,0.35)]">
             {t("headingLine1")}{" "}
             <span className="hero-underline">{t("headingUnderline1")}</span>{" "}
             {t("headingLine2")}{" "}

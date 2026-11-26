@@ -132,7 +132,7 @@ export function ProjectOptionsConfigurator({
                         }`}
                       >
                         <span
-                          className={`text-data font-medium ${checked ? "text-brand-v5-ink" : "text-brand-v5-muted group-hover:text-brand-v5-ink"}`}
+                          className={`min-w-0 text-data font-medium [overflow-wrap:anywhere] ${checked ? "text-brand-v5-ink" : "text-brand-v5-muted group-hover:text-brand-v5-ink"}`}
                         >
                           {option.label}
                         </span>
@@ -215,7 +215,7 @@ export function ProjectOptionsConfigurator({
                       </div>
                       <div className="flex flex-1 flex-col gap-0.5 px-brand-2 py-brand-2">
                         <span
-                          className={`text-data font-medium ${checked ? "text-brand-v5-ink" : "text-brand-v5-muted group-hover:text-brand-v5-ink"}`}
+                          className={`min-w-0 text-data font-medium [overflow-wrap:anywhere] ${checked ? "text-brand-v5-ink" : "text-brand-v5-muted group-hover:text-brand-v5-ink"}`}
                         >
                           {option.label}
                         </span>

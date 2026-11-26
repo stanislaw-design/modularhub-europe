@@ -116,12 +116,14 @@
   --radius-marketing: var(--brand-radius-marketing);
 
   /* Typography scale — brand-guidelines-v3.md section 8 (digital). */
-  --text-display-xl: 4.5rem;
-  --text-display-xl--line-height: 4.75rem;
-  --text-h1: 3rem;
-  --text-h1--line-height: 3.25rem;
-  --text-h2: 2.125rem;
-  --text-h2--line-height: 2.5rem;
+  /* Display/H1/H2 są płynne: pełny rozmiar od ~640 px, mniejszy na telefonach,
+     żeby długie słowa ("ModularProjects", niemieckie złożenia) mieściły się w 320 px. */
+  --text-display-xl: clamp(2.5rem, 1.25rem + 6vw, 4.5rem);
+  --text-display-xl--line-height: 1.06;
+  --text-h1: clamp(1.75rem, 1rem + 3.6vw, 3rem);
+  --text-h1--line-height: 1.12;
+  --text-h2: clamp(1.5rem, 1rem + 2.2vw, 2.125rem);
+  --text-h2--line-height: 1.2;
   --text-h3: 1.5rem;
   --text-h3--line-height: 1.875rem;
   --text-body-l: 1.125rem;
@@ -571,6 +573,10 @@ main:has(.producer-wide) > .route-container {
    wins; elements with no transition of their own pick up this one instead,
    so the whole page recolors smoothly rather than snapping. */
 @layer base {
+  /* Długie słowa w nagłówkach (de/nl złożenia, nazwy marek) łamią się zamiast wypychać stronę. */
+  :where(h1, h2, h3) {
+    overflow-wrap: break-word;
+  }
   @media not (prefers-reduced-motion: reduce) {
     :where(.theme-klient *, .theme-producer *, .theme-internal *) {
       transition-property: background-color, border-color, color, fill, stroke;

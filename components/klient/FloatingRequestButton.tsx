@@ -21,11 +21,26 @@ export function FloatingRequestButton({ locale }: FloatingRequestButtonProps) {
     const sentinel = document.getElementById("hero-end");
     if (!sentinel) return;
     // Tylko gdy znacznik jest nad ekranem: na wysokim hero telefonu startuje pod nim.
-    const observer = new IntersectionObserver(([entry]) =>
-      setPastHero(!entry.isIntersecting && entry.boundingClientRect.top < 0),
-    );
-    observer.observe(sentinel);
-    return () => observer.disconnect();
+    // Zdarzenie scroll zamiast IntersectionObserver: obserwator nie odpala się,
+    // gdy znacznik przeskakuje z "nad ekranem" na "pod ekranem" bez przecięcia
+    // (klawisz Home, kliknięcie logo, przywrócony scroll), i przycisk zostawał
+    // widoczny na hero, zasłaniając kartę.
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      setPastHero(sentinel.getBoundingClientRect().top < 0);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
   }, []);
 
   useEffect(() => {
