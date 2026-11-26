@@ -1,7 +1,12 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
-import { LARGE_ORDER_STATUS_LABEL, LargeOrderKindPill, LargeOrderStatusPill } from "@/components/internal/LargeOrderPills";
+import {
+  LARGE_ORDER_STATUS_LABEL,
+  LargeOrderInvestmentPill,
+  LargeOrderKindPill,
+  LargeOrderStatusPill,
+} from "@/components/internal/LargeOrderPills";
 import { FilterGroup, FilterLink } from "@/components/internal/FilterChips";
 import { describeDeadline } from "@/components/internal/largeOrderDeadline";
 import { Heading, Stack, Text } from "@/components/ui";
@@ -148,7 +153,10 @@ export default async function InternalLargeOrdersPage({
                       )}
                     </td>
                     <td className="p-brand-2">
-                      <LargeOrderKindPill kind={item.kind} />
+                      <span className="flex flex-col items-start gap-1">
+                        <LargeOrderKindPill kind={item.kind} />
+                        {item.groupPositionCount != null && <LargeOrderInvestmentPill positionCount={item.groupPositionCount} />}
+                      </span>
                     </td>
                     <td className="p-brand-2">
                       <LargeOrderStatusPill status={item.status} />

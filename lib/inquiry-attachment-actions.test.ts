@@ -62,6 +62,7 @@ import {
   getInquiryAttachmentUrl,
   hideInquiryAttachment,
   listInquiryAttachments,
+  listSharedGroupAttachments,
   requestInquiryAttachmentUpload,
   unhideInquiryAttachment,
   type AttachmentActionResult,
@@ -585,6 +586,77 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/inquiry-attachment-actions: real
       authMock.mockResolvedValue(session(matchedUserId, "producer"));
       expect(await listInquiryAttachments("group", groupId)).toEqual([]);
       expect(await getInquiryAttachmentUrl(forOwner[0].id)).toMatchObject({ ok: false, errorCode: "not_found" });
+    });
+
+    // Kawałek 3: producent widzi pliki wspólne tylko przez zapytanie, do którego ma dostęp.
+    async function seedSharedFile(groupId: string): Promise<string> {
+      const [row] = await db
+        .insert(inquiryAttachment)
+        .values({
+          projectRequestGroupId: groupId,
+          r2Key: `${crypto.randomUUID()}.pdf`,
+          filename: "teren.pdf",
+          mimeType: "application/pdf",
+          sizeBytes: 10,
+          uploadedByKind: "guest" as const,
+          label: "site",
+          caption: "Plan terenu",
+        })
+        .returning({ id: inquiryAttachment.id });
+      return row.id;
+    }
+
+    it("shows a matched producer the shared files through its request, with label and caption", async () => {
+      const { groupId, ids } = await newGroup([{}]);
+      const fileId = await seedSharedFile(groupId);
+      authMock.mockResolvedValue(session(matchedUserId, "producer"));
+
+      const list = await listSharedGroupAttachments(ids[0]);
+      expect(list).toHaveLength(1);
+      expect(list[0]).toMatchObject({ id: fileId, label: "site", caption: "Plan terenu", uploadedByKind: null });
+      expect(await getInquiryAttachmentUrl(fileId, ids[0])).toEqual({ ok: true, url: "https://signed.example.test/file" });
+      // Bez kontekstu zapytania producent nie dostaje pliku grupy.
+      expect(await getInquiryAttachmentUrl(fileId)).toMatchObject({ ok: false, errorCode: "not_found" });
+    });
+
+    it("refuses an unmatched producer and a request from another group, identically to a missing file", async () => {
+      const { groupId, ids } = await newGroup([{}]);
+      const other = await newGroup([{}]);
+      const fileId = await seedSharedFile(groupId);
+
+      authMock.mockResolvedValue(session(unmatchedUserId, "producer"));
+      expect(await listSharedGroupAttachments(ids[0])).toEqual([]);
+      expect(await getInquiryAttachmentUrl(fileId, ids[0])).toMatchObject({ ok: false, errorCode: "not_found" });
+
+      authMock.mockResolvedValue(session(matchedUserId, "producer"));
+      expect(await getInquiryAttachmentUrl(fileId, other.ids[0])).toMatchObject({ ok: false, errorCode: "not_found" });
+      expect(await listSharedGroupAttachments(crypto.randomUUID())).toEqual([]);
+    });
+
+    it("returns nothing for a request without a group", async () => {
+      const id = await newRequest();
+      authMock.mockResolvedValue(session(matchedUserId, "producer"));
+      expect(await listSharedGroupAttachments(id)).toEqual([]);
+    });
+
+    it("lets the admin hide a shared file once for the whole group: every producer loses it, every request is marked", async () => {
+      const { groupId, ids } = await newGroup([{}, {}]);
+      const fileId = await seedSharedFile(groupId);
+      await db.update(projectRequest).set({ attachmentsChangedAt: null }).where(inArray(projectRequest.id, ids));
+
+      authMock.mockResolvedValue(session(adminId, "admin"));
+      expect((await hideInquiryAttachment(fileId, "dane kontaktowe na planie")).ok).toBe(true);
+      const parents = await db.select({ changedAt: projectRequest.attachmentsChangedAt }).from(projectRequest).where(inArray(projectRequest.id, ids));
+      expect(parents.every((parent) => parent.changedAt instanceof Date)).toBe(true);
+      expect((await listInquiryAttachments("group", groupId))[0]).toMatchObject({ hidden: true });
+
+      authMock.mockResolvedValue(session(matchedUserId, "producer"));
+      for (const id of ids) expect(await listSharedGroupAttachments(id)).toEqual([]);
+
+      authMock.mockResolvedValue(session(adminId, "admin"));
+      expect((await unhideInquiryAttachment(fileId)).ok).toBe(true);
+      authMock.mockResolvedValue(session(matchedUserId, "producer"));
+      expect((await listSharedGroupAttachments(ids[1])).map((item) => item.id)).toEqual([fileId]);
     });
 
     it("lets the owner delete a shared file and marks every request of the group", async () => {

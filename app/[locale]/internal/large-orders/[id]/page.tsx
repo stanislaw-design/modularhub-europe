@@ -6,7 +6,9 @@ import { auth } from "@/auth";
 import { InquiryAttachmentsPanel } from "@/components/inquiry-attachments/InquiryAttachmentsPanel";
 import { getInquiryAttachmentLabels } from "@/components/inquiry-attachments/getInquiryAttachmentLabels";
 import { DownloadQuotePdfButton } from "@/components/klient/DownloadQuotePdfButton";
+import { InspirationThumbnail } from "@/components/klient/InspirationThumbnail";
 import {
+  LargeOrderInvestmentPill,
   LargeOrderKindPill,
   LargeOrderQuoteStatusPill,
   LargeOrderStatusPill,
@@ -25,6 +27,7 @@ import { Heading, Stack, Text } from "@/components/ui";
 import { getProducerMatchesForAdmin } from "@/lib/db/project-request-matching";
 import { getLargeOrderForAdmin, type LargeOrderKind, type LargeOrderQuoteForAdmin } from "@/lib/db/queries";
 import { listInquiryAttachments } from "@/lib/inquiry-attachment-actions";
+import { resolveProductHref } from "@/lib/product-family-groups";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
 // Remove this opt-out after verifying the segment passes validation without it.
@@ -87,10 +90,23 @@ export default async function InternalLargeOrderDetailPage({
   const producerMatches = kind === "request" ? await getProducerMatchesForAdmin(id) : null;
   // Pliki inwestora (spec 0070 AC-31, AC-32): admin widzi wszystkie, także ukryte i usunięte.
   // Panel admina jest po polsku niezależnie od języka adresu.
-  const [attachments, attachmentLabels] = await Promise.all([
+  // Spec 0092 AC-18: pliki wspólne inwestycji. Admin widzi je po id grupy (także ukryte i usunięte),
+  // ukrywa i przywraca tymi samymi akcjami co pliki zapytania; zmiana dotyczy całej grupy.
+  const [attachments, sharedAttachments, attachmentLabels] = await Promise.all([
     listInquiryAttachments(kind, id),
+    order.groupId ? listInquiryAttachments("group", order.groupId) : Promise.resolve([]),
     getInquiryAttachmentLabels("pl"),
   ]);
+  const inspirationHref = order.inspiration?.product
+    ? resolveProductHref(
+        order.inspiration.product.family,
+        order.inspiration.product.id,
+        "pl",
+        order.inspiration.product.slug,
+        order.inspiration.product.spaSubcategory,
+      )
+    : null;
+  const requestTitle = order.inspiration?.name ?? (order.groupId ? `Własny projekt (${order.families.join(", ")})` : "Zapytanie wolne");
 
   const contactRevealedAt = order.quotes.find((quote) => quote.contactRevealedAt)?.contactRevealedAt ?? null;
   const deadline = describeDeadline(order.deadlineAt, order.status, getNow());
@@ -147,7 +163,7 @@ export default async function InternalLargeOrderDetailPage({
         </div>
         <div className="flex flex-wrap items-start justify-between gap-x-brand-5 gap-y-brand-3">
           <Heading level="h1" className="min-w-0">
-            {order.kind === "product" ? order.productName : isPlatform ? (order.title ?? "Projekt własny") : "Zapytanie wolne"}
+            {order.kind === "product" ? order.productName : isPlatform ? (order.title ?? "Projekt własny") : requestTitle}
           </Heading>
           <section aria-labelledby="order-timeline-heading" className="ml-auto">
             <h2 id="order-timeline-heading" className="sr-only">
@@ -180,6 +196,40 @@ export default async function InternalLargeOrderDetailPage({
           </section>
         </div>
       </header>
+
+      {order.groupPositions.length > 0 && (
+        <nav aria-label="Pozycje inwestycji" className="flex flex-col gap-brand-2 rounded-card border border-brand-steel p-brand-3">
+          <div className="flex flex-wrap items-center gap-brand-2">
+            <LargeOrderInvestmentPill positionCount={order.groupPositions.length} />
+            <Text as="span" tone="muted">
+              Każda pozycja jest osobnym zapytaniem z własnymi ofertami i terminem.
+            </Text>
+          </div>
+          <ol className="flex flex-col gap-brand-1">
+            {order.groupPositions.map((position) => {
+              const current = position.id === order.id;
+              const label = `${position.positionIndex}. ${position.name ?? `Własny projekt (${position.family})`}, ${position.unitCount} szt.`;
+              return (
+                <li key={position.id} className="flex flex-wrap items-center gap-brand-2">
+                  {current ? (
+                    <span aria-current="page" className="font-semibold">
+                      {label} (ta pozycja)
+                    </span>
+                  ) : (
+                    <Link
+                      href={`/${locale}/internal/large-orders/${position.id}?kind=request`}
+                      className="focus-ring rounded-data text-brand-passage-blue underline"
+                    >
+                      {label}
+                    </Link>
+                  )}
+                  <LargeOrderStatusPill status={position.status} />
+                </li>
+              );
+            })}
+          </ol>
+        </nav>
+      )}
 
       <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-card border border-brand-steel bg-brand-steel sm:grid-cols-4">
         <Fact label="Termin ofert">
@@ -273,6 +323,20 @@ export default async function InternalLargeOrderDetailPage({
             canChange
           />
 
+          {order.groupId && (
+            <InquiryAttachmentsPanel
+              kind="group"
+              inquiryId={order.groupId}
+              items={sharedAttachments}
+              viewer="admin"
+              labels={attachmentLabels}
+              locale="pl"
+              surface="v3"
+              canChange
+              shared
+            />
+          )}
+
           <section aria-labelledby="order-scope-heading" className="flex flex-col gap-brand-2">
             <h2 id="order-scope-heading" className="text-h3 font-semibold">
               {isPlatform ? "Zakres projektu" : "Czego chce klient"}
@@ -281,8 +345,30 @@ export default async function InternalLargeOrderDetailPage({
               {order.projectType && <Row label="Rodzaj projektu" value={order.projectType} />}
               {order.families.length > 0 && <Row label="Rodziny" value={order.families.join(", ")} />}
             </dl>
+            {order.inspiration && (
+              <div className="flex items-start gap-brand-3">
+                <InspirationThumbnail src={order.inspiration.imageUrl} className="size-20" />
+                <div className="flex min-w-0 flex-col gap-brand-1">
+                  <p className="text-label font-medium uppercase tracking-[0.08em] text-brand-technical-graphite">Inspiracja</p>
+                  <p className="font-semibold">{order.inspiration.name ?? "Bez nazwy"}</p>
+                  {inspirationHref ? (
+                    <Link href={inspirationHref} target="_blank" className="focus-ring w-fit rounded-data text-brand-passage-blue underline">
+                      Strona modelu w katalogu
+                    </Link>
+                  ) : (
+                    <p className="text-data text-brand-technical-graphite">Modelu nie ma już w katalogu.</p>
+                  )}
+                </div>
+              </div>
+            )}
+            {order.positionNote && (
+              <div className="rounded-card bg-brand-steel/10 p-brand-3">
+                <p className="text-label font-medium uppercase tracking-[0.08em] text-brand-technical-graphite">Uwagi do pozycji</p>
+                <p className="mt-brand-1 max-w-[68ch] whitespace-pre-line text-body">{order.positionNote}</p>
+              </div>
+            )}
             <div className="rounded-card bg-brand-steel/10 p-brand-3">
-              <p className="text-label font-medium uppercase tracking-[0.08em] text-brand-technical-graphite">{isPlatform ? "Uwagi" : "Uwagi klienta"}</p>
+              <p className="text-label font-medium uppercase tracking-[0.08em] text-brand-technical-graphite">{isPlatform ? "Uwagi" : order.groupId ? "Uwagi ogólne klienta" : "Uwagi klienta"}</p>
               {order.note ? (
                 <p className="mt-brand-1 max-w-[68ch] whitespace-pre-line text-body">{order.note}</p>
               ) : (

@@ -1994,7 +1994,12 @@
     "ownQuoteStatusRejected": "Afgewezen",
     "ownQuoteStatusSuperseded": "Vervangen",
     "notDeliveringNote": "Dit land staat niet op uw leverlijst",
-    "notDeliveringLink": "Voeg een land toe in uw productiecapaciteit"
+    "notDeliveringLink": "Voeg een land toe in uw productiecapaciteit",
+    "inspirationHeading": "Inspiratie van de investeerder",
+    "inspirationIntro": "Het catalogusmodel dat de investeerder als voorbeeld heeft gekozen.",
+    "inspirationLink": "Bekijk in de catalogus",
+    "inspirationUnavailable": "Dit model staat niet meer in de catalogus.",
+    "positionNoteLabel": "Opmerkingen bij deze positie"
   },
   "ProducerPlatformVariants": {
     "heading": "Uw offertevarianten",
@@ -2936,6 +2941,17 @@
       "not_found": "Bestand niet gevonden.",
       "reason_required": "Geef een reden op voor het verbergen van het bestand.",
       "generic": "Het bestand kon niet worden opgeslagen. Probeer het opnieuw."
+    },
+    "sharedFilesHeading": "Gedeelde bestanden van de investering",
+    "sharedFilesIntro": "Bestanden die de investeerder aan de hele investering heeft toegevoegd, bijvoorbeeld een terreinplan. Ze gelden ook voor deze aanvraag.",
+    "sharedFilesClientIntro": "Bestanden voor alle posities van de investering, bijvoorbeeld een terreinplan. De producenten van elke positie zien ze bij hun aanvraag.",
+    "fileLabel": {
+      "interior": "Interieur",
+      "facade": "Gevel",
+      "layout": "Indeling",
+      "materials": "Materialen",
+      "site": "Terrein",
+      "other": "Overig"
     }
   },
   "LargeOrderProducerNewRequestEmail": {

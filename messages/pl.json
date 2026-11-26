@@ -2009,7 +2009,12 @@
     "ownQuoteStatusRejected": "Odrzucona",
     "ownQuoteStatusSuperseded": "Zastąpiona nowszą",
     "notDeliveringNote": "Nie masz tego kraju na liście dostaw",
-    "notDeliveringLink": "Dodaj kraj w mocach produkcyjnych"
+    "notDeliveringLink": "Dodaj kraj w mocach produkcyjnych",
+    "inspirationHeading": "Inspiracja inwestora",
+    "inspirationIntro": "Model z katalogu, który inwestor wskazał jako wzór.",
+    "inspirationLink": "Zobacz w katalogu",
+    "inspirationUnavailable": "Tego modelu nie ma już w katalogu.",
+    "positionNoteLabel": "Uwagi do tej pozycji"
   },
   "ProducerPlatformVariants": {
     "heading": "Twoje warianty oferty",
@@ -2944,6 +2949,17 @@
       "not_found": "Nie znaleziono pliku.",
       "reason_required": "Podaj powód ukrycia pliku.",
       "generic": "Nie udało się zapisać pliku. Spróbuj ponownie."
+    },
+    "sharedFilesHeading": "Pliki wspólne inwestycji",
+    "sharedFilesIntro": "Pliki, które inwestor dołączył do całej inwestycji, na przykład plan terenu. Dotyczą także tego zapytania.",
+    "sharedFilesClientIntro": "Pliki dla wszystkich pozycji inwestycji, na przykład plan terenu. Producenci każdej pozycji widzą je przy swoim zapytaniu.",
+    "fileLabel": {
+      "interior": "Wnętrze",
+      "facade": "Elewacja",
+      "layout": "Układ",
+      "materials": "Materiały",
+      "site": "Teren",
+      "other": "Inne"
     }
   },
   "LargeOrderProducerNewRequestEmail": {

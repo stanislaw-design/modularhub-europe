@@ -1065,7 +1065,7 @@ Każda wizyta prowadzi do jednego zapytania ModularProjects: dwoje drzwi na stro
 - [ ] Zbuduj: `/develop kreator zapytania z inspiracji`
   - [x] Kawałek 1, baza i serwer grupy: migracja i wyzwalacze, `submitProjectRequestGroup` w jednym `db.batch`, token `group`, maile zbiorcze, satisfies AC-10, AC-13 do AC-21, AC-26, AC-27
   - [ ] Kawałek 2, koszyk i kreator: `useRequestCart`, przycisk i wspólny dolny pasek, kreator z „Co planujesz?”, pozycjami i plikami, zdarzenia, e2e, satisfies AC-1 do AC-13, AC-15, AC-17, AC-27, AC-28
-  - [ ] Kawałek 3, producent i admin: zdjęcie inspiracji, pliki wspólne, znacznik inwestycji, satisfies AC-18, AC-22, AC-23
+  - [x] Kawałek 3, producent i admin: zdjęcie inspiracji, pliki wspólne, znacznik inwestycji, satisfies AC-18, AC-22, AC-23
   - [ ] Kawałek 4, panel inwestora: karta inwestycji, anulowanie całości, plik wspólny, nowa pozycja, regresja, satisfies AC-24 do AC-26, AC-28
 - [ ] Zweryfikuj: `/check verify kreator zapytania z inspiracji`
 - [ ] Testuj: `/test kreator zapytania z inspiracji`

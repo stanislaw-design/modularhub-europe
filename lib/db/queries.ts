@@ -1,4 +1,5 @@
 import { normalizeCommunicationLocale, type CommunicationLocale } from "@/lib/producer-communication-locale";
+import type { ProductFamily, SpaSubcategory } from "@/lib/product-technical-specs";
 import { and, asc, desc, eq, ilike, inArray, isNotNull, isNull, or, sql, type SQL } from "drizzle-orm";
 import { DEFAULT_BOARD_SORT, type BoardSort } from "@/lib/board-sort";
 import { db } from "./client";
@@ -1311,7 +1312,56 @@ export async function getOpenProjectRequestsForBoard({
   };
 }
 
+// Spec 0092 AC-15, AC-22: inspiracja pozycji z kreatora. Nazwa i zdjęcie to kopia z chwili
+// wysyłki; `product` jest ustawione tylko, gdy model jest dalej opublikowany (link do katalogu).
+// Zapisane zdjęcie może już nie działać, więc widok zawsze ma grafikę zastępczą.
+export interface RequestInspiration {
+  name: string | null;
+  imageUrl: string | null;
+  product: { id: string; family: ProductFamily; slug: string | null; spaSubcategory: SpaSubcategory | null } | null;
+}
+
+const inspirationColumns = {
+  inspirationName: projectRequest.inspirationName,
+  inspirationImageUrl: projectRequest.inspirationImageUrl,
+  inspirationProductId: projectRequest.inspirationProductId,
+  inspirationPublishedFamily: sql<ProductFamily | null>`(
+    select ip.family from product ip
+    where ip.id = ${projectRequest.inspirationProductId} and ip.status = 'published' and ip.deleted_at is null
+  )`,
+  inspirationSlug: sql<string | null>`(select ip.slug from product ip where ip.id = ${projectRequest.inspirationProductId})`,
+  inspirationSpaSubcategory: sql<SpaSubcategory | null>`(select ip.spa_subcategory from product ip where ip.id = ${projectRequest.inspirationProductId})`,
+};
+
+function toRequestInspiration(row: {
+  inspirationName: string | null;
+  inspirationImageUrl: string | null;
+  inspirationProductId: string | null;
+  inspirationPublishedFamily: ProductFamily | null;
+  inspirationSlug: string | null;
+  inspirationSpaSubcategory: SpaSubcategory | null;
+}): RequestInspiration | null {
+  if (!row.inspirationName && !row.inspirationProductId) return null;
+  return {
+    name: row.inspirationName,
+    imageUrl: row.inspirationImageUrl,
+    product:
+      row.inspirationProductId && row.inspirationPublishedFamily
+        ? {
+            id: row.inspirationProductId,
+            family: row.inspirationPublishedFamily,
+            slug: row.inspirationSlug,
+            spaSubcategory: row.inspirationSpaSubcategory,
+          }
+        : null,
+  };
+}
+
 export interface ProjectRequestBoardDetail extends ProjectRequestBoardItem {
+  // Spec 0092 AC-22: inspiracja i uwagi pozycji. Producent nie dostaje id grupy ani innych pozycji;
+  // pliki wspólne czyta przez swoje zapytanie (listSharedGroupAttachments).
+  inspiration: RequestInspiration | null;
+  positionNote: string | null;
   // Czy można jeszcze złożyć ofertę (spec 0070 AC-12): przed terminem, bez wyboru klienta
   // i w statusie open, quoted lub published. Producent nie widzi samego statusu (AC-22).
   acceptingQuotes: boolean;
@@ -1346,6 +1396,8 @@ export async function getProjectRequestForBoardDetail(
   const [row] = await db
     .select({
       item: BOARD_COLUMNS,
+      inspiration: inspirationColumns,
+      positionNote: projectRequest.positionNote,
       status: projectRequest.status,
       selectedQuoteId: projectRequest.selectedQuoteId,
       platformContactName: sql<string | null>`case when ${projectRequest.isPlatformOwned} then ${projectRequest.contactName} end`,
@@ -1416,6 +1468,8 @@ export async function getProjectRequestForBoardDetail(
 
   return {
     ...row.item,
+    inspiration: toRequestInspiration(row.inspiration),
+    positionNote: row.positionNote,
     platformContact: isPlatform
       ? { name: row.platformContactName ?? "", email: row.platformContactEmail ?? "", phone: row.platformContactPhone }
       : null,
@@ -2402,6 +2456,8 @@ export interface LargeOrderListItem {
   investorName: string;
   investorEmail: string;
   isPlatformOwned: boolean;
+  // Spec 0092 AC-23: liczba pozycji inwestycji (wszystkie zapytania grupy, z zamkniętymi); null bez grupy.
+  groupPositionCount: number | null;
 }
 
 // Spec 0077 AC-22: filtr pochodzenia na liście (projekty własne albo zapytania klientów).
@@ -2441,7 +2497,9 @@ export async function getLargeOrdersForAdmin({
            case when pr.is_platform_owned then pr.title
                 else coalesce(nullif(trim(c.company_name), ''), nullif(trim(pr.contact_name), ''), pr.contact_email) end as investor_name,
            pr.contact_email as investor_email,
-           pr.is_platform_owned
+           pr.is_platform_owned,
+           case when pr.group_id is not null
+                then (select count(*)::int from project_request gpr where gpr.group_id = pr.group_id) end as group_position_count
       from project_request pr
       left join client c on c.id = pr.client_id
     union all
@@ -2449,7 +2507,8 @@ export async function getLargeOrdersForAdmin({
            b.status::text, b.created_at,
            coalesce(nullif(trim(c.company_name), ''), nullif(trim(b.contact_name), ''), b.contact_email),
            b.contact_email,
-           false
+           false,
+           null::int
       from bulk_product_inquiry b
       left join client c on c.id = b.client_id`;
 
@@ -2468,6 +2527,7 @@ export async function getLargeOrdersForAdmin({
       investor_name: string;
       investor_email: string;
       is_platform_owned: boolean;
+      group_position_count: number | null;
     }>(sql`
       with o as (${orders})
       select o.*,
@@ -2499,6 +2559,7 @@ export async function getLargeOrdersForAdmin({
       investorName: row.investor_name,
       investorEmail: row.investor_email,
       isPlatformOwned: row.is_platform_owned === true,
+      groupPositionCount: row.group_position_count,
     })),
   };
 }
@@ -2564,7 +2625,22 @@ export interface LargeOrderDetail {
   platformMarkedQuoteId: string | null;
   // Producenci, którym zakolejkowano mail końcowy (project_notification_log), po nazwie.
   platformSelectionMailed: string[];
+  // Spec 0092 AC-22, AC-23: pozycja inwestycji z kreatora (tylko zapytanie wolne z grupą).
+  groupId: string | null;
+  positionIndex: number | null;
+  inspiration: RequestInspiration | null;
+  positionNote: string | null;
+  groupPositions: LargeOrderGroupPosition[];
   quotes: LargeOrderQuoteForAdmin[];
+}
+
+export interface LargeOrderGroupPosition {
+  id: string;
+  positionIndex: number;
+  name: string | null;
+  family: ProductFamily;
+  unitCount: number;
+  status: LargeOrderStatus;
 }
 
 export async function getLargeOrderForAdmin(kind: LargeOrderKind, id: string): Promise<LargeOrderDetail | null> {
@@ -2572,12 +2648,35 @@ export async function getLargeOrderForAdmin(kind: LargeOrderKind, id: string): P
 
   if (kind === "request") {
     const [row] = await db
-      .select({ request: projectRequest, countryName: country.name })
+      .select({ request: projectRequest, countryName: country.name, inspiration: inspirationColumns })
       .from(projectRequest)
       .innerJoin(country, eq(country.code, projectRequest.countryCode))
       .where(eq(projectRequest.id, id));
     if (row) {
       const r = row.request;
+      const groupPositions: LargeOrderGroupPosition[] = r.groupId
+        ? (
+            await db
+              .select({
+                id: projectRequest.id,
+                positionIndex: projectRequest.positionIndex,
+                name: projectRequest.inspirationName,
+                families: projectRequest.families,
+                unitCount: projectRequest.unitCount,
+                status: projectRequest.status,
+              })
+              .from(projectRequest)
+              .where(eq(projectRequest.groupId, r.groupId))
+              .orderBy(asc(projectRequest.positionIndex))
+          ).map((position) => ({
+            id: position.id,
+            positionIndex: position.positionIndex ?? 0,
+            name: position.name,
+            family: position.families[0],
+            unitCount: position.unitCount,
+            status: position.status,
+          }))
+        : [];
       base = {
         kind,
         id: r.id,
@@ -2606,6 +2705,11 @@ export async function getLargeOrderForAdmin(kind: LargeOrderKind, id: string): P
         title: r.title,
         platformMarkedQuoteId: r.platformMarkedQuoteId,
         platformSelectionMailed: [],
+        groupId: r.groupId,
+        positionIndex: r.positionIndex,
+        inspiration: toRequestInspiration(row.inspiration),
+        positionNote: r.positionNote,
+        groupPositions,
       };
     }
   } else {
@@ -2645,6 +2749,11 @@ export async function getLargeOrderForAdmin(kind: LargeOrderKind, id: string): P
         title: null,
         platformMarkedQuoteId: null,
         platformSelectionMailed: [],
+        groupId: null,
+        positionIndex: null,
+        inspiration: null,
+        positionNote: null,
+        groupPositions: [],
       };
     }
   }

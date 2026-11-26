@@ -22,6 +22,10 @@ interface InquiryAttachmentsPanelProps {
   // Producent z aktywną ofertą, której pliki zmieniły się po jej złożeniu (AC-33).
   changedAfterQuote?: boolean;
   surface?: "v5" | "v3";
+  // Spec 0092 AC-18: sekcja plików wspólnych inwestycji (własny nagłówek i opis). Przy
+  // producencie pobranie idzie przez jego zapytanie (`contextRequestId`).
+  shared?: boolean;
+  contextRequestId?: string;
 }
 
 // Sekcja plików w szczegółach zapytania: panel klienta, producenta i admina (zadanie 22).
@@ -37,13 +41,25 @@ export function InquiryAttachmentsPanel({
   canChange = false,
   changedAfterQuote = false,
   surface = "v5",
+  shared = false,
+  contextRequestId,
 }: InquiryAttachmentsPanelProps) {
   const router = useRouter();
   const [replacingId, setReplacingId] = useState<string | null>(null);
   const uploaderRef = useRef<HTMLDivElement>(null);
 
-  const heading = viewer === "client" ? labels.heading : labels.investorFilesHeading;
-  const intro = viewer === "producer" ? labels.producerIntro : viewer === "admin" ? labels.adminIntro : null;
+  const heading = shared ? labels.sharedFilesHeading : viewer === "client" ? labels.heading : labels.investorFilesHeading;
+  const intro = shared
+    ? viewer === "producer"
+      ? labels.sharedFilesIntro
+      : labels.sharedFilesClientIntro
+    : viewer === "producer"
+      ? labels.producerIntro
+      : viewer === "admin"
+        ? labels.adminIntro
+        : null;
+  // Dwie sekcje plików na jednej stronie (zapytanie i inwestycja) potrzebują różnych id nagłówków.
+  const headingId = `attachments-${shared ? "shared-" : ""}${inquiryId}`;
 
   function handleReplace(attachmentId: string) {
     setReplacingId(attachmentId);
@@ -59,9 +75,9 @@ export function InquiryAttachmentsPanel({
   }
 
   return (
-    <section aria-labelledby={`attachments-${inquiryId}`}>
+    <section aria-labelledby={headingId}>
       <Stack gap={3}>
-        <h3 id={`attachments-${inquiryId}`} className="font-sans text-lg font-semibold">
+        <h3 id={headingId} className="font-sans text-lg font-semibold">
           {heading}
         </h3>
         {intro && (
@@ -83,6 +99,7 @@ export function InquiryAttachmentsPanel({
           canRemove={canChange}
           canModerate={viewer === "admin"}
           onReplace={canChange ? handleReplace : undefined}
+          contextRequestId={contextRequestId}
         />
         {canChange && (
           <div ref={uploaderRef}>

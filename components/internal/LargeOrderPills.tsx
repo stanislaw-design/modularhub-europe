@@ -1,4 +1,4 @@
-import { Building2, CircleCheck, CircleDashed, Inbox, Link2, Megaphone, Package, XCircle, type LucideIcon } from "lucide-react";
+import { Building2, Layers, CircleCheck, CircleDashed, Inbox, Link2, Megaphone, Package, XCircle, type LucideIcon } from "lucide-react";
 import type { LargeOrderKind, LargeOrderStatus } from "@/lib/db/queries";
 
 // Każda plakietka ma własny kolor (pełne nazwy klas, żeby Tailwind je widział);
@@ -96,6 +96,23 @@ export function LargeOrderStatusPill({ status }: { status: LargeOrderStatus }) {
   return (
     <Pill tone={entry.tone} icon={entry.icon}>
       {entry.label}
+    </Pill>
+  );
+}
+
+// Spec 0092 AC-23: zapytanie należy do inwestycji z kreatora (N pozycji, każda osobnym zapytaniem).
+export function polishPositionCount(count: number): string {
+  const lastTwo = count % 100;
+  const last = count % 10;
+  if (count === 1) return "1 pozycja";
+  if (last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14)) return `${count} pozycje`;
+  return `${count} pozycji`;
+}
+
+export function LargeOrderInvestmentPill({ positionCount }: { positionCount: number }) {
+  return (
+    <Pill tone="indigo" icon={Layers}>
+      {`Inwestycja: ${polishPositionCount(positionCount)}`}
     </Pill>
   );
 }

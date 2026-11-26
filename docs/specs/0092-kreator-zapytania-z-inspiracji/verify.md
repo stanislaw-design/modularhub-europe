@@ -31,4 +31,28 @@ Kawałek 1 nie ma ekranu. Nic w interfejsie nie woła jeszcze `submitProjectRequ
 - AC-27: zdarzenie serwerowe `project_request_group_submitted`
 - AC-28: dotychczasowe zapytania, pliki i limity działają, build, testy i tłumaczenia przechodzą
 
-Kroki dla kawałków 2 do 4 (kreator, producent i admin, panel inwestora) dopisze `/develop` przy ich budowie.
+## Dane testowe (kawałki 3 i 4)
+
+Skrypt tworzy w bazie dev inwestycję przez prawdziwą akcję `submitProjectRequestGroup`: dwa opublikowane domy, jedną saunę, jedną pozycję „własny projekt”, jeden plik wspólny (etykieta „teren”, dopisek) i jeden plik pozycji 1 (etykieta „elewacja”, dopisek). Maile nie wychodzą (next-intl działa tylko w Next).
+
+- [ ] `npx tsx --env-file=.env.local scripts/seed-0092-test-investment.ts create <twój e mail>` → wypisuje id grupy, cztery zapytania i adresy do obejrzenia
+- [ ] `npx tsx --env-file=.env.local scripts/seed-0092-test-investment.ts clean` → usuwa wszystkie grupy z tego skryptu, ich zapytania, oferty, pliki (także w R2)
+
+## Kawałek 3: producent i admin
+
+### UI / ręcznie
+- [ ] Producent dopasowany do domów, `/pl/producer/panel/board/<id pozycji 1>` → sekcja „Inspiracja inwestora” ze zdjęciem i nazwą modelu oraz linkiem „Zobacz w katalogu” do strony produktu, „Uwagi do tej pozycji”, uwagi ogólne, „Pliki inwestora” z plikiem „elewacja-wzor.png” (etykieta Elewacja, dopisek) i „Pliki wspólne inwestycji” z „plan-terenu.png” (etykieta Teren, dopisek); pobranie obu działa → AC-18, AC-22
+- [ ] Ten sam producent na `/pl/producer/panel/board/<id pozycji 2>` → inna inspiracja, plik wspólny widoczny, pliku pozycji 1 nie ma; nigdzie nie ma listy innych pozycji ani liczby pozycji → AC-22
+- [ ] Producent saun na pozycji 3 widzi saunę i plik wspólny; pozycji z domami nie ma na jego tablicy → AC-18, AC-22
+- [ ] Odpublikowanie modelu z pozycji 1 → u producenta zamiast linku „Tego modelu nie ma już w katalogu.”, nazwa i zdjęcie zostają; zepsuty adres zdjęcia (np. zmiana `inspiration_image_url` w SQL) → grafika zastępcza zamiast pękniętego obrazka → AC-12, AC-15
+- [ ] Admin `/pl/internal/large-orders` → przy czterech zapytaniach znacznik „Inwestycja: 4 pozycje”; zapytanie „w imieniu klienta” (`/pl/internal/large-orders/new`) powstaje bez znacznika → AC-23
+- [ ] Admin, szczegół pozycji → tytuł to nazwa modelu (albo „Własny projekt (dom)”), ramka „Pozycje inwestycji” z linkami do pozostałych trzech pozycji i ich stanem, inspiracja, uwagi do pozycji, „Uwagi ogólne klienta”, sekcja „Pliki wspólne inwestycji” → AC-23
+- [ ] Admin ukrywa plik wspólny z powodem → znika u producenta we wszystkich pozycjach, w adminie oznaczony jako ukryty; „Przywróć” przywraca wszędzie; producent z ofertą widzi „Pliki zmieniono po złożeniu Twojej oferty” → AC-18
+
+### Komendy
+- [ ] `npx vitest run lib/inquiry-attachment-actions.test.ts` (PowerShell, `C:\...`) → przechodzi: producent dopasowany widzi pliki wspólne przez swoje zapytanie z etykietą i dopiskiem, bez kontekstu zapytania i z zapytaniem innej grupy dostaje „nie znaleziono”, niedopasowany nic, ukrycie przez admina działa raz dla całej grupy i oznacza wszystkie zapytania → AC-18, AC-22
+- [ ] `npx vitest run components/inquiry-attachments large-orders/page` → etykieta i dopisek na liście plików, pobranie pliku wspólnego z id zapytania, znacznik „Inwestycja: 3 pozycje” → AC-10, AC-22, AC-23
+
+Uwaga: trwałe usuwanie plików wspólnych działa przez dzisiejsze zadanie czyszczące (pliki usunięte ponad 30 dni temu, bez względu na rodzica). Spec 0070 nie ma kasowania plików przy zamknięciu zapytania, więc dla grupy nie trzeba nic dopisywać.
+
+Kroki dla kawałka 2 (kreator) dopisze `/develop` przy jego budowie.

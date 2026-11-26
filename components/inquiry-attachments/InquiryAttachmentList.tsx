@@ -28,6 +28,9 @@ interface InquiryAttachmentListProps {
   canModerate?: boolean;
   // "Zamień": panel otwiera wgrywanie i po udanym wgraniu usuwa wskazany plik.
   onReplace?: (attachmentId: string) => void;
+  // Spec 0092: plik wspólny grupy otwierany z widoku konkretnego zapytania (producent widzi go
+  // tylko w tym kontekście).
+  contextRequestId?: string;
 }
 
 // AC-30 do AC-33: lista plików zapytania. Pobranie idzie wyłącznie przez
@@ -42,6 +45,7 @@ export function InquiryAttachmentList({
   canRemove: canRemoveProp = false,
   canModerate: canModerateProp = false,
   onReplace,
+  contextRequestId,
 }: InquiryAttachmentListProps) {
   // Producent tylko czyta, a ukrywa wyłącznie admin, niezależnie od przekazanych flag.
   const canRemove = canRemoveProp && viewer !== "producer";
@@ -81,7 +85,7 @@ export function InquiryAttachmentList({
     setBusyId(attachmentId);
     startTransition(async () => {
       try {
-        const result = await getInquiryAttachmentUrl(attachmentId);
+        const result = contextRequestId ? await getInquiryAttachmentUrl(attachmentId, contextRequestId) : await getInquiryAttachmentUrl(attachmentId);
         if (!result.ok || !result.url) {
           setError(labels.downloadError);
           return;
@@ -134,6 +138,14 @@ export function InquiryAttachmentList({
                   {formatAttachmentSize(item.sizeBytes)} · {dateFormat.format(new Date(item.createdAt))}
                 </span>
               </div>
+              {(item.label || item.caption) && (
+                <div className="flex flex-wrap items-baseline gap-brand-2 text-data">
+                  {item.label && (
+                    <span className={`rounded-data border ${line} px-brand-2 py-0.5 font-medium`}>{labels.fileLabel[item.label]}</span>
+                  )}
+                  {item.caption && <span className="min-w-0 break-words">{item.caption}</span>}
+                </div>
+              )}
               {(item.hidden || item.deleted || item.uploadedByKind) && (
                 <div className="flex flex-wrap items-center gap-brand-2 text-data">
                   {item.uploadedByKind && <span>{labels.uploadedBy[item.uploadedByKind]}</span>}

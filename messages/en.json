@@ -1994,7 +1994,12 @@
     "ownQuoteStatusRejected": "Rejected",
     "ownQuoteStatusSuperseded": "Superseded",
     "notDeliveringNote": "This country is not on your delivery list",
-    "notDeliveringLink": "Add a country in your production capacity"
+    "notDeliveringLink": "Add a country in your production capacity",
+    "inspirationHeading": "Investor's inspiration",
+    "inspirationIntro": "The catalogue model the investor chose as a reference.",
+    "inspirationLink": "View in the catalogue",
+    "inspirationUnavailable": "This model is no longer in the catalogue.",
+    "positionNoteLabel": "Notes for this item"
   },
   "ProducerPlatformVariants": {
     "heading": "Your offer variants",
@@ -2936,6 +2941,17 @@
       "not_found": "File not found.",
       "reason_required": "Give a reason for hiding the file.",
       "generic": "The file could not be saved. Please try again."
+    },
+    "sharedFilesHeading": "Shared investment files",
+    "sharedFilesIntro": "Files the investor attached to the whole investment, for example a site plan. They also apply to this request.",
+    "sharedFilesClientIntro": "Files for every item of the investment, for example a site plan. The producers of each item see them with their request.",
+    "fileLabel": {
+      "interior": "Interior",
+      "facade": "Facade",
+      "layout": "Layout",
+      "materials": "Materials",
+      "site": "Site",
+      "other": "Other"
     }
   },
   "LargeOrderProducerNewRequestEmail": {

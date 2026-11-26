@@ -66,6 +66,25 @@ describe("InquiryAttachmentList", () => {
     expect(screen.getByText(labels.empty)).toBeInTheDocument();
   });
 
+  // Spec 0092 AC-10, AC-22: etykieta i dopisek pliku; plik wspólny pobierany przez zapytanie.
+  it("shows the file label and caption", () => {
+    renderList({ items: [item({ label: "site", caption: "Plan terenu nad jeziorem" })] });
+    expect(screen.getByText(labels.fileLabel.site)).toBeInTheDocument();
+    expect(screen.getByText("Plan terenu nad jeziorem")).toBeInTheDocument();
+  });
+
+  it("asks for a shared file through the request it is shown with", async () => {
+    vi.stubGlobal("location", { ...window.location, assign: vi.fn() });
+    mockedUrl.mockResolvedValue({ ok: true, url: "https://signed.example.test/x" });
+    const user = userEvent.setup();
+    renderList({ viewer: "producer", contextRequestId: "r1" });
+
+    await user.click(screen.getByRole("button", { name: labels.download }));
+
+    await waitFor(() => expect(mockedUrl).toHaveBeenCalledWith("f1", "r1"));
+    vi.unstubAllGlobals();
+  });
+
   it("opens a file only through the signed link action", async () => {
     const assign = vi.fn();
     vi.stubGlobal("location", { ...window.location, assign });

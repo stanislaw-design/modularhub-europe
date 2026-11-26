@@ -1,4 +1,4 @@
-import type { AttachmentErrorCode } from "@/lib/inquiry-attachment-specs";
+import type { AttachmentErrorCode, AttachmentLabel } from "@/lib/inquiry-attachment-specs";
 
 // Teksty plików inwestora (spec 0070 część D) w przestrzeni nazw `InquiryAttachments`.
 // Komponenty dostają je jako obiekt, bo ten sam interfejs służy klientowi (cztery
@@ -39,6 +39,11 @@ export interface InquiryAttachmentLabels {
   afterSubmitHint: string;
   changedAfterQuote: string;
   downloadError: string;
+  // Spec 0092 AC-10, AC-18: pliki wspólne inwestycji i etykiety plików.
+  sharedFilesHeading: string;
+  sharedFilesIntro: string;
+  sharedFilesClientIntro: string;
+  fileLabel: Record<AttachmentLabel, string>;
   uploadedBy: { client: string; guest: string; staff: string };
   errors: Record<AttachmentErrorCode, string>;
 }
@@ -78,6 +83,9 @@ const SIMPLE_KEYS = [
   "afterSubmitHint",
   "changedAfterQuote",
   "downloadError",
+  "sharedFilesHeading",
+  "sharedFilesIntro",
+  "sharedFilesClientIntro",
 ] as const;
 
 // `raw` to t.raw z next-intl (klient) albo getTranslations (serwer): zwraca wartość
@@ -89,6 +97,7 @@ export function buildInquiryAttachmentLabels(raw: (key: string) => unknown): Inq
   >;
   return {
     ...simple,
+    fileLabel: raw("fileLabel") as InquiryAttachmentLabels["fileLabel"],
     uploadedBy: raw("uploadedBy") as InquiryAttachmentLabels["uploadedBy"],
     errors: raw("errors") as InquiryAttachmentLabels["errors"],
   };

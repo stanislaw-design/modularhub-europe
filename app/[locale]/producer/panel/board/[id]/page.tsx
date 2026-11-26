@@ -13,7 +13,9 @@ import {
   getProducerVolumeVerificationStatus,
   getProjectRequestForBoardDetail,
 } from "@/lib/db/queries";
-import { listInquiryAttachments } from "@/lib/inquiry-attachment-actions";
+import { listInquiryAttachments, listSharedGroupAttachments } from "@/lib/inquiry-attachment-actions";
+import { resolveProductHref } from "@/lib/product-family-groups";
+import { InspirationThumbnail } from "@/components/klient/InspirationThumbnail";
 import { requirePanelProducerSession } from "@/lib/panel-session";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
@@ -63,10 +65,25 @@ export default async function ProducerBoardDetailPage({
       : tIntendedUse(detail.intendedUse === "seasonal" ? "seasonal" : "yearRound")
     : null;
   // Pliki inwestora (spec 0070 AC-31): lista liczona tą samą regułą dopasowania co zapytanie.
-  const [attachments, attachmentLabels] = await Promise.all([
+  // Spec 0092 AC-18, AC-22: pliki wspólne inwestycji czytane przez to zapytanie, nigdy po id grupy.
+  const [attachments, sharedAttachments, attachmentLabels] = await Promise.all([
     listInquiryAttachments("request", id),
+    listSharedGroupAttachments(id),
     getInquiryAttachmentLabels(locale),
   ]);
+  // Znacznik „pliki zmienione” (0070 AC-33) pokazujemy raz: przy plikach zapytania, a gdy ich
+  // nie ma, przy plikach wspólnych (zmiana pliku wspólnego też ustawia attachments_changed_at).
+  const showOwnFiles = attachments.length > 0 || (detail.filesChangedAfterOwnQuote && sharedAttachments.length === 0);
+  const inspiration = detail.inspiration;
+  const inspirationHref = inspiration?.product
+    ? resolveProductHref(
+        inspiration.product.family,
+        inspiration.product.id,
+        locale,
+        inspiration.product.slug,
+        inspiration.product.spaSubcategory,
+      )
+    : null;
 
   const ownQuoteStatusLabel: Record<string, string> = {
     active: t("ownQuoteStatusActive"),
@@ -189,6 +206,30 @@ export default async function ProducerBoardDetailPage({
             </section>
           )}
 
+          {inspiration && (
+            <section className="flex flex-col gap-brand-3">
+              <Heading level="h3">{t("inspirationHeading")}</Heading>
+              <div className="flex items-start gap-brand-3">
+                <InspirationThumbnail src={inspiration.imageUrl} className="size-24" />
+                <div className="flex min-w-0 flex-col gap-brand-1">
+                  {inspiration.name && <Text className="text-h3 font-semibold">{inspiration.name}</Text>}
+                  <Text tone="muted">{t("inspirationIntro")}</Text>
+                  {inspirationHref ? (
+                    <Link
+                      href={inspirationHref}
+                      target="_blank"
+                      className="focus-ring w-fit rounded-data font-medium text-brand-passage-blue hover:underline"
+                    >
+                      {t("inspirationLink")}
+                    </Link>
+                  ) : (
+                    <Text tone="muted">{t("inspirationUnavailable")}</Text>
+                  )}
+                </div>
+              </div>
+            </section>
+          )}
+
           <section className="flex flex-col gap-brand-3">
             <Heading level="h3">{t("scopeHeading")}</Heading>
             <dl className="grid grid-cols-1 gap-x-brand-4 gap-y-brand-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -263,6 +304,13 @@ export default async function ProducerBoardDetailPage({
             </section>
           )}
 
+          {detail.positionNote && (
+            <section className="flex flex-col gap-brand-2 border-t border-brand-steel pt-brand-4">
+              <Heading level="h3">{t("positionNoteLabel")}</Heading>
+              <Text measure>{detail.positionNote}</Text>
+            </section>
+          )}
+
           {isPlatform && (
             <PlatformVariantsPanel
               projectRequestId={detail.id}
@@ -272,7 +320,7 @@ export default async function ProducerBoardDetailPage({
             />
           )}
 
-          {(attachments.length > 0 || detail.filesChangedAfterOwnQuote) && (
+          {showOwnFiles && (
             <div className="border-t border-brand-steel pt-brand-4">
               <InquiryAttachmentsPanel
                 kind="request"
@@ -283,6 +331,23 @@ export default async function ProducerBoardDetailPage({
                 locale={locale}
                 surface="v3"
                 changedAfterQuote={detail.filesChangedAfterOwnQuote}
+              />
+            </div>
+          )}
+
+          {sharedAttachments.length > 0 && (
+            <div className="border-t border-brand-steel pt-brand-4">
+              <InquiryAttachmentsPanel
+                kind="group"
+                inquiryId={detail.id}
+                items={sharedAttachments}
+                viewer="producer"
+                labels={attachmentLabels}
+                locale={locale}
+                surface="v3"
+                shared
+                contextRequestId={detail.id}
+                changedAfterQuote={detail.filesChangedAfterOwnQuote && !showOwnFiles}
               />
             </div>
           )}

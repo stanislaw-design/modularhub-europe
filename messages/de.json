@@ -2001,7 +2001,12 @@
     "ownQuoteStatusRejected": "Abgelehnt",
     "ownQuoteStatusSuperseded": "Ersetzt",
     "notDeliveringNote": "Dieses Land steht nicht auf Ihrer Lieferliste",
-    "notDeliveringLink": "Land in der Produktionskapazität hinzufügen"
+    "notDeliveringLink": "Land in der Produktionskapazität hinzufügen",
+    "inspirationHeading": "Inspiration des Investors",
+    "inspirationIntro": "Das Katalogmodell, das der Investor als Vorbild gewählt hat.",
+    "inspirationLink": "Im Katalog ansehen",
+    "inspirationUnavailable": "Dieses Modell ist nicht mehr im Katalog.",
+    "positionNoteLabel": "Anmerkungen zu dieser Position"
   },
   "ProducerPlatformVariants": {
     "heading": "Ihre Angebotsvarianten",
@@ -2936,6 +2941,17 @@
       "not_found": "Datei nicht gefunden.",
       "reason_required": "Geben Sie einen Grund für das Ausblenden der Datei an.",
       "generic": "Die Datei konnte nicht gespeichert werden. Bitte versuchen Sie es erneut."
+    },
+    "sharedFilesHeading": "Gemeinsame Dateien der Investition",
+    "sharedFilesIntro": "Dateien, die der Investor der gesamten Investition beigefügt hat, zum Beispiel ein Lageplan. Sie gelten auch für diese Anfrage.",
+    "sharedFilesClientIntro": "Dateien für alle Positionen der Investition, zum Beispiel ein Lageplan. Die Hersteller jeder Position sehen sie bei ihrer Anfrage.",
+    "fileLabel": {
+      "interior": "Innenraum",
+      "facade": "Fassade",
+      "layout": "Grundriss",
+      "materials": "Materialien",
+      "site": "Grundstück",
+      "other": "Sonstiges"
     }
   },
   "LargeOrderProducerNewRequestEmail": {

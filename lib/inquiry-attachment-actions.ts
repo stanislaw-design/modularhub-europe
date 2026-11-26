@@ -710,6 +710,45 @@ function isVisibleTo(
   return true;
 }
 
+// Wiersze plików jednego rodzica, przefiltrowane i przycięte do tego, co widzi dany widz.
+async function listAttachmentsFor(viewer: Viewer, kind: InquiryKind, inquiryId: string): Promise<InquiryAttachmentItem[]> {
+  const link = attachmentLinkColumn(kind);
+  const rows = await db
+    .select({
+      id: inquiryAttachment.id,
+      filename: inquiryAttachment.filename,
+      mimeType: inquiryAttachment.mimeType,
+      sizeBytes: inquiryAttachment.sizeBytes,
+      createdAt: inquiryAttachment.createdAt,
+      uploadedByKind: inquiryAttachment.uploadedByKind,
+      label: inquiryAttachment.label,
+      caption: inquiryAttachment.caption,
+      hiddenAt: inquiryAttachment.hiddenAt,
+      hiddenReason: inquiryAttachment.hiddenReason,
+      deletedAt: inquiryAttachment.deletedAt,
+      purgedAt: inquiryAttachment.purgedAt,
+    })
+    .from(inquiryAttachment)
+    .where(eq(link, inquiryId))
+    .orderBy(asc(inquiryAttachment.createdAt));
+
+  return rows
+    .filter((row) => isVisibleTo(viewer, row))
+    .map((row) => ({
+      id: row.id,
+      filename: row.filename,
+      mimeType: row.mimeType,
+      sizeBytes: row.sizeBytes,
+      createdAt: row.createdAt.toISOString(),
+      hidden: viewer.role !== "producer" && row.hiddenAt !== null,
+      hiddenReason: viewer.role !== "producer" ? row.hiddenReason : null,
+      deleted: viewer.role === "admin" && row.deletedAt !== null,
+      uploadedByKind: viewer.role === "admin" ? (row.uploadedByKind as "client" | "guest" | "staff") : null,
+      label: row.label,
+      caption: row.caption,
+    }));
+}
+
 export async function listInquiryAttachments(kind: InquiryKind, inquiryId: string): Promise<InquiryAttachmentItem[]> {
   const parsedKind = kindSchema.safeParse(kind);
   const parsedId = idSchema.safeParse(inquiryId);
@@ -720,44 +759,39 @@ export async function listInquiryAttachments(kind: InquiryKind, inquiryId: strin
     if (!parent) return [];
     const viewer = await resolveViewer(parsedKind.data, parsedId.data, parent);
     if (!viewer) return [];
-
-    const link = attachmentLinkColumn(parsedKind.data);
-    const rows = await db
-      .select({
-        id: inquiryAttachment.id,
-        filename: inquiryAttachment.filename,
-        mimeType: inquiryAttachment.mimeType,
-        sizeBytes: inquiryAttachment.sizeBytes,
-        createdAt: inquiryAttachment.createdAt,
-        uploadedByKind: inquiryAttachment.uploadedByKind,
-        label: inquiryAttachment.label,
-        caption: inquiryAttachment.caption,
-        hiddenAt: inquiryAttachment.hiddenAt,
-        hiddenReason: inquiryAttachment.hiddenReason,
-        deletedAt: inquiryAttachment.deletedAt,
-        purgedAt: inquiryAttachment.purgedAt,
-      })
-      .from(inquiryAttachment)
-      .where(and(eq(link, parsedId.data)))
-      .orderBy(asc(inquiryAttachment.createdAt));
-
-    return rows
-      .filter((row) => isVisibleTo(viewer, row))
-      .map((row) => ({
-        id: row.id,
-        filename: row.filename,
-        mimeType: row.mimeType,
-        sizeBytes: row.sizeBytes,
-        createdAt: row.createdAt.toISOString(),
-        hidden: viewer.role !== "producer" && row.hiddenAt !== null,
-        hiddenReason: viewer.role !== "producer" ? row.hiddenReason : null,
-        deleted: viewer.role === "admin" && row.deletedAt !== null,
-        uploadedByKind: viewer.role === "admin" ? (row.uploadedByKind as "client" | "guest" | "staff") : null,
-        label: row.label,
-        caption: row.caption,
-      }));
+    return await listAttachmentsFor(viewer, parsedKind.data, parsedId.data);
   } catch (error) {
     captureError(error, { path: "listInquiryAttachments" });
+    return [];
+  }
+}
+
+// Spec 0092 AC-18, AC-22 i Security model: pliki wspólne grupy zawsze przez konkretne zapytanie.
+// Widz musi mieć prawo do plików tego zapytania (producent: dopasowanie albo własna oferta, jak
+// w 0070 AC-31), a plik musi należeć do grupy tego zapytania. Id grupy nigdy nie przychodzi z
+// przeglądarki, więc producent nie dotrze do plików grupy z innego miejsca.
+async function resolveViewerForGroupViaRequest(
+  requestId: string,
+  expectedGroupId?: string,
+): Promise<{ viewer: Viewer; groupId: string } | null> {
+  const [row] = await db
+    .select({ ...requestStateColumns, groupId: projectRequest.groupId })
+    .from(projectRequest)
+    .where(eq(projectRequest.id, requestId));
+  if (!row?.groupId) return null;
+  if (expectedGroupId && row.groupId !== expectedGroupId) return null;
+  const viewer = await resolveViewer("request", requestId, toParentState([row], new Date()));
+  return viewer ? { viewer, groupId: row.groupId } : null;
+}
+
+export async function listSharedGroupAttachments(requestId: string): Promise<InquiryAttachmentItem[]> {
+  if (!idSchema.safeParse(requestId).success) return [];
+  try {
+    const resolved = await resolveViewerForGroupViaRequest(requestId);
+    if (!resolved) return [];
+    return await listAttachmentsFor(resolved.viewer, "group", resolved.groupId);
+  } catch (error) {
+    captureError(error, { path: "listSharedGroupAttachments" });
     return [];
   }
 }
@@ -773,8 +807,14 @@ export interface GetInquiryAttachmentUrlResult {
 // 10 minut, pobranie zawsze jako załącznik, generowany na nowo i nigdy nie zapisywany
 // ani logowany. Brak uprawnień, ukryty plik, usunięty plik i brak pliku dają tę samą
 // odpowiedź "nie znaleziono".
-export async function getInquiryAttachmentUrl(attachmentId: string): Promise<GetInquiryAttachmentUrlResult> {
+// `contextRequestId` (spec 0092): plik wspólny grupy otwierany z widoku konkretnego zapytania.
+// Tylko tak producent dostaje plik grupy; admin i właściciel otwierają go także bez kontekstu.
+export async function getInquiryAttachmentUrl(
+  attachmentId: string,
+  contextRequestId?: string,
+): Promise<GetInquiryAttachmentUrlResult> {
   if (!idSchema.safeParse(attachmentId).success) return fail("not_found");
+  if (contextRequestId !== undefined && !idSchema.safeParse(contextRequestId).success) return fail("not_found");
 
   try {
     const [row] = await db
@@ -794,9 +834,14 @@ export async function getInquiryAttachmentUrl(attachmentId: string): Promise<Get
     if (!row || !parentRef) return fail("not_found");
 
     const { kind, inquiryId } = parentRef;
-    const parent = await loadParent(kind, inquiryId);
-    if (!parent) return fail("not_found");
-    const viewer = await resolveViewer(kind, inquiryId, parent);
+    let viewer: Viewer | null;
+    if (kind === "group" && contextRequestId) {
+      viewer = (await resolveViewerForGroupViaRequest(contextRequestId, inquiryId))?.viewer ?? null;
+    } else {
+      const parent = await loadParent(kind, inquiryId);
+      if (!parent) return fail("not_found");
+      viewer = await resolveViewer(kind, inquiryId, parent);
+    }
     if (!viewer || !isVisibleTo(viewer, row)) return fail("not_found");
 
     const url = await buildSignedDownloadUrl(row.r2Key, ATTACHMENT_URL_TTL_SECONDS, row.filename);
