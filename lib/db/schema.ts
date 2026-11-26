@@ -20,6 +20,7 @@ import {
   pgTable,
   primaryKey,
   real,
+  smallint,
   text,
   timestamp,
   unique,
@@ -403,6 +404,15 @@ export const envelopeMethodEnum = pgEnum("envelope_method", [
 ]);
 export const foundationStatusEnum = pgEnum("foundation_status", ["permanent", "temporary"]);
 export const intendedUseEnum = pgEnum("intended_use", ["year_round", "seasonal"]);
+// Spec 0092 AC-10: opcjonalna etykieta pliku inwestora (pozycji albo wspólnego).
+export const attachmentLabelEnum = pgEnum("attachment_label", [
+  "interior",
+  "facade",
+  "layout",
+  "materials",
+  "site",
+  "other",
+]);
 
 // ---------------------------------------------------------------------------
 // Dictionary: country
@@ -1742,6 +1752,58 @@ export const orderStageEvent = pgTable("order_stage_event", {
 // 1-3 konkretne produkty), który zostaje nietknięty dla zwykłych zapytań.
 // ---------------------------------------------------------------------------
 
+// Spec 0092: grupa zapytań („inwestycja”) z jednego przejścia kreatora. Cienka warstwa nad
+// zwykłymi zapytaniami 0070: każde zapytanie ma pełną kopię tych danych, grupa służy do
+// pokazania całości (panel, admin, maile) i do plików wspólnych. Nie ma własnego stanu ani
+// właściciela: stan wynika z zapytań, właściciel to `project_request.client_id` jej zapytań.
+// Id nadawane w kodzie przed zapisem (jeden db.batch z zapytaniami).
+export const projectRequestGroup = pgTable(
+  "project_request_group",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    contactName: text("contact_name").notNull(),
+    // Znormalizowany jak project_request.contact_email.
+    contactEmail: text("contact_email").notNull(),
+    contactPhone: text("contact_phone"),
+    contactLocale: text("contact_locale").notNull().default("pl"),
+    countryCode: text("country_code")
+      .notNull()
+      .references(() => country.code),
+    locationDetail: text("location_detail"),
+    projectType: projectTypeEnum("project_type").notNull(),
+    startWindowFrom: date("start_window_from"),
+    startWindowTo: date("start_window_to"),
+    deliveryWindowFrom: date("delivery_window_from"),
+    deliveryWindowTo: date("delivery_window_to"),
+    intendedUse: intendedUseEnum("intended_use"),
+    intendedUseMonths: integer("intended_use_months"),
+    // Wartości domyślne dla pozycji (pozycja może je nadpisać).
+    floorAreaM2Min: real("floor_area_m2_min"),
+    floorAreaM2Max: real("floor_area_m2_max"),
+    completionStandard: completionStandardEnum("completion_standard"),
+    // Uwagi ogólne inwestycji.
+    extrasNote: text("extras_note"),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    check("project_request_group_contact_locale", sql`${table.contactLocale} IN ('pl', 'en', 'de', 'nl')`),
+    check(
+      "project_request_group_intended_use_months",
+      sql`${table.intendedUseMonths} IS NULL OR (${table.intendedUseMonths} BETWEEN 1 AND 11 AND ${table.intendedUse} = 'seasonal')`,
+    ),
+    check(
+      "project_request_group_start_window_order",
+      sql`${table.startWindowFrom} IS NULL OR ${table.startWindowTo} IS NULL OR ${table.startWindowTo} >= ${table.startWindowFrom}`,
+    ),
+    check(
+      "project_request_group_delivery_window_order",
+      sql`${table.deliveryWindowFrom} IS NULL OR ${table.deliveryWindowTo} IS NULL OR ${table.deliveryWindowTo} >= ${table.deliveryWindowFrom}`,
+    ),
+    index("project_request_group_contact_email_idx").on(table.contactEmail),
+  ],
+);
+
 export const projectRequest = pgTable(
   "project_request",
   {
@@ -1802,10 +1864,27 @@ export const projectRequest = pgTable(
     attachmentsChangedAt: timestamp("attachments_changed_at", { withTimezone: true }),
     closedAt: timestamp("closed_at", { withTimezone: true }),
     closedReason: bulkCloseReasonEnum("closed_reason"),
+    // Spec 0092: pozycja grupy. `positionIndex` nadaje wyzwalacz w bazie (drizzle/0079), nigdy kod.
+    groupId: uuid("group_id").references(() => projectRequestGroup.id),
+    positionIndex: smallint("position_index"),
+    // Inspiracja z katalogu; nazwa i okładka kopiowane przy wysyłce (AC-15).
+    inspirationProductId: uuid("inspiration_product_id").references(() => product.id, { onDelete: "set null" }),
+    inspirationName: text("inspiration_name"),
+    inspirationImageUrl: text("inspiration_image_url"),
+    // Uwagi pozycji, osobno od ogólnych extras_note.
+    positionNote: text("position_note"),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [
+    check(
+      "project_request_group_position",
+      sql`(${table.groupId} IS NULL) = (${table.positionIndex} IS NULL) AND (${table.positionIndex} IS NULL OR ${table.positionIndex} BETWEEN 1 AND 10)`,
+    ),
+    uniqueIndex("project_request_group_position_idx")
+      .on(table.groupId, table.positionIndex)
+      .where(sql`${table.groupId} IS NOT NULL`),
+    index("project_request_group_id_idx").on(table.groupId),
     check("project_request_families_not_empty", sql`jsonb_array_length(${table.families}) > 0`),
     check(
       "project_request_unit_count",
@@ -2044,6 +2123,11 @@ export const inquiryAttachment = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     projectRequestId: uuid("project_request_id").references(() => projectRequest.id),
     bulkProductInquiryId: uuid("bulk_product_inquiry_id").references(() => bulkProductInquiry.id),
+    // Spec 0092 AC-18: plik wspólny grupy, widoczny w każdym jej zapytaniu.
+    projectRequestGroupId: uuid("project_request_group_id").references(() => projectRequestGroup.id),
+    // Spec 0092 AC-10: opcjonalna etykieta i dopisek do 200 znaków.
+    label: attachmentLabelEnum("label"),
+    caption: text("caption"),
     r2Key: text("r2_key").notNull(),
     filename: text("filename").notNull(),
     mimeType: text("mime_type").notNull(),
@@ -2061,8 +2145,9 @@ export const inquiryAttachment = pgTable(
   (table) => [
     check(
       "inquiry_attachment_exactly_one_link",
-      sql`((${table.projectRequestId} IS NOT NULL)::int + (${table.bulkProductInquiryId} IS NOT NULL)::int) = 1`,
+      sql`((${table.projectRequestId} IS NOT NULL)::int + (${table.bulkProductInquiryId} IS NOT NULL)::int + (${table.projectRequestGroupId} IS NOT NULL)::int) = 1`,
     ),
+    check("inquiry_attachment_caption_length", sql`${table.caption} IS NULL OR char_length(${table.caption}) <= 200`),
     check("inquiry_attachment_size_positive", sql`${table.sizeBytes} > 0`),
     check("inquiry_attachment_uploaded_by_kind", sql`${table.uploadedByKind} IN ('client', 'guest', 'staff')`),
     check(
@@ -2086,6 +2171,9 @@ export const inquiryAttachment = pgTable(
       .where(sql`${table.deletedAt} IS NULL`),
     index("inquiry_attachment_bulk_product_inquiry_idx")
       .on(table.bulkProductInquiryId)
+      .where(sql`${table.deletedAt} IS NULL`),
+    index("inquiry_attachment_project_request_group_idx")
+      .on(table.projectRequestGroupId)
       .where(sql`${table.deletedAt} IS NULL`),
   ],
 );
@@ -2168,6 +2256,8 @@ export const uploadIntent = pgTable(
     purpose: text("purpose").notNull(),
     projectRequestId: uuid("project_request_id").references(() => projectRequest.id),
     bulkProductInquiryId: uuid("bulk_product_inquiry_id").references(() => bulkProductInquiry.id),
+    // Spec 0092: wgranie pliku wspólnego grupy.
+    projectRequestGroupId: uuid("project_request_group_id").references(() => projectRequestGroup.id),
     projectQuoteId: uuid("project_quote_id").references(() => projectQuote.id),
     supportTicketId: uuid("support_ticket_id").references(() => supportTicket.id, { onDelete: "cascade" }),
     actorKind: text("actor_kind").notNull(),
@@ -2194,7 +2284,7 @@ export const uploadIntent = pgTable(
       "upload_intent_target",
       sql`(
         ${table.purpose} = 'inquiry_attachment'
-        AND ((${table.projectRequestId} IS NOT NULL)::int + (${table.bulkProductInquiryId} IS NOT NULL)::int) = 1
+        AND ((${table.projectRequestId} IS NOT NULL)::int + (${table.bulkProductInquiryId} IS NOT NULL)::int + (${table.projectRequestGroupId} IS NOT NULL)::int) = 1
         AND ${table.projectQuoteId} IS NULL
         AND ${table.supportTicketId} IS NULL
       ) OR (
@@ -2202,6 +2292,7 @@ export const uploadIntent = pgTable(
         AND ${table.projectQuoteId} IS NOT NULL
         AND ${table.projectRequestId} IS NULL
         AND ${table.bulkProductInquiryId} IS NULL
+        AND ${table.projectRequestGroupId} IS NULL
         AND ${table.supportTicketId} IS NULL
       ) OR (
         ${table.purpose} = 'support_attachment'
@@ -2210,6 +2301,7 @@ export const uploadIntent = pgTable(
         AND ${table.actorUserId} IS NOT NULL
         AND ${table.projectRequestId} IS NULL
         AND ${table.bulkProductInquiryId} IS NULL
+        AND ${table.projectRequestGroupId} IS NULL
         AND ${table.projectQuoteId} IS NULL
       )`,
     ),
@@ -2226,6 +2318,9 @@ export const uploadIntent = pgTable(
     index("upload_intent_project_quote_idx")
       .on(table.projectQuoteId)
       .where(sql`${table.projectQuoteId} IS NOT NULL AND ${table.consumedAt} IS NULL AND ${table.purgedAt} IS NULL`),
+    index("upload_intent_project_request_group_idx")
+      .on(table.projectRequestGroupId)
+      .where(sql`${table.projectRequestGroupId} IS NOT NULL AND ${table.consumedAt} IS NULL AND ${table.purgedAt} IS NULL`),
     index("upload_intent_support_ticket_idx")
       .on(table.supportTicketId)
       .where(sql`${table.supportTicketId} IS NOT NULL`),

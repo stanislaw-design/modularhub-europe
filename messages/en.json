@@ -2809,7 +2809,7 @@
   "ReopenRequestButton": {
     "trigger": "Reopen request",
     "reopening": "Reopening…",
-    "emailLimit": "You already have 3 of 3 active ModularProjects requests for this email address. Close one in your request list to reopen this one.",
+    "emailLimit": "You already have 15 of 15 active ModularProjects requests for this email address. Close one in your request list to reopen this one.",
     "notReopenable": "This request can no longer be reopened. Submit a new request or contact ModularHub.",
     "notFound": "Request not found. Refresh the page.",
     "genericError": "Could not reopen the request. Please try again."
@@ -3715,5 +3715,59 @@
     "profileGuideLink": "Guide: how to complete your profile",
     "offerGuideLink": "How do I submit an offer? See the guide",
     "metaTitle": "Guide"
+  },
+  "LargeOrderClientGroupReceivedEmail": {
+    "subject": "We have received your request ({count, plural, one {# item} other {# items}})",
+    "greeting": "Hello {name},",
+    "intro": "Thank you, your ModularProjects request has reached ModularHub. Each item is priced separately by the manufacturers that match it, and we will prepare a comparison of the offers for each one.",
+    "countryLabel": "Country",
+    "deadlineLabel": "Offer deadline",
+    "unitsDetail": "Quantity: {count}",
+    "ownProject": "Own project ({family})",
+    "families": {
+      "dom": "house",
+      "spa-modulowe": "modular spa",
+      "kontenery-modulowe": "modular container",
+      "outdoor-tv": "outdoor TV",
+      "outdoor-kitchen": "outdoor kitchen"
+    },
+    "loginHint": "To follow the request and the offers, log in with {email}. We will send you a one time link, no password is needed.",
+    "cta": "Log in and view the request"
+  },
+  "LargeOrderTeamNewGroupEmail": {
+    "subject": "New ModularProjects investment ({count, plural, one {# item} other {# items}}, {country})",
+    "subjectNoMatch": "No matching producers: ModularProjects investment ({count, plural, one {# item} other {# items}}, {country})",
+    "noMatchWarning": "{count, plural, one {One item is} other {# items are}} not visible to any producer. Add a producer as an exception or check the producers' profiles, otherwise these requests will get no offers.",
+    "intro": "A client has submitted the ModularProjects wizard. Each item is a separate request, details and contact data are in the admin panel.",
+    "countryLabel": "Country",
+    "deadlineLabel": "Offer deadline",
+    "languageLabel": "Client language",
+    "unitsDetail": "Quantity: {count}",
+    "matchedDetail": "matching producers: {count}",
+    "ownProject": "Own project ({family})",
+    "families": {
+      "dom": "house",
+      "spa-modulowe": "modular spa",
+      "kontenery-modulowe": "modular container",
+      "outdoor-tv": "outdoor TV",
+      "outdoor-kitchen": "outdoor kitchen"
+    },
+    "cta": "Open large orders in the panel"
+  },
+  "LargeOrderProducerNewGroupEmail": {
+    "subject": "{count, plural, one {New ModularProjects request} other {New ModularProjects requests}} ({country})",
+    "intro": "{count, plural, one {A ModularProjects request matching your profile has} other {ModularProjects requests matching your profile have}} appeared. You price each one separately. You will see the client's contact details only after your offer is chosen.",
+    "countryLabel": "Delivery country",
+    "deadlineLabel": "Offer deadline",
+    "unitsDetail": "Quantity: {count}",
+    "ownProject": "Client's own project ({family})",
+    "families": {
+      "dom": "house",
+      "spa-modulowe": "modular spa",
+      "kontenery-modulowe": "modular container",
+      "outdoor-tv": "outdoor TV",
+      "outdoor-kitchen": "outdoor kitchen"
+    },
+    "cta": "Open the requests"
   }
 }

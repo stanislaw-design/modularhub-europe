@@ -599,12 +599,26 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/db/schema: audit trail redacts p
 // spec 0037, AC-10: enforced atomically by an advisory-lock trigger
 // (drizzle/0014_bulk_request_limit_and_audit.sql), not by application code --
 // a manual insert bypassing lib/project-request-actions.ts must trip it too.
+// Spec 0092 AC-16 (migracja 0079): próg 15 zamiast 3.
+const EMAIL_LIMIT = 15;
+
+async function seedLimitRows(email: string, count: number, contactName: string): Promise<void> {
+  await db.insert(projectRequest).values(
+    Array.from({ length: count }, (_, index) => ({
+      contactName,
+      contactEmail: email,
+      countryCode: "PL",
+      projectType: "resort" as const,
+      families: ["dom" as const],
+      unitCount: 10 + index,
+    })),
+  );
+}
+
 describe.skipIf(!process.env.DATABASE_URL)("lib/db/schema: enforce_bulk_request_email_limit trigger", () => {
-  it("rejects a 4th unresolved project_request for the same email, inserted directly", async () => {
+  it("rejects the unresolved project_request over the limit for the same email, inserted directly", async () => {
     const email = `schema-limit-${crypto.randomUUID()}@example.test`;
-    for (let index = 0; index < 3; index += 1) {
-      await db.insert(projectRequest).values({ contactName: `Direct ${index}`, contactEmail: email, countryCode: "PL", projectType: "resort", families: ["dom"], unitCount: 10 + index });
-    }
+    await seedLimitRows(email, EMAIL_LIMIT, "Direct");
 
     await expectRejectionToMatch(
       db.insert(projectRequest).values({ contactName: "Direct 4", contactEmail: email, countryCode: "PL", projectType: "resort", families: ["dom"], unitCount: 20 }),
@@ -620,8 +634,7 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/db/schema: enforce_bulk_request_
     const email = `schema-limit-published-${crypto.randomUUID()}@example.test`;
     const base = { contactName: "Published", contactEmail: email, countryCode: "PL", projectType: "resort" as const, families: ["dom" as const] };
     await db.insert(projectRequest).values({ ...base, unitCount: 10, status: "published" });
-    await db.insert(projectRequest).values({ ...base, unitCount: 11 });
-    await db.insert(projectRequest).values({ ...base, unitCount: 12 });
+    await seedLimitRows(email, EMAIL_LIMIT - 1, "Published");
 
     await expectRejectionToMatch(db.insert(projectRequest).values({ ...base, unitCount: 13 }), /bulk_request_email_limit_exceeded/);
 
@@ -632,17 +645,16 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/db/schema: enforce_bulk_request_
     const email = `schema-limit-reopen-${crypto.randomUUID()}@example.test`;
     const base = { contactName: "Reopen", contactEmail: email, countryCode: "PL", projectType: "resort" as const, families: ["dom" as const] };
     const [first] = await db.insert(projectRequest).values({ ...base, unitCount: 10 }).returning({ id: projectRequest.id });
-    await db.insert(projectRequest).values({ ...base, unitCount: 11 });
-    await db.insert(projectRequest).values({ ...base, unitCount: 12 });
+    await seedLimitRows(email, EMAIL_LIMIT - 1, "Reopen");
 
     await db
       .update(projectRequest)
       .set({ status: "closed", closedAt: new Date(), closedReason: "client_cancelled" })
       .where(eq(projectRequest.id, first.id));
-    // Zamknięcie zwolniło miejsce: czwarte zapytanie przechodzi.
+    // Zamknięcie zwolniło miejsce: kolejne zapytanie przechodzi.
     await db.insert(projectRequest).values({ ...base, unitCount: 13 });
 
-    // Teraz klient znów ma trzy aktywne, więc wznowienie pierwszego jest odrzucone.
+    // Teraz klient znów ma komplet aktywnych, więc wznowienie pierwszego jest odrzucone.
     await expectRejectionToMatch(
       db.update(projectRequest).set({ status: "open", closedAt: null, closedReason: null }).where(eq(projectRequest.id, first.id)),
       /bulk_request_email_limit_exceeded/,

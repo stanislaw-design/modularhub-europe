@@ -26,6 +26,8 @@ export type EventName =
   | "order_status_changed"
   | "product_favorited"
   | "project_request_submitted"
+  // Spec 0092 AC-27: jedno wysłanie kreatora (grupa N zapytań), bez danych osobowych.
+  | "project_request_group_submitted"
   | "platform_project_created"
   | "platform_quote_marked"
   | "platform_selection_finished"

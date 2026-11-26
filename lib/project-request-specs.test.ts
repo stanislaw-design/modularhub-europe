@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { PRODUCT_FAMILIES } from "@/lib/product-technical-specs";
 import {
   BULK_REQUEST_EMAIL_LIMIT_ERROR,
+  isProjectRequestGroupFullError,
   isBulkRequestEmailLimitError,
   normalizeContactEmail,
   projectRequestFamiliesSchema,
@@ -69,6 +70,13 @@ describe("isBulkRequestEmailLimitError", () => {
     expect(isBulkRequestEmailLimitError({ cause: { code: "P0001" } })).toBe(true);
   });
 
+  it("tells the email limit apart from the group full error (both P0001, spec 0092)", () => {
+    expect(isBulkRequestEmailLimitError({ cause: { code: "P0001", message: "bulk_request_email_limit_exceeded" } })).toBe(true);
+    expect(isBulkRequestEmailLimitError({ cause: { code: "P0001", message: "project_request_group_full" } })).toBe(false);
+    expect(isProjectRequestGroupFullError({ cause: { code: "P0001", message: "project_request_group_full" } })).toBe(true);
+    expect(isProjectRequestGroupFullError({ cause: { code: "P0001", message: "bulk_request_email_limit_exceeded" } })).toBe(false);
+  });
+
   it("does not match an unrelated Postgres error code", () => {
     expect(isBulkRequestEmailLimitError({ cause: { code: "23505" } })).toBe(false);
   });
@@ -82,6 +90,6 @@ describe("isBulkRequestEmailLimitError", () => {
 describe("BULK_REQUEST_EMAIL_LIMIT_ERROR", () => {
   it("is a non-empty, human readable message (not a generic fallback)", () => {
     expect(BULK_REQUEST_EMAIL_LIMIT_ERROR.length).toBeGreaterThan(10);
-    expect(BULK_REQUEST_EMAIL_LIMIT_ERROR).toMatch(/3/);
+    expect(BULK_REQUEST_EMAIL_LIMIT_ERROR).toMatch(/15/);
   });
 });

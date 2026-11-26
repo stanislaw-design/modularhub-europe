@@ -242,7 +242,8 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/platform-project-actions: real D
     it("pozwala założyć więcej niż trzy aktywne projekty własne i nie rusza limitu klientów (AC-5)", async () => {
       for (let index = 0; index < 4; index += 1) await createProject([producerA.id]);
       // Ten sam adres (zespołu) nie liczy się do limitu zwykłych klientów.
-      const rows = [1, 2, 3].map(() => ({
+      // Spec 0092 AC-16: limit zwykłych klientów to 15 aktywnych zapytań.
+      const rows = Array.from({ length: 15 }, () => ({
         contactName: "Klient limitu",
         contactEmail: limitEmail,
         countryCode: "PL",

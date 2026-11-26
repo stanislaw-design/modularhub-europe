@@ -1,0 +1,278 @@
+import { eq, inArray } from "drizzle-orm";
+import type { Session } from "next-auth";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+
+// Ten sam wzór co lib/project-request-actions.test.ts: prawdziwa baza dev, mocki tylko na
+// granicach (obserwowalność, sesja, maile).
+const trackEventMock = vi.hoisted(() => vi.fn());
+const captureErrorMock = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/observability", () => ({ trackEvent: trackEventMock, captureError: captureErrorMock }));
+const authMock = vi.hoisted(() => vi.fn<() => Promise<Session | null>>());
+vi.mock("@/auth", () => ({ auth: authMock }));
+const notifyClientMock = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
+const notifyTeamMock = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
+const notifyProducersMock = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
+// lib/data/projects nie ładuje się pod Vitest/jsdom (jak w lib/case-actions.test.ts). Bez zdjęć z
+// tabeli document okładka pochodzi z product.cover_image_url, tak jak na karcie ściany.
+const documentPhotosMock = vi.hoisted(() => vi.fn(async () => new Map()));
+vi.mock("@/lib/data/projects", () => ({ resolveProductDocumentPhotos: documentPhotosMock }));
+vi.mock("@/lib/notifications/large-order-group", () => ({
+  notifyClientOfGroupReceived: notifyClientMock,
+  notifyTeamOfNewGroup: notifyTeamMock,
+  notifyProducersOfNewGroup: notifyProducersMock,
+}));
+
+import { db } from "@/lib/db/client";
+import { producer, product, projectRequest, projectRequestGroup, users } from "@/lib/db/schema";
+import { verifyUploadToken } from "@/lib/inquiry-attachment-token";
+import { submitProjectRequestGroup, type SubmitProjectRequestGroupInput } from "./project-request-group-actions";
+
+describe.skipIf(!process.env.DATABASE_URL)("lib/project-request-group-actions: real DB, mocked mails", () => {
+  const producerUserId = crypto.randomUUID();
+  const producerId = crypto.randomUUID();
+  const houseId = crypto.randomUUID();
+  const saunaId = crypto.randomUUID();
+  const emails: string[] = [];
+
+  beforeAll(async () => {
+    process.env.AUTH_SECRET ??= "test-secret-for-upload-tokens";
+    await db.insert(users).values({ id: producerUserId, email: `pga-prod-${producerUserId}@example.test`, phone: "+48000000094", role: "producer" });
+    await db.insert(producer).values({
+      id: producerId,
+      userId: producerUserId,
+      nip: `PG${producerId.slice(0, 9)}`,
+      name: "Group Action Producer",
+      countryCode: "PL",
+      technology: "szkielet-drewniany",
+    });
+    await db.insert(product).values([
+      { id: houseId, producerId, family: "dom", status: "published", name: "Dom Testowy 80", coverImageUrl: "/images/test/dom-80.webp" },
+      { id: saunaId, producerId, family: "spa-modulowe", spaSubcategory: "sauna", status: "draft", name: "Sauna Testowa" },
+    ]);
+  });
+
+  afterAll(async () => {
+    if (emails.length > 0) {
+      await db.delete(projectRequest).where(inArray(projectRequest.contactEmail, emails));
+      await db.delete(projectRequestGroup).where(inArray(projectRequestGroup.contactEmail, emails));
+    }
+    await db.delete(product).where(inArray(product.id, [houseId, saunaId]));
+    await db.delete(producer).where(eq(producer.id, producerId));
+    await db.delete(users).where(eq(users.id, producerUserId));
+  });
+
+  afterEach(() => {
+    trackEventMock.mockClear();
+    captureErrorMock.mockClear();
+    notifyClientMock.mockReset().mockResolvedValue(undefined);
+    notifyTeamMock.mockReset().mockResolvedValue(undefined);
+    notifyProducersMock.mockReset().mockResolvedValue(undefined);
+    authMock.mockReset().mockResolvedValue(null);
+  });
+
+  function newEmail(): string {
+    const email = `pga-${crypto.randomUUID()}@example.test`;
+    emails.push(email);
+    return email;
+  }
+
+  function input(email: string, overrides: Partial<SubmitProjectRequestGroupInput> = {}): SubmitProjectRequestGroupInput {
+    return {
+      general: {
+        countryCode: "NL",
+        locationDetail: "Zeeland",
+        projectType: "holiday-park",
+        floorAreaM2Min: 50,
+        floorAreaM2Max: 80,
+        completionStandard: "deweloperski",
+        deliveryWindowFrom: "2027-04-01",
+        deliveryWindowTo: "2027-06-30",
+        intendedUse: "seasonal",
+        intendedUseMonths: 7,
+        extrasNote: "Teren nad jeziorem",
+      },
+      positions: [
+        { inspirationProductId: houseId, family: "dom", fallbackName: "Podrobiona nazwa", unitCount: 20 },
+        {
+          inspirationProductId: saunaId,
+          family: "spa-modulowe",
+          unitCount: 2,
+          completionStandard: "pod-klucz",
+          deliveryWindowFrom: "2027-05-01",
+          note: "Sauna przy plaży",
+        },
+        { family: "outdoor-kitchen", unitCount: 1, note: "Własny projekt kuchni" },
+      ],
+      contact: { contactName: "Jan Inwestor", contactEmail: email.toUpperCase(), contactPhone: "+31 600 000 000" },
+      locale: "nl",
+      ...overrides,
+    };
+  }
+
+  async function requestsOf(groupId: string) {
+    return db.select().from(projectRequest).where(eq(projectRequest.groupId, groupId)).orderBy(projectRequest.positionIndex);
+  }
+
+  it("creates one group and one request per position with copied general data and overrides (AC-14)", async () => {
+    const email = newEmail();
+    const result = await submitProjectRequestGroup(input(email));
+
+    expect(result.ok).toBe(true);
+    expect(result.requests?.map((request) => request.positionIndex)).toEqual([1, 2, 3]);
+
+    const [group] = await db.select().from(projectRequestGroup).where(eq(projectRequestGroup.id, result.groupId!));
+    expect(group).toMatchObject({ contactEmail: email, countryCode: "NL", projectType: "holiday-park", contactLocale: "nl", extrasNote: "Teren nad jeziorem" });
+
+    const rows = await requestsOf(result.groupId!);
+    expect(rows.map((row) => row.id)).toEqual(result.requests?.map((request) => request.id));
+    expect(rows.map((row) => row.families)).toEqual([["dom"], ["spa-modulowe"], ["outdoor-kitchen"]]);
+    expect(rows.map((row) => row.unitCount)).toEqual([20, 2, 1]);
+    for (const row of rows) {
+      expect(row).toMatchObject({
+        contactEmail: email,
+        countryCode: "NL",
+        locationDetail: "Zeeland",
+        projectType: "holiday-park",
+        intendedUse: "seasonal",
+        intendedUseMonths: 7,
+        extrasNote: "Teren nad jeziorem",
+        contactLocale: "nl",
+        trustSignal: "complete",
+        status: "open",
+      });
+    }
+    // Pozycja 1 dziedziczy, pozycja 2 nadpisuje standard i całe okno dostawy.
+    expect(rows[0]).toMatchObject({ floorAreaM2Min: 50, floorAreaM2Max: 80, completionStandard: "deweloperski", deliveryWindowFrom: "2027-04-01", deliveryWindowTo: "2027-06-30" });
+    expect(rows[1]).toMatchObject({ completionStandard: "pod-klucz", deliveryWindowFrom: "2027-05-01", deliveryWindowTo: null, positionNote: "Sauna przy plaży" });
+    // Każde zapytanie ma swój termin, liczony od tej samej chwili.
+    expect(new Set(rows.map((row) => row.deadlineAt.getTime())).size).toBe(1);
+  });
+
+  it("reads the inspiration name and cover from the database, not from the browser (AC-15)", async () => {
+    const result = await submitProjectRequestGroup(input(newEmail()));
+    const rows = await requestsOf(result.groupId!);
+
+    expect(rows[0]).toMatchObject({ inspirationProductId: houseId, inspirationName: "Dom Testowy 80", inspirationImageUrl: "/images/test/dom-80.webp" });
+    // Szkic produktu dalej istnieje w bazie: nazwa z bazy, brak okładki.
+    expect(rows[1]).toMatchObject({ inspirationProductId: saunaId, inspirationName: "Sauna Testowa", inspirationImageUrl: null });
+    // Własny projekt nie ma inspiracji.
+    expect(rows[2]).toMatchObject({ inspirationProductId: null, inspirationName: null, inspirationImageUrl: null, positionNote: "Własny projekt kuchni" });
+  });
+
+  it("falls back to the browser name without a picture when the product is gone (AC-12, AC-15)", async () => {
+    const gone = crypto.randomUUID();
+    const result = await submitProjectRequestGroup(
+      input(newEmail(), { positions: [{ inspirationProductId: gone, family: "spa-modulowe", fallbackName: "Usunięta sauna", unitCount: 3 }] }),
+    );
+
+    expect(result.ok).toBe(true);
+    const [row] = await requestsOf(result.groupId!);
+    expect(row).toMatchObject({ inspirationProductId: null, inspirationName: "Usunięta sauna", inspirationImageUrl: null, families: ["spa-modulowe"] });
+  });
+
+  it("issues a group token and one token per position, valid for the right parent only", async () => {
+    const result = await submitProjectRequestGroup(input(newEmail()));
+
+    expect(verifyUploadToken(result.groupUploadToken, "group", result.groupId!)).toBe(true);
+    expect(verifyUploadToken(result.groupUploadToken, "request", result.groupId!)).toBe(false);
+    for (const request of result.requests!) {
+      expect(verifyUploadToken(result.uploadTokens![request.positionIndex], "request", request.id)).toBe(true);
+    }
+  });
+
+  it("sends one mail of each kind with every position, and tracks events without personal data (AC-19, AC-20, AC-21, AC-27)", async () => {
+    const email = newEmail();
+    const result = await submitProjectRequestGroup(input(email));
+
+    expect(notifyClientMock).toHaveBeenCalledTimes(1);
+    expect(notifyTeamMock).toHaveBeenCalledTimes(1);
+    expect(notifyProducersMock).toHaveBeenCalledTimes(1);
+    expect(notifyClientMock.mock.calls[0][0]).toMatchObject({ groupId: result.groupId, email, locale: "nl" });
+    expect(notifyClientMock.mock.calls[0][0].positions.map((position: { name: string | null }) => position.name)).toEqual([
+      "Dom Testowy 80",
+      "Sauna Testowa",
+      null,
+    ]);
+    expect(notifyTeamMock.mock.calls[0][0].positions).toHaveLength(3);
+    expect(notifyTeamMock.mock.calls[0][0].positions[0]).toHaveProperty("matchedProducerCount");
+
+    expect(trackEventMock).toHaveBeenCalledWith(
+      "project_request_group_submitted",
+      { positionCount: 3, families: ["dom", "spa-modulowe", "outdoor-kitchen"], countryCode: "NL", hasOwnProject: true },
+      result.groupId,
+    );
+    expect(trackEventMock.mock.calls.filter(([name]) => name === "project_request_submitted")).toHaveLength(3);
+    expect(JSON.stringify(trackEventMock.mock.calls)).not.toContain(email);
+  });
+
+  it("keeps the requests and reports success when a mail throws (AC-14)", async () => {
+    notifyClientMock.mockRejectedValue(new Error("Resend down"));
+    notifyProducersMock.mockRejectedValue(new Error("Resend down"));
+
+    const result = await submitProjectRequestGroup(input(newEmail()));
+
+    expect(result.ok).toBe(true);
+    expect(await requestsOf(result.groupId!)).toHaveLength(3);
+    expect(captureErrorMock).toHaveBeenCalled();
+  });
+
+  it("creates nothing and says how many positions still fit when the email limit would be passed (AC-16, AC-17)", async () => {
+    const email = newEmail();
+    await db.insert(projectRequest).values(
+      Array.from({ length: 13 }, (_, index) => ({
+        contactName: "Seed",
+        contactEmail: email,
+        countryCode: "PL",
+        projectType: "resort" as const,
+        families: ["dom" as const],
+        unitCount: 1 + index,
+      })),
+    );
+
+    const result = await submitProjectRequestGroup(input(email));
+
+    expect(result).toMatchObject({ ok: false, errorCode: "email_limit", remaining: 2 });
+    expect(await db.select().from(projectRequestGroup).where(eq(projectRequestGroup.contactEmail, email))).toHaveLength(0);
+    const rows = await db.select().from(projectRequest).where(eq(projectRequest.contactEmail, email));
+    expect(rows).toHaveLength(13);
+    expect(rows.every((row) => row.groupId === null)).toBe(true);
+    expect(notifyClientMock).not.toHaveBeenCalled();
+  });
+
+  it("rejects invalid input without writing: no positions, eleven positions, inverted window", async () => {
+    const email = newEmail();
+    const noPositions = await submitProjectRequestGroup(input(email, { positions: [] }));
+    const eleven = await submitProjectRequestGroup(
+      input(email, { positions: Array.from({ length: 11 }, () => ({ family: "dom" as const, unitCount: 1 })) }),
+    );
+    const inverted = await submitProjectRequestGroup(
+      input(email, {
+        positions: [{ family: "dom", unitCount: 1, startWindowFrom: "2027-05-01", startWindowTo: "2027-04-01" }],
+      }),
+    );
+
+    for (const result of [noPositions, eleven, inverted]) expect(result).toMatchObject({ ok: false, errorCode: "validation" });
+    expect(await db.select().from(projectRequestGroup).where(eq(projectRequestGroup.contactEmail, email))).toHaveLength(0);
+  });
+
+  it("links the requests to the signed in client when the email matches the session", async () => {
+    const email = newEmail();
+    const userId = crypto.randomUUID();
+    const clientId = crypto.randomUUID();
+    const { client } = await import("@/lib/db/schema");
+    await db.insert(users).values({ id: userId, email, phone: "+48000000095", role: "client" });
+    await db.insert(client).values({ id: clientId, userId });
+    authMock.mockResolvedValue({ user: { id: userId, email, role: "client" }, expires: "2099-01-01" } as unknown as Session);
+
+    try {
+      const result = await submitProjectRequestGroup(input(email));
+      const rows = await requestsOf(result.groupId!);
+      expect(rows.every((row) => row.clientId === clientId)).toBe(true);
+    } finally {
+      await db.delete(projectRequest).where(eq(projectRequest.contactEmail, email));
+      await db.delete(projectRequestGroup).where(eq(projectRequestGroup.contactEmail, email));
+      await db.delete(client).where(eq(client.id, clientId));
+      await db.delete(users).where(eq(users.id, userId));
+    }
+  });
+});

@@ -29,6 +29,16 @@ describe("renderTransactionalEmailText", () => {
     expect(text).not.toContain("Nr referencyjny");
   });
 
+  it("lists the items with detail and link (spec 0092 group mails)", () => {
+    const text = renderTransactionalEmailText({
+      ...BASE_PROPS,
+      items: [{ title: "Dom A", detail: "Liczba sztuk: 5", href: "https://modularhub.eu/x", imageUrl: "https://img/x.jpg" }],
+    });
+
+    expect(text).toContain("- Dom A (Liczba sztuk: 5): https://modularhub.eu/x");
+    expect(text).not.toContain("https://img/x.jpg");
+  });
+
   it("includes the badge and reference when provided", () => {
     const text = renderTransactionalEmailText({ ...BASE_PROPS, badge: "Montaż", reference: "A1B2C3D4" });
 

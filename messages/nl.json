@@ -2809,7 +2809,7 @@
   "ReopenRequestButton": {
     "trigger": "Aanvraag heropenen",
     "reopening": "Bezig met heropenen…",
-    "emailLimit": "U heeft al 3 van 3 actieve ModularProjects-aanvragen voor dit e-mailadres. Sluit er een in uw aanvraaglijst om deze te heropenen.",
+    "emailLimit": "U heeft al 15 van 15 actieve ModularProjects-aanvragen voor dit e-mailadres. Sluit er een in uw aanvraaglijst om deze te heropenen.",
     "notReopenable": "Deze aanvraag kan niet meer worden heropend. Dien een nieuwe aanvraag in of neem contact op met ModularHub.",
     "notFound": "Aanvraag niet gevonden. Ververs de pagina.",
     "genericError": "De aanvraag kon niet worden heropend. Probeer het opnieuw."
@@ -3715,5 +3715,59 @@
     "profileGuideLink": "Handleiding: zo vul je je profiel aan",
     "offerGuideLink": "Hoe dien ik een offerte in? Bekijk de handleiding",
     "metaTitle": "Handleiding"
+  },
+  "LargeOrderClientGroupReceivedEmail": {
+    "subject": "We hebben uw aanvraag ontvangen ({count, plural, one {# positie} other {# posities}})",
+    "greeting": "Goedendag {name},",
+    "intro": "Hartelijk dank, uw ModularProjects-aanvraag is bij ModularHub binnengekomen. Elke positie wordt apart geprijsd door de fabrikanten die erbij passen, en wij stellen per positie een vergelijking van de offertes op.",
+    "countryLabel": "Land",
+    "deadlineLabel": "Uiterste datum voor offertes",
+    "unitsDetail": "Aantal: {count}",
+    "ownProject": "Eigen project ({family})",
+    "families": {
+      "dom": "woning",
+      "spa-modulowe": "modulaire spa",
+      "kontenery-modulowe": "modulaire container",
+      "outdoor-tv": "buiten-tv",
+      "outdoor-kitchen": "buitenkeuken"
+    },
+    "loginHint": "Om de aanvraag en de offertes te volgen, logt u in met {email}. U ontvangt een eenmalige link, een wachtwoord is niet nodig.",
+    "cta": "Inloggen en aanvraag bekijken"
+  },
+  "LargeOrderTeamNewGroupEmail": {
+    "subject": "Nieuwe ModularProjects-investering ({count, plural, one {# positie} other {# posities}}, {country})",
+    "subjectNoMatch": "Geen passende producenten: ModularProjects-investering ({count, plural, one {# positie} other {# posities}}, {country})",
+    "noMatchWarning": "{count, plural, one {Eén positie is} other {# posities zijn}} voor geen enkele producent zichtbaar. Voeg een producent toe als uitzondering of controleer de producentprofielen, anders blijven deze aanvragen zonder offertes.",
+    "intro": "Een klant heeft de ModularProjects-wizard verstuurd. Elke positie is een aparte aanvraag, details en contactgegevens staan in het beheerpaneel.",
+    "countryLabel": "Land",
+    "deadlineLabel": "Uiterste datum voor offertes",
+    "languageLabel": "Taal van de klant",
+    "unitsDetail": "Aantal: {count}",
+    "matchedDetail": "passende producenten: {count}",
+    "ownProject": "Eigen project ({family})",
+    "families": {
+      "dom": "woning",
+      "spa-modulowe": "modulaire spa",
+      "kontenery-modulowe": "modulaire container",
+      "outdoor-tv": "buiten-tv",
+      "outdoor-kitchen": "buitenkeuken"
+    },
+    "cta": "Grote orders openen in het paneel"
+  },
+  "LargeOrderProducerNewGroupEmail": {
+    "subject": "{count, plural, one {Nieuwe ModularProjects-aanvraag} other {Nieuwe ModularProjects-aanvragen}} ({country})",
+    "intro": "In ModularProjects {count, plural, one {staat een aanvraag die} other {staan aanvragen die}} bij uw profiel {count, plural, one {past} other {passen}}. U prijst elke aanvraag apart. De contactgegevens van de klant ziet u pas nadat uw offerte is gekozen.",
+    "countryLabel": "Leveringsland",
+    "deadlineLabel": "Uiterste datum voor offertes",
+    "unitsDetail": "Aantal: {count}",
+    "ownProject": "Eigen project van de klant ({family})",
+    "families": {
+      "dom": "woning",
+      "spa-modulowe": "modulaire spa",
+      "kontenery-modulowe": "modulaire container",
+      "outdoor-tv": "buiten-tv",
+      "outdoor-kitchen": "buitenkeuken"
+    },
+    "cta": "Aanvragen openen"
   }
 }

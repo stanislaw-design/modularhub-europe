@@ -14,13 +14,13 @@ beforeEach(() => {
   mockedRequestPanelLoginLink.mockReset().mockResolvedValue({ ok: true });
 });
 
-// Spec 0070 AC-39: komunikat o limicie pokazuje "3 z 3", prowadzi do listy zapytań i daje
-// gościowi link logujący z neutralną odpowiedzią.
+// Spec 0070 AC-39: komunikat o limicie pokazuje "N z N" (od spec 0092 AC-16 limit 15), prowadzi
+// do listy zapytań i daje gościowi link logujący z neutralną odpowiedzią.
 describe("BulkRequestLimitMessage", () => {
-  it("shows three of three and links to the request list in the panel", () => {
+  it("shows the full limit and links to the request list in the panel", () => {
     render(<BulkRequestLimitMessage locale="pl" contactEmail="jan@example.com" />);
 
-    expect(screen.getByRole("alert")).toHaveTextContent("Masz już 3 z 3 aktywnych zapytań ModularProjects");
+    expect(screen.getByRole("alert")).toHaveTextContent("Masz już 15 z 15 aktywnych zapytań ModularProjects");
     expect(screen.getByRole("link", { name: "Przejdź do listy zapytań" })).toHaveAttribute("href", "/pl/panel/quotes");
   });
 

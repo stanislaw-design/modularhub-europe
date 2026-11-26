@@ -5,7 +5,10 @@ import type { TransactionalEmailProps } from "./types";
 // treść co HTML, bez znaczników. Skrzynki i filtry antyspamowe traktują brak
 // wersji tekstowej obok HTML jako sygnał ostrzegawczy, a część klientów
 // poczty (i czytniki ekranu) i tak pokazują tylko ją.
-export function renderTransactionalEmailText({ heading, body, ctaLabel, ctaHref, badge, reference }: TransactionalEmailProps): string {
+export function renderTransactionalEmailText({ heading, body, ctaLabel, ctaHref, badge, reference, items }: TransactionalEmailProps): string {
+  const itemLines = (items ?? []).map(
+    (item) => `- ${item.title}${item.detail ? ` (${item.detail})` : ""}${item.href ? `: ${item.href}` : ""}`,
+  );
   const lines = [
     "Modular Hub Europe",
     "",
@@ -14,6 +17,7 @@ export function renderTransactionalEmailText({ heading, body, ctaLabel, ctaHref,
     "",
     body,
     "",
+    ...(itemLines.length > 0 ? [...itemLines, ""] : []),
     `${ctaLabel}: ${ctaHref}`,
     "",
     "---",

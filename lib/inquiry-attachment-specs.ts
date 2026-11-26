@@ -3,7 +3,9 @@
 // Plik nie importuje niczego serwerowego, więc komponenty klienckie mogą z niego
 // korzystać (limity w opisie pola, filtr typów w polu wyboru pliku).
 
-export type InquiryKind = "request" | "product";
+// "group": plik wspólny grupy zapytań z kreatora (spec 0092 AC-18), rodzicem jest
+// project_request_group, nie pojedyncze zapytanie.
+export type InquiryKind = "request" | "product" | "group";
 
 // Limity na zapytanie (AC-28). Wyzwalacz w bazie ma te same wartości w bajtach.
 export const ATTACHMENT_MAX_FILE_BYTES = 20 * 1024 * 1024;
@@ -16,6 +18,17 @@ export const ATTACHMENT_ACCEPT = "application/pdf,image/jpeg,image/png,image/web
 
 // Token wgrywania gościa (AC-29): dwie godziny od złożenia zapytania.
 export const UPLOAD_TOKEN_TTL_MS = 2 * 60 * 60 * 1000;
+
+// Spec 0092: po wysłaniu grupy kreator wgrywa kolejno do 110 plików, więc tokeny tej wysyłki
+// żyją co najmniej 60 minut, nawet gdyby UPLOAD_TOKEN_TTL_MS kiedyś zmalał.
+export const GROUP_UPLOAD_TOKEN_MIN_TTL_MS = 60 * 60 * 1000;
+export const GROUP_UPLOAD_TOKEN_TTL_MS = Math.max(UPLOAD_TOKEN_TTL_MS, GROUP_UPLOAD_TOKEN_MIN_TTL_MS);
+
+// Spec 0092 AC-10: etykieta i dopisek pliku (pozycji albo wspólnego). Te same wartości co enum
+// attachment_label w bazie (drizzle/0079), dopisek do 200 znaków (CHECK w bazie).
+export const ATTACHMENT_LABELS = ["interior", "facade", "layout", "materials", "site", "other"] as const;
+export type AttachmentLabel = (typeof ATTACHMENT_LABELS)[number];
+export const ATTACHMENT_CAPTION_MAX_LENGTH = 200;
 
 // Podpisany link do pobrania ważny 10 minut (AC-30).
 export const ATTACHMENT_URL_TTL_SECONDS = 10 * 60;

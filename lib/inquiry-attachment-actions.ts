@@ -11,6 +11,8 @@ import { getClientIdForUser, getProducerIdForUser } from "@/lib/db/queries";
 import { bulkProductInquiry, inquiryAttachment, projectRequest } from "@/lib/db/schema";
 import { withAdminActor } from "@/lib/db/with-admin-actor";
 import {
+  ATTACHMENT_CAPTION_MAX_LENGTH,
+  ATTACHMENT_LABELS,
   ATTACHMENT_MAX_ACTIVE_BYTES,
   ATTACHMENT_MAX_ACTIVE_FILES,
   ATTACHMENT_MAX_FILE_BYTES,
@@ -19,6 +21,7 @@ import {
   extensionForMimeType,
   sanitizeAttachmentFilename,
   type AttachmentErrorCode,
+  type AttachmentLabel,
   type InquiryKind,
 } from "@/lib/inquiry-attachment-specs";
 import { verifyUploadToken } from "@/lib/inquiry-attachment-token";
@@ -44,7 +47,8 @@ import {
 } from "@/lib/storage/private-r2-client";
 
 // Spec 0070 część D (AC-28 do AC-34): pliki inwestora dołączone do zapytania
-// (project_request i bulk_product_inquiry). Granicą bezpieczeństwa jest wyzwalacz
+// (project_request i bulk_product_inquiry), od spec 0092 także pliki wspólne grupy
+// zapytań (project_request_group, rodzaj "group"). Granicą bezpieczeństwa jest wyzwalacz
 // w bazie (drizzle/0059: limity i stan zapytania pod blokadą doradczą); akcje
 // sprawdzają te same warunki przed zapisem tylko po to, żeby błąd był czytelny.
 
@@ -79,7 +83,7 @@ function fail(errorCode: AttachmentErrorCode, error?: string): AttachmentActionR
   return { ok: false, errorCode, error: error ?? ERROR_TEXT[errorCode] };
 }
 
-const kindSchema = z.enum(["request", "product"]);
+const kindSchema = z.enum(["request", "product", "group"]);
 const idSchema = z.uuid();
 
 // ---------------------------------------------------------------------------
@@ -87,6 +91,15 @@ const idSchema = z.uuid();
 // ---------------------------------------------------------------------------
 
 interface ParentState {
+  // Właściciele: client_id zapytania albo (dla grupy) client_id jej zapytań, bo grupa nie ma
+  // własnego właściciela (spec 0092 Data model).
+  clientIds: string[];
+  // AC-28, AC-33: klient i gość zmieniają pliki tylko, gdy zapytanie przyjmuje pliki. Dla grupy:
+  // gdy przyjmuje je co najmniej jedno zapytanie grupy (spec 0092 AC-18). Admin zawsze.
+  lockedForOwner: boolean;
+}
+
+interface RequestState {
   clientId: string | null;
   status: string;
   selectedQuoteId: string | null;
@@ -94,19 +107,37 @@ interface ParentState {
   summaryPublishedAt: Date | null;
 }
 
-async function loadParent(kind: InquiryKind, inquiryId: string): Promise<ParentState | null> {
+// AC-28, AC-33: aktywne zapytanie, bez wyboru oferty, przed terminem i przed publikacją podsumowania.
+function isLockedForOwner(parent: RequestState, now: Date): boolean {
+  if (parent.status !== "open" && parent.status !== "quoted" && parent.status !== "published") return true;
+  if (parent.selectedQuoteId) return true;
+  if (parent.deadlineAt.getTime() < now.getTime()) return true;
+  return parent.summaryPublishedAt !== null;
+}
+
+const requestStateColumns = {
+  clientId: projectRequest.clientId,
+  status: projectRequest.status,
+  selectedQuoteId: projectRequest.selectedQuoteId,
+  deadlineAt: projectRequest.deadlineAt,
+  summaryPublishedAt: projectRequest.summaryPublishedAt,
+};
+
+function toParentState(rows: RequestState[], now: Date): ParentState {
+  return {
+    clientIds: [...new Set(rows.map((row) => row.clientId).filter((id): id is string => id !== null))],
+    lockedForOwner: rows.every((row) => isLockedForOwner(row, now)),
+  };
+}
+
+async function loadParent(kind: InquiryKind, inquiryId: string, now: Date = new Date()): Promise<ParentState | null> {
   if (kind === "request") {
-    const [row] = await db
-      .select({
-        clientId: projectRequest.clientId,
-        status: projectRequest.status,
-        selectedQuoteId: projectRequest.selectedQuoteId,
-        deadlineAt: projectRequest.deadlineAt,
-        summaryPublishedAt: projectRequest.summaryPublishedAt,
-      })
-      .from(projectRequest)
-      .where(eq(projectRequest.id, inquiryId));
-    return row ?? null;
+    const [row] = await db.select(requestStateColumns).from(projectRequest).where(eq(projectRequest.id, inquiryId));
+    return row ? toParentState([row], now) : null;
+  }
+  if (kind === "group") {
+    const rows = await db.select(requestStateColumns).from(projectRequest).where(eq(projectRequest.groupId, inquiryId));
+    return rows.length > 0 ? toParentState(rows, now) : null;
   }
   const [row] = await db
     .select({
@@ -118,16 +149,25 @@ async function loadParent(kind: InquiryKind, inquiryId: string): Promise<ParentS
     })
     .from(bulkProductInquiry)
     .where(eq(bulkProductInquiry.id, inquiryId));
-  return row ?? null;
+  return row ? toParentState([row], now) : null;
 }
 
-// AC-28, AC-33: klient i gość zmieniają pliki tylko, gdy zapytanie jest aktywne, bez
-// wyboru oferty, przed terminem i przed publikacją podsumowania. Admin zawsze.
-function isLockedForOwner(parent: ParentState, now: Date): boolean {
-  if (parent.status !== "open" && parent.status !== "quoted" && parent.status !== "published") return true;
-  if (parent.selectedQuoteId) return true;
-  if (parent.deadlineAt.getTime() < now.getTime()) return true;
-  return parent.summaryPublishedAt !== null;
+function attachmentLinkColumn(kind: InquiryKind) {
+  if (kind === "request") return inquiryAttachment.projectRequestId;
+  if (kind === "group") return inquiryAttachment.projectRequestGroupId;
+  return inquiryAttachment.bulkProductInquiryId;
+}
+
+// Rodzaj i id rodzica z wiersza pliku albo zamiaru wgrania (dokładnie jedno powiązanie).
+function parentOf(row: {
+  projectRequestId: string | null;
+  bulkProductInquiryId: string | null;
+  projectRequestGroupId: string | null;
+}): { kind: InquiryKind; inquiryId: string } | null {
+  if (row.projectRequestId) return { kind: "request", inquiryId: row.projectRequestId };
+  if (row.bulkProductInquiryId) return { kind: "product", inquiryId: row.bulkProductInquiryId };
+  if (row.projectRequestGroupId) return { kind: "group", inquiryId: row.projectRequestGroupId };
+  return null;
 }
 
 type Actor = { kind: "staff"; userId: string } | { kind: "client"; userId: string } | { kind: "guest" };
@@ -140,9 +180,9 @@ async function resolveActor(
 ): Promise<Actor | null> {
   const session = await auth();
   if (session?.user.role === "admin") return { kind: "staff", userId: session.user.id };
-  if (session?.user.role === "client" && parent.clientId) {
+  if (session?.user.role === "client" && parent.clientIds.length > 0) {
     const clientId = await getClientIdForUser(session.user.id);
-    if (clientId && clientId === parent.clientId) return { kind: "client", userId: session.user.id };
+    if (clientId && parent.clientIds.includes(clientId)) return { kind: "client", userId: session.user.id };
   }
   if (verifyUploadToken(uploadToken, kind, inquiryId)) return { kind: "guest" };
   return null;
@@ -200,7 +240,7 @@ const declarationSchema = z.object({
 });
 
 async function activeAttachmentTotals(kind: InquiryKind, inquiryId: string): Promise<{ count: number; bytes: number }> {
-  const link = kind === "request" ? inquiryAttachment.projectRequestId : inquiryAttachment.bulkProductInquiryId;
+  const link = attachmentLinkColumn(kind);
   const [row] = await db
     .select({
       count: sql<number>`count(*)::int`,
@@ -233,7 +273,7 @@ export async function requestInquiryAttachmentUpload(
     if (!actor) return fail("no_access");
 
     if (actor.kind !== "staff" && authInput.confirmedNoContactData !== true) return fail("consent_required");
-    if (actor.kind !== "staff" && isLockedForOwner(parent, new Date())) return fail("closed");
+    if (actor.kind !== "staff" && parent.lockedForOwner) return fail("closed");
 
     const { mimeType, sizeBytes } = parsedDeclaration.data;
     if (!(ALLOWED_MIME_TYPES as readonly string[]).includes(mimeType)) return fail("invalid_type");
@@ -241,7 +281,12 @@ export async function requestInquiryAttachmentUpload(
     if (sizeBytes > ATTACHMENT_MAX_FILE_BYTES) return fail("too_large");
 
     const filename = sanitizeAttachmentFilename(parsedDeclaration.data.filename);
-    const target = parsedKind.data === "request" ? { projectRequestId: parsedId.data } : { bulkProductInquiryId: parsedId.data };
+    const target =
+      parsedKind.data === "request"
+        ? { projectRequestId: parsedId.data }
+        : parsedKind.data === "group"
+          ? { projectRequestGroupId: parsedId.data }
+          : { bulkProductInquiryId: parsedId.data };
     const intentInput = {
       purpose: "inquiry_attachment" as const,
       target,
@@ -297,17 +342,37 @@ export async function requestInquiryAttachmentUpload(
 // Krok 2 (spec 0085 AC-4 do AC-7, AC-14): potwierdza wgranie. Stała kolejność: uprawnienia i
 // powiązanie zamiaru, HEAD, zawartość i ETag, kopia na klucz ostateczny (If-Match na ETag
 // zwalidowanej wersji), a na końcu jedno polecenie SQL zużywa zamiar i wstawia wiersz pliku.
+// Spec 0092 AC-10: opcjonalna etykieta i dopisek pliku, podawane przy potwierdzeniu.
+const fileDescriptionSchema = z.object({
+  label: z.enum(ATTACHMENT_LABELS).optional(),
+  caption: z
+    .string()
+    .trim()
+    .max(ATTACHMENT_CAPTION_MAX_LENGTH)
+    .optional()
+    .transform((value) => (value ? value : undefined)),
+});
+
+export interface ConfirmInquiryAttachmentInput {
+  uploadToken?: string;
+  label?: AttachmentLabel;
+  caption?: string;
+}
+
 export async function confirmInquiryAttachment(
   intentId: string,
-  authInput: { uploadToken?: string } = {},
+  authInput: ConfirmInquiryAttachmentInput = {},
 ): Promise<AttachmentActionResult> {
   if (!idSchema.safeParse(intentId).success) return fail("no_access");
+  const description = fileDescriptionSchema.safeParse({ label: authInput.label, caption: authInput.caption });
+  if (!description.success) return fail("file_rejected", "Nieprawidłowa etykieta albo dopisek dłuższy niż 200 znaków.");
 
   try {
     const intent = await loadIntent(intentId);
     if (!intent || intent.purpose !== "inquiry_attachment" || intent.consumedAt || intent.purgedAt) return fail("no_access");
-    const kind: InquiryKind = intent.projectRequestId ? "request" : "product";
-    const inquiryId = (intent.projectRequestId ?? intent.bulkProductInquiryId)!;
+    const parentRef = parentOf(intent);
+    if (!parentRef) return fail("no_access");
+    const { kind, inquiryId } = parentRef;
 
     const parent = await loadParent(kind, inquiryId);
     if (!parent) return fail("no_access");
@@ -317,7 +382,7 @@ export async function confirmInquiryAttachment(
     if (actor.kind !== "staff" && !intent.consentConfirmed) return fail("consent_required");
     if (intent.expired) return fail("expired");
 
-    if (actor.kind !== "staff" && isLockedForOwner(parent, new Date())) {
+    if (actor.kind !== "staff" && parent.lockedForOwner) {
       await rejectIntent(intent);
       return fail("closed");
     }
@@ -361,7 +426,9 @@ export async function confirmInquiryAttachment(
     }
 
     const attachmentId = randomUUID();
-    const parentTable = kind === "request" ? "project_request" : "bulk_product_inquiry";
+    // Plik wspólny grupy oznacza zmianę plików we wszystkich zapytaniach grupy (spec 0092 AC-18).
+    const touchWhere = kind === "group" ? sql`"group_id" = ${inquiryId}` : sql`"id" = ${inquiryId}`;
+    const parentTable = kind === "product" ? "bulk_product_inquiry" : "project_request";
     const statement = db.execute<{ id: string }>(sql`
       WITH c AS (
         UPDATE "upload_intent" SET "consumed_at" = now()
@@ -370,17 +437,19 @@ export async function confirmInquiryAttachment(
       ),
       ins AS (
         INSERT INTO "inquiry_attachment" (
-          "id", "project_request_id", "bulk_product_inquiry_id", "r2_key", "filename", "mime_type",
-          "size_bytes", "uploaded_by_kind", "uploaded_by_user_id"
+          "id", "project_request_id", "bulk_product_inquiry_id", "project_request_group_id", "r2_key", "filename", "mime_type",
+          "size_bytes", "uploaded_by_kind", "uploaded_by_user_id", "label", "caption"
         )
-        SELECT ${attachmentId}::uuid, ${intent.projectRequestId}::uuid, ${intent.bulkProductInquiryId}::uuid, ${finalKey},
-          ${intent.filename}, ${validation.mimeType}, ${bytes.byteLength}, ${actor.kind}, ${actor.kind === "guest" ? null : actor.userId}
+        SELECT ${attachmentId}::uuid, ${intent.projectRequestId}::uuid, ${intent.bulkProductInquiryId}::uuid,
+          ${intent.projectRequestGroupId}::uuid, ${finalKey},
+          ${intent.filename}, ${validation.mimeType}, ${bytes.byteLength}, ${actor.kind}, ${actor.kind === "guest" ? null : actor.userId},
+          ${description.data.label ?? null}::attachment_label, ${description.data.caption ?? null}
         FROM c
         RETURNING "id"
       ),
       touch AS (
         UPDATE ${sql.identifier(parentTable)} SET "attachments_changed_at" = now()
-        WHERE "id" = ${inquiryId} AND EXISTS (SELECT 1 FROM ins)
+        WHERE ${touchWhere} AND EXISTS (SELECT 1 FROM ins)
         RETURNING "id"
       )
       SELECT "id" FROM ins
@@ -434,7 +503,7 @@ async function mutateAttachment(args: {
     WITH upd AS (
       UPDATE "inquiry_attachment" a SET ${args.set}
       WHERE a."id" = ${args.attachmentId} AND ${args.where}
-      RETURNING a."id", a."project_request_id", a."bulk_product_inquiry_id"
+      RETURNING a."id", a."project_request_id", a."bulk_product_inquiry_id", a."project_request_group_id"
     ),
     touch_request AS (
       UPDATE "project_request" SET "attachments_changed_at" = now()
@@ -443,6 +512,10 @@ async function mutateAttachment(args: {
     touch_inquiry AS (
       UPDATE "bulk_product_inquiry" SET "attachments_changed_at" = now()
       WHERE "id" IN (SELECT "bulk_product_inquiry_id" FROM upd) RETURNING "id"
+    ),
+    touch_group AS (
+      UPDATE "project_request" SET "attachments_changed_at" = now()
+      WHERE "group_id" IN (SELECT "project_request_group_id" FROM upd) RETURNING "id"
     )
     SELECT "id" FROM upd
   `);
@@ -463,6 +536,11 @@ const OWNER_CAN_CHANGE_SQL = sql`(
     WHERE b."id" = a."bulk_product_inquiry_id" AND b."status" IN ('open', 'quoted', 'published')
       AND b."selected_quote_id" IS NULL AND b."deadline_at" >= now() AND b."summary_published_at" IS NULL
   )
+  OR EXISTS (
+    SELECT 1 FROM "project_request" g
+    WHERE g."group_id" = a."project_request_group_id" AND g."status" IN ('open', 'quoted', 'published')
+      AND g."selected_quote_id" IS NULL AND g."deadline_at" >= now() AND g."summary_published_at" IS NULL
+  )
 )`;
 
 interface AttachmentRef {
@@ -479,6 +557,7 @@ async function loadAttachmentRef(attachmentId: string): Promise<AttachmentRef | 
     .select({
       projectRequestId: inquiryAttachment.projectRequestId,
       bulkProductInquiryId: inquiryAttachment.bulkProductInquiryId,
+      projectRequestGroupId: inquiryAttachment.projectRequestGroupId,
       uploadedByKind: inquiryAttachment.uploadedByKind,
       deletedAt: inquiryAttachment.deletedAt,
       hiddenAt: inquiryAttachment.hiddenAt,
@@ -486,10 +565,9 @@ async function loadAttachmentRef(attachmentId: string): Promise<AttachmentRef | 
     })
     .from(inquiryAttachment)
     .where(eq(inquiryAttachment.id, attachmentId));
-  if (!row) return null;
-  const kind: InquiryKind = row.projectRequestId ? "request" : "product";
-  const inquiryId = (row.projectRequestId ?? row.bulkProductInquiryId)!;
-  return { kind, inquiryId, uploadedByKind: row.uploadedByKind, deletedAt: row.deletedAt, hiddenAt: row.hiddenAt, purgedAt: row.purgedAt };
+  const parentRef = row ? parentOf(row) : null;
+  if (!row || !parentRef) return null;
+  return { ...parentRef, uploadedByKind: row.uploadedByKind, deletedAt: row.deletedAt, hiddenAt: row.hiddenAt, purgedAt: row.purgedAt };
 }
 
 // AC-33: usuwa klient-właściciel, gość z ważnym tokenem (tylko pliki `guest` tego
@@ -510,7 +588,7 @@ export async function deleteInquiryAttachment(
     const actor = await resolveActor(ref.kind, ref.inquiryId, parent, authInput.uploadToken);
     if (!actor) return fail("not_found");
     if (actor.kind === "guest" && ref.uploadedByKind !== "guest") return fail("not_found");
-    if (actor.kind !== "staff" && isLockedForOwner(parent, new Date())) return fail("closed");
+    if (actor.kind !== "staff" && parent.lockedForOwner) return fail("closed");
 
     const changed =
       actor.kind === "staff"
@@ -594,6 +672,9 @@ export interface InquiryAttachmentItem {
   deleted: boolean;
   // Tylko dla admina: kto wgrał.
   uploadedByKind: "client" | "guest" | "staff" | null;
+  // Spec 0092 AC-10.
+  label: AttachmentLabel | null;
+  caption: string | null;
 }
 
 type Viewer = { role: "admin" } | { role: "client" } | { role: "producer" };
@@ -606,9 +687,12 @@ async function resolveViewer(kind: InquiryKind, inquiryId: string, parent: Paren
   if (session.user.role === "admin") return { role: "admin" };
   if (session.user.role === "client") {
     const clientId = await getClientIdForUser(session.user.id);
-    return clientId && parent.clientId && clientId === parent.clientId ? { role: "client" } : null;
+    return clientId && parent.clientIds.includes(clientId) ? { role: "client" } : null;
   }
   if (session.user.role === "producer") {
+    // Spec 0092 Security model: producent nigdy nie czyta plików grupy bezpośrednio po id grupy,
+    // tylko w kontekście swojego zapytania (kawałek 3).
+    if (kind === "group") return null;
     const producerId = await getProducerIdForUser(session.user.id);
     if (!producerId) return null;
     return (await canProducerSeeInquiryAttachments(producerId, kind, inquiryId)) ? { role: "producer" } : null;
@@ -637,7 +721,7 @@ export async function listInquiryAttachments(kind: InquiryKind, inquiryId: strin
     const viewer = await resolveViewer(parsedKind.data, parsedId.data, parent);
     if (!viewer) return [];
 
-    const link = parsedKind.data === "request" ? inquiryAttachment.projectRequestId : inquiryAttachment.bulkProductInquiryId;
+    const link = attachmentLinkColumn(parsedKind.data);
     const rows = await db
       .select({
         id: inquiryAttachment.id,
@@ -646,6 +730,8 @@ export async function listInquiryAttachments(kind: InquiryKind, inquiryId: strin
         sizeBytes: inquiryAttachment.sizeBytes,
         createdAt: inquiryAttachment.createdAt,
         uploadedByKind: inquiryAttachment.uploadedByKind,
+        label: inquiryAttachment.label,
+        caption: inquiryAttachment.caption,
         hiddenAt: inquiryAttachment.hiddenAt,
         hiddenReason: inquiryAttachment.hiddenReason,
         deletedAt: inquiryAttachment.deletedAt,
@@ -667,6 +753,8 @@ export async function listInquiryAttachments(kind: InquiryKind, inquiryId: strin
         hiddenReason: viewer.role !== "producer" ? row.hiddenReason : null,
         deleted: viewer.role === "admin" && row.deletedAt !== null,
         uploadedByKind: viewer.role === "admin" ? (row.uploadedByKind as "client" | "guest" | "staff") : null,
+        label: row.label,
+        caption: row.caption,
       }));
   } catch (error) {
     captureError(error, { path: "listInquiryAttachments" });
@@ -693,6 +781,7 @@ export async function getInquiryAttachmentUrl(attachmentId: string): Promise<Get
       .select({
         projectRequestId: inquiryAttachment.projectRequestId,
         bulkProductInquiryId: inquiryAttachment.bulkProductInquiryId,
+        projectRequestGroupId: inquiryAttachment.projectRequestGroupId,
         r2Key: inquiryAttachment.r2Key,
         filename: inquiryAttachment.filename,
         hiddenAt: inquiryAttachment.hiddenAt,
@@ -701,10 +790,10 @@ export async function getInquiryAttachmentUrl(attachmentId: string): Promise<Get
       })
       .from(inquiryAttachment)
       .where(eq(inquiryAttachment.id, attachmentId));
-    if (!row) return fail("not_found");
+    const parentRef = row ? parentOf(row) : null;
+    if (!row || !parentRef) return fail("not_found");
 
-    const kind: InquiryKind = row.projectRequestId ? "request" : "product";
-    const inquiryId = (row.projectRequestId ?? row.bulkProductInquiryId)!;
+    const { kind, inquiryId } = parentRef;
     const parent = await loadParent(kind, inquiryId);
     if (!parent) return fail("not_found");
     const viewer = await resolveViewer(kind, inquiryId, parent);

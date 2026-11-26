@@ -4,7 +4,6 @@ import { z } from "zod";
 import { intendedUseColumns, intendedUseRefinement, intendedUseShape } from "@/lib/intended-use";
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { db } from "@/lib/db/client";
-import { getMatchedProducersForRequest } from "@/lib/db/project-request-matching";
 import { withAdminActor } from "@/lib/db/with-admin-actor";
 import { bulkProductInquiry, product, projectQuote, projectRequest } from "@/lib/db/schema";
 import {
@@ -26,31 +25,13 @@ import { auth } from "@/auth";
 import { MARKET_COUNTRY_CODES } from "@/lib/countries";
 import { getClientIdForUser } from "@/lib/db/queries";
 import { captureError, trackEvent } from "@/lib/observability";
-import { createUploadToken } from "@/lib/inquiry-attachment-token";
-import type { InquiryKind } from "@/lib/inquiry-attachment-specs";
-
-// Spec 0070: zalogowany klient nie wpisuje danych drugi raz, formularz bierze je
-// z konta. Zapytanie wiąże się z kontem od razu (clientId), ale tylko gdy
-// podany e mail jest e mailem z sesji: zmieniony adres traktujemy jak zapytanie
-// anonimowe, które dowiąże się przy logowaniu tym adresem (spec 0037, AC-7).
-async function resolveSignedInClientId(contactEmail: string): Promise<string | null> {
-  const session = await auth();
-  if (!session || session.user.role !== "client" || !session.user.email) return null;
-  if (normalizeContactEmail(session.user.email) !== contactEmail) return null;
-  return getClientIdForUser(session.user.id);
-}
-
-// Liczba producentów, którzy widzą nowe zapytanie (spec 0070 AC-10), do alertu
-// "brak dopasowanych". Best effort: błąd liczenia nie może zepsuć już zapisanego
-// zapytania, więc zwraca undefined i trafia do Sentry.
-async function countMatchedProducers(projectRequestId: string): Promise<number | undefined> {
-  try {
-    return (await getMatchedProducersForRequest(projectRequestId)).length;
-  } catch (error) {
-    captureError(error, { path: "submitProjectRequest:countMatchedProducers" });
-    return undefined;
-  }
-}
+import {
+  contactLocaleSchema,
+  countMatchedProducers,
+  dateStringSchema,
+  issueUploadToken,
+  resolveSignedInClientId,
+} from "@/lib/project-request-shared";
 
 interface ActionResult {
   ok: boolean;
@@ -64,25 +45,7 @@ interface ActionResult {
   uploadToken?: string;
 }
 
-// Błąd wystawienia tokenu (np. brak AUTH_SECRET) nie może cofnąć już zapisanego zapytania.
-function issueUploadToken(kind: InquiryKind, inquiryId: string): string | undefined {
-  try {
-    return createUploadToken(kind, inquiryId);
-  } catch (error) {
-    captureError(error, { path: "issueUploadToken" });
-    return undefined;
-  }
-}
-
 const GENERIC_ERROR = "Nie udało się wysłać zapytania. Spróbuj ponownie.";
-// Spec 0070 AC-9: język strony, na której złożono zapytanie, zapisywany jako
-// contact_locale i używany do maili do klienta.
-const CONTACT_LOCALES = ["pl", "en", "de", "nl"];
-const contactLocaleSchema = z
-  .string()
-  .optional()
-  .transform((value) => (value && CONTACT_LOCALES.includes(value) ? value : "pl"));
-const dateStringSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Nieprawidłowa data.");
 
 const submitProjectRequestSchema = z
   .object({

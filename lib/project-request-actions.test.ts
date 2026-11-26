@@ -32,6 +32,23 @@ import { db } from "@/lib/db/client";
 import { bulkProductInquiry, client, producer, product, projectRequest, users } from "@/lib/db/schema";
 import { and, isNull } from "drizzle-orm";
 import { cancelRequest, reopenRequest, submitBulkProductInquiry, submitProjectRequest } from "./project-request-actions";
+import { BULK_REQUEST_EMAIL_LIMIT } from "./project-request-specs";
+
+// Spec 0092 AC-16: limit aktywnych zapytań na e mail to 15 (wcześniej 3). Zapytania do limitu
+// minus jedno wstawiamy wprost, żeby test nie wysyłał piętnastu formularzy.
+async function seedActiveRequests(email: string, count: number): Promise<void> {
+  if (count <= 0) return;
+  await db.insert(projectRequest).values(
+    Array.from({ length: count }, (_, index) => ({
+      contactName: `Seed ${index}`,
+      contactEmail: email,
+      countryCode: "PL",
+      projectType: "resort" as const,
+      families: ["dom" as const],
+      unitCount: 10 + index,
+    })),
+  );
+}
 
 // Hits the real dev database (spec 0037, mirrors lib/offer-actions.test.ts's
 // convention): only observability I/O is mocked at its boundary. No auth
@@ -228,21 +245,20 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/project-request-actions: real DB
       await cleanupRequestsFor(email);
     });
 
-    // AC-10, /debug regression: the 4th unresolved request for one email is
+    // AC-10, /debug regression: the request over the limit for one email is
     // rejected with the specific, readable message, not a generic fallback.
-    it("rejects a 4th unresolved request for the same email with the clear limit message", async () => {
+    it("rejects the request over the limit for the same email with the clear limit message", async () => {
       const email = `pra-limit-${crypto.randomUUID()}@example.test`;
-      for (let index = 0; index < 3; index += 1) {
-        const result = await submitProjectRequest({
-          contactName: `Limit ${index}`,
-          contactEmail: email,
-          countryCode: "PL",
-          projectType: "resort",
-          families: ["dom"],
-          unitCount: 10 + index,
-        });
-        expect(result.ok).toBe(true);
-      }
+      await seedActiveRequests(email, BULK_REQUEST_EMAIL_LIMIT - 1);
+      const last = await submitProjectRequest({
+        contactName: "Limit last",
+        contactEmail: email,
+        countryCode: "PL",
+        projectType: "resort",
+        families: ["dom"],
+        unitCount: 10,
+      });
+      expect(last.ok).toBe(true);
 
       const fourth = await submitProjectRequest({
         contactName: "Limit 4",
@@ -254,7 +270,7 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/project-request-actions: real DB
       });
 
       expect(fourth.ok).toBe(false);
-      expect(fourth.error).toMatch(/3 nierozstrzygnięte zgłoszenia/);
+      expect(fourth.error).toMatch(/15 nierozstrzygniętych zgłoszeń/);
       // AC-39: formularz pokazuje tłumaczony tekst po kodzie, a nie polski komunikat.
       expect(fourth.errorCode).toBe("email_limit");
 
@@ -327,10 +343,11 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/project-request-actions: real DB
       await cleanupRequestsFor(email);
     });
 
-    // AC-10: the 3-unresolved-request limit counts project_request and
+    // AC-10: the unresolved-request limit counts project_request and
     // bulk_product_inquiry together, by normalized email, not per table.
     it("counts project_request and bulk_product_inquiry together against the same email's limit", async () => {
       const email = `pra-shared-limit-${crypto.randomUUID()}@example.test`;
+      await seedActiveRequests(email, BULK_REQUEST_EMAIL_LIMIT - 3);
       const r1 = await submitProjectRequest({ contactName: "S1", contactEmail: email, countryCode: "PL", projectType: "resort", families: ["dom"], unitCount: 10 });
       const r2 = await submitBulkProductInquiry({ productId: publishedProductId, contactName: "S2", contactEmail: email, unitCount: 15, deliveryCountryCode: "PL" });
       const r3 = await submitProjectRequest({ contactName: "S3", contactEmail: email, countryCode: "PL", projectType: "resort", families: ["dom"], unitCount: 11 });
@@ -339,7 +356,7 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/project-request-actions: real DB
       const r4 = await submitBulkProductInquiry({ productId: publishedProductId, contactName: "S4", contactEmail: email, unitCount: 16, deliveryCountryCode: "PL" });
 
       expect(r4.ok).toBe(false);
-      expect(r4.error).toMatch(/3 nierozstrzygnięte zgłoszenia/);
+      expect(r4.error).toMatch(/15 nierozstrzygniętych zgłoszeń/);
 
       await cleanupRequestsFor(email);
     });
@@ -633,7 +650,8 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/project-request-actions: real DB
       authMock.mockResolvedValue(ownerSession());
       const email = `pra-cancel-limit-${crypto.randomUUID()}@example.test`;
       const ids: string[] = [];
-      for (let index = 0; index < 3; index += 1) ids.push(await insertRequest({ contactEmail: email, unitCount: 10 + index }));
+      ids.push(await insertRequest({ contactEmail: email, unitCount: 10 }));
+      await seedActiveRequests(email, BULK_REQUEST_EMAIL_LIMIT - 1);
       const input = { contactName: "X", contactEmail: email, countryCode: "PL" as const, projectType: "resort" as const, families: ["dom" as const], unitCount: 14 };
       const blocked = await submitProjectRequest(input);
       expect(blocked.errorCode).toBe("email_limit");
@@ -690,12 +708,12 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/project-request-actions: real DB
         expect((await readRequest(id)).status).toBe("open");
       });
 
-      it("is rejected with email_limit when the client already has three active requests, and stays closed", async () => {
+      it("is rejected with email_limit when the client already has the limit of active requests, and stays closed", async () => {
         authMock.mockResolvedValue(ownerSession());
         const email = `pra-reopen-limit-${crypto.randomUUID()}@example.test`;
         // Zamknięte najpierw: wyzwalacz przy INSERT liczy tylko aktywne, ale po trzech aktywnych odrzuciłby każdy wiersz.
         const closedId = await insertRequest({ contactEmail: email, status: "closed", closedAt: daysAgo(1), closedReason: "client_cancelled" });
-        for (let index = 0; index < 3; index += 1) await insertRequest({ contactEmail: email, unitCount: 10 + index });
+        await seedActiveRequests(email, BULK_REQUEST_EMAIL_LIMIT);
 
         expect(await reopenRequest(closedId, "request")).toEqual({ ok: false, errorCode: "email_limit" });
         expect((await readRequest(closedId)).status).toBe("closed");

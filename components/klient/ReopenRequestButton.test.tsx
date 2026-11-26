@@ -43,7 +43,7 @@ describe("ReopenRequestButton", () => {
     await user.click(screen.getByRole("button", { name: "Wznów zapytanie" }));
 
     await waitFor(() => {
-      expect(screen.getByRole("alert")).toHaveTextContent("3 z 3 aktywnych zapytań");
+      expect(screen.getByRole("alert")).toHaveTextContent("15 z 15 aktywnych zapytań");
     });
     expect(refreshMock).not.toHaveBeenCalled();
   });

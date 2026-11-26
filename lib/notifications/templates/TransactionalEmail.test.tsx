@@ -30,6 +30,23 @@ describe("TransactionalEmail", () => {
     expect(html).not.toContain("Nr referencyjny");
   });
 
+  it("renders the item list with thumbnails (spec 0092 group mails)", async () => {
+    const html = await render(
+      TransactionalEmail({
+        ...BASE_PROPS,
+        items: [
+          { title: "Dom A", detail: "Liczba sztuk: 5", imageUrl: "https://img.example/a.jpg" },
+          { title: "Sauna B", detail: "Liczba sztuk: 2" },
+        ],
+      }),
+    );
+
+    expect(html).toContain("Dom A");
+    expect(html).toContain("Liczba sztuk: 5");
+    expect(html).toContain("https://img.example/a.jpg");
+    expect(html).toContain("Sauna B");
+  });
+
   it("renders the stage badge and reference line when provided", async () => {
     const html = await render(TransactionalEmail({ ...BASE_PROPS, badge: "Montaż", reference: "A1B2C3D4" }));
 

@@ -2809,7 +2809,7 @@
   "ReopenRequestButton": {
     "trigger": "Anfrage wieder öffnen",
     "reopening": "Wird wieder geöffnet…",
-    "emailLimit": "Sie haben bereits 3 von 3 aktiven ModularProjects-Anfragen für diese E-Mail-Adresse. Schließen Sie eine in Ihrer Anfrageliste, um diese wieder zu öffnen.",
+    "emailLimit": "Sie haben bereits 15 von 15 aktiven ModularProjects-Anfragen für diese E-Mail-Adresse. Schließen Sie eine in Ihrer Anfrageliste, um diese wieder zu öffnen.",
     "notReopenable": "Diese Anfrage kann nicht mehr wieder geöffnet werden. Stellen Sie eine neue Anfrage oder kontaktieren Sie ModularHub.",
     "notFound": "Anfrage nicht gefunden. Laden Sie die Seite neu.",
     "genericError": "Die Anfrage konnte nicht wieder geöffnet werden. Bitte versuchen Sie es erneut."
@@ -3715,5 +3715,59 @@
     "profileGuideLink": "Anleitung: So vervollständigen Sie Ihr Profil",
     "offerGuideLink": "Wie reiche ich ein Angebot ein? Zur Anleitung",
     "metaTitle": "Anleitung"
+  },
+  "LargeOrderClientGroupReceivedEmail": {
+    "subject": "Wir haben Ihre Anfrage erhalten ({count, plural, one {# Position} other {# Positionen}})",
+    "greeting": "Guten Tag {name},",
+    "intro": "Vielen Dank, Ihre ModularProjects-Anfrage ist bei ModularHub eingegangen. Jede Position wird von den dazu passenden Herstellern separat kalkuliert, und wir bereiten für jede einen Angebotsvergleich vor.",
+    "countryLabel": "Land",
+    "deadlineLabel": "Frist für Angebote",
+    "unitsDetail": "Stückzahl: {count}",
+    "ownProject": "Eigenes Projekt ({family})",
+    "families": {
+      "dom": "Haus",
+      "spa-modulowe": "Modul-Spa",
+      "kontenery-modulowe": "Modulcontainer",
+      "outdoor-tv": "Outdoor-TV",
+      "outdoor-kitchen": "Outdoor-Küche"
+    },
+    "loginHint": "Um die Anfrage und die Angebote zu verfolgen, melden Sie sich mit {email} an. Wir senden Ihnen einen einmaligen Link, ein Passwort ist nicht nötig.",
+    "cta": "Anmelden und Anfrage ansehen"
+  },
+  "LargeOrderTeamNewGroupEmail": {
+    "subject": "Neue ModularProjects-Investition ({count, plural, one {# Position} other {# Positionen}}, {country})",
+    "subjectNoMatch": "Keine passenden Hersteller: ModularProjects-Investition ({count, plural, one {# Position} other {# Positionen}}, {country})",
+    "noMatchWarning": "{count, plural, one {Eine Position sieht} other {# Positionen sieht}} kein Hersteller. Fügen Sie einen Hersteller als Ausnahme hinzu oder prüfen Sie die Herstellerprofile, sonst bleiben diese Anfragen ohne Angebote.",
+    "intro": "Ein Kunde hat den ModularProjects-Assistenten abgeschickt. Jede Position ist eine eigene Anfrage, Details und Kontaktdaten finden Sie im Admin-Panel.",
+    "countryLabel": "Land",
+    "deadlineLabel": "Angebotsfrist",
+    "languageLabel": "Sprache des Kunden",
+    "unitsDetail": "Stückzahl: {count}",
+    "matchedDetail": "passende Hersteller: {count}",
+    "ownProject": "Eigenes Projekt ({family})",
+    "families": {
+      "dom": "Haus",
+      "spa-modulowe": "Modul-Spa",
+      "kontenery-modulowe": "Modulcontainer",
+      "outdoor-tv": "Outdoor-TV",
+      "outdoor-kitchen": "Outdoor-Küche"
+    },
+    "cta": "Großaufträge im Panel öffnen"
+  },
+  "LargeOrderProducerNewGroupEmail": {
+    "subject": "{count, plural, one {Neue ModularProjects-Anfrage} other {Neue ModularProjects-Anfragen}} ({country})",
+    "intro": "In ModularProjects {count, plural, one {ist eine Anfrage erschienen, die} other {sind Anfragen erschienen, die}} zu Ihrem Profil {count, plural, one {passt} other {passen}}. Sie kalkulieren jede separat. Die Kontaktdaten des Kunden sehen Sie erst, nachdem Ihr Angebot gewählt wurde.",
+    "countryLabel": "Lieferland",
+    "deadlineLabel": "Frist für Angebote",
+    "unitsDetail": "Stückzahl: {count}",
+    "ownProject": "Eigenes Projekt des Kunden ({family})",
+    "families": {
+      "dom": "Haus",
+      "spa-modulowe": "Modul-Spa",
+      "kontenery-modulowe": "Modulcontainer",
+      "outdoor-tv": "Outdoor-TV",
+      "outdoor-kitchen": "Outdoor-Küche"
+    },
+    "cta": "Anfragen öffnen"
   }
 }

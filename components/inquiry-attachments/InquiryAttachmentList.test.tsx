@@ -41,6 +41,8 @@ function item(overrides: Partial<InquiryAttachmentItem> = {}): InquiryAttachment
     hiddenReason: null,
     deleted: false,
     uploadedByKind: null,
+    label: null,
+    caption: null,
     ...overrides,
   };
 }

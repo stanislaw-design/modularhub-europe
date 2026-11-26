@@ -97,6 +97,7 @@ Start jest pilotem na Polsce. Pozostałe kraje z mocka silnika zgodności i wers
 | 79 | Pulpit producenta wokół ModularProjects: trzy najnowsze projekty i najważniejsze akcje | Utwardzenie przed startem | in progress |
 | 81 | Poradniki krok po kroku i wyszukiwarka w Pomocy | Utwardzenie przed startem | in progress |
 | 80 | Przebieg strony publicznej pod inwestora (kierunek, etap 2) | Kierunek inwestycje | in progress |
+| 82 | Kreator zapytania z inspiracji: koszyk, pozycje i grupy zapytań (kierunek, etap 3) | Kierunek inwestycje | in progress |
 
 ## Foundations
 
@@ -1052,13 +1053,27 @@ Każda wizyta prowadzi do jednego zapytania ModularProjects: dwoje drzwi na stro
   - [x] Kawałek 1, jedna ścieżka: próg od 1 domu, parametr `inspiration`, przyciski „Zapytaj w ModularProjects”, przekierowanie `/inquiry`, satisfies AC-5, AC-6, AC-8, AC-13, AC-14, AC-16, AC-17
   - [x] Kawałek 2, ceny, ulubione i porównanie znikają wszędzie, satisfies AC-7, AC-8, AC-9, AC-14, AC-18, AC-19, AC-22
   - [x] Kawałek 3, ściana inspiracji i kategorie, satisfies AC-10, AC-11, AC-12
-  - [ ] Kawałek 4, strona główna, menu, stopka, analityka, satisfies AC-1, AC-2, AC-3, AC-14, AC-15, AC-18, AC-20
+  - [x] Kawałek 4, strona główna, menu, stopka, analityka, satisfies AC-1, AC-2, AC-3, AC-14, AC-15, AC-18, AC-20
   - [ ] Kawałek 5, panel, teksty i SEO, regresja, satisfies AC-4, AC-14, AC-17, AC-19, AC-21
 - [ ] Zweryfikuj: `/check verify przebieg strony pod inwestora`
 - [ ] Testuj: `/test przebieg strony pod inwestora`
 
+### 82. Kreator zapytania z inspiracji: koszyk, pozycje i grupy zapytań (kierunek, etap 3) · full · in progress
+Ściana inspiracji staje się początkiem kreatora: „Dodaj do zapytania” jednym kliknięciem, stały pasek „Twoje zapytanie: N inspiracji”, kreator z informacjami ogólnymi, kartami pozycji (nadpisania, pliki z etykietą) i kontaktem na końcu. Każda pozycja to osobne zapytanie 0070, spięte grupą (inwestycją) z plikami wspólnymi i zbiorczymi mailami; limit 15 aktywnych zapytań na e mail. Powstało z `/architect`, from spec 0092.
+**Done when:** inwestor dodaje kilka inspiracji z różnych rodzin, wysyła je jednym przejściem kreatora i dostaje jeden mail, każdy dopasowany producent dostaje jeden mail i wycenia tylko swoje zapytanie, a panel inwestora i admin pokazują inwestycję jako całość z pozycjami.
+- [x] Zaprojektuj (spec): [0092](../specs/0092-kreator-zapytania-z-inspiracji/index.md)
+- [ ] Zbuduj: `/develop kreator zapytania z inspiracji`
+  - [x] Kawałek 1, baza i serwer grupy: migracja i wyzwalacze, `submitProjectRequestGroup` w jednym `db.batch`, token `group`, maile zbiorcze, satisfies AC-10, AC-13 do AC-21, AC-26, AC-27
+  - [ ] Kawałek 2, koszyk i kreator: `useRequestCart`, przycisk i wspólny dolny pasek, kreator z „Co planujesz?”, pozycjami i plikami, zdarzenia, e2e, satisfies AC-1 do AC-13, AC-15, AC-17, AC-27, AC-28
+  - [ ] Kawałek 3, producent i admin: zdjęcie inspiracji, pliki wspólne, znacznik inwestycji, satisfies AC-18, AC-22, AC-23
+  - [ ] Kawałek 4, panel inwestora: karta inwestycji, anulowanie całości, plik wspólny, nowa pozycja, regresja, satisfies AC-24 do AC-26, AC-28
+- [ ] Zweryfikuj: `/check verify kreator zapytania z inspiracji`
+- [ ] Testuj: `/test kreator zapytania z inspiracji`
+
 ## Deferred
 Poza zakresem tej epiki, świadomie odłożone.
+- **Klasy cenowe, szacunek budżetu per pozycja, pole budżetu i pole stylu**: następny spec etapu 3, kreator ma na nie miejsce (from spec 0092) · needs a decision
+- **„Co planujesz?” na rodzajach obiektu zamiast rodzin**: gdy powstanie pole rodzaju obiektu (from spec 0092) · needs a decision
 - **„Zapytania” w menu producenta po przejściu na ModularProjects**: pozycja i jej licznik dalej liczą stare zapytania i zapytania o produkt; czy zapytania o produkt dołączyć do ModularProjects, a „Zapytania” schować (from spec 0089) · needs a decision
 - **Linijka „Dopasowanie według … · aktualne na DD.MM · Zmień” na stronie ModularProjects producenta**: przypomina o aktualizacji mocy produkcyjnych w chwili, gdy widać ich skutek (from spec 0088) · needs a decision
 - **Dolny pasek nawigacji w panelach na telefonie**: wrócić, gdy PostHog pokaże ponad 50% wizyt z telefonu i przechodzenie między działami (from spec 0088) · needs a decision

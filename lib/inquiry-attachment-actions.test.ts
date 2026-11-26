@@ -50,6 +50,7 @@ import {
   product,
   projectQuote,
   projectRequest,
+  projectRequestGroup,
   uploadIntent,
   users,
 } from "@/lib/db/schema";
@@ -74,6 +75,9 @@ const PDF = Buffer.from("%PDF-1.7\n1 0 obj\n/Type /Page\nendobj\n%%EOF", "latin1
 interface TestFile {
   bytes: Buffer;
   name: string;
+  // Spec 0092 AC-10.
+  label?: "interior" | "facade" | "layout" | "materials" | "site" | "other";
+  caption?: string;
   // Typ, który przeglądarka deklaruje serwerowi; domyślnie wnioskowany z bajtów.
   declaredType?: string;
 }
@@ -108,7 +112,7 @@ async function uploadInquiryAttachment(
   );
   if (!requested.ok) return requested;
   store.set(keyFromUploadUrl(requested.uploadUrl!), file.bytes);
-  return confirmInquiryAttachment(requested.intentId!, { uploadToken: authInput.uploadToken });
+  return confirmInquiryAttachment(requested.intentId!, { uploadToken: authInput.uploadToken, label: file.label, caption: file.caption });
 }
 
 // Zestaw rusza równolegle na wspólnej bazie Neon, a w CI hooki sprzątające bywają wolniejsze niż 10 s.
@@ -125,6 +129,7 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/inquiry-attachment-actions: real
   const unmatchedUserId = crypto.randomUUID();
   const unmatchedProducerId = crypto.randomUUID();
   const requestIds: string[] = [];
+  const groupIds: string[] = [];
   const originalSecret = process.env.AUTH_SECRET;
 
   function session(userId: string, role: "admin" | "client" | "producer"): Session {
@@ -169,6 +174,11 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/inquiry-attachment-actions: real
       await db.delete(uploadIntent).where(eq(uploadIntent.projectRequestId, id));
       await db.delete(projectQuote).where(eq(projectQuote.projectRequestId, id));
       await db.delete(projectRequest).where(eq(projectRequest.id, id));
+    }
+    if (groupIds.length > 0) {
+      await db.delete(inquiryAttachment).where(inArray(inquiryAttachment.projectRequestGroupId, groupIds));
+      await db.delete(uploadIntent).where(inArray(uploadIntent.projectRequestGroupId, groupIds));
+      await db.delete(projectRequestGroup).where(inArray(projectRequestGroup.id, groupIds));
     }
     await db.delete(product).where(eq(product.producerId, matchedProducerId));
     await db.delete(producerCapacityProfile).where(eq(producerCapacityProfile.producerId, matchedProducerId));
@@ -456,6 +466,136 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/inquiry-attachment-actions: real
 
       expect(result).toMatchObject({ ok: false, errorCode: "storage_failed" });
       expect(await db.select().from(inquiryAttachment).where(eq(inquiryAttachment.projectRequestId, id))).toHaveLength(0);
+    });
+  });
+
+  // Spec 0092 AC-10, AC-18: plik wspólny grupy (rodzaj "group"). Właściciel to client_id
+  // któregokolwiek zapytania grupy, gość potrzebuje tokenu grupy, grupa przyjmuje pliki, dopóki
+  // przyjmuje je co najmniej jedno jej zapytanie.
+  describe("group files (spec 0092)", () => {
+    async function newGroup(requests: Array<Partial<typeof projectRequest.$inferInsert>>): Promise<{ groupId: string; ids: string[] }> {
+      const groupId = crypto.randomUUID();
+      groupIds.push(groupId);
+      const email = `iaa-group-${crypto.randomUUID()}@example.test`;
+      await db.insert(projectRequestGroup).values({ id: groupId, contactName: "IAA Group", contactEmail: email, countryCode: "PL", projectType: "resort" });
+      const ids: string[] = [];
+      for (const values of requests) ids.push(await newRequest({ contactEmail: email, groupId, ...values }));
+      return { groupId, ids };
+    }
+
+    it("stores a guest shared file with the group token, label and caption, and marks every request of the group", async () => {
+      const { groupId, ids } = await newGroup([{ clientId: null }, { clientId: null }]);
+      const uploadToken = createUploadToken("group", groupId);
+
+      const result = await uploadInquiryAttachment(
+        "group",
+        groupId,
+        { ...makeFile(PDF, "teren.pdf"), label: "site", caption: "Działka od strony jeziora" },
+        { uploadToken, confirmedNoContactData: true },
+      );
+
+      expect(result.ok).toBe(true);
+      const [row] = await db.select().from(inquiryAttachment).where(eq(inquiryAttachment.id, result.attachmentId!));
+      expect(row).toMatchObject({
+        projectRequestGroupId: groupId,
+        projectRequestId: null,
+        bulkProductInquiryId: null,
+        label: "site",
+        caption: "Działka od strony jeziora",
+        uploadedByKind: "guest",
+      });
+      const parents = await db.select({ changedAt: projectRequest.attachmentsChangedAt }).from(projectRequest).where(inArray(projectRequest.id, ids));
+      expect(parents.every((parent) => parent.changedAt instanceof Date)).toBe(true);
+    });
+
+    it("does not let a request token open the group, nor the group token open a request", async () => {
+      const { groupId, ids } = await newGroup([{ clientId: null }]);
+
+      const withRequestToken = await uploadInquiryAttachment("group", groupId, makeFile(PDF, "a.pdf"), {
+        uploadToken: createUploadToken("request", ids[0]),
+        confirmedNoContactData: true,
+      });
+      const withGroupToken = await uploadInquiryAttachment("request", ids[0], makeFile(PDF, "b.pdf"), {
+        uploadToken: createUploadToken("group", groupId),
+        confirmedNoContactData: true,
+      });
+
+      expect(withRequestToken).toMatchObject({ ok: false, errorCode: "no_access" });
+      expect(withGroupToken).toMatchObject({ ok: false, errorCode: "no_access" });
+    });
+
+    it("lets the client who owns a request of the group upload, and another client not", async () => {
+      const { groupId } = await newGroup([{ clientId: null }, { clientId }]);
+
+      authMock.mockResolvedValue(session(otherClientUserId, "client"));
+      expect(await uploadInquiryAttachment("group", groupId, makeFile(PDF, "x.pdf"), { confirmedNoContactData: true })).toMatchObject({
+        ok: false,
+        errorCode: "no_access",
+      });
+
+      authMock.mockResolvedValue(session(clientUserId, "client"));
+      const owned = await uploadInquiryAttachment("group", groupId, makeFile(PDF, "x.pdf"), { confirmedNoContactData: true });
+      expect(owned.ok).toBe(true);
+    });
+
+    it("accepts files while one request takes them, refuses guests once none does, admin always", async () => {
+      const closed = { status: "closed" as const, closedAt: new Date(), closedReason: "client_cancelled" as const };
+      const open = await newGroup([closed, {}]);
+      const uploadOpen = createUploadToken("group", open.groupId);
+      expect((await uploadInquiryAttachment("group", open.groupId, makeFile(PDF, "x.pdf"), { uploadToken: uploadOpen, confirmedNoContactData: true })).ok).toBe(true);
+
+      const shut = await newGroup([closed, { summaryPublishedAt: new Date() }]);
+      const uploadShut = createUploadToken("group", shut.groupId);
+      expect(
+        await uploadInquiryAttachment("group", shut.groupId, makeFile(PDF, "x.pdf"), { uploadToken: uploadShut, confirmedNoContactData: true }),
+      ).toMatchObject({ ok: false, errorCode: "closed" });
+
+      authMock.mockResolvedValue(session(adminId, "admin"));
+      expect((await uploadInquiryAttachment("group", shut.groupId, makeFile(PDF, "x.pdf"), {})).ok).toBe(true);
+    });
+
+    it("rejects a caption over 200 characters and an unknown label at confirmation", async () => {
+      const { groupId } = await newGroup([{}]);
+      const uploadToken = createUploadToken("group", groupId);
+
+      const longCaption = await uploadInquiryAttachment("group", groupId, { ...makeFile(PDF, "x.pdf"), caption: "x".repeat(201) }, {
+        uploadToken,
+        confirmedNoContactData: true,
+      });
+      const badLabel = await uploadInquiryAttachment(
+        "group",
+        groupId,
+        { ...makeFile(PDF, "y.pdf"), label: "kitchen" as unknown as "other" },
+        { uploadToken, confirmedNoContactData: true },
+      );
+
+      expect(longCaption).toMatchObject({ ok: false, errorCode: "file_rejected" });
+      expect(badLabel).toMatchObject({ ok: false, errorCode: "file_rejected" });
+    });
+
+    it("lists shared files with label for the owner, never for a producer by group id", async () => {
+      const { groupId } = await newGroup([{ clientId }]);
+      authMock.mockResolvedValue(session(clientUserId, "client"));
+      await uploadInquiryAttachment("group", groupId, { ...makeFile(PDF, "x.pdf"), label: "layout" }, { confirmedNoContactData: true });
+
+      const forOwner = await listInquiryAttachments("group", groupId);
+      expect(forOwner).toHaveLength(1);
+      expect(forOwner[0]).toMatchObject({ label: "layout", caption: null });
+
+      authMock.mockResolvedValue(session(matchedUserId, "producer"));
+      expect(await listInquiryAttachments("group", groupId)).toEqual([]);
+      expect(await getInquiryAttachmentUrl(forOwner[0].id)).toMatchObject({ ok: false, errorCode: "not_found" });
+    });
+
+    it("lets the owner delete a shared file and marks every request of the group", async () => {
+      const { groupId, ids } = await newGroup([{ clientId }, { clientId: null }]);
+      authMock.mockResolvedValue(session(clientUserId, "client"));
+      const uploaded = await uploadInquiryAttachment("group", groupId, makeFile(PDF, "x.pdf"), { confirmedNoContactData: true });
+      await db.update(projectRequest).set({ attachmentsChangedAt: null }).where(inArray(projectRequest.id, ids));
+
+      expect(await deleteInquiryAttachment(uploaded.attachmentId!)).toMatchObject({ ok: true });
+      const parents = await db.select({ changedAt: projectRequest.attachmentsChangedAt }).from(projectRequest).where(inArray(projectRequest.id, ids));
+      expect(parents.every((parent) => parent.changedAt instanceof Date)).toBe(true);
     });
   });
 

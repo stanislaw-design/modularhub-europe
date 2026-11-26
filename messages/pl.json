@@ -2817,7 +2817,7 @@
   "ReopenRequestButton": {
     "trigger": "Wznów zapytanie",
     "reopening": "Wznawianie…",
-    "emailLimit": "Masz już 3 z 3 aktywnych zapytań ModularProjects na ten adres e mail. Zamknij jedno na liście zapytań, żeby wznowić to.",
+    "emailLimit": "Masz już 15 z 15 aktywnych zapytań ModularProjects na ten adres e mail. Zamknij jedno na liście zapytań, żeby wznowić to.",
     "notReopenable": "Tego zapytania nie można już wznowić. Złóż nowe zapytanie albo skontaktuj się z ModularHub.",
     "notFound": "Nie znaleziono zapytania. Odśwież stronę.",
     "genericError": "Nie udało się wznowić zapytania. Spróbuj ponownie."
@@ -3723,5 +3723,59 @@
     "profileGuideLink": "Poradnik: jak uzupełnić profil",
     "offerGuideLink": "Jak złożyć ofertę? Zobacz poradnik",
     "metaTitle": "Poradnik"
+  },
+  "LargeOrderClientGroupReceivedEmail": {
+    "subject": "Dostaliśmy Twoje zapytanie ({count, plural, one {# pozycja} few {# pozycje} many {# pozycji} other {# pozycji}})",
+    "greeting": "Dzień dobry {name},",
+    "intro": "Dziękujemy, Twoje zapytanie ModularProjects dotarło do ModularHub. Każdą pozycję wyceniają osobno producenci do niej dopasowani, a my przygotujemy dla Ciebie porównanie ofert przy każdej z nich.",
+    "countryLabel": "Kraj",
+    "deadlineLabel": "Termin składania ofert",
+    "unitsDetail": "Liczba sztuk: {count}",
+    "ownProject": "Własny projekt ({family})",
+    "families": {
+      "dom": "dom",
+      "spa-modulowe": "spa modułowe",
+      "kontenery-modulowe": "kontener modułowy",
+      "outdoor-tv": "telewizor zewnętrzny",
+      "outdoor-kitchen": "kuchnia ogrodowa"
+    },
+    "loginHint": "Aby śledzić zapytanie i oferty, zaloguj się adresem {email}. Wyślemy Ci jednorazowy link, hasło nie jest potrzebne.",
+    "cta": "Zaloguj się i zobacz zapytanie"
+  },
+  "LargeOrderTeamNewGroupEmail": {
+    "subject": "Nowa inwestycja ModularProjects ({count, plural, one {# pozycja} few {# pozycje} many {# pozycji} other {# pozycji}}, {country})",
+    "subjectNoMatch": "Brak dopasowanych producentów: inwestycja ModularProjects ({count, plural, one {# pozycja} few {# pozycje} many {# pozycji} other {# pozycji}}, {country})",
+    "noMatchWarning": "{count, plural, one {Jednej pozycji} other {# pozycji}} nie widzi żaden producent. Dodaj producenta wyjątkiem albo sprawdź profile producentów, inaczej te zapytania zostaną bez ofert.",
+    "intro": "Klient wysłał kreator ModularProjects. Każda pozycja jest osobnym zapytaniem, szczegóły i dane kontaktowe są w panelu administratora.",
+    "countryLabel": "Kraj",
+    "deadlineLabel": "Termin składania ofert",
+    "languageLabel": "Język klienta",
+    "unitsDetail": "Liczba sztuk: {count}",
+    "matchedDetail": "dopasowani producenci: {count}",
+    "ownProject": "Własny projekt ({family})",
+    "families": {
+      "dom": "dom",
+      "spa-modulowe": "spa modułowe",
+      "kontenery-modulowe": "kontener modułowy",
+      "outdoor-tv": "telewizor zewnętrzny",
+      "outdoor-kitchen": "kuchnia ogrodowa"
+    },
+    "cta": "Otwórz duże zamówienia w panelu"
+  },
+  "LargeOrderProducerNewGroupEmail": {
+    "subject": "{count, plural, one {Nowe zapytanie} other {Nowe zapytania}} ModularProjects ({country})",
+    "intro": "W ModularProjects {count, plural, one {pojawiło się zapytanie dopasowane} other {pojawiły się zapytania dopasowane}} do Twojego profilu. Każde wyceniasz osobno. Dane kontaktowe klienta poznasz dopiero po wyborze Twojej oferty.",
+    "countryLabel": "Kraj dostawy",
+    "deadlineLabel": "Termin składania ofert",
+    "unitsDetail": "Liczba sztuk: {count}",
+    "ownProject": "Własny projekt klienta ({family})",
+    "families": {
+      "dom": "dom",
+      "spa-modulowe": "spa modułowe",
+      "kontenery-modulowe": "kontener modułowy",
+      "outdoor-tv": "telewizor zewnętrzny",
+      "outdoor-kitchen": "kuchnia ogrodowa"
+    },
+    "cta": "Otwórz zapytania"
   }
 }

@@ -32,6 +32,8 @@ export async function canProducerSeeInquiryAttachments(
   kind: InquiryKind,
   inquiryId: string,
 ): Promise<boolean> {
+  // Spec 0092 Security model: pliki grupy producent widzi tylko przez swoje zapytanie, nigdy po id grupy.
+  if (kind === "group") return false;
   if (kind === "request") {
     const [row] = await db
       .select({
