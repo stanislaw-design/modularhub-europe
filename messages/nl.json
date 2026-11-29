@@ -3970,6 +3970,29 @@
     "editForPositionHint": "De wijziging geldt alleen voor deze positie.",
     "areaRangeValue": "{min} tot {max} m²",
     "notGiven": "niet opgegeven",
+    "siteScopeLabel": "Omvang en terrein",
+    "siteOfferLabel": "Wat de offerte moet bevatten",
+    "siteAccessLabel": "Bereikbaarheid",
+    "siteUtilitiesLabel": "Nutsvoorzieningen op het terrein",
+    "siteNoPreference": "geen voorkeur",
+    "siteMultiHint": "U kunt er meerdere kiezen.",
+    "siteUnknown": "Weet ik niet",
+    "siteOffer": {
+      "transport": "Transport",
+      "assembly": "Montage ter plaatse",
+      "foundations": "Funderingen",
+      "utilities-connection": "Aansluiting op nutsvoorzieningen"
+    },
+    "siteAccess": {
+      "crane-ok": "Een vrachtwagen met kraan kan erbij",
+      "difficult": "Moeilijk bereikbaar",
+      "unknown": "Weet ik niet"
+    },
+    "siteUtility": {
+      "electricity": "Stroom",
+      "water": "Water",
+      "sewage": "Riolering"
+    },
     "notesLabel": "Opmerkingen en beelden",
     "notesPlaceholder": "Wat anders moet dan op de visualisatie, bijv. deze vorm, een ander interieur.",
     "ownNotesLabel": "Beschrijving en bestanden",

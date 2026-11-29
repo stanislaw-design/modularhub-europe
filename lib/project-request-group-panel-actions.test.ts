@@ -244,6 +244,22 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/project-request-group-actions: i
       expect(clientReceivedMock).toHaveBeenCalledWith(expect.objectContaining({ id: result.requestId, locale: "de", email: ownerEmail }));
     });
 
+    it("copies the group scope and site into the new request, and NULL when the group has none (spec 0093 AC-17)", async () => {
+      const { groupId } = await newGroup(1);
+      const scope = { offerIncludes: ["transport"], access: "crane-ok", utilities: ["electricity", "water"] };
+      await db.update(projectRequestGroup).set({ siteScope: scope }).where(eq(projectRequestGroup.id, groupId));
+
+      authMock.mockResolvedValue(ownerSession);
+      const withScope = await addPositionToGroup({ groupId, position: { inspirationProductId: houseId, family: "dom", unitCount: 1 } });
+      const [row] = await db.select().from(projectRequest).where(eq(projectRequest.id, withScope.requestId!));
+      expect(row.siteScope).toEqual(scope);
+
+      await db.update(projectRequestGroup).set({ siteScope: null }).where(eq(projectRequestGroup.id, groupId));
+      const without = await addPositionToGroup({ groupId, position: { inspirationProductId: houseId, family: "dom", unitCount: 1 } });
+      const [bare] = await db.select().from(projectRequest).where(eq(projectRequest.id, without.requestId!));
+      expect(bare.siteScope).toBeNull();
+    });
+
     // Spec 0093 AC-15: te same podkategorie i pola rodziny co przy wysyłce kreatora.
     it("stores the subcategory and investor values of an own container project, and refuses one without subcategory", async () => {
       const { groupId } = await newGroup(1);

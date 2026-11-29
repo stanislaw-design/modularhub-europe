@@ -40,6 +40,7 @@ import { InspirationThumbnail } from "../InspirationThumbnail";
 import { useHydrated, useRequestCart } from "../useRequestCart";
 import { parseInspirationPath } from "../useInspirationHint";
 import { PositionCard } from "./PositionCard";
+import { SiteScopeRow } from "./SiteScopeRow";
 import {
   buildGeneralInput,
   buildPositionInput,
@@ -783,6 +784,7 @@ export function RequestWizard({ countries }: RequestWizardProps) {
                   />
                   <VisibleTo icon={<Eye className="size-4" aria-hidden="true" />}>{t("placeVisibility")}</VisibleTo>
                 </div>
+                <SiteScopeRow value={general.siteScope} onChange={(siteScope) => setGeneral({ siteScope })} />
               </Section>
 
               <Section title={t("sectionWhen")}>

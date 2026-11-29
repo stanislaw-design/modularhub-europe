@@ -27,6 +27,22 @@ _Kroki z kryteriów akceptacji specu 0093. `/check verify` je uruchamia, `/test`
 - [ ] `node --env-file=.env.local node_modules/@playwright/test/cli.js test e2e/kreator-0092.spec.ts` (serwer bez `RESEND_API_KEY`, ze świeżymi tekstami) → oba testy przechodzą → AC-7, AC-12, AC-14, AC-28
 - [ ] `npm run build`, `npm run check:translations` → bez błędów i braków → AC-28
 
+## Kawałek 3: zakres i teren
+
+### UI / manual
+- [ ] `/pl/project-request`, krok „Informacje ogólne”, sekcja „Gdzie i co” → na końcu zwinięty wiersz „Zakres i teren” z trzema polami „bez preferencji” → AC-16
+- [ ] Rozwiń wiersz: „Co ma być w ofercie” (Transport, Montaż na miejscu, Fundamenty, Podłączenie mediów), „Dojazd” (trzy przyciski), „Media na terenie” (Prąd, Woda, Kanalizacja, Nie wiem); zaznaczenia widać w nagłówku wiersza → AC-16
+- [ ] Zaznacz „Woda”, potem „Nie wiem” → „Woda” się odznacza; potem „Prąd” → „Nie wiem” się odznacza → AC-16
+- [ ] Odśwież stronę → zaznaczenia zostają (szkic w `localStorage`) → AC-16
+- [ ] Karta pozycji nie ma wiersza „Zakres i teren” → AC-16
+
+### Commands
+- [ ] Neon dev (`bold-tree-78265613`): `project_request` i `project_request_group` mają kolumnę `site_scope` (jsonb) i warunki `project_request_site_scope_shape`, `project_request_group_site_scope_shape` → AC-17
+- [ ] Po wysłaniu grupy z wypełnionym wierszem: `select site_scope from project_request_group where id = '<id>'` i `select site_scope from project_request where group_id = '<id>'` → ten sam dokument w grupie i w każdym zapytaniu; grupa bez wypełnienia ma NULL wszędzie → AC-17
+- [ ] `npx vitest run lib/project-request-site-scope.test.ts lib/request-cart.test.ts components/klient/request-wizard/SiteScopeRow.test.tsx` → schemat (powtórzenia, pusty wiersz na null, zła wartość), wyłączne „nie wiem”, odczyt szkicu → AC-16, AC-17
+- [ ] `npx vitest run lib/project-request-group-actions.test.ts lib/project-request-group-panel-actions.test.ts` → kopia w każdym zapytaniu, NULL dla pustego wiersza, kopia z grupy w „Dodaj pozycję”, `hasSiteScope` w zdarzeniu → AC-17, AC-27
+- [ ] `npm run build`, `npm run check:translations` → bez błędów i braków → AC-28
+
 ## Acceptance-criteria coverage
 - AC-7 … kafelki, własny projekt spa i kontenera, kolumny w bazie, testy akcji
 - AC-8 … test dopasowania z podkategorią
@@ -36,5 +52,7 @@ _Kroki z kryteriów akceptacji specu 0093. `/check verify` je uruchamia, `/test`
 - AC-12 … dokument `position_specs`, błędy pozycji, `position_model_changed`
 - AC-13, AC-14 … kopiowanie wiersza i całej pozycji
 - AC-15 … „Dodaj pozycję” w panelu
-- AC-27 … `subcategories` w zdarzeniu (`hasSiteScope` dochodzi w kawałku 3)
-- AC-1 do AC-6 (kawałek 1) i AC-16 do AC-26 (kawałki 3 i 4) … poza tą listą
+- AC-16 … wiersz „Zakres i teren”, wyłączne „nie wiem”, szkic
+- AC-17 … kolumny `site_scope`, kopia w każdym zapytaniu, NULL dla pustego wiersza, kopia w „Dodaj pozycję”
+- AC-27 … `subcategories` i `hasSiteScope` w zdarzeniu
+- AC-1 do AC-6 (kawałek 1) i AC-18 do AC-26 (kawałek 4) … poza tą listą

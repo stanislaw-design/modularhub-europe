@@ -3970,6 +3970,29 @@
     "editForPositionHint": "Die Änderung gilt nur für diese Position.",
     "areaRangeValue": "{min} bis {max} m²",
     "notGiven": "nicht angegeben",
+    "siteScopeLabel": "Umfang und Gelände",
+    "siteOfferLabel": "Was das Angebot enthalten soll",
+    "siteAccessLabel": "Zufahrt",
+    "siteUtilitiesLabel": "Anschlüsse auf dem Gelände",
+    "siteNoPreference": "keine Präferenz",
+    "siteMultiHint": "Sie können mehrere wählen.",
+    "siteUnknown": "Weiß nicht",
+    "siteOffer": {
+      "transport": "Transport",
+      "assembly": "Montage vor Ort",
+      "foundations": "Fundamente",
+      "utilities-connection": "Anschluss der Versorgung"
+    },
+    "siteAccess": {
+      "crane-ok": "Ein LKW mit Kran kommt hin",
+      "difficult": "Zufahrt erschwert",
+      "unknown": "Weiß nicht"
+    },
+    "siteUtility": {
+      "electricity": "Strom",
+      "water": "Wasser",
+      "sewage": "Abwasser"
+    },
     "notesLabel": "Hinweise und Bilder",
     "notesPlaceholder": "Was anders sein soll als auf der Visualisierung, z. B. diese Form, ein anderer Innenraum.",
     "ownNotesLabel": "Beschreibung und Dateien",

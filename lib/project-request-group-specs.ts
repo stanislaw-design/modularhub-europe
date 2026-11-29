@@ -10,6 +10,7 @@ import {
 } from "@/lib/product-technical-specs";
 import { POSITION_KINDS } from "@/lib/project-request-position-specs";
 import { BULK_REQUEST_EMAIL_LIMIT, PROJECT_TYPES } from "@/lib/project-request-specs";
+import { siteScopeSchema } from "@/lib/project-request-site-scope";
 
 // Spec 0092: kreator zapytania z inspiracji. Schemat wysyłki grupy i czyste funkcje łączące
 // informacje ogólne z nadpisaniami pozycji. Bez importów serwerowych, więc kreator w
@@ -82,6 +83,8 @@ export const groupGeneralSchema = refineWindows(
     ...windowShape,
     ...intendedUseShape,
     extrasNote: optionalText(NOTE_MAX_LENGTH),
+    // Spec 0093 AC-16: „Zakres i teren”; pusty wiersz daje null (zapis NULL).
+    siteScope: siteScopeSchema.optional(),
   }),
 ).refine(intendedUseRefinement.check, intendedUseRefinement.params);
 

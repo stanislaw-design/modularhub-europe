@@ -3978,6 +3978,29 @@
     "editForPositionHint": "Zmiana dotyczy tylko tej pozycji.",
     "areaRangeValue": "{min} do {max} m²",
     "notGiven": "nie podano",
+    "siteScopeLabel": "Zakres i teren",
+    "siteOfferLabel": "Co ma być w ofercie",
+    "siteAccessLabel": "Dojazd",
+    "siteUtilitiesLabel": "Media na terenie",
+    "siteNoPreference": "bez preferencji",
+    "siteMultiHint": "Możesz wybrać kilka.",
+    "siteUnknown": "Nie wiem",
+    "siteOffer": {
+      "transport": "Transport",
+      "assembly": "Montaż na miejscu",
+      "foundations": "Fundamenty",
+      "utilities-connection": "Podłączenie mediów"
+    },
+    "siteAccess": {
+      "crane-ok": "Ciężarówka z dźwigiem dojedzie",
+      "difficult": "Dojazd utrudniony",
+      "unknown": "Nie wiem"
+    },
+    "siteUtility": {
+      "electricity": "Prąd",
+      "water": "Woda",
+      "sewage": "Kanalizacja"
+    },
     "notesLabel": "Uwagi i obrazy",
     "notesPlaceholder": "Co ma być inne niż na wizualizacji, np. taka bryła, inne wnętrze.",
     "ownNotesLabel": "Opis i pliki",

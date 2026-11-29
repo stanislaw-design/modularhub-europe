@@ -188,6 +188,7 @@ export function buildGeneralInput(general: GeneralDraft): GroupGeneralInput {
     intendedUse: general.intendedUse ?? undefined,
     intendedUseMonths: general.intendedUse === "seasonal" ? Number(general.intendedUseMonths) : undefined,
     extrasNote: optional(general.note),
+    siteScope: general.siteScope,
   };
 }
 

@@ -175,6 +175,8 @@ export async function submitProjectRequestGroup(input: SubmitProjectRequestGroup
     resolved = outcomes.resolved;
 
     groupId = randomUUID();
+    // Spec 0093 AC-17: ten sam dokument w grupie i w kopii w każdym zapytaniu.
+    const siteScope = general.siteScope ?? null;
     prepared = positions.map((position, index) => {
       const inspiration = position.inspirationProductId ? inspirations.get(position.inspirationProductId) : undefined;
       const isOwnProject = !position.inspirationProductId;
@@ -206,6 +208,7 @@ export async function submitProjectRequestGroup(input: SubmitProjectRequestGroup
       ...intendedUseColumns(general),
       // Spec 0093 AC-5: metraż i standard grupy nie są już zapisywane (kolumny zostają, NULL).
       extrasNote: general.extrasNote ?? null,
+      siteScope,
     });
 
     // Kolejność w batchu jest kolejnością pozycji: wyzwalacz nadaje position_index po kolei.
@@ -236,6 +239,7 @@ export async function submitProjectRequestGroup(input: SubmitProjectRequestGroup
           inspirationImageUrl: row.imageUrl,
           positionNote: position.note ?? null,
           ...positionColumns(resolved[index]),
+          siteScope,
         })
         .returning({ id: projectRequest.id, positionIndex: projectRequest.positionIndex, deadlineAt: projectRequest.deadlineAt });
     });
@@ -295,6 +299,7 @@ export async function submitProjectRequestGroup(input: SubmitProjectRequestGroup
       hasOwnProject: prepared.some((row) => row.isOwnProject),
       // Spec 0093 AC-27: podkategorie pozycji bez powtórzeń.
       subcategories: [...new Set(prepared.map((row) => row.subcategory).filter((value): value is string => Boolean(value)))],
+      hasSiteScope: Boolean(general.siteScope),
     },
     groupId,
   );
@@ -578,6 +583,8 @@ export async function addPositionToGroup(input: AddPositionToGroupInput): Promis
         inspirationImageUrl: inspiration?.imageUrl ?? null,
         positionNote: position.note ?? null,
         ...positionColumns(outcome),
+        // Spec 0093 AC-17: kopia „Zakresu i terenu” grupy; pozycja nie ma własnego nadpisania.
+        siteScope: group.siteScope ?? null,
       })
       .returning({ id: projectRequest.id, positionIndex: projectRequest.positionIndex, deadlineAt: projectRequest.deadlineAt });
   } catch (error) {

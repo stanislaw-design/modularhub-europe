@@ -3970,6 +3970,29 @@
     "editForPositionHint": "Changes apply to this item only.",
     "areaRangeValue": "{min} to {max} m²",
     "notGiven": "not given",
+    "siteScopeLabel": "Scope and site",
+    "siteOfferLabel": "What the offer should include",
+    "siteAccessLabel": "Access",
+    "siteUtilitiesLabel": "Utilities on site",
+    "siteNoPreference": "no preference",
+    "siteMultiHint": "You can pick several.",
+    "siteUnknown": "Don't know",
+    "siteOffer": {
+      "transport": "Transport",
+      "assembly": "On site assembly",
+      "foundations": "Foundations",
+      "utilities-connection": "Utility connection"
+    },
+    "siteAccess": {
+      "crane-ok": "A truck with a crane can get in",
+      "difficult": "Access is difficult",
+      "unknown": "Don't know"
+    },
+    "siteUtility": {
+      "electricity": "Electricity",
+      "water": "Water",
+      "sewage": "Sewage"
+    },
     "notesLabel": "Notes and images",
     "notesPlaceholder": "What should differ from the visualisation, e.g. this shape, a different interior.",
     "ownNotesLabel": "Description and files",

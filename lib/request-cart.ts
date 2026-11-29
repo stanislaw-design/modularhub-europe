@@ -1,4 +1,5 @@
 import type { ProductFamily } from "@/lib/data/types";
+import { siteScopeSchema, type SiteScope } from "@/lib/project-request-site-scope";
 import { POSITION_KINDS, type PositionKind, type SpecValue, type SpecValues } from "@/lib/project-request-position-specs";
 
 // Spec 0092 AC-3, AC-4: koszyk zapytania i szkic kreatora w pamięci przeglądarki. Wyjątek od
@@ -35,6 +36,8 @@ export interface GeneralDraft {
   intendedUse: "year_round" | "seasonal" | null;
   intendedUseMonths: string;
   note: string;
+  // Spec 0093 AC-16: „Zakres i teren”, pusty obiekt znaczy bez preferencji.
+  siteScope: SiteScope;
 }
 
 export interface PositionDraft {
@@ -92,6 +95,7 @@ export const EMPTY_GENERAL: GeneralDraft = {
   intendedUse: null,
   intendedUseMonths: "",
   note: "",
+  siteScope: {},
 };
 
 export const EMPTY_CART: RequestCart = Object.freeze({
@@ -166,6 +170,12 @@ function parseItem(raw: unknown): CartItem | null {
   };
 }
 
+// Szkic ze starszej wersji strony nie ma tego pola; zły kształt daje pusty wiersz.
+function parseSiteScope(raw: unknown): SiteScope {
+  const parsed = siteScopeSchema.safeParse(raw ?? {});
+  return parsed.success ? (parsed.data ?? {}) : {};
+}
+
 function parseGeneral(raw: unknown): GeneralDraft {
   if (!raw || typeof raw !== "object") return EMPTY_GENERAL;
   const g = raw as Record<string, unknown>;
@@ -180,6 +190,7 @@ function parseGeneral(raw: unknown): GeneralDraft {
     intendedUse: g.intendedUse === "year_round" || g.intendedUse === "seasonal" ? g.intendedUse : null,
     intendedUseMonths: str(g.intendedUseMonths, 4),
     note: str(g.note),
+    siteScope: parseSiteScope(g.siteScope),
   };
 }
 

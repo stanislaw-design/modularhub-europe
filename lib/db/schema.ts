@@ -1783,11 +1783,15 @@ export const projectRequestGroup = pgTable(
     completionStandard: completionStandardEnum("completion_standard"),
     // Uwagi ogólne inwestycji.
     extrasNote: text("extras_note"),
+    // Spec 0093 AC-16, AC-17: „Zakres i teren” całej inwestycji, kopiowany do każdego zapytania.
+    // Kształt pilnuje Zod w lib/project-request-site-scope.ts.
+    siteScope: jsonb("site_scope"),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [
     check("project_request_group_contact_locale", sql`${table.contactLocale} IN ('pl', 'en', 'de', 'nl')`),
+    check("project_request_group_site_scope_shape", sql`${table.siteScope} IS NULL OR jsonb_typeof(${table.siteScope}) = 'object'`),
     check(
       "project_request_group_intended_use_months",
       sql`${table.intendedUseMonths} IS NULL OR (${table.intendedUseMonths} BETWEEN 1 AND 11 AND ${table.intendedUse} = 'seasonal')`,
@@ -1879,10 +1883,14 @@ export const projectRequest = pgTable(
     spaSubcategory: spaSubcategoryEnum("spa_subcategory"),
     containerSubcategory: containerSubcategoryEnum("container_subcategory"),
     positionSpecs: jsonb("position_specs"),
+    // Spec 0093 AC-17: kopia project_request_group.site_scope z chwili utworzenia zapytania, żeby
+    // zapytanie było pełne bez grupy.
+    siteScope: jsonb("site_scope"),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [
+    check("project_request_site_scope_shape", sql`${table.siteScope} IS NULL OR jsonb_typeof(${table.siteScope}) = 'object'`),
     check(
       "project_request_spa_subcategory_family",
       sql`${table.spaSubcategory} IS NULL OR ${table.families} = '["spa-modulowe"]'::jsonb`,

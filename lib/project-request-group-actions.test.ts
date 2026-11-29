@@ -214,6 +214,42 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/project-request-group-actions: r
     expect(row).toMatchObject({ spaSubcategory: "sauna", positionSpecs: { v: 1, kind: "sauna", investor: {}, model: null } });
   });
 
+  it("stores the scope and site in the group and a copy in every request (spec 0093 AC-16, AC-17, AC-27)", async () => {
+    const base = input(newEmail());
+    const result = await submitProjectRequestGroup({
+      ...base,
+      general: {
+        ...base.general,
+        siteScope: { offerIncludes: ["assembly", "transport", "assembly"], access: "difficult", utilities: "unknown" },
+      },
+    });
+
+    expect(result.ok).toBe(true);
+    // Lista bez powtórzeń; kolejność zapisu nie ma znaczenia dla porównania (AC-19).
+    const expected = { offerIncludes: ["assembly", "transport"], access: "difficult", utilities: "unknown" };
+    const [group] = await db.select().from(projectRequestGroup).where(eq(projectRequestGroup.id, result.groupId!));
+    expect(group.siteScope).toEqual(expected);
+    const rows = await requestsOf(result.groupId!);
+    expect(rows).toHaveLength(3);
+    for (const row of rows) expect(row.siteScope).toEqual(expected);
+    expect(trackEventMock).toHaveBeenCalledWith("project_request_group_submitted", expect.objectContaining({ hasSiteScope: true }), result.groupId);
+  });
+
+  it("saves NULL for an empty scope and site row, and rejects an unknown value (spec 0093 AC-17)", async () => {
+    const base = input(newEmail());
+    const empty = await submitProjectRequestGroup({ ...base, general: { ...base.general, siteScope: { offerIncludes: [], utilities: [] } } });
+    expect(empty.ok).toBe(true);
+    const [group] = await db.select().from(projectRequestGroup).where(eq(projectRequestGroup.id, empty.groupId!));
+    expect(group.siteScope).toBeNull();
+    for (const row of await requestsOf(empty.groupId!)) expect(row.siteScope).toBeNull();
+
+    const bad = await submitProjectRequestGroup({
+      ...input(newEmail()),
+      general: { ...base.general, siteScope: { access: "helicopter" } as never },
+    });
+    expect(bad).toMatchObject({ ok: false, errorCode: "validation" });
+  });
+
   it("issues a group token and one token per position, valid for the right parent only", async () => {
     const result = await submitProjectRequestGroup(input(newEmail()));
 
@@ -248,6 +284,7 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/project-request-group-actions: r
         countryCode: "NL",
         hasOwnProject: true,
         subcategories: ["sauna"],
+        hasSiteScope: false,
       },
       result.groupId,
     );

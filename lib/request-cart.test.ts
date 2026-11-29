@@ -227,3 +227,19 @@ describe("position specs in the draft (spec 0093)", () => {
     expect(position.specs).toEqual({ ok: true });
   });
 });
+
+describe("scope and site in the draft (spec 0093 AC-16)", () => {
+  const at = Date.parse("2026-11-29T12:00:00Z");
+  const draft = (general: Record<string, unknown>) =>
+    JSON.stringify({ version: 1, updatedAt: new Date(at).toISOString(), plannedFamilies: [], items: [], draft: { general, generalFileNames: [], positions: [] } });
+
+  it("reads the row back", () => {
+    const { general } = parseCart(draft({ siteScope: { offerIncludes: ["transport"], access: "difficult", utilities: "unknown" } }), at).draft;
+    expect(general.siteScope).toEqual({ offerIncludes: ["transport"], access: "difficult", utilities: "unknown" });
+  });
+
+  it("gives an older draft and a broken row an empty row", () => {
+    expect(parseCart(draft({}), at).draft.general.siteScope).toEqual({});
+    expect(parseCart(draft({ siteScope: { access: "helicopter" } }), at).draft.general.siteScope).toEqual({});
+  });
+});
