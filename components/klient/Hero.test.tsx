@@ -9,7 +9,8 @@ describe("Hero", () => {
 
     const images = screen.getAllByAltText("");
     expect(images).toHaveLength(1);
-    expect(images[0]).toHaveAttribute("src", expect.stringContaining("klient-hero-bg.webp"));
+    // Kierunek inwestycje: zdjęcie całego parku, nie pojedynczej willi.
+    expect(images[0]).toHaveAttribute("src", expect.stringContaining("inwestycja-park.webp"));
 
     const section = container.querySelector("section");
     expect(section).not.toBeNull();
@@ -45,6 +46,24 @@ describe("Hero", () => {
 
     const gradientEls = container.querySelectorAll('[class*="bg-gradient"]');
     expect(gradientEls).toHaveLength(0);
+  });
+
+  it("shows the market numbers in the proof strip when stats are passed, and none without them", async () => {
+    const { container, unmount } = render(
+      await resolveAsyncTree(<Hero locale="pl" stats={{ verifiedProducers: 24, publishedModels: 312 }} />)
+    );
+
+    const terms = Array.from(container.querySelectorAll("dt")).map((dt) => dt.textContent);
+    const values = Array.from(container.querySelectorAll("dd")).map((dd) => dd.textContent);
+    expect(values).toEqual(["24", "312", "6"]);
+    // Liczby zastępują odznaki procesu, żeby pas nie zawijał się w dwa rzędy.
+    expect(screen.queryAllByRole("listitem")).toHaveLength(0);
+    // 24 to forma "few" po polsku (24 producenci), 312 i 6 to "many".
+    expect(terms).toEqual(["producenci", "modeli w katalogu", "krajów w Europie"]);
+    unmount();
+
+    const { container: withoutStats } = render(await resolveAsyncTree(<Hero />));
+    expect(withoutStats.querySelector("dl")).toBeNull();
   });
 
   it("renders children (the two entry doors) inside the anchored content block when provided", async () => {

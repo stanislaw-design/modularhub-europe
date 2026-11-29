@@ -204,13 +204,18 @@ async function main(): Promise<void> {
       deliveryWindowFrom: "2027-08-01",
       deliveryWindowTo: "2027-09-30",
       intendedUse: "year_round",
-      floorAreaM2Min: 50,
-      floorAreaM2Max: 80,
-      completionStandard: "deweloperski",
       extrasNote: "Uwagi ogólne inwestycji testowej: park wypoczynkowy nad jeziorem, dojazd drogą gruntową.",
     },
     positions: [
-      { inspirationProductId: houses[0].id, family: "dom", unitCount: 10, note: "Pozycja 1: taki układ, większy taras." },
+      {
+        inspirationProductId: houses[0].id,
+        family: "dom",
+        unitCount: 10,
+        floorAreaM2Min: 50,
+        floorAreaM2Max: 80,
+        completionStandard: "deweloperski",
+        note: "Pozycja 1: taki układ, większy taras.",
+      },
       {
         inspirationProductId: houses[1].id,
         family: "dom",

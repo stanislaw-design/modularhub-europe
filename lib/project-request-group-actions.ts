@@ -182,9 +182,7 @@ export async function submitProjectRequestGroup(input: SubmitProjectRequestGroup
       deliveryWindowFrom: general.deliveryWindowFrom ?? null,
       deliveryWindowTo: general.deliveryWindowTo ?? null,
       ...intendedUseColumns(general),
-      floorAreaM2Min: general.floorAreaM2Min ?? null,
-      floorAreaM2Max: general.floorAreaM2Max ?? null,
-      completionStandard: general.completionStandard ?? null,
+      // Spec 0093 AC-5: metraż i standard grupy nie są już zapisywane (kolumny zostają, NULL).
       extrasNote: general.extrasNote ?? null,
     });
 
@@ -206,7 +204,7 @@ export async function submitProjectRequestGroup(input: SubmitProjectRequestGroup
           projectType: general.projectType,
           families: [row.family],
           unitCount: position.unitCount,
-          ...mergePositionWithGeneral(general, position),
+          ...mergePositionWithGeneral(general, position, row.family),
           extrasNote: general.extrasNote ?? null,
           ...intendedUseColumns(general),
           trustSignal: computeTrustSignal(contactEmail, contactPhone),
@@ -413,6 +411,41 @@ export async function cancelGroup(groupId: string): Promise<CancelGroupResult> {
   }
 }
 
+export interface OwnGroupOverview {
+  countryCode: string;
+  locationDetail: string | null;
+  projectType: string;
+  contactEmail: string;
+  positionCount: number;
+}
+
+// AC-26: kreator w trybie „Dodaj pozycję” pokazuje informacje ogólne i kontakt inwestycji tylko do
+// wglądu. Tylko dla właściciela (klient przypisany do co najmniej jednego zapytania grupy).
+export async function getOwnGroupOverview(groupId: string): Promise<OwnGroupOverview | null> {
+  if (!z.uuid().safeParse(groupId).success) return null;
+  try {
+    const clientId = await resolveGroupClient();
+    if (!clientId) return null;
+    const [group] = await db.select().from(projectRequestGroup).where(eq(projectRequestGroup.id, groupId));
+    if (!group) return null;
+    const rows = await db
+      .select({ clientId: projectRequest.clientId })
+      .from(projectRequest)
+      .where(eq(projectRequest.groupId, groupId));
+    if (!rows.some((row) => row.clientId === clientId)) return null;
+    return {
+      countryCode: group.countryCode,
+      locationDetail: group.locationDetail,
+      projectType: group.projectType,
+      contactEmail: group.contactEmail,
+      positionCount: rows.length,
+    };
+  } catch (error) {
+    captureError(error, { path: "getOwnGroupOverview" });
+    return null;
+  }
+}
+
 const addPositionToGroupSchema = z.object({
   groupId: z.uuid(),
   position: groupPositionSchema,
@@ -435,7 +468,8 @@ export interface AddPositionToGroupResult {
 }
 
 // Informacje ogólne grupy z powrotem w kształcie wejścia kreatora, żeby nowa pozycja dziedziczyła
-// je tą samą funkcją co przy wysyłce (mergePositionWithGeneral).
+// je tą samą funkcją co przy wysyłce (mergePositionWithGeneral). Metraż i standard zapisane w
+// starszych wierszach grupy celowo pomijamy (spec 0093 AC-15): nowa pozycja ich nie dziedziczy.
 function groupGeneralFromRow(row: typeof projectRequestGroup.$inferSelect) {
   const value = <T,>(input: T | null): T | undefined => (input === null ? undefined : input);
   return groupGeneralSchema.safeParse({
@@ -446,9 +480,6 @@ function groupGeneralFromRow(row: typeof projectRequestGroup.$inferSelect) {
     startWindowTo: value(row.startWindowTo),
     deliveryWindowFrom: value(row.deliveryWindowFrom),
     deliveryWindowTo: value(row.deliveryWindowTo),
-    floorAreaM2Min: value(row.floorAreaM2Min),
-    floorAreaM2Max: value(row.floorAreaM2Max),
-    completionStandard: value(row.completionStandard),
     intendedUse: value(row.intendedUse),
     intendedUseMonths: value(row.intendedUseMonths),
     extrasNote: value(row.extrasNote),
@@ -495,6 +526,7 @@ export async function addPositionToGroup(input: AddPositionToGroupInput): Promis
     const inspirations = await loadInspirations(position.inspirationProductId ? [position.inspirationProductId] : []);
     const inspiration = position.inspirationProductId ? inspirations.get(position.inspirationProductId) : undefined;
     const isOwnProject = !position.inspirationProductId;
+    const family = inspiration?.family ?? position.family;
     [inserted] = await db
       .insert(projectRequest)
       .values({
@@ -506,9 +538,9 @@ export async function addPositionToGroup(input: AddPositionToGroupInput): Promis
         countryCode: group.countryCode,
         locationDetail: group.locationDetail,
         projectType: group.projectType,
-        families: [inspiration?.family ?? position.family],
+        families: [family],
         unitCount: position.unitCount,
-        ...mergePositionWithGeneral(general.data, position),
+        ...mergePositionWithGeneral(general.data, position, family),
         extrasNote: group.extrasNote,
         ...intendedUseColumns(general.data),
         trustSignal: computeTrustSignal(group.contactEmail, group.contactPhone),

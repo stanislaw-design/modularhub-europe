@@ -2,9 +2,10 @@ import { Suspense } from "react";
 import { PageviewAttribution } from "@/components/analytics/PageviewAttribution";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { projectRequestHref } from "@/lib/project-request-href";
+import { AddToRequestButton } from "@/components/klient/AddToRequestButton";
+import type { CartItem } from "@/lib/request-cart";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
-import { Button, Card, Heading, Text } from "@/components/ui";
+import { Card, Heading, Text } from "@/components/ui";
 import { GalleryLightboxProvider } from "@/components/klient/ProjectGalleryLightbox";
 import { ProjectGalleryCarousel, ProjectGalleryCover, ProjectGalleryThumbnails } from "@/components/klient/ProjectGallery";
 import { ProjectDocumentsAndFaq } from "@/components/klient/ProjectDocumentsAndFaq";
@@ -156,8 +157,15 @@ export default async function OutdoorTvPage({
     katalogowy: t("variantFallbackLabel"),
   };
 
-  // Spec 0090 AC-8: zapytanie idzie do ModularProjects, ta strona jedzie jako inspiracja.
-  const zapytanieHref = projectRequestHref(locale, `/${locale}/outdoor-tv/${project.slug ?? project.id}`);
+  // Spec 0092 AC-2: model trafia do koszyka zapytania (bez zmiany strony).
+  const requestItem: CartItem = {
+    key: project.id,
+    productId: project.id,
+    path: `/${locale}/outdoor-tv/${project.slug ?? project.id}`,
+    family: project.family,
+    name: project.name,
+    imageUrl: project.coverImageUrl || undefined,
+  };
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -222,9 +230,7 @@ export default async function OutdoorTvPage({
                 />
 
                 <Card padding="lg" surface="v5" className="flex flex-col gap-brand-3 border-brand-v5-amber-strong/30">
-                  <Button as="a" href={zapytanieHref} data-request-cta="product" size="lg" surface="v5" className="w-full sm:w-fit">
-                    {t("askInModularProjects")}
-                  </Button>
+                  <AddToRequestButton item={requestItem} variant="product" source="product" className="w-full sm:w-fit" />
                 </Card>
               </div>
             </div>

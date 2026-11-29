@@ -1,10 +1,11 @@
 import { Suspense } from "react";
 import { PageviewAttribution } from "@/components/analytics/PageviewAttribution";
-import { Award, ShieldCheck, Truck } from "lucide-react";
+import { ArrowLeft, Award, ShieldCheck, Truck } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
-import { Button, Card, DataText, Heading, Text } from "@/components/ui";
+import { Card, DataText, Heading, Text } from "@/components/ui";
 import { ProducerRealizationsSection } from "@/components/klient/ProducerRealizationsSection";
 import { ProjectCertifications } from "@/components/klient/ProjectCertifications";
 import { ProjectCostComparisonTable } from "@/components/klient/ProjectCostComparisonTable";
@@ -22,7 +23,9 @@ import { ProjectTechnicalSpecs } from "@/components/klient/ProjectTechnicalSpecs
 import { ProjectTimeline } from "@/components/klient/ProjectTimeline";
 import { ProjectVariantPicker } from "@/components/klient/ProjectVariantPicker";
 import { getCountries } from "@/lib/data/countries";
-import { projectRequestHref } from "@/lib/project-request-href";
+import { AddToRequestButton } from "@/components/klient/AddToRequestButton";
+import { ProductRequestBar } from "@/components/klient/ProductRequestBar";
+import type { CartItem } from "@/lib/request-cart";
 import { getProductAltSubject } from "@/lib/product-alt";
 import {
   flattenSelectedProductOptionIds,
@@ -43,7 +46,7 @@ import {
 import type { CompletionStandard } from "@/lib/data/types";
 import { ENVELOPE_SECTION_ENABLED, supportsEnvelopeParameters } from "@/lib/product-envelope-parameters";
 import { routing, type Locale } from "@/lib/i18n/routing";
-import { resolveProductHref } from "@/lib/product-family-groups";
+import { familyBrowsePath, resolveProductHref } from "@/lib/product-family-groups";
 import { RouteWidthMarker } from "@/components/RouteWidthMarker";
 
 // Spec 0078: strona szczegółów czyta searchParams (wariant, opcje, kraj) w całej treści,
@@ -303,8 +306,15 @@ export default async function ProjektPage({
   const purposeBadge =
     project.family === "dom" ? `${familyLabel} ${tOptions(`category.${project.category}`).toLowerCase()}` : familyLabel;
 
-  // Spec 0090 AC-8: zapytanie idzie do ModularProjects, ta strona jedzie jako inspiracja.
-  const zapytanieHref = projectRequestHref(locale, `/${locale}/project/${project.slug ?? project.id}`);
+  // Spec 0092 AC-2: model trafia do koszyka zapytania (bez zmiany strony).
+  const requestItem: CartItem = {
+    key: project.id,
+    productId: project.id,
+    path: `/${locale}/project/${project.slug ?? project.id}`,
+    family: project.family,
+    name: project.name,
+    imageUrl: project.coverImageUrl || undefined,
+  };
 
   // Pasek kluczowych faktów pod galerią (od lg): odpowiedź na pierwsze pytania
   // kupującego, zanim zacznie przewijać. Wartości z tego samego rozwiązanego
@@ -405,6 +415,13 @@ export default async function ProjektPage({
 
         <aside className="mt-brand-4 flex flex-col gap-brand-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:h-[calc(100svh-5rem)] lg:self-start lg:overflow-y-auto lg:border-l lg:border-brand-v5-line lg:p-brand-5 lg:sticky lg:top-20">
           <div className="flex flex-col gap-brand-3">
+              <Link
+                href={familyBrowsePath(locale, project.family)}
+                className="focus-ring inline-flex w-fit items-center gap-1 rounded-data text-data font-semibold text-brand-v5-muted hover:text-brand-v5-ink"
+              >
+                <ArrowLeft className="size-4" aria-hidden="true" />
+                {t("backToInspirations")}
+              </Link>
               <div className="flex items-start justify-between gap-brand-2">
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                   <Heading level="h1" surface="v5">
@@ -430,9 +447,7 @@ export default async function ProjektPage({
                 ariaLabel={t("variantPickerAriaLabel")}
               />
               <Card padding="lg" surface="v5" className="flex flex-col gap-brand-3 border-brand-v5-amber-strong/30">
-                <Button as="a" href={zapytanieHref} data-request-cta="product" size="lg" surface="v5" className="w-full">
-                  {t("askInModularProjects")}
-                </Button>
+                <AddToRequestButton item={requestItem} variant="product" source="product" className="w-full" />
                 <div className="flex flex-col gap-1">
                   <Text tone="muted" surface="v5" className="text-data">
                     {t("requestNote")}
@@ -621,9 +636,7 @@ export default async function ProjektPage({
         {commercialUses.length > 0 && (
           <div id="zastosowania" className="scroll-mt-20 lg:scroll-mt-36">
             <ProducerCommercialUses items={commercialUses} heading={t("commercialUsesHeading")}>
-              <Button as="a" href={zapytanieHref} data-request-cta="product" surface="v5" className="w-fit">
-                {t("askInModularProjects")}
-              </Button>
+              <AddToRequestButton item={requestItem} variant="compact" source="product" className="w-fit" />
             </ProducerCommercialUses>
           </div>
         )}
@@ -650,17 +663,8 @@ export default async function ProjektPage({
       </div>
       </div>
       </GalleryLightboxProvider>
-      {/* Sticky CTA na mobile: nazwa modelu i "Zapytaj w ModularProjects" pod ręką bez
-          scrollowania do hero (spec 0090 AC-7, AC-8: bez ceny i ulubionych). Desktop ma
-          przycisk w panelu po prawej. */}
-      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-brand-2 border-t-2 border-brand-v5-ink bg-brand-v5-surface px-brand-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-brand-3 lg:hidden">
-        <DataText surface="v5" className="min-w-0 truncate text-body-l font-semibold max-[420px]:hidden">
-          {project.name}
-        </DataText>
-        <Button as="a" href={zapytanieHref} data-request-cta="product" size="md" surface="v5" className="shrink-0 max-[420px]:w-full">
-          {t("askInModularProjects")}
-        </Button>
-      </div>
+      {/* Dolny pasek na telefonie: nazwa modelu i „Dodaj do zapytania” (spec 0092 AC-2, AC-5). */}
+      <ProductRequestBar item={requestItem} />
     </>
   );
 }

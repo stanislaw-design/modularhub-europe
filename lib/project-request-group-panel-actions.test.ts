@@ -110,9 +110,6 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/project-request-group-actions: i
         countryCode: "DE",
         locationDetail: "Ostsee",
         projectType: "holiday-park",
-        floorAreaM2Min: 40,
-        floorAreaM2Max: 70,
-        completionStandard: "deweloperski",
         startWindowFrom: "2027-03-01",
         startWindowTo: "2027-04-30",
         intendedUse: "seasonal",
@@ -200,6 +197,12 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/project-request-group-actions: i
     it("adds a request to the group with a copy of its data, the owner and an own 14 day deadline", async () => {
       const { groupId, ids } = await newGroup(2);
       const [first] = await db.select().from(projectRequest).where(eq(projectRequest.id, ids[0]));
+      // Wiersz grupy sprzed spec 0093 (z metrażem i standardem) dalej się czyta, ale nowa pozycja
+      // ich nie dziedziczy (spec 0093 AC-15).
+      await db
+        .update(projectRequestGroup)
+        .set({ floorAreaM2Min: 40, floorAreaM2Max: 70, completionStandard: "deweloperski" })
+        .where(eq(projectRequestGroup.id, groupId));
 
       authMock.mockResolvedValue(ownerSession);
       const result = await addPositionToGroup({
@@ -220,8 +223,8 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/project-request-group-actions: i
         projectType: "holiday-park",
         families: ["dom"],
         unitCount: 7,
-        floorAreaM2Min: 40,
-        floorAreaM2Max: 70,
+        floorAreaM2Min: null,
+        floorAreaM2Max: null,
         completionStandard: "pod-klucz",
         startWindowFrom: "2027-03-01",
         startWindowTo: "2027-04-30",

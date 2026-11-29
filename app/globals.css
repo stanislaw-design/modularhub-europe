@@ -218,6 +218,22 @@ body {
   margin-right: -50vw;
 }
 
+/* Spec 0092: licznik paska koszyka po dodaniu inspiracji (klucz elementu zmienia się z liczbą,
+   więc animacja startuje od nowa). Bez ruchu, gdy system prosi o ograniczenie animacji. */
+@keyframes request-cart-bump {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .request-cart-count {
+    display: inline-block;
+    transform-origin: left center;
+    animation: request-cart-bump 450ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
 @keyframes producer-marquee {
   to {
     transform: translateX(-50%);

@@ -4,6 +4,8 @@ import { ClipboardList } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { usedPositions } from "@/lib/request-cart";
+import { useHydrated, useRequestCart } from "./useRequestCart";
 
 interface FloatingRequestButtonProps {
   locale: string;
@@ -50,6 +52,11 @@ export function FloatingRequestButton({ locale }: FloatingRequestButtonProps) {
     observer.observe(footer);
     return () => observer.disconnect();
   }, []);
+
+  // Spec 0092 AC-5: przy niepustym koszyku zamiast pływającego przycisku jest pasek koszyka.
+  const cart = useRequestCart();
+  const hydrated = useHydrated();
+  if (hydrated && usedPositions(cart) > 0) return null;
 
   const shown = pastHero && !footerInView;
 

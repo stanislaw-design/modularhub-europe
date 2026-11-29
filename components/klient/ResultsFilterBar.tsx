@@ -8,7 +8,10 @@ import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { buildResultsHref, type ResultsFilter } from "@/lib/results-filters";
 import { SIZE_THRESHOLDS, type SizeThreshold } from "@/lib/size-thresholds";
+import { usedPositions } from "@/lib/request-cart";
+import { useBottomBarLeading } from "./BottomBarSlot";
 import { SearchSegment, type SegmentOption } from "./SearchSegment";
+import { useHydrated, useRequestCart } from "./useRequestCart";
 
 interface ResultsFilterBarProps {
   locale: string;
@@ -55,6 +58,13 @@ export function ResultsFilterBar({ locale, filter, mobileFilters, sidebarFilters
     return () => observer.disconnect();
   }, []);
 
+  // Spec 0092 AC-5: przy niepustym koszyku przycisk filtrów idzie do jednego paska z koszykiem
+  // (RequestCartBar), zamiast rysować drugi pasek nad nim.
+  const cart = useRequestCart();
+  const hydrated = useHydrated();
+  const cartActive = hydrated && usedPositions(cart) > 0;
+  const pillVisibleOnWide = showSizeFields && !inlineBarVisible;
+
   const sizeMaxOptions = sizeOptions.filter((option) => min === null || Number(option.value) >= min);
   const activeFilterCount = [min, max].filter((value) => value !== null).length;
 
@@ -97,6 +107,26 @@ export function ResultsFilterBar({ locale, filter, mobileFilters, sidebarFilters
     />
   );
 
+  useBottomBarLeading(
+    <button
+      type="button"
+      onClick={() => setMobileOpen(true)}
+      className={`focus-ring inline-flex h-12 items-center gap-2 rounded-v5-pill border border-brand-v5-line bg-brand-v5-surface px-brand-3 text-body font-semibold text-brand-v5-ink hover:bg-brand-v5-line/40 ${
+        pillVisibleOnWide ? "" : "sm:hidden"
+      }`}
+    >
+      <Filter className="size-4" aria-hidden="true" />
+      {t("filterTrigger")}
+      {activeFilterCount > 0 && (
+        <span className="flex size-5 items-center justify-center rounded-full bg-brand-v5-ink/10 text-label font-semibold">
+          {activeFilterCount}
+        </span>
+      )}
+    </button>,
+    cartActive,
+    [pillVisibleOnWide, activeFilterCount, t],
+  );
+
   return (
     <>
       {/* Od `sm`: pola metrażu w rzędzie nad siatką (od `lg` w lewym,
@@ -133,6 +163,7 @@ export function ResultsFilterBar({ locale, filter, mobileFilters, sidebarFilters
           pojawia się dopiero, gdy rząd pól wyżej zniknie z ekranu. Bez pól
           metrażu (rodzina bez metrażu) wyżej jest tylko rodzina, więc pigułka
           zostaje wyłącznie na telefonie. */}
+      {!cartActive && (
       <div
         aria-hidden={inlineBarVisible}
         className={`results-filter-bar fixed inset-x-0 bottom-0 z-30 flex justify-center border-t border-brand-v5-line bg-brand-v5-surface/95 p-brand-2 backdrop-blur transition-all duration-300 ease-out ${
@@ -153,6 +184,7 @@ export function ResultsFilterBar({ locale, filter, mobileFilters, sidebarFilters
           )}
         </button>
       </div>
+      )}
 
       <Dialog open={mobileOpen} onClose={setMobileOpen} className="relative z-50">
         <DialogBackdrop

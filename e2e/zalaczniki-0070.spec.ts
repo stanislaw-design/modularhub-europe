@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { startOwnProjectRequest } from "./request-wizard";
 import { eq, inArray } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { assertDevOrStagingDatabase } from "@/lib/db/dev-database-guard";
@@ -97,30 +98,24 @@ test.describe("spec 0070: pliki inwestora", () => {
 
     // --- Gość składa zapytanie i wgrywa pliki (AC-28, AC-29, AC-32) ---
     await as(null);
-    await page.goto("/pl/project-request");
-    await page.getByLabel(/imię i nazwisko/i).fill("E2E Gość");
-    await page.getByLabel(/e-mail/i).fill(guestEmail);
-    await page.getByRole("button", { name: "Dalej" }).click();
-    await page.getByRole("button", { name: "Wybierz…" }).first().click();
-    await page.getByRole("option", { name: "Polska" }).click();
-    await page.getByRole("button", { name: "Wybierz…" }).first().click();
-    await page.getByRole("option", { name: "Resort" }).click();
-    await page.getByLabel("Dom", { exact: true }).check();
-    await page.getByRole("button", { name: "Dalej" }).click();
-    await page.getByLabel(/liczba domów/i).fill("12");
-    await page.getByRole("button", { name: "Wyślij zapytanie" }).click();
-
-    await expect(page.getByRole("heading", { name: "Pliki do zapytania" })).toBeVisible({ timeout: 90_000 });
-    await expect(page.getByTestId("inquiry-attachment-input")).toBeDisabled();
-    await expect(page.getByText(/Nie dołączaj plików z Twoimi danymi kontaktowymi/)).toBeVisible();
-    await page.getByLabel("W plikach nie ma moich danych kontaktowych").check();
-    await page.getByTestId("inquiry-attachment-input").setInputFiles([
+    // Spec 0092: pliki dołącza się w kreatorze przed wysłaniem, a wgrywają się zaraz po wysyłce.
+    const position = await startOwnProjectRequest(page, { name: "E2E Gość", email: guestEmail, units: 12 });
+    await position.locator("input[type=file]").setInputFiles([
       { name: "Rzut parteru.pdf", mimeType: "application/pdf", buffer: PDF },
       { name: "Elewacja.png", mimeType: "image/png", buffer: PNG },
       { name: "podstep.pdf", mimeType: "application/pdf", buffer: Buffer.from("<html>nie pdf</html>") },
     ]);
-    await expect(page.getByText("Wgrano", { exact: true })).toHaveCount(2, { timeout: 60_000 });
-    await expect(page.getByText("Nie wgrano: Dozwolone są tylko pliki PDF, JPEG, PNG lub WebP.")).toBeVisible();
+    await page.getByRole("button", { name: "Dalej: kontakt" }).click();
+    await page.locator("#rw-name").fill("E2E Gość");
+    await page.locator("#rw-email").fill(guestEmail);
+    await expect(page.getByText(/Nie dołączaj plików z Twoimi danymi kontaktowymi/)).toBeVisible();
+    await page.getByRole("button", { name: /^Wyślij zapytanie/ }).click();
+    // Bez zgody na pliki zapytanie nie wychodzi.
+    await expect(page.getByText("Potwierdź, że pliki nie zawierają danych kontaktowych.")).toBeVisible();
+    await page.getByLabel("W plikach nie ma moich danych kontaktowych").check();
+    await page.getByRole("button", { name: /^Wyślij zapytanie/ }).click();
+    await expect(page.getByRole("heading", { name: "Zapytanie wysłane" })).toBeVisible({ timeout: 120_000 });
+    await expect(page.getByText(/Nie weszły pliki: podstep\.pdf/)).toBeVisible();
 
     const [request] = await db.select().from(projectRequest).where(eq(projectRequest.contactEmail, guestEmail));
     const requestId = request.id;

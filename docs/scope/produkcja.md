@@ -98,6 +98,7 @@ Start jest pilotem na Polsce. Pozostałe kraje z mocka silnika zgodności i wers
 | 81 | Poradniki krok po kroku i wyszukiwarka w Pomocy | Utwardzenie przed startem | in progress |
 | 80 | Przebieg strony publicznej pod inwestora (kierunek, etap 2) | Kierunek inwestycje | in progress |
 | 82 | Kreator zapytania z inspiracji: koszyk, pozycje i grupy zapytań (kierunek, etap 3) | Kierunek inwestycje | in progress |
+| 83 | Pola rodziny w kreatorze zapytania (kierunek, etap 3) | Kierunek inwestycje | in progress |
 
 ## Foundations
 
@@ -1062,16 +1063,30 @@ Każda wizyta prowadzi do jednego zapytania ModularProjects: dwoje drzwi na stro
 Ściana inspiracji staje się początkiem kreatora: „Dodaj do zapytania” jednym kliknięciem, stały pasek „Twoje zapytanie: N inspiracji”, kreator z informacjami ogólnymi, kartami pozycji (nadpisania, pliki z etykietą) i kontaktem na końcu. Każda pozycja to osobne zapytanie 0070, spięte grupą (inwestycją) z plikami wspólnymi i zbiorczymi mailami; limit 15 aktywnych zapytań na e mail. Powstało z `/architect`, from spec 0092.
 **Done when:** inwestor dodaje kilka inspiracji z różnych rodzin, wysyła je jednym przejściem kreatora i dostaje jeden mail, każdy dopasowany producent dostaje jeden mail i wycenia tylko swoje zapytanie, a panel inwestora i admin pokazują inwestycję jako całość z pozycjami.
 - [x] Zaprojektuj (spec): [0092](../specs/0092-kreator-zapytania-z-inspiracji/index.md)
-- [ ] Zbuduj: `/develop kreator zapytania z inspiracji`
+- [x] Zbuduj: `/develop kreator zapytania z inspiracji`
   - [x] Kawałek 1, baza i serwer grupy: migracja i wyzwalacze, `submitProjectRequestGroup` w jednym `db.batch`, token `group`, maile zbiorcze, satisfies AC-10, AC-13 do AC-21, AC-26, AC-27
-  - [ ] Kawałek 2, koszyk i kreator: `useRequestCart`, przycisk i wspólny dolny pasek, kreator z „Co planujesz?”, pozycjami i plikami, zdarzenia, e2e, satisfies AC-1 do AC-13, AC-15, AC-17, AC-27, AC-28
+  - [x] Kawałek 2, koszyk i kreator: `useRequestCart`, przycisk i wspólny dolny pasek, kreator z „Co planujesz?”, pozycjami i plikami, zdarzenia, e2e, satisfies AC-1 do AC-13, AC-15, AC-17, AC-27, AC-28 (code in `lib/request-cart.ts`, `components/klient/request-wizard/`)
   - [x] Kawałek 3, producent i admin: zdjęcie inspiracji, pliki wspólne, znacznik inwestycji, satisfies AC-18, AC-22, AC-23
   - [x] Kawałek 4, panel inwestora: karta inwestycji, anulowanie całości, plik wspólny, nowa pozycja, regresja, satisfies AC-24 do AC-26, AC-28 (akcja `addPositionToGroup` gotowa; przycisk „Dodaj pozycję” na karcie inwestycji wchodzi z kawałkiem 2, bo prowadzi na ścianę z koszykiem `targetGroupId`)
 - [ ] Zweryfikuj: `/check verify kreator zapytania z inspiracji`
 - [ ] Testuj: `/test kreator zapytania z inspiracji`
 
+### 83. Pola rodziny w kreatorze zapytania (kierunek, etap 3) · full · in progress
+Kreator przestaje pytać każdą rodzinę jak o dom: znika domyślny metraż i standard, każda pozycja ma pola swojej rodziny i podkategorii (dom, sauna, jacuzzi, trzy kontenery, kuchnia ogrodowa) startujące od wartości modelu, z kopiowaniem wierszy i całej pozycji. Dochodzi „Zakres i teren”, podkategoria w dopasowaniu i nowy widok producenta z tabelą „W modelu / Inwestor” i listą „Na co odpowiedzieć”. Powstało z `/architect`, from spec 0093.
+**Done when:** inwestycja z domami „pod klucz” i sauną dopasowuje producentów saun bez względu na ich standard, inwestor wypełnia pola swojej rodziny od wartości modelu, a producent i admin widzą tabelę różnic wobec modelu, zakres i teren oraz listę rzeczy do wyceny.
+- [x] Zaprojektuj (spec): [0093](../specs/0093-pola-rodziny-w-kreatorze/index.md)
+- [ ] Zbuduj: `/develop pola rodziny w kreatorze zapytania`
+  - [x] Kawałek 1, szybka poprawka (osobne wdrożenie): bez domyślnego metrażu i standardu, standard tylko dla domu, nowy opis użytkowania, przeniesienie szkiców, SQL czyszczący prod, satisfies AC-1 do AC-6, AC-28 (code in `lib/project-request-group-specs.ts`, `lib/request-cart.ts`, `components/klient/request-wizard/`; SQL `drizzle/_fix_group_family_standard_preview.sql` i `drizzle/_fix_group_family_standard.sql` czeka na uruchomienie na prodzie przed wdrożeniem)
+  - [ ] Kawałek 2, podkategoria i pola rodzin: migracja 0080, schematy Zod i `readModelSpecs` (piec, standard z wariantów), podkategoria w dopasowaniu, wiersze, start z modelu, kopiowanie, satisfies AC-7 do AC-15, AC-27
+  - [ ] Kawałek 3, zakres i teren: migracja 0081, wiersz w informacjach ogólnych, kopia w każdym zapytaniu, satisfies AC-16, AC-17, AC-27
+  - [ ] Kawałek 4, widok producenta i admina: `RequestBrief`, tabela i lista „Na co odpowiedzieć”, admin, podkategoria na tablicy, e2e, jedno verify i wdrożenie kawałków 2 do 4, satisfies AC-18 do AC-26, AC-28
+- [ ] Zweryfikuj: `/check verify pola rodziny w kreatorze zapytania`
+- [ ] Testuj: `/test pola rodziny w kreatorze zapytania`
+
 ## Deferred
 Poza zakresem tej epiki, świadomie odłożone.
+- **Dopasowanie jako filtr**: przełącznik „Dopasowane / Wszystkie” na tablicy, oferta spoza profilu, znacznik z powodem; otwarte pliki dla niedopasowanych, maile, `exclude`, `submitProjectQuote`, widok admina; zmienia 0070 AC-10 (from spec 0093) · needs a decision
+- **Usunięcie zapytań „w imieniu klienta” z admina**: albo projekt własny ModularHub, albo inwestor sam; co ze starymi zapytaniami i `staff_consent_note` (from spec 0093) · needs a decision
 - **Klasy cenowe, szacunek budżetu per pozycja, pole budżetu i pole stylu**: następny spec etapu 3, kreator ma na nie miejsce (from spec 0092) · needs a decision
 - **„Co planujesz?” na rodzajach obiektu zamiast rodzin**: gdy powstanie pole rodzaju obiektu (from spec 0092) · needs a decision
 - **„Zapytania” w menu producenta po przejściu na ModularProjects**: pozycja i jej licznik dalej liczą stare zapytania i zapytania o produkt; czy zapytania o produkt dołączyć do ModularProjects, a „Zapytania” schować (from spec 0089) · needs a decision

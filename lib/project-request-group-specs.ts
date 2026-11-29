@@ -39,6 +39,11 @@ const windowShape = {
   startWindowTo: dateString.optional(),
   deliveryWindowFrom: dateString.optional(),
   deliveryWindowTo: dateString.optional(),
+};
+
+// Spec 0093 AC-1, AC-2: metraż i standard są tylko na pozycji (nie w informacjach ogólnych).
+// Pole przysłane w informacjach ogólnych z.object po cichu pomija.
+const sizeShape = {
   floorAreaM2Min: z.number().positive().optional(),
   floorAreaM2Max: z.number().positive().optional(),
   completionStandard: z.enum(COMPLETION_STANDARDS).optional(),
@@ -61,7 +66,8 @@ function refineWindows<T extends z.ZodType<WindowFields>>(schema: T) {
     });
 }
 
-// AC-8: informacje ogólne, wspólne dla wszystkich pozycji.
+// 0092 AC-8, zmienione przez 0093 AC-1: informacje ogólne, wspólne dla wszystkich pozycji, bez
+// domyślnego metrażu i standardu.
 export const groupGeneralSchema = refineWindows(
   z.object({
     countryCode: z.enum(MARKET_COUNTRY_CODES, "Wybierz kraj z listy."),
@@ -83,6 +89,7 @@ export const groupPositionSchema = refineWindows(
     fallbackName: optionalText(INSPIRATION_FALLBACK_NAME_MAX_LENGTH),
     unitCount: z.number().int("Podaj liczbę sztuk.").min(1, "Podaj liczbę sztuk, co najmniej 1.").max(100000),
     ...windowShape,
+    ...sizeShape,
     note: optionalText(NOTE_MAX_LENGTH),
   }),
 );
@@ -99,9 +106,10 @@ export type GroupPositionInput = z.input<typeof groupPositionSchema>;
 export type GroupPosition = z.output<typeof groupPositionSchema>;
 export type GroupContactInput = z.input<typeof groupContactSchema>;
 
-// Wartości jednej pozycji po połączeniu z informacjami ogólnymi (AC-9, AC-14). Okno startu,
-// okno dostawy i metraż to pary: gdy pozycja poda którykolwiek koniec, zastępuje parę w całości
-// (spec 0092 Rozstrzygnięcia), żeby nie powstało okno z końcem przed początkiem.
+// Wartości jednej pozycji po połączeniu z informacjami ogólnymi (0092 AC-9, AC-14). Okno startu i
+// okno dostawy to pary: gdy pozycja poda którykolwiek koniec, zastępuje parę w całości (spec 0092
+// Rozstrzygnięcia), żeby nie powstało okno z końcem przed początkiem. Metraż i standard są tylko
+// pozycji (0093 AC-1) i zależą od rodziny (0093 AC-2).
 export interface MergedPositionValues {
   floorAreaM2Min: number | null;
   floorAreaM2Max: number | null;
@@ -112,16 +120,28 @@ export interface MergedPositionValues {
   deliveryWindowTo: string | null;
 }
 
+// 0093 AC-2: standard wykończenia ma sens tylko dla domu, metraż dla domu i kontenera.
+export function familyHasStandard(family: ProductFamily): boolean {
+  return family === "dom";
+}
+
+export function familyHasArea(family: ProductFamily): boolean {
+  return family === "dom" || family === "kontenery-modulowe";
+}
+
 function pair<T>(own: [T | undefined, T | undefined], inherited: [T | undefined, T | undefined]): [T | null, T | null] {
   const source = own[0] !== undefined || own[1] !== undefined ? own : inherited;
   return [source[0] ?? null, source[1] ?? null];
 }
 
-export function mergePositionWithGeneral(general: GroupGeneral, position: GroupPosition): MergedPositionValues {
-  const [floorAreaM2Min, floorAreaM2Max] = pair(
-    [position.floorAreaM2Min, position.floorAreaM2Max],
-    [general.floorAreaM2Min, general.floorAreaM2Max],
-  );
+// `family` to rodzina, którą zapisze serwer (dla inspiracji z bazy, nie z przeglądarki), więc
+// standard i metraż przysłane dla innej rodziny zawsze dają NULL (0093 AC-2).
+export function mergePositionWithGeneral(
+  general: GroupGeneral,
+  position: GroupPosition,
+  family: ProductFamily,
+): MergedPositionValues {
+  const hasArea = familyHasArea(family);
   const [startWindowFrom, startWindowTo] = pair(
     [position.startWindowFrom, position.startWindowTo],
     [general.startWindowFrom, general.startWindowTo],
@@ -131,9 +151,9 @@ export function mergePositionWithGeneral(general: GroupGeneral, position: GroupP
     [general.deliveryWindowFrom, general.deliveryWindowTo],
   );
   return {
-    floorAreaM2Min,
-    floorAreaM2Max,
-    completionStandard: position.completionStandard ?? general.completionStandard ?? null,
+    floorAreaM2Min: hasArea ? (position.floorAreaM2Min ?? null) : null,
+    floorAreaM2Max: hasArea ? (position.floorAreaM2Max ?? null) : null,
+    completionStandard: familyHasStandard(family) ? (position.completionStandard ?? null) : null,
     startWindowFrom,
     startWindowTo,
     deliveryWindowFrom,

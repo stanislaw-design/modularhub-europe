@@ -62,4 +62,8 @@ export type EventName =
   | "help_tutorial_opened"
   // Spec 0090 AC-20: zdarzenia z przeglądarki (lib/observability/analytics-client.ts).
   | "entry_door_selected"
-  | "request_cta_clicked";
+  | "request_cta_clicked"
+  // Spec 0092 AC-27: koszyk i kreator zapytania (z przeglądarki, tylko po zgodzie).
+  | "inspiration_added"
+  | "inspiration_removed"
+  | "request_wizard_step";

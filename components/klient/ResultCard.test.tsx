@@ -1,3 +1,4 @@
+import userEvent from "@testing-library/user-event";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { Project } from "@/lib/data/types";
@@ -21,7 +22,23 @@ describe("ResultCard", () => {
     expect(screen.queryByText(/Polska/)).not.toBeInTheDocument();
     expect(container.textContent).not.toMatch(/€|EUR|Wycena indywidualna/);
     expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
-    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    // Spec 0092 AC-2: jedyny przycisk na karcie to „Dodaj” do zapytania.
+    expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual(["Dodaj"]);
+  });
+
+  it("adds the model to the request without leaving the page and removes it on the second click (spec 0092 AC-2)", async () => {
+    const user = userEvent.setup();
+    localStorage.clear();
+    render(<ResultCard project={project} locale="pl" />);
+    const add = screen.getByRole("button", { name: `Dodaj ${project.name} do zapytania` });
+    expect(add).toHaveAttribute("aria-pressed", "false");
+    await user.click(add);
+    const added = screen.getByRole("button", { name: `Usuń ${project.name} z zapytania` });
+    expect(added).toHaveAttribute("aria-pressed", "true");
+    expect(added).toHaveTextContent("W zapytaniu");
+    expect(localStorage.getItem("mh.requestCart.v1")).toContain(project.id);
+    await user.click(added);
+    expect(screen.getByRole("button", { name: `Dodaj ${project.name} do zapytania` })).toHaveAttribute("aria-pressed", "false");
   });
 
   it("shows no amount for a price-on-request product either (spec 0090 AC-22)", () => {

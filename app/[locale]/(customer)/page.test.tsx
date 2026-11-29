@@ -51,7 +51,7 @@ beforeEach(() => {
 });
 
 describe("strona główna inwestora (spec 0090)", () => {
-  it("puts the two doors in the hero, linking to the request and the inspiration wall (AC-1)", async () => {
+  it("puts the two doors in the hero, linking to the request and the plan screen (AC-1, spec 0092 AC-1)", async () => {
     await renderHome();
 
     const hero = screen.getByTestId("hero");
@@ -61,7 +61,7 @@ describe("strona główna inwestora (spec 0090)", () => {
     );
     expect(within(hero).getByRole("link", { name: new RegExp(pl.EntryDoors.idea.title) })).toHaveAttribute(
       "href",
-      "/pl/results",
+      "/pl/project-request?door=idea",
     );
     expect(within(hero).queryByRole("button")).not.toBeInTheDocument();
     // AC-20: drzwi niosą dane zdarzenia entry_door_selected.

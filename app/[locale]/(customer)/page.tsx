@@ -84,7 +84,7 @@ export default async function KlientHomePage({
   return (
     <div className="flex flex-col">
       <HomeStructuredData locale={locale} />
-      <Hero>
+      <Hero locale={locale} stats={statsResult.status === "fulfilled" ? statsResult.value : undefined}>
         <EntryDoors locale={locale} location="hero" />
       </Hero>
       <FeaturedProjectShowcase locale={locale} />

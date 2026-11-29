@@ -4,7 +4,8 @@ import Link from "next/link";
 import { Heading, ScrollReveal, Text } from "@/components/ui";
 import type { Project } from "@/lib/data/types";
 import { pickInspirationTeaser } from "@/lib/inspiration-teaser";
-import { ResultCard } from "./ResultCard";
+import { resolveProductHref } from "@/lib/product-family-groups";
+import { PopularHomeCard } from "./PopularHomeCard";
 
 interface InspirationTeaserProps {
   locale: string;
@@ -18,6 +19,19 @@ export async function InspirationTeaser({ locale, projects }: InspirationTeaserP
   const shown = pickInspirationTeaser(projects);
   if (shown.length === 0) return null;
   const t = await getTranslations("InspirationTeaser");
+  const [lead, ...rest] = shown;
+
+  const renderCard = (project: Project, variant: "lead" | "compact") => (
+    <PopularHomeCard
+      key={project.id}
+      project={project}
+      variant={variant}
+      inspiration
+      countryName=""
+      locale={locale}
+      href={resolveProductHref(project.family, project.id, locale, project.slug, project.spaSubcategory)}
+    />
+  );
 
   return (
     <section className="full-bleed border-y border-brand-v5-line bg-brand-v5-line/10 py-brand-6">
@@ -40,13 +54,16 @@ export async function InspirationTeaser({ locale, projects }: InspirationTeaserP
           </Link>
         </div>
         <ScrollReveal>
-          <ul className="grid grid-cols-1 gap-brand-3 sm:grid-cols-2 lg:grid-cols-4">
-            {shown.map((project) => (
-              <li key={project.id}>
-                <ResultCard project={project} locale={locale} />
-              </li>
-            ))}
-          </ul>
+          <div className="grid grid-cols-1 gap-brand-3 lg:grid-cols-12">
+            <div className={`flex ${rest.length === 0 ? "lg:col-span-12" : "lg:col-span-7"}`}>
+              {renderCard(lead, "lead")}
+            </div>
+            {rest.length > 0 ? (
+              <div className="flex flex-col gap-brand-3 lg:col-span-5 lg:[&>a]:flex-1">
+                {rest.map((project) => renderCard(project, "compact"))}
+              </div>
+            ) : null}
+          </div>
         </ScrollReveal>
       </div>
     </section>

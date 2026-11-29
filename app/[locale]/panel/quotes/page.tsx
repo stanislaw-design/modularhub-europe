@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { InquiryAttachmentsPanel } from "@/components/inquiry-attachments/InquiryAttachmentsPanel";
 import { getInquiryAttachmentLabels } from "@/components/inquiry-attachments/getInquiryAttachmentLabels";
+import { AddGroupPositionButton } from "@/components/klient/AddGroupPositionButton";
 import { CancelGroupButton } from "@/components/klient/CancelGroupButton";
 import { CancelRequestButton } from "@/components/klient/CancelRequestButton";
 import { InvestmentGroupCard } from "@/components/klient/InvestmentGroupCard";
@@ -180,7 +181,13 @@ export default async function ClientPanelQuotesPage({
         group={group}
         locale={locale}
         positions={positions.map((item) => ({ item, details: renderCard(item) }))}
-        actions={hasActive ? <CancelGroupButton groupId={group.id} /> : undefined}
+        actions={
+          <div className="flex flex-wrap items-center gap-brand-2">
+            {/* Spec 0092 AC-26: nowa pozycja w tej inwestycji (najwyżej 10 łącznie z zamkniętymi). */}
+            <AddGroupPositionButton groupId={group.id} disabled={positions.length >= 10} />
+            {hasActive && <CancelGroupButton groupId={group.id} />}
+          </div>
+        }
         files={
           <InquiryAttachmentsPanel
             kind="group"

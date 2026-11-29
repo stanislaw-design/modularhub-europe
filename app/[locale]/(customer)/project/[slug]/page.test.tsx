@@ -249,19 +249,18 @@ function createCatalogProject() {
 }
 
 describe("ProjektPage (spec 0059: płatne opcje konfiguratora)", () => {
-  it("sends every request button to ModularProjects with this page as inspiration, no quantity modal (spec 0090 AC-8)", async () => {
+  it("offers „Dodaj do zapytania” instead of a request link, no quantity modal (spec 0092 AC-2)", async () => {
     getProjectBySlugOrIdMock.mockResolvedValue(createCatalogProject());
     getProductOptionGroupsMock.mockResolvedValue([]);
     getProducerVolumeProfileMock.mockResolvedValue({ verified: true });
 
     await renderPage("dampol-model-3", { wariant: CATALOG_VARIANT_LARGE_ID });
 
-    // Both the desktop button and the mobile sticky CTA render the same link.
-    const requestLinks = screen.getAllByRole("link", { name: "Zapytaj w ModularProjects" });
-    expect(requestLinks.length).toBeGreaterThan(0);
-    for (const link of requestLinks) {
-      expect(link.getAttribute("href")).toMatch(/^\/pl\/project-request\?inspiration=%2Fpl%2Fproject%2F/);
-    }
+    // Przycisk w panelu i w dolnym pasku na telefonie: oba dodają model do koszyka.
+    const addButtons = screen.getAllByRole("button", { name: /do zapytania$/ });
+    expect(addButtons.length).toBeGreaterThan(0);
+    expect(screen.queryByRole("link", { name: "Zapytaj w ModularProjects" })).toBeNull();
+    expect(document.querySelector('a[href*="/project-request?inspiration="]')).toBeNull();
     expect(screen.queryByRole("link", { name: "Wyślij zapytanie" })).toBeNull();
     expect(document.querySelector('a[href*="/inquiry"]')).toBeNull();
     expect(screen.queryByRole("heading", { name: "Potrzebujesz większej ilości?" })).toBeNull();

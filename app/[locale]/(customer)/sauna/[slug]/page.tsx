@@ -4,9 +4,11 @@ import type { Metadata } from "next";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { projectRequestHref } from "@/lib/project-request-href";
+import { AddToRequestButton } from "@/components/klient/AddToRequestButton";
+import { ProductRequestBar } from "@/components/klient/ProductRequestBar";
+import type { CartItem } from "@/lib/request-cart";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
-import { Button, Card, DataText, Heading, Text } from "@/components/ui";
+import { Card, Heading, Text } from "@/components/ui";
 import { GalleryLightboxProvider } from "@/components/klient/ProjectGalleryLightbox";
 import { ProjectGalleryTabs } from "@/components/klient/ProjectGalleryTabs";
 import { ProjectDocumentsAndFaq } from "@/components/klient/ProjectDocumentsAndFaq";
@@ -183,8 +185,15 @@ export default async function SaunaPage({
     katalogowy: t("variantFallbackLabel"),
   };
 
-  // Spec 0090 AC-8: zapytanie idzie do ModularProjects, ta strona jedzie jako inspiracja.
-  const zapytanieHref = projectRequestHref(locale, `/${locale}/sauna/${project.slug ?? project.id}`);
+  // Spec 0092 AC-2: model trafia do koszyka zapytania (bez zmiany strony).
+  const requestItem: CartItem = {
+    key: project.id,
+    productId: project.id,
+    path: `/${locale}/sauna/${project.slug ?? project.id}`,
+    family: project.family,
+    name: project.name,
+    imageUrl: project.coverImageUrl || undefined,
+  };
 
 
   const jsonLd = {
@@ -265,9 +274,7 @@ export default async function SaunaPage({
                 />
 
                 <Card padding="lg" surface="v5" className="flex flex-col gap-brand-3 border-brand-v5-amber-strong/30">
-                  <Button as="a" href={zapytanieHref} data-request-cta="product" size="lg" surface="v5" className="w-full">
-                    {t("askInModularProjects")}
-                  </Button>
+                  <AddToRequestButton item={requestItem} variant="product" source="product" className="w-full" />
                 </Card>
               </div>
           </aside>
@@ -346,18 +353,8 @@ export default async function SaunaPage({
           </div>
         </div>
       </GalleryLightboxProvider>
-      {/* Sticky CTA na mobile (jak /project/[slug]): nazwa i "Zapytaj w
-          ModularProjects" pod ręką (spec 0090: bez ceny i ulubionych); desktop ma je w przyklejonym panelu. */}
-      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-brand-2 border-t-2 border-brand-v5-ink bg-brand-v5-surface px-brand-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-brand-3 lg:hidden">
-        <DataText surface="v5" className="min-w-0 truncate text-body-l font-semibold max-[420px]:hidden">
-          {project.name}
-        </DataText>
-        <div className="flex shrink-0 items-center gap-brand-2 max-[420px]:w-full">
-          <Button as="a" href={zapytanieHref} data-request-cta="product" size="md" surface="v5" className="shrink-0 max-[420px]:w-full">
-            {t("askInModularProjects")}
-          </Button>
-        </div>
-      </div>
+      {/* Dolny pasek na telefonie: nazwa modelu i „Dodaj do zapytania” (spec 0092 AC-2, AC-5). */}
+      <ProductRequestBar item={requestItem} />
     </>
   );
 }

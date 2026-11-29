@@ -20,11 +20,11 @@ test.describe("/pl/project/[id]", () => {
       "Producent",
     ]);
 
-    // Spec 0090 AC-8: zapytanie idzie do ModularProjects z tą stroną jako inspiracją.
-    await expect(page.getByRole("link", { name: "Zapytaj w ModularProjects" }).first()).toHaveAttribute(
-      "href",
-      "/pl/project-request?inspiration=%2Fpl%2Fproject%2Fprj-modulor-family-90"
-    );
+    // Spec 0092 AC-2: model trafia do koszyka zapytania bez zmiany strony.
+    const add = page.getByRole("button", { name: /^Dodaj .* do zapytania$/ }).first();
+    await add.click();
+    await expect(page.getByRole("button", { name: /^Usuń .* z zapytania$/ }).first()).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByTestId("request-cart-bar")).toContainText("1 inspiracja");
     // Spec 0090 AC-8: bez serca ulubionych i bez "Porównaj z innym domem".
     await expect(page.getByRole("button", { name: /ulubion/i })).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Porównaj z innym domem" })).toHaveCount(0);

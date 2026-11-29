@@ -3,6 +3,7 @@ import Link from "next/link";
 import { OUTDOOR_TV_PATH, resolveFamilyGroup, type FamilyFilterValue, type ProductFamilyGroup } from "@/lib/product-family-groups";
 import type { SizeThreshold } from "@/lib/size-thresholds";
 import { FamilyRefineSelect } from "./FamilyRefineSelect";
+import { PlannedFamilyTabs } from "./PlannedFamilyTabs";
 
 interface FamilyTabsProps {
   locale: string;
@@ -50,7 +51,16 @@ export async function FamilyTabs({ locale, family, sizeMin, sizeMax }: FamilyTab
     return `/${locale}/results${query ? `?${query}` : ""}`;
   }
 
+  // Spec 0092 AC-1: rodziny z „Co planujesz?” (te same co kafelki kreatora).
+  const plannedOptions = [
+    { family: "dom" as const, label: t("home") },
+    { family: "spa-modulowe" as const, label: t("spa") },
+    { family: "kontenery-modulowe" as const, label: t("containers") },
+    { family: "outdoor-kitchen" as const, label: t("outdoorKitchen") },
+  ].map((option) => ({ ...option, href: hrefFor(option.family) }));
+
   return (
+    <PlannedFamilyTabs options={plannedOptions} active={family}>
     <div className="flex flex-col gap-brand-1">
       <nav aria-label={t("navAriaLabel")} className="flex gap-brand-2 border-b border-brand-v5-line">
         {groupTabs.map((tab) => {
@@ -80,5 +90,6 @@ export async function FamilyTabs({ locale, family, sizeMin, sizeMax }: FamilyTab
         />
       )}
     </div>
+    </PlannedFamilyTabs>
   );
 }

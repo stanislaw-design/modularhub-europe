@@ -94,9 +94,6 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/project-request-group-actions: r
         countryCode: "NL",
         locationDetail: "Zeeland",
         projectType: "holiday-park",
-        floorAreaM2Min: 50,
-        floorAreaM2Max: 80,
-        completionStandard: "deweloperski",
         deliveryWindowFrom: "2027-04-01",
         deliveryWindowTo: "2027-06-30",
         intendedUse: "seasonal",
@@ -104,12 +101,23 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/project-request-group-actions: r
         extrasNote: "Teren nad jeziorem",
       },
       positions: [
-        { inspirationProductId: houseId, family: "dom", fallbackName: "Podrobiona nazwa", unitCount: 20 },
+        {
+          inspirationProductId: houseId,
+          family: "dom",
+          fallbackName: "Podrobiona nazwa",
+          unitCount: 20,
+          floorAreaM2Min: 50,
+          floorAreaM2Max: 80,
+          completionStandard: "deweloperski",
+        },
         {
           inspirationProductId: saunaId,
           family: "spa-modulowe",
           unitCount: 2,
+          // Spec 0093 AC-2: przeglądarka przysyła standard i metraż dla sauny, serwer zapisuje NULL.
           completionStandard: "pod-klucz",
+          floorAreaM2Min: 6,
+          floorAreaM2Max: 6,
           deliveryWindowFrom: "2027-05-01",
           note: "Sauna przy plaży",
         },
@@ -134,6 +142,8 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/project-request-group-actions: r
 
     const [group] = await db.select().from(projectRequestGroup).where(eq(projectRequestGroup.id, result.groupId!));
     expect(group).toMatchObject({ contactEmail: email, countryCode: "NL", projectType: "holiday-park", contactLocale: "nl", extrasNote: "Teren nad jeziorem" });
+    // Spec 0093 AC-5: grupa nie zapisuje już metrażu ani standardu.
+    expect(group).toMatchObject({ floorAreaM2Min: null, floorAreaM2Max: null, completionStandard: null });
 
     const rows = await requestsOf(result.groupId!);
     expect(rows.map((row) => row.id)).toEqual(result.requests?.map((request) => request.id));
@@ -153,9 +163,12 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/project-request-group-actions: r
         status: "open",
       });
     }
-    // Pozycja 1 dziedziczy, pozycja 2 nadpisuje standard i całe okno dostawy.
+    // Pozycja 1 (dom) ma własny metraż i standard i dziedziczy okno dostawy; pozycja 2 (sauna)
+    // nadpisuje całe okno dostawy, a standard i metraż sauny serwer zeruje (spec 0093 AC-2).
     expect(rows[0]).toMatchObject({ floorAreaM2Min: 50, floorAreaM2Max: 80, completionStandard: "deweloperski", deliveryWindowFrom: "2027-04-01", deliveryWindowTo: "2027-06-30" });
-    expect(rows[1]).toMatchObject({ completionStandard: "pod-klucz", deliveryWindowFrom: "2027-05-01", deliveryWindowTo: null, positionNote: "Sauna przy plaży" });
+    expect(rows[1]).toMatchObject({ completionStandard: null, floorAreaM2Min: null, floorAreaM2Max: null, deliveryWindowFrom: "2027-05-01", deliveryWindowTo: null, positionNote: "Sauna przy plaży" });
+    // Kuchnia ogrodowa nie ma ani metrażu, ani standardu.
+    expect(rows[2]).toMatchObject({ completionStandard: null, floorAreaM2Min: null, floorAreaM2Max: null });
     // Każde zapytanie ma swój termin, liczony od tej samej chwili.
     expect(new Set(rows.map((row) => row.deadlineAt.getTime())).size).toBe(1);
   });

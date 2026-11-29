@@ -71,14 +71,12 @@ describe("CommercialDisplaysPage", () => {
     }
   });
 
-  it("points every quote button at the ModularProjects request with this page as inspiration (spec 0090 AC-13)", async () => {
+  it("adds this page to the request instead of linking to the form (spec 0092 AC-2)", async () => {
     await renderPage();
 
-    const links = screen.getAllByRole("link", { name: /Zapytaj o wycenę/ });
-    expect(links.length).toBeGreaterThan(0);
-    for (const link of links) {
-      expect(link).toHaveAttribute("href", "/pl/project-request?inspiration=%2Fpl%2Fcommercial-displays");
-    }
+    const buttons = screen.getAllByRole("button", { name: "Dodaj Ekrany komercyjne do zapytania" });
+    expect(buttons.length).toBeGreaterThan(0);
+    expect(document.querySelector('a[href*="/project-request?inspiration="]')).toBeNull();
     const section = document.getElementById("zapytanie");
     expect(section).not.toBeNull();
     expect(section?.querySelector("form")).toBeNull();

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { finishRequest, startOwnProjectRequest } from "./request-wizard";
 import { eq, gte, inArray, or } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { assertDevOrStagingDatabase } from "@/lib/db/dev-database-guard";
@@ -113,19 +114,9 @@ test.describe("spec 0070: cała ścieżka przetargu", () => {
 
     // --- Klient składa zapytanie kreatorem, zalogowany tym samym adresem (zapytanie trafia na jego konto) ---
     await as(tokens.client);
-    await page.goto("/pl/project-request");
-    await page.getByLabel(/imię i nazwisko/i).fill("E2E Inwestor Sciezka");
-    await page.getByLabel(/e-mail/i).fill(clientEmail);
-    await page.getByRole("button", { name: "Dalej" }).click();
-    await page.getByRole("button", { name: "Wybierz…" }).first().click();
-    await page.getByRole("option", { name: "Polska" }).click();
-    await page.getByRole("button", { name: "Wybierz…" }).first().click();
-    await page.getByRole("option", { name: "Resort" }).click();
-    await page.getByLabel("Dom", { exact: true }).check();
-    await page.getByRole("button", { name: "Dalej" }).click();
-    await page.getByLabel(/liczba domów/i).fill("12");
-    await page.getByRole("button", { name: "Wyślij zapytanie" }).click();
-    await expect(page.getByRole("heading", { name: "Pliki do zapytania" })).toBeVisible({ timeout: 90_000 });
+    await startOwnProjectRequest(page, { name: "E2E Inwestor Sciezka", email: clientEmail, units: 12 });
+    await finishRequest(page, { name: "E2E Inwestor Sciezka", email: clientEmail });
+    await expect(page.getByRole("heading", { name: "Zapytanie wysłane" })).toBeVisible({ timeout: 90_000 });
 
     const [created] = await db.select().from(projectRequest).where(eq(projectRequest.contactEmail, clientEmail));
     requestId = created.id;

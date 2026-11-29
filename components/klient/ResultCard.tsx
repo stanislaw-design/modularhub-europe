@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Card, Heading, Text } from "@/components/ui";
 import type { Project } from "@/lib/data/types";
 import { resolveProductHref } from "@/lib/product-family-groups";
+import { AddToRequestButton } from "./AddToRequestButton";
 
 interface ResultCardProps {
   project: Project;
@@ -63,6 +64,17 @@ export function ResultCard({ project, locale }: ResultCardProps) {
             <ImageOff className="size-8 text-brand-v5-muted/50" aria-hidden="true" />
           </div>
         )}
+        {/* Spec 0092 AC-2: „Dodaj do zapytania” na zdjęciu, nad linkiem całej karty. */}
+        <AddToRequestButton
+          item={{
+            key: project.id,
+            productId: project.id,
+            path: href ?? undefined,
+            family: project.family,
+            name: project.name,
+            imageUrl: project.coverImageUrl || undefined,
+          }}
+        />
       </div>
       <div className="flex flex-1 flex-col gap-1 p-brand-3">
         <Heading level="h3" surface="v5" className="text-body-l">

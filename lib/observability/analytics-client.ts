@@ -171,15 +171,21 @@ export async function trackPageview(properties: PageviewProperties): Promise<voi
 
 export type EntryDoor = "project" | "idea";
 export type EntryDoorLocation = "hero" | "closing";
-export type RequestCtaSource = "product" | "commercial_displays" | "floating" | "menu";
+export type RequestCtaSource = "product" | "commercial_displays" | "floating" | "menu" | "cart_bar";
 
 export type ClientEvent =
   | { name: Extract<EventName, "entry_door_selected">; properties: { door: EntryDoor; location: EntryDoorLocation } }
-  | { name: Extract<EventName, "request_cta_clicked">; properties: { source: RequestCtaSource } };
+  | { name: Extract<EventName, "request_cta_clicked">; properties: { source: RequestCtaSource } }
+  // Spec 0092 AC-27: bez danych osobowych, tylko rodzina, źródło i krok.
+  | { name: Extract<EventName, "inspiration_added" | "inspiration_removed">; properties: { family: string; source: InspirationSource } }
+  | { name: Extract<EventName, "request_wizard_step">; properties: { step: RequestWizardStep } };
+
+export type InspirationSource = "card" | "product" | "link";
+export type RequestWizardStep = "plan" | "general" | "positions" | "contact";
 
 const ENTRY_DOORS: readonly EntryDoor[] = ["project", "idea"];
 const ENTRY_DOOR_LOCATIONS: readonly EntryDoorLocation[] = ["hero", "closing"];
-const REQUEST_CTA_SOURCES: readonly RequestCtaSource[] = ["product", "commercial_displays", "floating", "menu"];
+const REQUEST_CTA_SOURCES: readonly RequestCtaSource[] = ["product", "commercial_displays", "floating", "menu", "cart_bar"];
 
 function oneOf<T extends string>(values: readonly T[], value: string | undefined): value is T {
   return value !== undefined && (values as readonly string[]).includes(value);

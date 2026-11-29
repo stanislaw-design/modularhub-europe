@@ -96,3 +96,19 @@ function productSegment(family: ProductFamily, spaSubcategory?: SpaSubcategory |
 export function isProducerManagedFamily(family: ProductFamily): boolean {
   return family !== "outdoor-kitchen";
 }
+
+// Spec 0092 AC-1: strona ściany dla jednej rodziny (te same adresy co FamilyTabs bez metrażu),
+// dokąd „Pokaż inspiracje” w kreatorze prowadzi po wyborze w „Co planujesz?”.
+export function familyBrowsePath(locale: string, family: ProductFamily): string {
+  if (family === "spa-modulowe") return `/${locale}/sauna`;
+  if (family === "outdoor-tv") return `/${locale}${OUTDOOR_TV_PATH}`;
+  if (family === "outdoor-kitchen") return `/${locale}/outdoor-kitchen`;
+  if (family === "dom") return `/${locale}/results`;
+  return `/${locale}/results?family=${family}`;
+}
+
+// Rodziny, które inwestor może wybrać w „Co planujesz?” i przy własnym projekcie (bez rodzin
+// ukrytych na ścianie, dziś Outdoor TV).
+export const PLANNABLE_FAMILIES: readonly ProductFamily[] = (["dom", ...FAMILY_GROUPS["wiecej-niz-dom"]] as ProductFamily[]).filter(
+  (family) => !HIDDEN_RESULT_FAMILIES.includes(family),
+);

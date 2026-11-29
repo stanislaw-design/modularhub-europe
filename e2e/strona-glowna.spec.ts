@@ -32,7 +32,7 @@ for (const { locale, messages } of LOCALES) {
       await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image");
     });
 
-    test("hero: dwoje drzwi, do zapytania i na ścianę inspiracji (spec 0090 AC-1)", async ({ page }) => {
+    test("hero: dwoje drzwi, do zapytania i do „Co planujesz?” (spec 0090 AC-1, spec 0092 AC-1)", async ({ page }) => {
       await page.goto(`/${locale}`);
 
       const hero = page.locator("section").first();
@@ -41,7 +41,7 @@ for (const { locale, messages } of LOCALES) {
         `/${locale}/project-request`,
       );
       await hero.getByRole("link", { name: new RegExp(messages.EntryDoors.idea.title) }).click();
-      await expect(page).toHaveURL(new RegExp(`/${locale}/results$`));
+      await expect(page).toHaveURL((url) => url.pathname === `/${locale}/project-request` && url.searchParams.get("door") === "idea");
     });
 
     test("sekcje w ustalonej kolejności, bez starych sekcji i bez cen (spec 0090 AC-2, AC-22)", async ({ page }) => {

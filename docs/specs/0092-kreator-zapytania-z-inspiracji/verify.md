@@ -65,7 +65,7 @@ Uwaga: trwałe usuwanie plików wspólnych działa przez dzisiejsze zadanie czys
 - [ ] „Zamknij zapytanie” w jednym wierszu → zamyka tylko tę pozycję, reszta dalej zbiera oferty → AC-25
 - [ ] „Anuluj całą inwestycję” → okno z opisem skutków → „Anuluj inwestycję” → „Zamknięto: X, pominięto: Y.” (pominięte to pozycje już zamknięte albo połączone) → „Zamknij” → karta w „Zamknięte zapytania”; zespół dostaje jeden mail zbiorczy tylko, gdy któraś pozycja miała opublikowane podsumowanie albo wybór czekający na połączenie → AC-25
 - [ ] Drugi klient (inny e mail) nie widzi tej inwestycji w swoim panelu → AC-24
-- [ ] „Dodaj pozycję” na karcie: jeszcze go nie ma; wejdzie z kawałkiem 2 (koszyk przypisany do inwestycji). Akcja serwera `addPositionToGroup` jest gotowa i przetestowana → AC-26
+- [ ] „Dodaj pozycję” na karcie: patrz kroki kawałka 2 niżej → AC-26
 
 ### Komendy
 - [ ] `npx vitest run lib/project-request-group-panel-actions.test.ts` → przechodzi: anulowanie całości zamyka aktywne pozycje, pomija rozstrzygnięte, jeden mail zespołu; obcy klient i gość dostają `not_found`; nowa pozycja kopiuje dane grupy, ma właściciela i własny termin, maile pojedynczego zapytania; z dwóch równoczesnych dodań przy 9 pozycjach przechodzi jedno z numerem 10, drugie `group_full`; przy 15 aktywnych `email_limit` z `remaining` 0 → AC-25, AC-26
@@ -75,4 +75,32 @@ Uwaga: trwałe usuwanie plików wspólnych działa przez dzisiejsze zadanie czys
 
 Uwaga do regresji (2026-11-26, przebieg na `next start` na porcie 3200, bo port 3000 i serwer dev były zajęte): `e2e/przetarg-cala-sciezka-0070.spec.ts` szuka formularza oferty na stronie, a od commitu 64140e9 (sprzed tej pracy) oferta jest w oknie „Złóż ofertę”; w `e2e/wynik-i-zamkniecie-0070.spec.ts` sam scenariusz przechodzi, pada sprzątanie na wierszach `email_message` (spec 0079). `e2e/zalaczniki-0070.spec.ts` (wgranie gościa, 0 wgranych plików) i `e2e/zz-verify-0077.spec.ts` (przekierowanie spoza `/internal`) najpewniej padły przez inny port (CORS bucketu R2 i `AUTH_URL` ustawione na `localhost:3000`); powtórzyć na porcie 3000 przed `/check verify`.
 
-Kroki dla kawałka 2 (kreator) dopisze `/develop` przy jego budowie.
+## Kawałek 2: koszyk i kreator · 2026-11-27
+_Kroki z AC specu 0092 dla koszyka, paska i kreatora. Zapytania z kreatora lądują w bazie dev i wysyłają maile do dopasowanych producentów, więc serwer do ręcznych prób uruchamiać z pustym `RESEND_API_KEY` (np. `next start -p 3200` po `npm run build`)._
+
+### Ręcznie (przeglądarka)
+- [ ] Strona główna, „Szukam pomysłu” (hero i zamknięcie) → `/pl/project-request?door=idea` → „Co planujesz?” z kafelkami rodzin, wybór kilku, „Pokaż inspiracje” → ściana pierwszej wybranej rodziny z zakładkami tylko wybranych rodzin; „Pokaż wszystkie rodziny” wraca do zwykłych zakładek → AC-1
+- [ ] Na ścianie „Dodaj” w rogu zdjęcia: model w koszyku bez zmiany strony, przycisk „W zapytaniu”; drugie kliknięcie usuwa → AC-2
+- [ ] Strona produktu każdej rodziny (`/project`, `/sauna`, `/outdoor-kitchen`, `/outdoor-tv`) i `/commercial-displays`: „Dodaj do zapytania” zamiast „Zapytaj w ModularProjects”, na telefonie w dolnym pasku → AC-2
+- [ ] Od pierwszej inspiracji stały pasek „Twoje zapytanie: N inspiracji” z miniaturami i „Dalej”; na ścianie przycisk filtrów jest w tym samym pasku (na telefonie zawsze, od `sm` gdy pola metrażu są poza ekranem), nigdy dwa paski; na stronie głównej pasek zamiast pływającego „Zgłoś projekt”; w kreatorze, panelu i adminie paska nie ma → AC-5
+- [ ] Odświeżenie strony i powrót następnego dnia: koszyk i szkic kreatora są; dane kontaktowe znikają po zamknięciu karty (sessionStorage); okno prywatne albo zablokowane dane strony: koszyk działa, bez błędu → AC-4
+- [ ] Jedenasta pozycja: przycisk nie dodaje, nad paskiem komunikat z linkiem „Otwórz zapytanie” → AC-3
+- [ ] `/pl/project-request?inspiration=/pl/sauna/<slug>` dodaje saunę do koszyka; `?inspiration=https://obca.strona` nic nie dodaje → AC-6
+- [ ] Kreator: postęp 1 Informacje ogólne, 2 Pozycje, 3 Kontakt i wysyłka; „Wstecz” nie gubi danych; podsumowanie „Twoje zapytanie” po prawej (na telefonie rozwijane nad formularzem) liczy się na żywo → AC-7
+- [ ] Informacje ogólne: kraj i rodzaj inwestycji z listy (wymagane, błąd przy „Dalej”), miejsce, start i dostawa kwartałami, użytkowanie (cały rok, sezonowo z liczbą miesięcy), domyślny metraż i standard (trzy kafelki z opisem), uwagi, pliki wspólne z etykietą i dopiskiem → AC-8, AC-10
+- [ ] Pozycje: liczba sztuk wymagana (1, 5, 10, 20, Inna), odziedziczone metraż, standard i terminy widać jako tekst „jak w informacjach ogólnych”, „Zmień dla tej pozycji” pokazuje pola i znacznik „Własne dla tej pozycji”; „Jak poprzednia”, „Powiel” (liczy się do 10), „Usuń pozycję”; uwagi i obrazy pozycji z etykietą i dopiskiem → AC-9, AC-10
+- [ ] „Mam projekt” (`/project-request` bez koszyka) zaczyna od pozycji „Własny projekt” z wyborem rodziny; „Dodaj inspirację” wraca na ścianę z zachowanym szkicem, „Dodaj własny projekt” dokłada pozycję → AC-11
+- [ ] Model z koszyka zdjęty z katalogu (`status` na `draft` w bazie dev): pozycja ma dopisek „Ten model nie jest już w katalogu…” i grafikę zastępczą, wysyłka przechodzi → AC-12, AC-15
+- [ ] Kontakt ostatni; zalogowany klient ma dane z konta; przy plikach wymagana zgoda „W plikach nie ma moich danych kontaktowych”; lista „Co stanie się po wysłaniu” z datą terminu 14 dni → AC-13
+- [ ] Wysyłka: ekran „Wysyłamy zapytanie” z postępem plików, potem „Zapytanie wysłane” z pozycjami, liczbą sztuk i terminem; plik odrzucony wymieniony w ostrzeżeniu; koszyk pusty; w bazie 1 `project_request_group` i N `project_request` z kopią danych ogólnych i nadpisaniami pozycji → AC-13, AC-14
+- [ ] E mail z 13 aktywnymi zapytaniami wysyła 3 pozycje → „Nie wysłaliśmy zapytania… jeszcze 2 pozycje”, formularz wypełniony, w bazie nic nowego → AC-17
+- [ ] Panel, karta inwestycji: „Dodaj pozycję” (wyłączony przy 10 pozycjach) → ściana z koszykiem przypisanym do inwestycji → kreator „Nowe pozycje w inwestycji” bez informacji ogólnych i kontaktu (kontakt inwestycji do wglądu) → wysyłka dopisuje pozycje do tej grupy z własnym terminem; „Zamiast tego złóż nowe zapytanie” wraca do zwykłego kreatora → AC-26
+- [ ] PostHog po zgodzie: `inspiration_added` / `inspiration_removed` z `family` i `source` (`card`, `product`, `link`), `request_wizard_step` z `step`; bez zgody nic → AC-27
+
+### Komendy
+- [ ] `npx vitest run lib/request-cart.test.ts components/klient/request-wizard/wizard-model.test.ts components/klient/ResultCard.test.tsx` → koszyk (limit 10, 30 dni, kontakt poza localStorage, praca bez pamięci przeglądarki, stałe id pozycji), kwartały, walidacja, dane wysyłki zgodne ze schematem serwera, przycisk „Dodaj” na karcie → AC-2, AC-3, AC-4, AC-9, AC-14
+- [ ] E2E na serwerze bez maili: `PLAYWRIGHT_BASE_URL=http://localhost:3200 node --env-file=.env.local node_modules/@playwright/test/cli.js test e2e/kreator-0092.spec.ts` → „Co planujesz?”, zakładki, koszyk, odświeżenie, `?inspiration=`, kreator, 1 grupa i 4 zapytania z właściwymi rodzinami i standardami, limit 15 → AC-1, AC-2, AC-4, AC-5, AC-6, AC-8, AC-9, AC-11, AC-14, AC-17
+- [ ] E2E przepisane na kreator: `e2e/strona-glowna.spec.ts`, `e2e/projekt-szczegoly.spec.ts`, `e2e/przetarg-cala-sciezka-0070.spec.ts`, `e2e/zalaczniki-0070.spec.ts` (dwa ostatnie na porcie 3000, bo ciasteczka sesji mają tam zapisany adres) → AC-28
+- [ ] `npm run build`, `npm run test`, `npm run check:translations` → przechodzą → AC-28
+
+Uwaga (2026-11-27): w `e2e/projekt-szczegoly.spec.ts` testy oparte na przykładowym projekcie `prj-modulor-family-90` padają na bazie dev (brak tego produktu), a `e2e/strona-glowna.spec.ts` sprawdza przezroczystość pływającego linku zamiast jego kontenera; oba problemy są starsze niż kawałek 2. `components/klient/SelectQuoteButton.test.tsx` pada też bez zmian z tego kawałka.
