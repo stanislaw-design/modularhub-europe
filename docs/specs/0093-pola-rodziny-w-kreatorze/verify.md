@@ -1,4 +1,4 @@
-# Verify: pola rodziny w kreatorze zapytania · spec 0093 · updated 2026-11-29
+# Verify: pola rodziny w kreatorze zapytania · spec 0093 · updated 2026-11-29 (kawałek 4)
 
 _Kroki z kryteriów akceptacji specu 0093. `/check verify` je uruchamia, `/test` blokuje te trwałe. Kawałki 2 do 4 mają jedno verify i jedno wdrożenie, więc ta lista rośnie z każdym kawałkiem._
 
@@ -43,6 +43,30 @@ _Kroki z kryteriów akceptacji specu 0093. `/check verify` je uruchamia, `/test`
 - [ ] `npx vitest run lib/project-request-group-actions.test.ts lib/project-request-group-panel-actions.test.ts` → kopia w każdym zapytaniu, NULL dla pustego wiersza, kopia z grupy w „Dodaj pozycję”, `hasSiteScope` w zdarzeniu → AC-17, AC-27
 - [ ] `npm run build`, `npm run check:translations` → bez błędów i braków → AC-28
 
+## Kawałek 4: widok producenta i admina
+
+### UI / manual
+- [ ] Wyślij z kreatora grupę: dom z katalogu (zmień metraż), sauna z katalogu (zmień liczbę miejsc), własny projekt kontenera gastronomicznego, z wypełnionym „Zakres i teren” (transport, dojazd utrudniony, media „nie wiem”) → dane gotowe do kroków niżej → AC-28
+- [ ] Jako producent saun otwórz `/pl/producer/panel/board` → wiersz sauny ma „Spa · sauna”, kontenera „Kontener · gastronomiczny” → AC-25
+- [ ] Otwórz szczegół sauny → tytuł „N saun · Park wypoczynkowy · Holandia”, znacznik „pasuje do profilu”, pasek: ilość, okno dostawy, miejsce (kraj i miejsce), termin ofert z „zostało N dni” → AC-18
+- [ ] Sekcja „Co wycenić”: zdjęcie i nazwa modelu z linkiem „Zobacz w katalogu”, tabela „Parametr / W modelu / Inwestor”; zmieniona liczba miejsc ma znacznik „zmiana”, piec równy modelowi bez znacznika, wiersze bez preferencji ukryte; nie ma dawnej sekcji „Zakres zamówienia” → AC-19
+- [ ] Sekcja „Zakres i warunki na miejscu”: trzy karty ze znakami ✓, – i ?; karta bez danych mówi „bez preferencji” → AC-20
+- [ ] Uwagi pozycji i całej inwestycji jako cytaty, kontekst (rodzaj inwestycji, użytkowanie, okna), pliki pozycji i wspólne; nie widać innych pozycji ani grupy → AC-21
+- [ ] Kolumna z prawej (na telefonie, szerokość 390 px, nad treścią): przycisk oferty, lista „Na co odpowiedzieć w ofercie” z jednym zdaniem na zmianę, wymaganie, każde zaznaczenie w „Co ma być w ofercie”, dojazd utrudniony i media „nie wiem”; przy kraju spoza listy dostaw dzisiejsze ostrzeżenie; formularz oferty jak dawniej → AC-22, AC-23
+- [ ] Szczegół kontenera z własnego projektu → „Własny projekt inwestora”, każdy parametr (także metraż) ze znacznikiem „wymaganie” → AC-19
+- [ ] Przełącz język panelu na en, de, nl → tytuł, tabela, karty i zdania listy w tym języku → AC-23, AC-28
+- [ ] Admin `/pl/internal/large-orders/<id sauny>?kind=request` → te same bloki (tytuł jako h1, pasek, tabela, zakres, uwagi, kontekst, pliki), bez listy „Na co odpowiedzieć” i bez znacznika dopasowania, pod nimi pozycje inwestycji, oferty, producenci widzący zapytanie, klient; szczegół domu pokazuje metraż, standard i użytkowanie → AC-24
+- [ ] Admin `?kind=product` (zapytanie o produkt) → dawny układ bez zmian → AC-24
+- [ ] Stare zapytanie 0070 bez grupy i zapytanie „w imieniu klienta” u producenta i w adminie → nowy układ, tabela tylko z metrażem i standardem (gdy są), bez sekcji zakresu, bez błędu → AC-26
+- [ ] Na dev ustaw zepsuty dokument (`update project_request set position_specs = '{"v":1,"kind":"sauna","investor":{"seats":"x"},"model":null}' where id = '<id>'`) → strona działa bez tabeli, w Sentry zdarzenie z tagiem `area = request-brief-producer` (albo `-admin`); przywróć dokument → AC-26
+
+### Commands
+- [ ] `npx vitest run lib/request-brief.test.ts lib/request-brief-server.test.ts components/producent/RequestBrief.test.tsx` → odczyt przez safeParse i zgłoszenie do Sentry, znaczniki (zakres metrażu, listy bez kolejności, własny projekt, stare zapytanie), lista „Na co odpowiedzieć”, tytuł i dni do terminu, układ komponentu → AC-18 do AC-23, AC-26
+- [ ] `npx vitest run lib/db/queries.test.ts lib/db/large-orders-queries.test.ts` (baza dev) → szczegół tablicy wybiera `position_specs`, `site_scope` i podkategorie, admin ma `brief` z metrażem, standardem i użytkowaniem → AC-24, AC-25
+- [ ] `PLAYWRIGHT_BASE_URL=<serwer> node --env-file=.env.local node_modules/@playwright/test/cli.js test e2e/widok-zapytania-0093.spec.ts e2e/inwestycja-0092.spec.ts` → wszystkie trzy testy przechodzą → AC-18 do AC-26, AC-28
+- [ ] `npm run build`, `npm run test`, `npm run check:translations` → bez błędów i braków → AC-28
+- [ ] Przed wdrożeniem: migracje 0080 i 0081 na prodzie, potem jedno wdrożenie kawałków 2 do 4 → AC-28
+
 ## Acceptance-criteria coverage
 - AC-7 … kafelki, własny projekt spa i kontenera, kolumny w bazie, testy akcji
 - AC-8 … test dopasowania z podkategorią
@@ -55,4 +79,13 @@ _Kroki z kryteriów akceptacji specu 0093. `/check verify` je uruchamia, `/test`
 - AC-16 … wiersz „Zakres i teren”, wyłączne „nie wiem”, szkic
 - AC-17 … kolumny `site_scope`, kopia w każdym zapytaniu, NULL dla pustego wiersza, kopia w „Dodaj pozycję”
 - AC-27 … `subcategories` i `hasSiteScope` w zdarzeniu
-- AC-1 do AC-6 (kawałek 1) i AC-18 do AC-26 (kawałek 4) … poza tą listą
+- AC-18 … tytuł, znacznik, pasek liczb (producent, e2e)
+- AC-19 … tabela „W modelu / Inwestor” ze znacznikami, testy reguły i e2e
+- AC-20 … karty zakresu
+- AC-21 … uwagi, kontekst, pliki
+- AC-22, AC-23 … kolumna i lista „Na co odpowiedzieć”, zdania w czterech językach
+- AC-24 … admin na RequestBrief, test zapytania admina
+- AC-25 … „Spa · sauna” na tablicy
+- AC-26 … stare zapytanie, zepsuty dokument i Sentry
+- AC-28 … build, testy, tłumaczenia, e2e kawałków 2 do 4
+- AC-1 do AC-6 (kawałek 1) … poza tą listą

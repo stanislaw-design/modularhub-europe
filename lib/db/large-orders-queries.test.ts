@@ -35,6 +35,14 @@ describe.skipIf(!process.env.DATABASE_URL)("large orders admin queries", () => {
       families: ["dom"],
       unitCount: 12,
       status: "quoted",
+      // Spec 0093 AC-24: pola rodziny i zakres w widoku admina.
+      floorAreaM2Min: 50,
+      floorAreaM2Max: 80,
+      completionStandard: "pod-klucz",
+      positionSpecs: { v: 1, kind: "dom", investor: { bedrooms: 3 }, model: { floorAreaM2: 60 } },
+      siteScope: { access: "difficult" },
+      intendedUse: "seasonal",
+      intendedUseMonths: 6,
     });
     await db.insert(projectQuote).values([
       { id: publishedQuoteId, projectRequestId: requestId, producerId, totalPriceCents: 100000000, status: "active", publishedToClientAt: new Date() },
@@ -82,6 +90,23 @@ describe.skipIf(!process.env.DATABASE_URL)("large orders admin queries", () => {
     const pending = detail?.quotes.find((quote) => quote.id === pendingQuoteId);
     expect(pending?.publishedToClientAt).toBeNull();
     expect(pending?.producerName).toBe("Large Orders Producer 2");
+  });
+
+  it("carries the request brief source for RequestBrief (spec 0093 AC-24)", async () => {
+    const detail = await getLargeOrderForAdmin("request", requestId);
+    expect(detail?.brief).toMatchObject({
+      families: ["dom"],
+      unitCount: 12,
+      floorAreaM2Min: 50,
+      floorAreaM2Max: 80,
+      completionStandard: "pod-klucz",
+      intendedUse: "seasonal",
+      intendedUseMonths: 6,
+      positionSpecs: { v: 1, kind: "dom", investor: { bedrooms: 3 }, model: { floorAreaM2: 60 } },
+      siteScope: { access: "difficult" },
+      spaSubcategory: null,
+      containerSubcategory: null,
+    });
   });
 
   it("returns null for an id that does not exist under that kind", async () => {

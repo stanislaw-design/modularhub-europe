@@ -158,7 +158,7 @@ test.describe("spec 0092: inwestycja u producenta, w adminie i w panelu", () => 
     // --- Producent (AC-18, AC-22) ---
     await as(tokens.producer);
     await page.goto(`/pl/producer/panel/board/${positionIds[0]}`);
-    await expect(page.getByRole("heading", { name: "Inspiracja inwestora" })).toBeVisible({ timeout: 90_000 });
+    await expect(page.getByRole("heading", { name: "Co wycenić" })).toBeVisible({ timeout: 90_000 });
     await expect(page.getByText(`E2E Dom Inspiracja ${id}`)).toBeVisible();
     await expect(page.getByRole("link", { name: "Zobacz w katalogu" })).toHaveAttribute("href", `/pl/project/e2e-dom-inspiracja-${id}`);
     await expect(page.getByText(`Uwagi pozycji 1 ${id}`)).toBeVisible();
@@ -188,7 +188,9 @@ test.describe("spec 0092: inwestycja u producenta, w adminie i w panelu", () => 
     await expect(positionsNav).toBeVisible({ timeout: 90_000 });
     await expect(positionsNav.getByText(/\(ta pozycja\)/)).toBeVisible();
     await positionsNav.getByRole("link", { name: new RegExp(`2\\. E2E Model Zdjęty ${id}`) }).click();
-    await expect(page.getByRole("heading", { level: 1, name: `E2E Model Zdjęty ${id}` })).toBeVisible({ timeout: 90_000 });
+    // Spec 0093 AC-24: tytuł z widoku zapytania (RequestBrief), nazwa modelu w „Co wycenić”.
+    await expect(page.getByRole("heading", { level: 1, name: "5 domów · Park wypoczynkowy · Holandia" })).toBeVisible({ timeout: 90_000 });
+    await expect(page.getByText(`E2E Model Zdjęty ${id}`).first()).toBeVisible();
     // Ukrycie pliku wspólnego działa raz dla całej grupy.
     const shared = page.locator("section", { has: page.getByRole("heading", { name: "Pliki wspólne inwestycji" }) });
     await shared.getByRole("button", { name: "Ukryj" }).click();
@@ -197,7 +199,7 @@ test.describe("spec 0092: inwestycja u producenta, w adminie i w panelu", () => 
     await expect(shared.getByText("Ukryty przez ModularHub")).toBeVisible({ timeout: 30_000 });
     await as(tokens.producer);
     await page.goto(`/pl/producer/panel/board/${positionIds[0]}`);
-    await expect(page.getByRole("heading", { name: "Inspiracja inwestora" })).toBeVisible({ timeout: 90_000 });
+    await expect(page.getByRole("heading", { name: "Co wycenić" })).toBeVisible({ timeout: 90_000 });
     await expect(page.getByRole("heading", { name: "Pliki wspólne inwestycji" })).toHaveCount(0);
 
     // --- Inwestor (AC-24, AC-25, AC-28) ---

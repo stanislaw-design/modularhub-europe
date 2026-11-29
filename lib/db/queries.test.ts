@@ -1067,6 +1067,25 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/db/queries: project request boar
       expect(detail?.ownQuoteStatus).toBe("accepted");
     });
 
+    // Spec 0093 kawałek 4 (16a): widok czyta pola rodziny, zakres i podkategorię zapytania.
+    it("selects position specs, site scope and subcategories for RequestBrief", async () => {
+      await db
+        .update(projectRequest)
+        .set({ siteScope: { offerIncludes: ["transport"] } })
+        .where(eq(projectRequest.id, openRequestId));
+      try {
+        const detail = await getProjectRequestForBoardDetail(openRequestId, producerId);
+        expect(detail).toMatchObject({
+          siteScope: { offerIncludes: ["transport"] },
+          positionSpecs: null,
+          spaSubcategory: null,
+          containerSubcategory: null,
+        });
+      } finally {
+        await db.update(projectRequest).set({ siteScope: null }).where(eq(projectRequest.id, openRequestId));
+      }
+    });
+
     // Spec 0070 AC-10: ta sama reguła co lista. Producent bez dopasowania i bez
     // własnej oferty nie dostaje nawet istnienia zapytania.
     it("returns null for a producer that does not match and never quoted, even while the request is open", async () => {

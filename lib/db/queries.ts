@@ -19,6 +19,7 @@ import {
 } from "./schema";
 import { MARKET_COUNTRY_CODES } from "@/lib/countries";
 import { storedLogisticsSchema, type StoredLogistics } from "@/lib/project-quote-specs";
+import type { RequestBriefSource } from "@/lib/request-brief";
 import { toPlatformQuoteVariant, type PlatformQuoteVariant } from "@/lib/platform-quote-variants";
 import {
   bulkProductInquiry,
@@ -1175,6 +1176,9 @@ export interface ProjectRequestBoardItem {
   countryName: string;
   projectType: (typeof projectRequest.$inferSelect)["projectType"];
   families: (typeof projectRequest.$inferSelect)["families"];
+  // Spec 0093 AC-25: podkategoria pozycji („Spa · sauna”, „Kontener · gastronomiczny”).
+  spaSubcategory: (typeof projectRequest.$inferSelect)["spaSubcategory"];
+  containerSubcategory: (typeof projectRequest.$inferSelect)["containerSubcategory"];
   unitCount: number;
   floorAreaM2Min: number | null;
   floorAreaM2Max: number | null;
@@ -1203,6 +1207,8 @@ const BOARD_COLUMNS = {
   countryName: country.name,
   projectType: projectRequest.projectType,
   families: projectRequest.families,
+  spaSubcategory: projectRequest.spaSubcategory,
+  containerSubcategory: projectRequest.containerSubcategory,
   unitCount: projectRequest.unitCount,
   floorAreaM2Min: projectRequest.floorAreaM2Min,
   floorAreaM2Max: projectRequest.floorAreaM2Max,
@@ -1363,6 +1369,10 @@ export interface ProjectRequestBoardDetail extends ProjectRequestBoardItem {
   // pliki wspólne czyta przez swoje zapytanie (listSharedGroupAttachments).
   inspiration: RequestInspiration | null;
   positionNote: string | null;
+  // Spec 0093: pola rodziny i „Zakres i teren” jako surowy jsonb; widok czyta je przez
+  // readRequestBrief (safeParse, zepsuty dokument idzie do Sentry).
+  positionSpecs: unknown;
+  siteScope: unknown;
   // Czy można jeszcze złożyć ofertę (spec 0070 AC-12): przed terminem, bez wyboru klienta
   // i w statusie open, quoted lub published. Producent nie widzi samego statusu (AC-22).
   acceptingQuotes: boolean;
@@ -1399,6 +1409,8 @@ export async function getProjectRequestForBoardDetail(
       item: BOARD_COLUMNS,
       inspiration: inspirationColumns,
       positionNote: projectRequest.positionNote,
+      positionSpecs: projectRequest.positionSpecs,
+      siteScope: projectRequest.siteScope,
       status: projectRequest.status,
       selectedQuoteId: projectRequest.selectedQuoteId,
       platformContactName: sql<string | null>`case when ${projectRequest.isPlatformOwned} then ${projectRequest.contactName} end`,
@@ -1471,6 +1483,8 @@ export async function getProjectRequestForBoardDetail(
     ...row.item,
     inspiration: toRequestInspiration(row.inspiration),
     positionNote: row.positionNote,
+    positionSpecs: row.positionSpecs,
+    siteScope: row.siteScope,
     platformContact: isPlatform
       ? { name: row.platformContactName ?? "", email: row.platformContactEmail ?? "", phone: row.platformContactPhone }
       : null,
@@ -2660,6 +2674,9 @@ export interface LargeOrderDetail {
   inspiration: RequestInspiration | null;
   positionNote: string | null;
   groupPositions: LargeOrderGroupPosition[];
+  // Spec 0093 AC-24: dane widoku zapytania (RequestBrief) dla zapytania wolnego; null dla
+  // zapytania o produkt (bulk_product_inquiry), które zostaje w dawnym układzie.
+  brief: RequestBriefSource | null;
   quotes: LargeOrderQuoteForAdmin[];
 }
 
@@ -2739,6 +2756,32 @@ export async function getLargeOrderForAdmin(kind: LargeOrderKind, id: string): P
         inspiration: toRequestInspiration(row.inspiration),
         positionNote: r.positionNote,
         groupPositions,
+        brief: {
+          isPlatformOwned: r.isPlatformOwned,
+          title: r.title,
+          unitCount: r.unitCount,
+          families: r.families,
+          spaSubcategory: r.spaSubcategory,
+          containerSubcategory: r.containerSubcategory,
+          projectType: r.projectType,
+          countryName: row.countryName,
+          locationDetail: r.locationDetail,
+          deadlineAt: r.deadlineAt,
+          startWindowFrom: r.startWindowFrom,
+          startWindowTo: r.startWindowTo,
+          deliveryWindowFrom: r.deliveryWindowFrom,
+          deliveryWindowTo: r.deliveryWindowTo,
+          intendedUse: r.intendedUse,
+          intendedUseMonths: r.intendedUseMonths,
+          floorAreaM2Min: r.floorAreaM2Min,
+          floorAreaM2Max: r.floorAreaM2Max,
+          completionStandard: r.completionStandard,
+          positionSpecs: r.positionSpecs,
+          siteScope: r.siteScope,
+          positionNote: r.positionNote,
+          extrasNote: r.extrasNote,
+          inspiration: toRequestInspiration(row.inspiration),
+        },
       };
     }
   } else {
@@ -2783,6 +2826,7 @@ export async function getLargeOrderForAdmin(kind: LargeOrderKind, id: string): P
         inspiration: null,
         positionNote: null,
         groupPositions: [],
+        brief: null,
       };
     }
   }

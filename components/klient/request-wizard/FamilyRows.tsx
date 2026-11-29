@@ -26,6 +26,7 @@ import {
   type SpecValue,
   type SpecValues,
 } from "@/lib/project-request-position-specs";
+import { formatSpecValue, type SpecTranslate } from "@/lib/position-spec-format";
 import { Chip, NumberStepper } from "./wizard-ui";
 
 // Spec 0093 AC-9, AC-10, AC-13: wiersze rodziny w karcie pozycji. Każdy wiersz jest opcjonalny,
@@ -85,41 +86,6 @@ function fieldsFor(row: SpecRowId, kind: PositionKind): FieldSpec[] {
     case "lengthM":
       return [{ key: "lengthM", type: "decimal", min: 0.5, max: 30, step: 0.1 }];
   }
-}
-
-const VALUE_GROUPS: Record<string, string | null> = {
-  heatSource: "heatSource",
-  ventilation: "ventilation",
-  energyClassMin: null,
-  heater: "heater",
-  antechamber: "yesNo",
-  waterHeating: "waterHeating",
-  placement: "placement",
-  inModule: "inModule",
-  kitchenScope: "kitchenScope",
-  connections: "connections",
-  purpose: "purpose",
-  climate: "climate",
-  kitchenType: "kitchenType",
-  equipment: "equipment",
-};
-
-type Translate = ReturnType<typeof useTranslations<"PositionSpecs">>;
-
-// Tekst jednej wartości (wspólny dla kreatora i widoku zapytania). Listy po przecinku, liczby w
-// zapisie języka strony.
-export function formatSpecValue(t: Translate, key: string, value: SpecValue | undefined, locale?: string): string | null {
-  if (value === undefined) return null;
-  const label = (one: string) => {
-    const group = VALUE_GROUPS[key];
-    return group ? t(`values.${group}.${one}` as Parameters<Translate>[0]) : one;
-  };
-  if (Array.isArray(value)) return value.length ? value.map(label).join(", ") : null;
-  if (key === "infraredPanels") return value === true ? t("values.yesNo.yes") : null;
-  if (key === "lengthM" && typeof value === "number") return t("lengthValue", { value: value.toLocaleString(locale) });
-  if (typeof value === "number") return value.toLocaleString(locale);
-  if (typeof value === "string") return label(value);
-  return null;
 }
 
 export function isSpecRow(row: PositionRowId): row is SpecRowId {
@@ -363,7 +329,7 @@ export function SpecRow({
         <Fact
           key={field.key}
           label={single ? undefined : t(`fields.${field.key}` as Parameters<typeof t>[0])}
-          value={formatSpecValue(t, field.key, specs[field.key], locale)}
+          value={formatSpecValue(t as unknown as SpecTranslate, field.key, specs[field.key], locale)}
           empty={t("noPreference")}
         />
       ))}

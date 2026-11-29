@@ -59,6 +59,7 @@ export default async function ProducerPanelBoardPage({
   ]);
   const tDashboard = await getTranslations("ProducerPanelPage");
   const tTabs = await getTranslations("ProducerBoardTabs");
+  const tBrief = await getTranslations("RequestBrief");
 
   const producerId = await getProducerIdForUser(session.user.id);
   const volumeStatus = producerId ? await getProducerVolumeVerificationStatus(producerId) : null;
@@ -145,13 +146,25 @@ export default async function ProducerPanelBoardPage({
   }
 
 
+  // Spec 0093 AC-25: rodzina z podkategorią („Spa · sauna”, „Kontener · gastronomiczny”).
+  const familyLabel = (row: (typeof items)[number]) => {
+    const subcategory = row.spaSubcategory ?? row.containerSubcategory;
+    if (row.families.length === 1 && subcategory) {
+      return tBrief("boardFamily", {
+        family: tBrief(`familyShort.${row.families[0]}`),
+        subcategory: tBrief(`subcategoryShort.${subcategory}`),
+      });
+    }
+    return row.families.map((family) => tOptions(`family.${family}`)).join(", ");
+  };
+
   // Linijka szczegółu wiersza: kupujący ModularHub i kraj (gdy nazwą jest tytuł), typ, rodziny,
   // liczba domów, metraż. Zastępuje pięć osobnych kolumn, które na liście rzadko się różnią.
   const metaFor = (row: (typeof items)[number]) =>
     [
       row.isPlatformOwned ? `${tDetail("platformBuyerLabel")}: ${tDetail("platformBuyerValue")} · ${row.countryName}` : null,
       tProjectRequest(`projectType.${row.projectType}`),
-      row.families.map((family) => tOptions(`family.${family}`)).join(", "),
+      familyLabel(row),
       tDashboard("projectUnits", { count: row.unitCount }),
       row.floorAreaM2Min ? `${row.floorAreaM2Min}${row.floorAreaM2Max ? `–${row.floorAreaM2Max}` : "+"} m²` : null,
     ]
