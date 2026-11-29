@@ -244,6 +244,37 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/project-request-group-actions: i
       expect(clientReceivedMock).toHaveBeenCalledWith(expect.objectContaining({ id: result.requestId, locale: "de", email: ownerEmail }));
     });
 
+    // Spec 0093 AC-15: te same podkategorie i pola rodziny co przy wysyłce kreatora.
+    it("stores the subcategory and investor values of an own container project, and refuses one without subcategory", async () => {
+      const { groupId } = await newGroup(1);
+      authMock.mockResolvedValue(ownerSession);
+
+      expect(await addPositionToGroup({ groupId, position: { family: "kontenery-modulowe", unitCount: 2 } })).toMatchObject({
+        ok: false,
+        errorCode: "subcategory_required",
+      });
+
+      const result = await addPositionToGroup({
+        groupId,
+        position: {
+          family: "kontenery-modulowe",
+          subcategory: "gastronomiczne",
+          unitCount: 2,
+          floorAreaM2Min: 15,
+          specKind: "kontener-gastronomiczny",
+          specs: { kitchenScope: "light", connections: ["water", "gas"] },
+        },
+      });
+      expect(result.ok).toBe(true);
+      const [row] = await db.select().from(projectRequest).where(eq(projectRequest.id, result.requestId!));
+      expect(row).toMatchObject({
+        containerSubcategory: "gastronomiczne",
+        spaSubcategory: null,
+        floorAreaM2Min: 15,
+        positionSpecs: { v: 1, kind: "kontener-gastronomiczny", investor: { kitchenScope: "light", connections: ["water", "gas"] }, model: null },
+      });
+    });
+
     it("answers not_found to a stranger and a guest, and validation for a bad position", async () => {
       const { groupId } = await newGroup(1);
       const position = { family: "dom" as const, unitCount: 1 };

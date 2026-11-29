@@ -16,7 +16,8 @@ import { trackClientEvent, type RequestWizardStep } from "@/lib/observability/an
 import { familyBrowsePath, PLANNABLE_FAMILIES } from "@/lib/product-family-groups";
 import { addPositionToGroup, getOwnGroupOverview, submitProjectRequestGroup, type OwnGroupOverview } from "@/lib/project-request-group-actions";
 import { PROJECT_TYPES } from "@/lib/project-request-specs";
-import { listPublishedInspirationIds, lookupInspirationByPath } from "@/lib/request-cart-actions";
+import { investorStartFromModel, type PositionRowId } from "@/lib/project-request-position-specs";
+import { getInspirationModels, listPublishedInspirationIds, lookupInspirationByPath, type InspirationModel } from "@/lib/request-cart-actions";
 import {
   addCartItem,
   clearRequestCart,
@@ -42,12 +43,18 @@ import { PositionCard } from "./PositionCard";
 import {
   buildGeneralInput,
   buildPositionInput,
-  copyOverrides,
+  copyPosition,
+  copyRow,
   EMAIL_PATTERN,
   generalErrors,
+  positionContext,
   positionErrors,
-  positionFamily,
+  rowForField,
+  sameKind,
+  seedFromModel,
   upcomingQuarters,
+  type CopyableRow,
+  type PositionContext,
 } from "./wizard-model";
 import { Chip, FieldError, FieldLabel, InfoTip, NativeSelect, QuarterRangePicker, TextField } from "./wizard-ui";
 import { WizardFiles, type WizardFile } from "./WizardFiles";
@@ -76,10 +83,13 @@ interface SentPosition {
 }
 
 interface SubmitError {
-  code: "validation" | "email_limit" | "generic" | "group_full" | "not_found";
+  code: "validation" | "email_limit" | "generic" | "group_full" | "not_found" | "subcategory_required" | "position_model_changed";
   remaining?: number;
   message?: string;
   added?: number;
+  // Spec 0093 AC-12: pozycja (od 1) i wiersz wskazany przez serwer.
+  positionIndex?: number;
+  row?: PositionRowId;
 }
 
 const FAMILY_ICONS: Record<ProductFamily, typeof Home> = {
@@ -127,6 +137,12 @@ export function RequestWizard({ countries }: RequestWizardProps) {
   const [sent, setSent] = useState<{ positions: SentPosition[]; email: string; groupMode: boolean } | null>(null);
   const [groupOverview, setGroupOverview] = useState<OwnGroupOverview | null>(null);
   const [planned, setPlanned] = useState<ProductFamily[]>([]);
+  // Spec 0093 AC-10: wartości modeli z serwera (null: jeszcze się wczytują), ponowne pobranie po
+  // position_model_changed, pozycje z modelem zmienionym w katalogu i wiersz wskazany przez serwer.
+  const [models, setModels] = useState<Map<string, InspirationModel> | null>(null);
+  const [modelsVersion, setModelsVersion] = useState(0);
+  const [changedPositions, setChangedPositions] = useState<Set<string>>(new Set());
+  const [serverRow, setServerRow] = useState<{ positionId: string; row: PositionRowId } | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const initialized = useRef(false);
 
@@ -259,6 +275,47 @@ export function RequestWizard({ countries }: RequestWizardProps) {
     };
   }, [productIdsKey]);
 
+  // Spec 0093 AC-10: wartości modeli z bazy (nie z koszyka), od nowa po zmianie listy modeli.
+  useEffect(() => {
+    const ids = productIdsKey ? productIdsKey.split(",") : [];
+    let cancelled = false;
+    if (ids.length === 0) {
+      /* eslint-disable-next-line react-hooks/set-state-in-effect -- pusta lista nie czeka na serwer */
+      setModels(new Map());
+      return;
+    }
+    void getInspirationModels(ids).then((list) => {
+      if (cancelled) return;
+      setModels(new Map(list.map((entry) => [entry.productId, entry])));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [productIdsKey, modelsVersion]);
+
+  const contexts = useMemo(
+    () => new Map<string, PositionContext>(positions.map((p) => [p.id, positionContext(p, p.itemKey ? itemByKey.get(p.itemKey) : undefined, models)])),
+    [positions, itemByKey, models],
+  );
+  const contextOf = useCallback(
+    (position: PositionDraft) => contexts.get(position.id) ?? positionContext(position, itemFor(position), models),
+    [contexts, itemFor, models],
+  );
+
+  // AC-10: pozycja z inspiracji startuje raz od wartości modelu (potem inwestor zmienia, co chce).
+  useEffect(() => {
+    if (!models) return;
+    const patches = new Map<string, Partial<PositionDraft>>();
+    for (const position of positions) {
+      const context = contexts.get(position.id);
+      if (!context?.kind) continue;
+      const patch = seedFromModel(position, context, investorStartFromModel(context.kind, context.model));
+      if (patch) patches.set(position.id, patch);
+    }
+    if (patches.size === 0) return;
+    setPositions((current) => current.map((p) => (patches.has(p.id) ? { ...p, ...patches.get(p.id) } : p)));
+  }, [models, positions, contexts, setPositions]);
+
   // AC-26: tryb „Dodaj pozycję” pokazuje dane inwestycji tylko do wglądu.
   const targetGroupId = cart.targetGroupId;
   useEffect(() => {
@@ -295,7 +352,7 @@ export function RequestWizard({ countries }: RequestWizardProps) {
 
   // --- przejścia ------------------------------------------------------------------
   const generalInvalid = Object.keys(generalErrors(general)).length > 0;
-  const errorsOf = (p: PositionDraft) => positionErrors(p, positionFamily(p, itemFor(p)));
+  const errorsOf = (p: PositionDraft) => positionErrors(p, contextOf(p));
   const positionsInvalid = positions.length === 0 || positions.some((p) => Object.keys(errorsOf(p)).length > 0);
   const contactInvalid = !contact.name.trim() || !EMAIL_PATTERN.test(contact.email.trim());
 
@@ -313,7 +370,14 @@ export function RequestWizard({ countries }: RequestWizardProps) {
     setTried((c) => ({ ...c, positions: true }));
     if (positionsInvalid) {
       const bad = positions.find((p) => Object.keys(errorsOf(p)).length > 0);
-      if (bad) requestAnimationFrame(() => document.querySelector<HTMLElement>(`#pos-${bad.id} [aria-pressed]`)?.focus());
+      if (bad) {
+        requestAnimationFrame(() =>
+          (
+            document.querySelector<HTMLElement>(`#pos-${bad.id} [aria-invalid='true'], #pos-${bad.id} [data-invalid='true']`) ??
+            document.querySelector<HTMLElement>(`#pos-${bad.id} [aria-pressed]`)
+          )?.focus(),
+        );
+      }
       return;
     }
     goTo("contact");
@@ -381,6 +445,25 @@ export function RequestWizard({ countries }: RequestWizardProps) {
     }));
   }
 
+  // Spec 0093 AC-12: błąd pozycji z serwera wskazuje pozycję i wiersz; zmieniony model pobieramy
+  // jeszcze raz, a wartości inwestora zostają w szkicu.
+  function positionError(
+    result: { errorCode?: string; error?: string; remaining?: number; field?: string },
+    positionNumber: number,
+    added?: number,
+  ): SubmitError {
+    const code = (result.errorCode ?? "generic") as SubmitError["code"];
+    const position = positions[positionNumber - 1];
+    const row = rowForField(result.field);
+    if (code === "position_model_changed" && position) {
+      setChangedPositions((current) => new Set(current).add(position.id));
+      setModelsVersion((value) => value + 1);
+    }
+    setServerRow(position && row ? { positionId: position.id, row } : null);
+    const positional = code === "validation" || code === "subcategory_required" || code === "position_model_changed";
+    return { code, remaining: result.remaining, message: result.error, added, positionIndex: positional ? positionNumber : undefined, row };
+  }
+
   async function submit() {
     setTried((c) => ({ ...c, contact: true }));
     if (pending) return;
@@ -399,9 +482,12 @@ export function RequestWizard({ countries }: RequestWizardProps) {
         const uploads: UploadJob[] = [];
         let added = 0;
         for (const [index, position] of positions.entries()) {
-          const result = await addPositionToGroup({ groupId, position: buildPositionInput(position, itemFor(position), noteLine, origin) });
+          const result = await addPositionToGroup({
+            groupId,
+            position: buildPositionInput(position, itemFor(position), contextOf(position), noteLine, origin),
+          });
           if (!result.ok || !result.requestId) {
-            setSubmitError({ code: result.errorCode ?? "generic", remaining: result.remaining, message: result.error, added });
+            setSubmitError(positionError(result, index + 1, added));
             if (added > 0) {
               // Wysłane pozycje znikają ze szkicu, żeby ponowna próba ich nie powieliła.
               const done = new Set(positions.slice(0, added).map((p) => p.id));
@@ -419,12 +505,12 @@ export function RequestWizard({ countries }: RequestWizardProps) {
 
       const result = await submitProjectRequestGroup({
         general: buildGeneralInput(general),
-        positions: positions.map((position) => buildPositionInput(position, itemFor(position), noteLine, origin)),
+        positions: positions.map((position) => buildPositionInput(position, itemFor(position), contextOf(position), noteLine, origin)),
         contact: { contactName: contact.name.trim(), contactEmail: contact.email.trim(), contactPhone: contact.phone.trim() || undefined },
         locale,
       });
       if (!result.ok || !result.groupId || !result.requests) {
-        setSubmitError({ code: result.errorCode ?? "generic", remaining: result.remaining, message: result.error });
+        setSubmitError(positionError(result, result.positionIndex ?? 0));
         setPending(false);
         return;
       }
@@ -820,6 +906,29 @@ export function RequestWizard({ countries }: RequestWizardProps) {
                       position={position}
                       index={index}
                       item={itemFor(position)}
+                      context={contextOf(position)}
+                      copyTargets={positions
+                        .map((other, otherIndex) => ({ other, otherIndex }))
+                        .filter(({ other }) => other.id !== position.id)
+                        .map(({ other, otherIndex }) => ({
+                          id: other.id,
+                          label: t("copyTarget", { index: otherIndex + 1, name: itemFor(other)?.name || t("ownProject") }),
+                          sameKind: sameKind(contextOf(position), contextOf(other)),
+                        }))}
+                      errorRow={serverRow?.positionId === position.id ? serverRow.row : undefined}
+                      modelChanged={changedPositions.has(position.id)}
+                      onCopyRow={(row: CopyableRow, ids) =>
+                        setPositions((current) => current.map((p) => (ids.includes(p.id) ? copyRow(p, position, row) : p)))
+                      }
+                      onCopyPosition={(ids) =>
+                        setPositions((current) =>
+                          current.map((p) => {
+                            if (!ids.includes(p.id)) return p;
+                            const rows = sameKind(contextOf(position), contextOf(p)) ? contextOf(position).rows : [];
+                            return copyPosition(p, position, rows);
+                          }),
+                        )
+                      }
                       unpublished={Boolean(itemFor(position)?.productId && unpublished.has(itemFor(position)!.productId!))}
                       showErrors={tried.positions}
                       canDuplicate={positions.length < REQUEST_CART_MAX_POSITIONS}
@@ -829,10 +938,12 @@ export function RequestWizard({ countries }: RequestWizardProps) {
                       files={files[position.id] ?? []}
                       missingFileNames={missingFiles[position.id] ?? []}
                       attachmentLabels={attachmentLabels}
-                      onChange={(patch) => patchPosition(position.id, patch)}
+                      onChange={(patch) => {
+                        if (serverRow?.positionId === position.id) setServerRow(null);
+                        patchPosition(position.id, patch);
+                      }}
                       onFilesChange={(next) => setOwnerFiles(position.id, next)}
                       onDismissMissing={() => dismissMissing(position.id)}
-                      onLikePrevious={index > 0 ? () => setPositions((current) => current.map((p, i) => (i === index ? copyOverrides(p, current[index - 1]) : p))) : undefined}
                       onDuplicate={() =>
                         setPositions((current) => {
                           const copy = { ...position, id: newPositionId(), note: "", noteOpen: false, fileNames: [] };
@@ -1036,6 +1147,12 @@ function Notice({ tone, children }: { tone: "info" | "error" | "warn"; children:
 
 function SubmitErrorNotice({ error, locale, onBack }: { error: SubmitError; locale: string; onBack: () => void }) {
   const t = useTranslations("RequestWizard");
+  const tSpecs = useTranslations("PositionSpecs");
+  const back = (
+    <button type="button" onClick={onBack} className="focus-ring rounded-data font-semibold underline underline-offset-2">
+      {t("backToPositions")}
+    </button>
+  );
   const panel = (
     <Link href={`/${locale}/panel/quotes`} className="focus-ring rounded-data font-semibold underline underline-offset-2">
       {t("openPanel")}
@@ -1060,6 +1177,30 @@ function SubmitErrorNotice({ error, locale, onBack }: { error: SubmitError; loca
   }
   if (error.code === "not_found") {
     return <Notice tone="error">{t("errorGroupNotFound")} {panel}</Notice>;
+  }
+  if (error.code === "position_model_changed" && error.positionIndex) {
+    return (
+      <Notice tone="error">
+        {t("errorPositionModelChanged", { index: error.positionIndex })} {back}
+      </Notice>
+    );
+  }
+  if (error.code === "subcategory_required" && error.positionIndex) {
+    return (
+      <Notice tone="error">
+        {t("errorPositionSubcategory", { index: error.positionIndex })} {back}
+      </Notice>
+    );
+  }
+  if (error.code === "validation" && error.positionIndex) {
+    return (
+      <Notice tone="error">
+        {error.row
+          ? t("errorPositionField", { index: error.positionIndex, row: tSpecs(`rows.${error.row}`) })
+          : t("errorPositionValue", { index: error.positionIndex })}{" "}
+        {back}
+      </Notice>
+    );
   }
   if (error.code === "validation") {
     return <Notice tone="error">{t("errorValidation")}</Notice>;

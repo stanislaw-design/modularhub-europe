@@ -11,6 +11,8 @@ const request = {
   country_code: sql.raw('"project_request"."country_code"'),
   families: sql.raw('"project_request"."families"'),
   completion_standard: sql.raw('"project_request"."completion_standard"'),
+  spa_subcategory: sql.raw('"project_request"."spa_subcategory"'),
+  container_subcategory: sql.raw('"project_request"."container_subcategory"'),
   unit_count: sql.raw('"project_request"."unit_count"'),
   is_platform_owned: sql.raw('"project_request"."is_platform_owned"'),
 } as const;
@@ -30,7 +32,9 @@ const request = {
 //      lib/producer-block-actions.ts), oraz
 //   2. brak wyjątku `exclude`, oraz
 //   3. wyjątek `include`, albo wszystkie trzy warunki: rodzina opublikowanego
-//      produktu, standard wykończenia, moc (brak wartości w profilu nie wyklucza).
+//      produktu (a gdy zapytanie ma podkategorię, produkt tej rodziny i tej
+//      podkategorii, spec 0093 AC-8), standard wykończenia, moc (brak wartości
+//      w profilu nie wyklucza).
 //
 // Projekt własny ModularHub (spec 0077 AC-9): tylko warunki 1 bez weryfikacji
 // wolumenowej (producent i członkowie nie usunięci ani zablokowani), 2, oraz
@@ -78,6 +82,8 @@ export function producerMatchesProjectRequestSql(producerId: SQL | string): SQL 
             and exists (
               select 1 from jsonb_array_elements_text(${request.families}) m_f where m_f = m_pd.family::text
             )
+            and (${request.spa_subcategory} is null or m_pd.spa_subcategory = ${request.spa_subcategory})
+            and (${request.container_subcategory} is null or m_pd.container_subcategory = ${request.container_subcategory})
         )
         and exists (
           select 1 from producer_capacity_profile m_cs

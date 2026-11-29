@@ -1,4 +1,5 @@
 import type { ProductFamily } from "@/lib/data/types";
+import { POSITION_KINDS, type PositionKind, type SpecValue, type SpecValues } from "@/lib/project-request-position-specs";
 
 // Spec 0092 AC-3, AC-4: koszyk zapytania i szkic kreatora w pamięci przeglądarki. Wyjątek od
 // zasady „stan w adresie” z AGENTS.md: koszyk to prywatny szkic inwestora, który musi przeżyć
@@ -56,6 +57,12 @@ export interface PositionDraft {
   noteOpen: boolean;
   // Nazwy plików wybranych przed odświeżeniem: same pliki nie przeżywają odświeżenia.
   fileNames: string[];
+  // Spec 0093 AC-7: podkategoria z kafelków (własny projekt, brak produktu w katalogu).
+  subcategory: string | null;
+  // Spec 0093 AC-9, AC-10: wartości inwestora w wierszach rodziny (klucz pominięty = bez preferencji).
+  specs: SpecValues;
+  // Rodzaj, dla którego kreator wpisał wartości startowe z modelu. Brak: jeszcze nie wpisane.
+  specKind?: PositionKind;
 }
 
 export interface RequestCart {
@@ -122,7 +129,26 @@ export function emptyPosition(itemKey: string | null, ownFamily: ProductFamily |
     note: "",
     noteOpen: false,
     fileNames: [],
+    subcategory: null,
+    specs: {},
   };
+}
+
+// Wartości wierszy ze szkicu: tylko liczby, teksty, przełączniki i listy tekstów (kształt sprawdza
+// dopiero schemat rodzaju przy wysyłce). Szkic ze starszej wersji strony nie ma tego pola.
+function parseSpecs(raw: unknown): SpecValues {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  const specs: SpecValues = {};
+  for (const [key, value] of Object.entries(raw as Record<string, unknown>).slice(0, 30)) {
+    if (key.length > 40) continue;
+    let parsed: SpecValue | undefined;
+    if (typeof value === "number" && Number.isFinite(value)) parsed = value;
+    else if (typeof value === "boolean") parsed = value;
+    else if (typeof value === "string") parsed = value.slice(0, 60);
+    else if (Array.isArray(value)) parsed = value.filter((v): v is string => typeof v === "string").map((v) => v.slice(0, 60)).slice(0, 20);
+    if (parsed !== undefined) specs[key] = parsed;
+  }
+  return specs;
 }
 
 function parseItem(raw: unknown): CartItem | null {
@@ -219,6 +245,9 @@ function parsePosition(
     note: str(p.note),
     noteOpen: p.noteOpen === true,
     fileNames: Array.isArray(p.fileNames) ? p.fileNames.filter((n): n is string => typeof n === "string").slice(0, 10) : [],
+    subcategory: strOrNull(p.subcategory),
+    specs: parseSpecs(p.specs),
+    specKind: (POSITION_KINDS as readonly unknown[]).includes(p.specKind) ? (p.specKind as PositionKind) : undefined,
   };
 }
 

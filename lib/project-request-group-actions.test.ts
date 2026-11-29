@@ -58,8 +58,25 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/project-request-group-actions: r
       technology: "szkielet-drewniany",
     });
     await db.insert(product).values([
-      { id: houseId, producerId, family: "dom", status: "published", name: "Dom Testowy 80", coverImageUrl: "/images/test/dom-80.webp" },
-      { id: saunaId, producerId, family: "spa-modulowe", spaSubcategory: "sauna", status: "draft", name: "Sauna Testowa" },
+      {
+        id: houseId,
+        producerId,
+        family: "dom",
+        status: "published",
+        name: "Dom Testowy 80",
+        coverImageUrl: "/images/test/dom-80.webp",
+        floorAreaM2: 60,
+        bedrooms: 2,
+      },
+      {
+        id: saunaId,
+        producerId,
+        family: "spa-modulowe",
+        spaSubcategory: "sauna",
+        status: "draft",
+        name: "Sauna Testowa",
+        technicalSpecs: { seatingCapacity: 6, hasChangingArea: true },
+      },
     ]);
   });
 
@@ -187,12 +204,14 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/project-request-group-actions: r
   it("falls back to the browser name without a picture when the product is gone (AC-12, AC-15)", async () => {
     const gone = crypto.randomUUID();
     const result = await submitProjectRequestGroup(
-      input(newEmail(), { positions: [{ inspirationProductId: gone, family: "spa-modulowe", fallbackName: "Usunięta sauna", unitCount: 3 }] }),
+      input(newEmail(), { positions: [{ inspirationProductId: gone, family: "spa-modulowe", subcategory: "sauna", fallbackName: "Usunięta sauna", unitCount: 3 }] }),
     );
 
     expect(result.ok).toBe(true);
     const [row] = await requestsOf(result.groupId!);
     expect(row).toMatchObject({ inspirationProductId: null, inspirationName: "Usunięta sauna", inspirationImageUrl: null, families: ["spa-modulowe"] });
+    // Spec 0093 AC-7: brak produktu, więc podkategoria z kafelków, a model pusty.
+    expect(row).toMatchObject({ spaSubcategory: "sauna", positionSpecs: { v: 1, kind: "sauna", investor: {}, model: null } });
   });
 
   it("issues a group token and one token per position, valid for the right parent only", async () => {
@@ -223,7 +242,13 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/project-request-group-actions: r
 
     expect(trackEventMock).toHaveBeenCalledWith(
       "project_request_group_submitted",
-      { positionCount: 3, families: ["dom", "spa-modulowe", "outdoor-kitchen"], countryCode: "NL", hasOwnProject: true },
+      {
+        positionCount: 3,
+        families: ["dom", "spa-modulowe", "outdoor-kitchen"],
+        countryCode: "NL",
+        hasOwnProject: true,
+        subcategories: ["sauna"],
+      },
       result.groupId,
     );
     expect(trackEventMock.mock.calls.filter(([name]) => name === "project_request_submitted")).toHaveLength(3);
@@ -299,5 +324,73 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/project-request-group-actions: r
       await db.delete(client).where(eq(client.id, clientId));
       await db.delete(users).where(eq(users.id, userId));
     }
+  });
+  // Spec 0093 kawałek 2: podkategoria i pola rodziny pozycji.
+  describe("position specs (spec 0093 AC-7, AC-12)", () => {
+    it("stores investor values with a server side copy of the model, ignoring a model sent by the browser", async () => {
+      const result = await submitProjectRequestGroup(
+        input(newEmail(), {
+          positions: [
+            { inspirationProductId: houseId, family: "dom", unitCount: 4, specKind: "dom", specs: { bedrooms: 3 } },
+            {
+              inspirationProductId: saunaId,
+              family: "spa-modulowe",
+              // Przeglądarka próbuje podać inną podkategorię i własny model: oba ignorowane.
+              subcategory: "jacuzzi",
+              unitCount: 5,
+              specKind: "sauna",
+              specs: { seats: 8 },
+              ...({ model: { seats: 99 } } as object),
+            },
+            { family: "outdoor-kitchen", unitCount: 1, specKind: "kuchnia", specs: { equipment: [] } },
+          ],
+        }),
+      );
+      expect(result.ok).toBe(true);
+      const rows = await requestsOf(result.groupId!);
+      expect(rows[0]).toMatchObject({
+        spaSubcategory: null,
+        containerSubcategory: null,
+        positionSpecs: { v: 1, kind: "dom", investor: { bedrooms: 3 }, model: { floorAreaM2: 60, bedrooms: 2 } },
+      });
+      expect(rows[1]).toMatchObject({
+        spaSubcategory: "sauna",
+        positionSpecs: { v: 1, kind: "sauna", investor: { seats: 8 }, model: { seats: 6, antechamber: "yes" } },
+      });
+      // Własny projekt kuchni: pusta lista znaczy brak preferencji, model null.
+      expect(rows[2]).toMatchObject({ positionSpecs: { v: 1, kind: "kuchnia", investor: {}, model: null } });
+    });
+
+    it("refuses an own spa project without subcategory and creates nothing", async () => {
+      const email = newEmail();
+      const result = await submitProjectRequestGroup(
+        input(email, { positions: [{ family: "dom", unitCount: 1 }, { family: "spa-modulowe", unitCount: 2 }] }),
+      );
+      expect(result).toMatchObject({ ok: false, errorCode: "subcategory_required", positionIndex: 2, field: "subcategory" });
+      expect(await db.select().from(projectRequest).where(eq(projectRequest.contactEmail, email))).toHaveLength(0);
+    });
+
+    it("reports position_model_changed when the values were built for another kind", async () => {
+      const result = await submitProjectRequestGroup(
+        input(newEmail(), {
+          positions: [{ inspirationProductId: saunaId, family: "spa-modulowe", unitCount: 2, specKind: "jacuzzi", specs: { seats: 4 } }],
+        }),
+      );
+      expect(result).toMatchObject({ ok: false, errorCode: "position_model_changed", positionIndex: 1 });
+    });
+
+    it("rejects the whole group on a wrong value and names the position and field", async () => {
+      const email = newEmail();
+      const result = await submitProjectRequestGroup(
+        input(email, {
+          positions: [
+            { inspirationProductId: houseId, family: "dom", unitCount: 4, specKind: "dom" },
+            { inspirationProductId: saunaId, family: "spa-modulowe", unitCount: 2, specKind: "sauna", specs: { seats: 300 } },
+          ],
+        }),
+      );
+      expect(result).toMatchObject({ ok: false, errorCode: "validation", positionIndex: 2, field: "seats" });
+      expect(await db.select().from(projectRequest).where(eq(projectRequest.contactEmail, email))).toHaveLength(0);
+    });
   });
 });

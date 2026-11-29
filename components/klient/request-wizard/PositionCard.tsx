@@ -1,23 +1,31 @@
 "use client";
 
-import { Check, ChevronDown, CircleDashed, Copy, Info, Pencil, Repeat2, Trash2 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { Copy, Info, Pencil, Trash2 } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import type { InquiryAttachmentLabels } from "@/components/inquiry-attachments/labels";
-import type { ProductFamily } from "@/lib/data/types";
 import { COMPLETION_STANDARDS } from "@/lib/producer-capacity-profile-specs";
 import { PLANNABLE_FAMILIES } from "@/lib/product-family-groups";
-import { familyHasArea, familyHasStandard } from "@/lib/project-request-group-specs";
+import { PICKABLE_SUBCATEGORIES, type PositionRowId } from "@/lib/project-request-position-specs";
 import type { CartItem, GeneralDraft, PositionDraft } from "@/lib/request-cart";
 import { InspirationThumbnail } from "../InspirationThumbnail";
-import { positionErrors } from "./wizard-model";
+import { CopyMenu, ExpandRow, Fact, isSpecRow, OriginTag, SpecRow, type CopyTarget } from "./FamilyRows";
+import { positionErrors, rowOriginFor, type CopyableRow, type PositionContext } from "./wizard-model";
 import { ChoiceTile, Chip, FieldError, AreaField, InfoTip, NumberStepper, QuarterRangePicker } from "./wizard-ui";
 import { WizardFiles, type WizardFile } from "./WizardFiles";
+
+// Inna pozycja kreatora, do której można kopiować (AC-13, AC-14).
+export interface PositionCopyTarget {
+  id: string;
+  label: string;
+  sameKind: boolean;
+}
 
 interface PositionCardProps {
   position: PositionDraft;
   index: number;
   item: CartItem | undefined;
+  context: PositionContext;
   unpublished: boolean;
   showErrors: boolean;
   canDuplicate: boolean;
@@ -28,22 +36,28 @@ interface PositionCardProps {
   files: WizardFile[];
   missingFileNames: string[];
   attachmentLabels: InquiryAttachmentLabels;
+  copyTargets: PositionCopyTarget[];
+  // AC-12: wiersz wskazany przez serwer po odrzuconej wysyłce; model zmienił się w katalogu.
+  errorRow?: PositionRowId;
+  modelChanged?: boolean;
   onChange: (patch: Partial<PositionDraft>) => void;
+  onCopyRow: (row: CopyableRow, targetIds: string[]) => void;
+  onCopyPosition: (targetIds: string[]) => void;
   onFilesChange: (files: WizardFile[]) => void;
   onDismissMissing: () => void;
-  onLikePrevious?: () => void;
   onDuplicate: () => void;
   onRemove: () => void;
 }
 
-// Spec 0092 AC-9, AC-11, AC-12: jedna pozycja kreatora. Liczba sztuk jest wymagana; terminy
-// dziedziczą z informacji ogólnych (widać wartość) i można je nadpisać. Metraż i standard są
-// zawsze własne pozycji i zależą od rodziny (spec 0093 AC-1, AC-2): standard tylko w domu,
-// metraż w domu i kontenerze.
+// Spec 0092 AC-9, AC-11, AC-12 i spec 0093 AC-7, AC-9, AC-10, AC-13, AC-14: jedna pozycja kreatora.
+// Liczba sztuk jest wymagana. Wiersze rodziny zależą od rodzaju pozycji (rodzina i podkategoria),
+// startują od wartości modelu i dają się kopiować do pozycji tego samego rodzaju. Terminy
+// dziedziczą z informacji ogólnych (widać wartość) i można je nadpisać.
 export function PositionCard({
   position,
   index,
   item,
+  context,
   unpublished,
   showErrors,
   canDuplicate,
@@ -53,26 +67,32 @@ export function PositionCard({
   files,
   missingFileNames,
   attachmentLabels,
+  copyTargets,
+  errorRow,
+  modelChanged,
   onChange,
+  onCopyRow,
+  onCopyPosition,
   onFilesChange,
   onDismissMissing,
-  onLikePrevious,
   onDuplicate,
   onRemove,
 }: PositionCardProps) {
   const t = useTranslations("RequestWizard");
   const tOptions = useTranslations("ProjectOptions");
+  const tSpecs = useTranslations("PositionSpecs");
+  const locale = useLocale();
   const own = position.itemKey === null;
   const id = `pos-${position.id}`;
-  const family: ProductFamily | null = item?.family ?? position.ownFamily;
-  const errors = showErrors ? positionErrors(position, family) : {};
-  const hasArea = family !== null && familyHasArea(family);
-  const hasStandard = family !== null && familyHasStandard(family);
-  const [sizeOpenState, setSizeOpen] = useState(false);
+  const { family, kind, model, rows } = context;
+  const errors = showErrors ? positionErrors(position, context) : {};
+  const [areaOpenState, setAreaOpen] = useState(false);
+  const [standardOpenState, setStandardOpen] = useState(false);
   const [windowsOpenState, setWindowsOpen] = useState(false);
   const [notesOpenState, setNotesOpen] = useState(own || position.noteOpen);
   // Błąd w wierszu albo pliki do ponownego wskazania zawsze rozwijają wiersz.
-  const sizeOpen = sizeOpenState || Boolean(errors.area);
+  const areaOpen = areaOpenState || Boolean(errors.area) || errorRow === "area";
+  const standardOpen = standardOpenState || errorRow === "standard";
   const windowsOpen = windowsOpenState || Boolean(errors.start || errors.delivery);
   const notesOpen = notesOpenState || missingFileNames.length > 0;
   const groupInherited = inherited === null;
@@ -92,6 +112,10 @@ export function PositionCard({
       ...patch,
     });
   }
+  // Każda zmiana wartości potwierdza rodzaj, dla którego wartości są wpisane (AC-12).
+  function changeSpecs(patch: Partial<PositionDraft>) {
+    onChange(kind ? { ...patch, specKind: kind } : patch);
+  }
   function areaText(min: string, max: string): string | null {
     const a = min.trim();
     const b = max.trim();
@@ -106,14 +130,29 @@ export function PositionCard({
     return formatQuarter((from ?? to)!);
   }
 
+  // AC-13: wiersz rodziny tylko do pozycji tego samego rodzaju, terminy do każdej.
+  function rowCopy(row: CopyableRow, rowLabel: string): ReactNode {
+    const targets: CopyTarget[] = copyTargets.map((target) => {
+      const allowed = row === "windows" || target.sameKind;
+      return { id: target.id, label: target.label, disabled: !allowed, note: allowed ? undefined : t("copyOtherKind") };
+    });
+    return <CopyMenu buttonLabel={t("copyRow")} heading={t("copyRowTo", { row: rowLabel })} targets={targets} onApply={(ids) => onCopyRow(row, ids)} />;
+  }
+  const positionCopyTargets: CopyTarget[] = copyTargets.map((target) => ({
+    id: target.id,
+    label: target.label,
+    note: target.sameKind ? undefined : t("copyOtherKindWindows"),
+  }));
+
   const rowClass = "grid grid-cols-1 gap-brand-1 border-t border-brand-v5-line py-brand-3 sm:grid-cols-[9.5rem_minmax(0,1fr)] sm:gap-brand-3";
   const keyClass = "pt-1 text-label font-semibold tracking-[0.1em] text-brand-v5-ink uppercase";
+  const subcategoryLabel = context.subcategory ? tSpecs(`subcategory.${context.subcategory}` as Parameters<typeof tSpecs>[0]) : null;
 
   return (
     <li
       id={id}
       className={`flex flex-col rounded-v5-card border bg-brand-v5-surface ${
-        errors.units || errors.family ? "border-status-blocked" : "border-brand-v5-line"
+        errors.units || errors.family || errors.subcategory ? "border-status-blocked" : "border-brand-v5-line"
       }`}
     >
       <div className="grid grid-cols-[6rem_minmax(0,1fr)] gap-brand-3 p-brand-3 sm:grid-cols-[8.25rem_minmax(0,1fr)]">
@@ -134,12 +173,18 @@ export function PositionCard({
             {item?.name || t("ownProject")}
           </h3>
           <span className="text-data text-brand-v5-muted">
-            {own ? t("ownProjectMeta") : family ? tOptions(`family.${family}`) : ""}
+            {own ? t("ownProjectMeta") : family ? [tOptions(`family.${family}`), subcategoryLabel].filter(Boolean).join(" · ") : ""}
           </span>
           {unpublished && (
             <p className="mt-brand-1 flex items-start gap-brand-1 rounded-data bg-brand-v5-amber/15 px-brand-2 py-brand-1 text-data text-brand-v5-ink">
               <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
               {t("unpublishedNote")}
+            </p>
+          )}
+          {modelChanged && (
+            <p role="status" className="mt-brand-1 flex items-start gap-brand-1 rounded-data bg-brand-v5-amber/15 px-brand-2 py-brand-1 text-data text-brand-v5-ink">
+              <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              {t("modelChangedNote")}
             </p>
           )}
         </div>
@@ -158,12 +203,43 @@ export function PositionCard({
             <div className="flex flex-col gap-brand-1">
               <div role="group" aria-labelledby={`${id}-family`} className="flex flex-wrap gap-brand-1">
                 {PLANNABLE_FAMILIES.map((value) => (
-                  <Chip key={value} pressed={position.ownFamily === value} onClick={() => onChange({ ownFamily: value })}>
+                  <Chip
+                    key={value}
+                    pressed={position.ownFamily === value}
+                    // Inna rodzina to inne wiersze: wartości i podkategoria zaczynają od nowa.
+                    onClick={() => position.ownFamily !== value && onChange({ ownFamily: value, subcategory: null, specs: {} })}
+                  >
                     {tOptions(`family.${value}`)}
                   </Chip>
                 ))}
               </div>
               <FieldError>{errors.family && t(errors.family)}</FieldError>
+            </div>
+          </div>
+        )}
+
+        {context.needsSubcategory && family && (
+          <div className={rowClass}>
+            <span className={keyClass} id={`${id}-subcategory`}>
+              {t("subcategoryLabel")}
+              <span className="text-status-blocked" aria-hidden="true">
+                {" "}
+                *
+              </span>
+            </span>
+            <div className="flex flex-col gap-brand-1">
+              <div role="group" aria-labelledby={`${id}-subcategory`} className="flex flex-wrap gap-brand-1">
+                {(PICKABLE_SUBCATEGORIES[family] ?? []).map((value) => (
+                  <Chip
+                    key={value}
+                    pressed={context.subcategory === value}
+                    onClick={() => context.subcategory !== value && onChange({ subcategory: value, specs: {} })}
+                  >
+                    {tSpecs(`subcategory.${value}` as Parameters<typeof tSpecs>[0])}
+                  </Chip>
+                ))}
+              </div>
+              <FieldError>{errors.subcategory && t(errors.subcategory)}</FieldError>
             </div>
           </div>
         )}
@@ -190,48 +266,84 @@ export function PositionCard({
           </div>
         </div>
 
-        {hasArea && (
-          <ExpandRow
-            id={`${id}-size`}
-            label={hasStandard ? t("sizeRowLabel") : t("factArea")}
-            open={sizeOpen}
-            onToggle={() => setSizeOpen((value) => !value)}
-            invalid={Boolean(errors.area)}
-            facts={
-              <>
-                <Fact label={t("factArea")} value={areaText(position.areaMin, position.areaMax)} />
-                {hasStandard && (
+        {rows.map((row) => {
+          if (row === "area") {
+            return (
+              <ExpandRow
+                key={row}
+                id={`${id}-area`}
+                label={tSpecs("rows.area")}
+                open={areaOpen}
+                onToggle={() => setAreaOpen((value) => !value)}
+                invalid={Boolean(errors.area) || errorRow === "area"}
+                facts={<Fact value={areaText(position.areaMin, position.areaMax)} empty={tSpecs("noPreference")} />}
+                source={<OriginTag origin={rowOriginFor("area", position, model)} />}
+              >
+                <AreaField
+                  className="max-w-xs"
+                  label={<span className="text-data text-brand-v5-muted">{t("areaLabel")}</span>}
+                  min={position.areaMin}
+                  max={position.areaMax}
+                  invalid={Boolean(errors.area)}
+                  onChange={changeSpecs}
+                />
+                <FieldError>{errors.area && t(errors.area)}</FieldError>
+                {rowCopy("area", tSpecs("rows.area"))}
+              </ExpandRow>
+            );
+          }
+          if (row === "standard") {
+            return (
+              <ExpandRow
+                key={row}
+                id={`${id}-standard`}
+                label={tSpecs("rows.standard")}
+                open={standardOpen}
+                onToggle={() => setStandardOpen((value) => !value)}
+                invalid={errorRow === "standard"}
+                facts={
                   <Fact
-                    label={t("factStandard")}
                     value={position.completionStandard ? t(`standard.${position.completionStandard}.name`) : null}
+                    empty={tSpecs("noPreference")}
                   />
-                )}
-              </>
-            }
-          >
-            <AreaField
-              className="max-w-xs"
-              label={<span className="text-data text-brand-v5-muted">{t("areaLabel")}</span>}
-              min={position.areaMin}
-              max={position.areaMax}
-              invalid={Boolean(errors.area)}
-              onChange={onChange}
+                }
+                source={<OriginTag origin={rowOriginFor("standard", position, model)} />}
+              >
+                <div role="group" aria-label={t("standardLabel")} className="grid grid-cols-1 gap-brand-2 md:grid-cols-3">
+                  {COMPLETION_STANDARDS.map((value) => (
+                    <ChoiceTile
+                      key={value}
+                      pressed={position.completionStandard === value}
+                      onClick={() => changeSpecs({ completionStandard: position.completionStandard === value ? null : value })}
+                      title={t(`standard.${value}.name`)}
+                      description={t(`standard.${value}.description`)}
+                    />
+                  ))}
+                </div>
+                {rowCopy("standard", tSpecs("rows.standard"))}
+              </ExpandRow>
+            );
+          }
+          if (!kind || !isSpecRow(row)) return null;
+          return (
+            <SpecRow
+              key={row}
+              id={id}
+              row={row}
+              kind={kind}
+              specs={position.specs}
+              origin={rowOriginFor(row, position, model)}
+              invalid={errorRow === row}
+              locale={locale}
+              onChange={(specs) => changeSpecs({ specs })}
+              copy={rowCopy(row, tSpecs(`rows.${row}`))}
             />
-            <FieldError>{errors.area && t(errors.area)}</FieldError>
-            {hasStandard && (
-              <div role="group" aria-label={t("standardLabel")} className="grid grid-cols-1 gap-brand-2 md:grid-cols-3">
-                {COMPLETION_STANDARDS.map((value) => (
-                  <ChoiceTile
-                    key={value}
-                    pressed={position.completionStandard === value}
-                    onClick={() => onChange({ completionStandard: position.completionStandard === value ? null : value })}
-                    title={t(`standard.${value}.name`)}
-                    description={t(`standard.${value}.description`)}
-                  />
-                ))}
-              </div>
-            )}
-          </ExpandRow>
+          );
+        })}
+        {errors.specs && !errorRow && (
+          <p className="pb-brand-2">
+            <FieldError>{t(errors.specs)}</FieldError>
+          </p>
         )}
 
         <ExpandRow
@@ -286,6 +398,7 @@ export function PositionCard({
               <FieldError>{errors.delivery && t(errors.delivery)}</FieldError>
             </fieldset>
           </div>
+          {rowCopy("windows", t("windowsRowLabel"))}
         </ExpandRow>
 
         <ExpandRow
@@ -319,12 +432,8 @@ export function PositionCard({
         </ExpandRow>
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-brand-3 gap-y-1 rounded-b-v5-card border-t border-brand-v5-line bg-brand-v5-line/25 px-brand-3 py-brand-2">
-        {onLikePrevious && (
-          <FooterAction icon={<Repeat2 className="size-4" aria-hidden="true" />} onClick={onLikePrevious}>
-            {t("likePrevious")}
-          </FooterAction>
-        )}
+      <div className="flex flex-wrap items-start gap-x-brand-3 gap-y-1 rounded-b-v5-card border-t border-brand-v5-line bg-brand-v5-line/25 px-brand-3 py-brand-2">
+        <CopyMenu buttonLabel={t("copyPosition")} heading={t("copyPositionTo")} targets={positionCopyTargets} onApply={onCopyPosition} />
         {!own && canDuplicate && (
           <FooterAction icon={<Copy className="size-4" aria-hidden="true" />} onClick={onDuplicate}>
             {t("duplicate")}
@@ -335,77 +444,6 @@ export function PositionCard({
         </FooterAction>
       </div>
     </li>
-  );
-}
-
-// Wiersz karty pozycji do rozwinięcia: w nagłówku etykieta, stan pól (ustawione albo nie) i
-// źródło wartości, po kliknięciu edycja. Zastępuje dawny link „Zmień dla tej pozycji”.
-function ExpandRow({
-  id,
-  label,
-  open,
-  onToggle,
-  invalid,
-  facts,
-  source,
-  children,
-}: {
-  id: string;
-  label: string;
-  open: boolean;
-  onToggle: () => void;
-  invalid?: boolean;
-  facts: ReactNode;
-  source?: ReactNode;
-  children: ReactNode;
-}) {
-  const panelId = `${id}-panel`;
-  return (
-    <div className="border-t border-brand-v5-line">
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={panelId}
-        onClick={onToggle}
-        className="focus-ring group flex w-full items-start gap-brand-2 rounded-data py-brand-3 text-left"
-      >
-        <span className="grid min-w-0 flex-1 grid-cols-1 gap-brand-1 sm:grid-cols-[9.5rem_minmax(0,1fr)] sm:gap-brand-3">
-          <span className={`pt-0.5 text-label font-semibold tracking-[0.1em] uppercase ${invalid ? "text-status-blocked" : "text-brand-v5-ink"}`}>
-            {label}
-          </span>
-          <span className="flex min-w-0 flex-col gap-brand-1">
-            {facts && <span className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:gap-x-brand-4">{facts}</span>}
-            {source}
-          </span>
-        </span>
-        <ChevronDown
-          className={`mt-0.5 size-5 shrink-0 text-brand-v5-muted transition-transform duration-200 group-hover:text-brand-v5-ink ${open ? "rotate-180" : ""}`}
-          aria-hidden="true"
-        />
-      </button>
-      <div id={panelId} hidden={!open} className="pb-brand-3 sm:grid sm:grid-cols-[9.5rem_minmax(0,1fr)] sm:gap-brand-3">
-        <span aria-hidden="true" className="hidden sm:block" />
-        <div className="flex min-w-0 flex-col gap-brand-2">{children}</div>
-      </div>
-    </div>
-  );
-}
-
-// Jedno pole w nagłówku wiersza: ikona i tekst mówią, czy jest ustawione (nie sam kolor).
-function Fact({ label, value }: { label: string; value: string | null }) {
-  const t = useTranslations("RequestWizard");
-  return (
-    <span className="inline-flex min-w-0 items-start gap-1.5 text-body">
-      {value ? (
-        <Check className="mt-1 size-4 shrink-0 text-status-approved" strokeWidth={2.5} aria-hidden="true" />
-      ) : (
-        <CircleDashed className="mt-1 size-4 shrink-0 text-brand-v5-muted" aria-hidden="true" />
-      )}
-      <span className="min-w-0">
-        <span className="text-brand-v5-muted">{label}: </span>
-        <span className={value ? "font-semibold break-words text-brand-v5-ink tabular-nums" : "text-brand-v5-muted"}>{value ?? t("notGiven")}</span>
-      </span>
-    </span>
   );
 }
 

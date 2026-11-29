@@ -235,3 +235,127 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/db/project-request-matching: rea
     expect(await doesProducerMatchProjectRequest(ids.excluded.producerId, requestId)).toBe(true);
   });
 });
+
+// Spec 0093 AC-8: zapytanie z podkategorią wymaga produktu tej rodziny i tej podkategorii; produkt
+// bez podkategorii nie wystarcza. Zapytanie bez podkategorii dopasowuje się jak wcześniej.
+describe.skipIf(!process.env.DATABASE_URL)("lib/db/project-request-matching: subcategory (spec 0093 AC-8)", () => {
+  type Key = "sauna" | "spaNoSub" | "container";
+  const keys: Key[] = ["sauna", "spaNoSub", "container"];
+  const ids = Object.fromEntries(keys.map((key) => [key, { userId: crypto.randomUUID(), producerId: crypto.randomUUID() }])) as Record<
+    Key,
+    { userId: string; producerId: string }
+  >;
+  const req = {
+    sauna: crypto.randomUUID(),
+    jacuzzi: crypto.randomUUID(),
+    oldSpa: crypto.randomUUID(),
+    containerNoSub: crypto.randomUUID(),
+    containerLiving: crypto.randomUUID(),
+  };
+  const producerIds = Object.values(ids).map((value) => value.producerId);
+  const userIds = Object.values(ids).map((value) => value.userId);
+  const requestIds = Object.values(req);
+
+  beforeAll(async () => {
+    await db.insert(users).values(
+      keys.map((key, index) => ({
+        id: ids[key].userId,
+        email: `prm93-${key}-${ids[key].userId}@example.test`,
+        phone: `+48000009${300 + index}`,
+        role: "producer" as const,
+      })),
+    );
+    await db.insert(producer).values(
+      keys.map((key) => ({
+        id: ids[key].producerId,
+        userId: ids[key].userId,
+        nip: `P93${key.slice(0, 3)}${ids[key].producerId.slice(0, 6)}`,
+        name: `PRM93 ${key}`,
+        countryCode: "PL",
+        technology: "szkielet-drewniany" as const,
+      })),
+    );
+    await db.insert(producerMember).values(keys.map((key) => ({ producerId: ids[key].producerId, userId: ids[key].userId })));
+    // Profil producenta saun bez „pod klucz”: zapytanie o saunę ma standard NULL (AC-2), więc pasuje.
+    await db.insert(producerCapacityProfile).values(
+      keys.map((key) => ({
+        producerId: ids[key].producerId,
+        volumeVerificationStatus: "approved" as const,
+        unitsPerMonth: 5,
+        completionStandardsSupported: ["deweloperski" as const],
+      })),
+    );
+    await db.insert(product).values([
+      { producerId: ids.sauna.producerId, family: "spa-modulowe", spaSubcategory: "sauna", status: "published", name: "PRM93 sauna" },
+      { producerId: ids.spaNoSub.producerId, family: "spa-modulowe", status: "published", name: "PRM93 spa" },
+      {
+        producerId: ids.container.producerId,
+        family: "kontenery-modulowe",
+        containerSubcategory: "mieszkalne",
+        status: "published",
+        name: "PRM93 kontener",
+      },
+    ]);
+    const base = {
+      contactName: "PRM93 Investor",
+      countryCode: "PL",
+      projectType: "resort" as const,
+      status: "open" as const,
+      unitCount: 5,
+    };
+    const spa = ["spa-modulowe" as const];
+    const container = ["kontenery-modulowe" as const];
+    await db.insert(projectRequest).values([
+      { ...base, id: req.sauna, contactEmail: `prm93-a-${req.sauna}@example.test`, families: spa, spaSubcategory: "sauna" },
+      { ...base, id: req.jacuzzi, contactEmail: `prm93-b-${req.jacuzzi}@example.test`, families: spa, spaSubcategory: "jacuzzi" },
+      { ...base, id: req.oldSpa, contactEmail: `prm93-c-${req.oldSpa}@example.test`, families: spa },
+      { ...base, id: req.containerNoSub, contactEmail: `prm93-d-${req.containerNoSub}@example.test`, families: container },
+      {
+        ...base,
+        id: req.containerLiving,
+        contactEmail: `prm93-e-${req.containerLiving}@example.test`,
+        families: container,
+        containerSubcategory: "mieszkalne",
+      },
+    ]);
+  });
+
+  afterAll(async () => {
+    await db.delete(projectRequest).where(inArray(projectRequest.id, requestIds));
+    await db.delete(product).where(inArray(product.producerId, producerIds));
+    await db.delete(producerCapacityProfile).where(inArray(producerCapacityProfile.producerId, producerIds));
+    await db.delete(producerMember).where(inArray(producerMember.producerId, producerIds));
+    await db.delete(producer).where(inArray(producer.id, producerIds));
+    await db.delete(auditLog).where(inArray(auditLog.actorUserId, userIds));
+    await db.delete(users).where(inArray(users.id, userIds));
+  });
+
+  async function matched(requestId: string): Promise<Key[]> {
+    const found = new Set((await getMatchedProducersForRequest(requestId)).map((item) => item.producerId));
+    return keys.filter((key) => found.has(ids[key].producerId));
+  }
+
+  it("a sauna request matches the sauna producer, not a spa producer without subcategory", async () => {
+    expect(await matched(req.sauna)).toEqual(["sauna"]);
+  });
+
+  it("a sauna-only producer does not see a jacuzzi request (zero matches, alert path)", async () => {
+    expect(await matched(req.jacuzzi)).toEqual([]);
+    expect(await doesProducerMatchProjectRequest(ids.sauna.producerId, req.jacuzzi)).toBe(false);
+  });
+
+  it("an old spa request without subcategory matches every spa producer as before", async () => {
+    expect(await matched(req.oldSpa)).toEqual(["sauna", "spaNoSub"]);
+  });
+
+  it("container requests: without subcategory any container producer, with one only that subcategory", async () => {
+    expect(await matched(req.containerNoSub)).toEqual(["container"]);
+    expect(await matched(req.containerLiving)).toEqual(["container"]);
+  });
+
+  it("the admin view uses the same rule", async () => {
+    const rows = await getProducerMatchesForAdmin(req.jacuzzi);
+    const byId = new Map(rows.map((row) => [row.producerId, row]));
+    expect(byId.get(ids.sauna.producerId)).toMatchObject({ matched: false });
+  });
+});

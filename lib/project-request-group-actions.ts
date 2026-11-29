@@ -1,12 +1,13 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { and, asc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import { auth } from "@/auth";
 import { z } from "zod";
 import { db } from "@/lib/db/client";
-import { product, projectRequest, projectRequestGroup } from "@/lib/db/schema";
-import { resolveProductDocumentPhotos } from "@/lib/data/projects";
+import { projectRequest, projectRequestGroup } from "@/lib/db/schema";
+import { readModelSpecs, type ModelSpecs } from "@/lib/project-request-model-specs";
+import { resolvePositionSpecs, type PositionSpecsOutcome } from "@/lib/project-request-position-specs";
 import { GROUP_UPLOAD_TOKEN_TTL_MS } from "@/lib/inquiry-attachment-specs";
 import { intendedUseColumns } from "@/lib/intended-use";
 import { notifyClientOfGroupReceived, notifyProducersOfNewGroup, notifyTeamOfNewGroup } from "@/lib/notifications/large-order-group";
@@ -71,46 +72,63 @@ export interface SubmitProjectRequestGroupResult {
   // najmniej 60 minut. Brak tokenu nie psuje zapytań, tylko wgrywanie.
   groupUploadToken?: string;
   uploadTokens?: Record<number, string>;
-  errorCode?: "validation" | "email_limit" | "generic";
+  errorCode?: PositionErrorCode | "email_limit" | "generic";
   // Polski tekst zapasowy; interfejs tłumaczy kod błędu.
   error?: string;
   // AC-17: przy email_limit, ile pozycji można teraz wysłać (nie mniej niż 0).
   remaining?: number;
+  // Spec 0093 AC-12: która pozycja (od 1, kolejność wysyłki) i który wiersz ma błąd.
+  positionIndex?: number;
+  field?: string;
+}
+
+type PositionErrorCode = "validation" | "subcategory_required" | "position_model_changed";
+type ResolvedPosition = Extract<PositionSpecsOutcome, { ok: true }>;
+
+const POSITION_ERRORS: Record<PositionErrorCode, string> = {
+  validation: "Sprawdź wartości pozycji.",
+  subcategory_required: "Wybierz rodzaj obiektu w pozycji.",
+  position_model_changed: "Model w tej pozycji zmienił się w katalogu. Sprawdź pozycję i wyślij ponownie.",
+};
+
+// Spec 0093 AC-7, AC-12: rodzina, podkategoria i dokument pól każdej pozycji, z wartościami modelu
+// z bazy. Pierwszy błąd odrzuca całą wysyłkę (nic nie powstaje).
+function resolvePositions(
+  positions: z.output<typeof groupPositionSchema>[],
+  inspirations: Map<string, ModelSpecs>,
+): { ok: true; resolved: ResolvedPosition[] } | { ok: false; result: SubmitProjectRequestGroupResult } {
+  const resolved: ResolvedPosition[] = [];
+  for (const [index, position] of positions.entries()) {
+    const source = position.inspirationProductId ? inspirations.get(position.inspirationProductId) : undefined;
+    const outcome = resolvePositionSpecs(position, source);
+    if (!outcome.ok) {
+      return {
+        ok: false,
+        result: {
+          ok: false,
+          errorCode: outcome.errorCode,
+          error: POSITION_ERRORS[outcome.errorCode],
+          positionIndex: index + 1,
+          field: outcome.field,
+        },
+      };
+    }
+    resolved.push(outcome);
+  }
+  return { ok: true, resolved };
+}
+
+// Kolumny podkategorii pasują do rodziny (CHECK w bazie), dokument pól obok.
+function positionColumns(outcome: ResolvedPosition) {
+  return {
+    spaSubcategory: outcome.family === "spa-modulowe" ? (outcome.subcategory as "sauna" | "jacuzzi" | "wellness-combo" | null) : null,
+    containerSubcategory:
+      outcome.family === "kontenery-modulowe" ? (outcome.subcategory as "mieszkalne" | "gastronomiczne" | "uslugowe" | null) : null,
+    positionSpecs: outcome.positionSpecs,
+  };
 }
 
 const GENERIC_ERROR = "Nie udało się wysłać zapytania. Spróbuj ponownie.";
-
-interface InspirationSnapshot {
-  id: string;
-  name: string | null;
-  family: (typeof product.$inferSelect)["family"];
-  imageUrl: string | null;
-}
-
-// AC-15: nazwa, rodzina i okładka inspiracji czytane z bazy po id (zaufane źródło), nie z
-// przeglądarki. Okładka tak samo jak na karcie ściany: zdjęcie z document, inaczej
-// product.cover_image_url. Produkt usunięty z bazy po prostu nie trafia do mapy.
-async function loadInspirations(productIds: string[]): Promise<Map<string, InspirationSnapshot>> {
-  if (productIds.length === 0) return new Map();
-  const [rows, photos] = await Promise.all([
-    db
-      .select({ id: product.id, name: product.name, family: product.family, coverImageUrl: product.coverImageUrl })
-      .from(product)
-      .where(inArray(product.id, productIds)),
-    resolveProductDocumentPhotos(productIds),
-  ]);
-  return new Map(
-    rows.map((row) => [
-      row.id,
-      {
-        id: row.id,
-        name: row.name?.trim() ? row.name.trim() : null,
-        family: row.family,
-        imageUrl: photos.get(row.id)?.coverUrl ?? (row.coverImageUrl?.trim() ? row.coverImageUrl.trim() : null),
-      },
-    ]),
-  );
-}
 
 // Ta sama reguła liczenia co wyzwalacz enforce_bulk_request_email_limit (drizzle/0079), tylko
 // do komunikatu AC-17 po odrzuceniu wysyłki.
@@ -135,10 +153,12 @@ export async function submitProjectRequestGroup(input: SubmitProjectRequestGroup
   const contactPhone = contact.contactPhone ?? null;
 
   let groupId: string;
+  let resolved: ResolvedPosition[];
   let requests: Array<{ id: string; positionIndex: number; deadlineAt: Date }>;
   let prepared: Array<{
     id: string;
-    family: InspirationSnapshot["family"];
+    family: ModelSpecs["family"];
+    subcategory: string | null;
     unitCount: number;
     name: string | null;
     imageUrl: string | null;
@@ -148,18 +168,20 @@ export async function submitProjectRequestGroup(input: SubmitProjectRequestGroup
   try {
     const [clientId, inspirations] = await Promise.all([
       resolveSignedInClientId(contactEmail),
-      loadInspirations([
-        ...new Set(positions.map((position) => position.inspirationProductId).filter((id): id is string => Boolean(id))),
-      ]),
+      readModelSpecs(positions.map((position) => position.inspirationProductId).filter((id): id is string => Boolean(id))),
     ]);
+    const outcomes = resolvePositions(positions, inspirations);
+    if (!outcomes.ok) return outcomes.result;
+    resolved = outcomes.resolved;
 
     groupId = randomUUID();
-    prepared = positions.map((position) => {
+    prepared = positions.map((position, index) => {
       const inspiration = position.inspirationProductId ? inspirations.get(position.inspirationProductId) : undefined;
       const isOwnProject = !position.inspirationProductId;
       return {
         id: randomUUID(),
-        family: inspiration?.family ?? position.family,
+        family: resolved[index].family,
+        subcategory: resolved[index].subcategory,
         unitCount: position.unitCount,
         // AC-15: produkt w bazie daje nazwę i okładkę; produkt usunięty daje nazwę z przeglądarki i bez zdjęcia.
         name: isOwnProject ? null : (inspiration?.name ?? position.fallbackName ?? null),
@@ -213,6 +235,7 @@ export async function submitProjectRequestGroup(input: SubmitProjectRequestGroup
           inspirationName: row.name,
           inspirationImageUrl: row.imageUrl,
           positionNote: position.note ?? null,
+          ...positionColumns(resolved[index]),
         })
         .returning({ id: projectRequest.id, positionIndex: projectRequest.positionIndex, deadlineAt: projectRequest.deadlineAt });
     });
@@ -270,6 +293,8 @@ export async function submitProjectRequestGroup(input: SubmitProjectRequestGroup
       families,
       countryCode: general.countryCode,
       hasOwnProject: prepared.some((row) => row.isOwnProject),
+      // Spec 0093 AC-27: podkategorie pozycji bez powtórzeń.
+      subcategories: [...new Set(prepared.map((row) => row.subcategory).filter((value): value is string => Boolean(value)))],
     },
     groupId,
   );
@@ -461,10 +486,11 @@ export interface AddPositionToGroupResult {
   requestId?: string;
   positionIndex?: number;
   uploadToken?: string;
-  errorCode?: "not_found" | "group_full" | "email_limit" | "validation" | "generic";
+  errorCode?: "not_found" | "group_full" | "email_limit" | PositionErrorCode | "generic";
   error?: string;
   // Przy email_limit: ile pozycji można teraz wysłać (AC-17).
   remaining?: number;
+  field?: string;
 }
 
 // Informacje ogólne grupy z powrotem w kształcie wejścia kreatora, żeby nowa pozycja dziedziczyła
@@ -523,10 +549,12 @@ export async function addPositionToGroup(input: AddPositionToGroupInput): Promis
 
   let inserted: { id: string; positionIndex: number | null; deadlineAt: Date };
   try {
-    const inspirations = await loadInspirations(position.inspirationProductId ? [position.inspirationProductId] : []);
+    const inspirations = await readModelSpecs(position.inspirationProductId ? [position.inspirationProductId] : []);
     const inspiration = position.inspirationProductId ? inspirations.get(position.inspirationProductId) : undefined;
     const isOwnProject = !position.inspirationProductId;
-    const family = inspiration?.family ?? position.family;
+    const outcome = resolvePositionSpecs(position, inspiration);
+    if (!outcome.ok) return { ok: false, errorCode: outcome.errorCode, error: POSITION_ERRORS[outcome.errorCode], field: outcome.field };
+    const family = outcome.family;
     [inserted] = await db
       .insert(projectRequest)
       .values({
@@ -549,6 +577,7 @@ export async function addPositionToGroup(input: AddPositionToGroupInput): Promis
         inspirationName: isOwnProject ? null : (inspiration?.name ?? position.fallbackName ?? null),
         inspirationImageUrl: inspiration?.imageUrl ?? null,
         positionNote: position.note ?? null,
+        ...positionColumns(outcome),
       })
       .returning({ id: projectRequest.id, positionIndex: projectRequest.positionIndex, deadlineAt: projectRequest.deadlineAt });
   } catch (error) {

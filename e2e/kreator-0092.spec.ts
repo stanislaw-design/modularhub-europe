@@ -86,19 +86,33 @@ test.describe("spec 0092: koszyk i kreator zapytania", () => {
     await expect(cards).toHaveCount(3);
     await page.getByRole("button", { name: "Dalej: kontakt" }).click();
     await expect(page.getByText(/wymaga(ją)? uzupełnienia/)).toBeVisible();
+    // Spec 0093 AC-9, AC-10: metraż i standard to osobne wiersze domu; pozycja z inspiracji startuje
+    // od wartości modelu, więc kafelek klikamy tylko, gdy nie jest już wybrany.
+    async function pickStandard(card: ReturnType<typeof cards.nth>, name: RegExp) {
+      await card.getByRole("button", { name: /^Standard wykończenia/ }).click();
+      const tile = card.getByRole("button", { name });
+      if ((await tile.getAttribute("aria-pressed")) !== "true") await tile.click();
+    }
     await cards.nth(0).getByRole("textbox", { name: "Liczba sztuk" }).fill("10");
-    await cards.nth(0).getByRole("button", { name: /Metraż i standard/ }).click();
-    await cards.nth(0).getByRole("switch").click();
+    await cards.nth(0).getByRole("button", { name: /^Metraż/ }).click();
+    if ((await cards.nth(0).getByRole("switch").getAttribute("aria-checked")) !== "true") await cards.nth(0).getByRole("switch").click();
     await cards.nth(0).getByLabel("Metraż od").fill("50");
     await cards.nth(0).getByLabel("Metraż do").fill("80");
-    await cards.nth(0).getByRole("button", { name: /^Deweloperski/ }).click();
+    await pickStandard(cards.nth(0), /^Deweloperski/);
     await cards.nth(1).getByRole("textbox", { name: "Liczba sztuk" }).fill("20");
-    await cards.nth(1).getByRole("button", { name: /Metraż i standard/ }).click();
-    await cards.nth(1).getByRole("button", { name: /^Pod klucz/ }).click();
-    await cards.nth(2).getByRole("button", { name: "Jak poprzednia" }).click();
+    await pickStandard(cards.nth(1), /^Pod klucz/);
+    // AC-14: „Kopiuj całą pozycję do…” zastępuje „Jak poprzednia” i nie kopiuje liczby sztuk.
+    await cards.nth(1).getByRole("button", { name: "Kopiuj całą pozycję do…" }).click();
+    await cards.nth(1).getByRole("checkbox", { name: /^Pozycja 3/ }).check();
+    await cards.nth(1).getByRole("group", { name: "Kopiuj całą pozycję do:" }).getByRole("button", { name: "Kopiuj", exact: true }).click();
+    await cards.nth(2).getByRole("textbox", { name: "Liczba sztuk" }).fill("20");
     await page.getByRole("button", { name: /Dodaj własny projekt/ }).click();
     await cards.nth(3).getByRole("button", { name: "Spa modułowe", exact: true }).click();
+    // AC-7: własny projekt spa wymaga podkategorii; sauna ma swoje wiersze, bez metrażu.
+    await cards.nth(3).getByRole("group", { name: /Rodzaj obiektu/ }).getByRole("button", { name: "Sauna" }).click();
     await expect(cards.nth(3).getByRole("button", { name: /^Metraż/ })).toHaveCount(0);
+    await cards.nth(3).getByRole("button", { name: /^Przedsionek/ }).click();
+    await cards.nth(3).getByRole("button", { name: "tak", exact: true }).click();
     await cards.nth(3).getByRole("textbox", { name: "Liczba sztuk" }).fill("5");
     await cards.nth(3).locator("textarea").fill(`Sauna przy recepcji ${id}`);
 
@@ -114,7 +128,11 @@ test.describe("spec 0092: koszyk i kreator zapytania", () => {
     expect(rows.map((r) => r.unitCount)).toEqual([10, 20, 20, 5]);
     // Sauna nie dziedziczy standardu domów z tej samej inwestycji (0093 AC-2).
     expect(rows.map((r) => r.completionStandard)).toEqual(["deweloperski", "pod-klucz", "pod-klucz", null]);
-    expect(rows.map((r) => r.floorAreaM2Min)).toEqual([50, null, null, null]);
+    expect(rows[0].floorAreaM2Min).toBe(50);
+    expect(rows[3].floorAreaM2Min).toBeNull();
+    // Spec 0093 AC-12: dokument pól z kopią modelu z bazy; własny projekt sauny z podkategorią.
+    expect(rows[0].positionSpecs).toMatchObject({ v: 1, kind: "dom" });
+    expect(rows[3]).toMatchObject({ spaSubcategory: "sauna", positionSpecs: { v: 1, kind: "sauna", investor: { antechamber: "yes" }, model: null } });
     expect(rows.every((r) => r.countryCode === "DE")).toBe(true);
     // Grupa nie zapisuje metrażu ani standardu (0093 AC-5).
     expect(groups[0]).toMatchObject({ floorAreaM2Min: null, floorAreaM2Max: null, completionStandard: null });

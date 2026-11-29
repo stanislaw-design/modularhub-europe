@@ -2,7 +2,13 @@ import { z } from "zod";
 import { MARKET_COUNTRY_CODES } from "@/lib/countries";
 import { intendedUseRefinement, intendedUseShape } from "@/lib/intended-use";
 import { COMPLETION_STANDARDS } from "@/lib/producer-capacity-profile-specs";
-import { PRODUCT_FAMILIES, type ProductFamily } from "@/lib/product-technical-specs";
+import {
+  CONTAINER_SUBCATEGORIES,
+  PRODUCT_FAMILIES,
+  SPA_SUBCATEGORIES,
+  type ProductFamily,
+} from "@/lib/product-technical-specs";
+import { POSITION_KINDS } from "@/lib/project-request-position-specs";
 import { BULK_REQUEST_EMAIL_LIMIT, PROJECT_TYPES } from "@/lib/project-request-specs";
 
 // Spec 0092: kreator zapytania z inspiracji. Schemat wysyłki grupy i czyste funkcje łączące
@@ -91,6 +97,12 @@ export const groupPositionSchema = refineWindows(
     ...windowShape,
     ...sizeShape,
     note: optionalText(NOTE_MAX_LENGTH),
+    // Spec 0093 AC-7, AC-12: podkategoria (serwer używa jej tylko przy własnym projekcie i braku
+    // produktu), rodzaj, dla którego przeglądarka zbudowała wartości, i same wartości inwestora.
+    // Kształt wartości sprawdza serwer schematem rodzaju z bazy; wartości modelu nie ma w wejściu.
+    subcategory: z.enum([...SPA_SUBCATEGORIES, ...CONTAINER_SUBCATEGORIES]).optional(),
+    specKind: z.enum(POSITION_KINDS).nullable().optional(),
+    specs: z.record(z.string(), z.unknown()).optional(),
   }),
 );
 

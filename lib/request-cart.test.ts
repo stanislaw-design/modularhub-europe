@@ -199,3 +199,31 @@ describe("legacy draft with general area and standard", () => {
     expect(twice).toEqual(once);
   });
 });
+
+// Spec 0093 AC-7, AC-9: podkategoria i wartości wierszy w szkicu; szkic starszej wersji strony
+// (bez tych pól) dalej się wczytuje.
+describe("position specs in the draft (spec 0093)", () => {
+  const at = Date.parse("2026-11-29T12:00:00Z");
+  const draft = (position: Record<string, unknown>) =>
+    JSON.stringify({ version: 1, updatedAt: new Date(at).toISOString(), plannedFamilies: [], items: [], draft: { general: {}, generalFileNames: [], positions: [position] } });
+
+  it("reads the subcategory, values and kind", () => {
+    const [position] = parseCart(
+      draft({ id: "p1", itemKey: null, ownFamily: "spa-modulowe", subcategory: "sauna", specKind: "sauna", specs: { seats: 8, heater: "wood", equipment: ["grill", 3] } }),
+      at,
+    ).draft.positions;
+    expect(position).toMatchObject({ subcategory: "sauna", specKind: "sauna", specs: { seats: 8, heater: "wood", equipment: ["grill"] } });
+  });
+
+  it("gives an older draft empty values and no kind", () => {
+    const [position] = parseCart(draft({ id: "p1", itemKey: null, ownFamily: "dom" }), at).draft.positions;
+    expect(position).toMatchObject({ subcategory: null, specs: {} });
+    expect(position.specKind).toBeUndefined();
+  });
+
+  it("drops an unknown kind and values of the wrong type", () => {
+    const [position] = parseCart(draft({ id: "p1", itemKey: null, specKind: "rakieta", specs: { seats: { many: true }, ok: true } }), at).draft.positions;
+    expect(position.specKind).toBeUndefined();
+    expect(position.specs).toEqual({ ok: true });
+  });
+});

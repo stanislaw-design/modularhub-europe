@@ -3982,7 +3982,6 @@
     "notesPlaceholder": "Co ma być inne niż na wizualizacji, np. taka bryła, inne wnętrze.",
     "ownNotesLabel": "Opis i pliki",
     "ownNotesPlaceholder": "Co budujemy: liczba kondygnacji, układ, materiały. Dołącz rysunki.",
-    "likePrevious": "Jak poprzednia",
     "duplicate": "Powiel",
     "removePosition": "Usuń pozycję",
     "addInspiration": "Dodaj inspirację",
@@ -4077,6 +4076,140 @@
     "doneEmailGroup": "Potwierdzenie przyjdzie na <b>{email}</b>. Nowe pozycje widać już w panelu.",
     "donePanel": "Przejdź do panelu",
     "doneBackToInspirations": "Wróć do inspiracji",
-    "leaveGroupMode": "Zamiast tego złóż nowe zapytanie"
+    "leaveGroupMode": "Zamiast tego złóż nowe zapytanie",
+    "subcategoryLabel": "Rodzaj obiektu",
+    "errorSubcategory": "Wybierz rodzaj obiektu.",
+    "errorSpecValue": "Sprawdź wartość w tym wierszu.",
+    "copyRow": "Kopiuj",
+    "copyRowTo": "Kopiuj „{row}” do:",
+    "copyPosition": "Kopiuj całą pozycję do…",
+    "copyPositionTo": "Kopiuj całą pozycję do:",
+    "copyApply": "Kopiuj",
+    "copyCancel": "Anuluj",
+    "copyTarget": "Pozycja {index}: {name}",
+    "copyOtherKind": "inna rodzina",
+    "copyOtherKindWindows": "inna rodzina, skopiujemy tylko terminy",
+    "copyDone": "Skopiowano do {count, plural, one {# pozycji} few {# pozycji} many {# pozycji} other {# pozycji}}.",
+    "modelChangedNote": "Ten model zmienił się w katalogu. Sprawdź wartości tej pozycji.",
+    "errorPositionModelChanged": "Model w pozycji {index} zmienił się w katalogu. Sprawdź tę pozycję i wyślij ponownie.",
+    "errorPositionSubcategory": "Pozycja {index}: wybierz rodzaj obiektu.",
+    "errorPositionField": "Pozycja {index}: sprawdź wiersz „{row}”.",
+    "errorPositionValue": "Pozycja {index}: sprawdź wartości pozycji.",
+    "rowNoValue": "bez preferencji"
+  },
+  "PositionSpecs": {
+    "rows": {
+      "area": "Metraż",
+      "standard": "Standard wykończenia",
+      "rooms": "Sypialnie i łazienki",
+      "houseTech": "Wymagania techniczne",
+      "seats": "Liczba miejsc",
+      "saunaHeating": "Ogrzewanie",
+      "antechamber": "Przedsionek",
+      "waterHeating": "Ogrzewanie wody",
+      "placement": "Ustawienie",
+      "sleepingPlaces": "Miejsca do spania",
+      "inModule": "W module",
+      "kitchenScope": "Rodzaj kuchni",
+      "connections": "Przyłącza w module",
+      "purpose": "Przeznaczenie",
+      "climate": "Klimatyzacja i ogrzewanie",
+      "kitchenType": "Typ",
+      "equipment": "Wyposażenie",
+      "lengthM": "Długość zabudowy",
+      "windows": "Terminy"
+    },
+    "fields": {
+      "bedrooms": "Sypialnie",
+      "bathrooms": "Łazienki",
+      "heatSource": "Źródło ciepła",
+      "ventilation": "Wentylacja",
+      "energyClassMin": "Klasa energetyczna co najmniej",
+      "heater": "Piec",
+      "infraredPanels": "Panele podczerwieni",
+      "lengthM": "Długość w metrach",
+      "seats": "Liczba miejsc",
+      "sleepingPlaces": "Miejsca do spania"
+    },
+    "values": {
+      "heatSource": {
+        "pompa-ciepla-powietrze-woda": "pompa ciepła powietrze woda",
+        "pompa-ciepla-grunt-woda": "pompa ciepła grunt woda",
+        "gazowe": "gazowe",
+        "elektryczne": "elektryczne",
+        "biomasa-pellet": "biomasa, pellet"
+      },
+      "ventilation": {
+        "grawitacyjna": "grawitacyjna",
+        "rekuperacja": "rekuperacja"
+      },
+      "heater": {
+        "electric": "elektryczny",
+        "wood": "na drewno"
+      },
+      "yesNo": {
+        "yes": "tak",
+        "no": "nie"
+      },
+      "waterHeating": {
+        "electric": "elektryczne",
+        "heat-pump": "pompa ciepła",
+        "wood-fired": "na drewno"
+      },
+      "placement": {
+        "freestanding": "wolnostojące",
+        "inground": "wpuszczane w grunt"
+      },
+      "inModule": {
+        "bathroom": "łazienka",
+        "wc": "WC",
+        "kitchenette": "aneks kuchenny"
+      },
+      "kitchenScope": {
+        "full": "pełna kuchnia",
+        "light": "lekka (podgrzewanie, napoje)",
+        "none": "bez kuchni"
+      },
+      "connections": {
+        "water": "woda",
+        "sewage": "kanalizacja",
+        "three-phase-power": "prąd trójfazowy",
+        "gas": "gaz"
+      },
+      "purpose": {
+        "office": "biuro",
+        "reception": "recepcja",
+        "shop": "sklep",
+        "sanitary": "sanitariaty",
+        "other": "inne"
+      },
+      "climate": {
+        "air-conditioning": "klimatyzacja",
+        "heating": "ogrzewanie"
+      },
+      "kitchenType": {
+        "box": "zamykana w obudowie",
+        "modular": "otwarty zestaw szafek"
+      },
+      "equipment": {
+        "grill": "grill",
+        "sink": "zlew",
+        "fridge": "lodówka",
+        "cabinets": "szafki",
+        "lighting": "oświetlenie"
+      }
+    },
+    "subcategory": {
+      "sauna": "Sauna",
+      "jacuzzi": "Jacuzzi",
+      "mieszkalne": "Mieszkalny",
+      "gastronomiczne": "Gastronomiczny",
+      "uslugowe": "Usługowy"
+    },
+    "infraredOn": "Tak, z panelami podczerwieni",
+    "lengthValue": "{value} m",
+    "originModel": "z modelu",
+    "originChanged": "zmienione przez Ciebie",
+    "noPreference": "bez preferencji"
   }
 }

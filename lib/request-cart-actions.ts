@@ -7,6 +7,8 @@ import { product } from "@/lib/db/schema";
 import { resolveProductDocumentPhotos } from "@/lib/data/projects";
 import type { ProductFamily } from "@/lib/data/types";
 import { captureError } from "@/lib/observability";
+import { readModelSpecs } from "@/lib/project-request-model-specs";
+import type { PositionKind, PositionSubcategory, SpecValues } from "@/lib/project-request-position-specs";
 
 // Spec 0092 kawałek 2: dwa odczyty dla koszyka w przeglądarce. Oba zwracają tylko dane, które i
 // tak są publiczne na stronie produktu (nazwa, rodzina, okładka), i tylko dla opublikowanych modeli.
@@ -43,6 +45,30 @@ export async function lookupInspirationByPath(path: string, locale: string): Pro
   } catch (error) {
     captureError(error, { path: "lookupInspirationByPath" });
     return null;
+  }
+}
+
+export interface InspirationModel {
+  productId: string;
+  family: ProductFamily;
+  subcategory: PositionSubcategory | null;
+  kind: PositionKind | null;
+  model: SpecValues | null;
+}
+
+// Spec 0093 AC-10: wartości modelu dla pozycji z inspiracji (start kreatora z modelu). Tylko dane
+// już publiczne w katalogu (podkategoria, metraż, pokoje, pola techniczne, domyślny piec), bez ceny,
+// producenta i szkiców tekstu. Najwyżej 10 identyfikatorów; produkt usunięty nie ma wpisu. Błędne
+// wejście albo błąd bazy daje pustą listę (kreator działa wtedy jak przy braku produktu).
+export async function getInspirationModels(productIds: string[]): Promise<InspirationModel[]> {
+  const parsed = z.array(z.uuid()).max(10).safeParse(productIds);
+  if (!parsed.success || parsed.data.length === 0) return [];
+  try {
+    const specs = await readModelSpecs(parsed.data);
+    return [...specs.values()].map(({ id, family, subcategory, kind, model }) => ({ productId: id, family, subcategory, kind, model }));
+  } catch (error) {
+    captureError(error, { path: "getInspirationModels" });
+    return [];
   }
 }
 

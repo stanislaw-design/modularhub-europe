@@ -3974,7 +3974,6 @@
     "notesPlaceholder": "What should differ from the visualisation, e.g. this shape, a different interior.",
     "ownNotesLabel": "Description and files",
     "ownNotesPlaceholder": "What we are building: storeys, layout, materials. Attach drawings.",
-    "likePrevious": "Same as previous",
     "duplicate": "Duplicate",
     "removePosition": "Remove item",
     "addInspiration": "Add inspiration",
@@ -4069,6 +4068,140 @@
     "doneEmailGroup": "The confirmation goes to <b>{email}</b>. The new items are already in your panel.",
     "donePanel": "Go to panel",
     "doneBackToInspirations": "Back to inspirations",
-    "leaveGroupMode": "Make a new request instead"
+    "leaveGroupMode": "Make a new request instead",
+    "subcategoryLabel": "Type of unit",
+    "errorSubcategory": "Choose the type of unit.",
+    "errorSpecValue": "Check the value in this row.",
+    "copyRow": "Copy",
+    "copyRowTo": "Copy “{row}” to:",
+    "copyPosition": "Copy the whole item to…",
+    "copyPositionTo": "Copy the whole item to:",
+    "copyApply": "Copy",
+    "copyCancel": "Cancel",
+    "copyTarget": "Item {index}: {name}",
+    "copyOtherKind": "different family",
+    "copyOtherKindWindows": "different family, only the dates will be copied",
+    "copyDone": "Copied to {count, plural, one {# item} other {# items}}.",
+    "modelChangedNote": "This model changed in the catalogue. Check the values of this item.",
+    "errorPositionModelChanged": "The model in item {index} changed in the catalogue. Check this item and send again.",
+    "errorPositionSubcategory": "Item {index}: choose the type of unit.",
+    "errorPositionField": "Item {index}: check the “{row}” row.",
+    "errorPositionValue": "Item {index}: check the values of the item.",
+    "rowNoValue": "no preference"
+  },
+  "PositionSpecs": {
+    "rows": {
+      "area": "Floor area",
+      "standard": "Finish standard",
+      "rooms": "Bedrooms and bathrooms",
+      "houseTech": "Technical requirements",
+      "seats": "Seats",
+      "saunaHeating": "Heating",
+      "antechamber": "Antechamber",
+      "waterHeating": "Water heating",
+      "placement": "Placement",
+      "sleepingPlaces": "Sleeping places",
+      "inModule": "In the module",
+      "kitchenScope": "Kitchen type",
+      "connections": "Connections in the module",
+      "purpose": "Purpose",
+      "climate": "Air conditioning and heating",
+      "kitchenType": "Type",
+      "equipment": "Equipment",
+      "lengthM": "Unit length",
+      "windows": "Dates"
+    },
+    "fields": {
+      "bedrooms": "Bedrooms",
+      "bathrooms": "Bathrooms",
+      "heatSource": "Heat source",
+      "ventilation": "Ventilation",
+      "energyClassMin": "Energy class at least",
+      "heater": "Stove",
+      "infraredPanels": "Infrared panels",
+      "lengthM": "Length in metres",
+      "seats": "Seats",
+      "sleepingPlaces": "Sleeping places"
+    },
+    "values": {
+      "heatSource": {
+        "pompa-ciepla-powietrze-woda": "air to water heat pump",
+        "pompa-ciepla-grunt-woda": "ground to water heat pump",
+        "gazowe": "gas",
+        "elektryczne": "electric",
+        "biomasa-pellet": "biomass, pellet"
+      },
+      "ventilation": {
+        "grawitacyjna": "natural",
+        "rekuperacja": "heat recovery"
+      },
+      "heater": {
+        "electric": "electric",
+        "wood": "wood fired"
+      },
+      "yesNo": {
+        "yes": "yes",
+        "no": "no"
+      },
+      "waterHeating": {
+        "electric": "electric",
+        "heat-pump": "heat pump",
+        "wood-fired": "wood fired"
+      },
+      "placement": {
+        "freestanding": "freestanding",
+        "inground": "sunk into the ground"
+      },
+      "inModule": {
+        "bathroom": "bathroom",
+        "wc": "WC",
+        "kitchenette": "kitchenette"
+      },
+      "kitchenScope": {
+        "full": "full kitchen",
+        "light": "light (heating up, drinks)",
+        "none": "no kitchen"
+      },
+      "connections": {
+        "water": "water",
+        "sewage": "sewage",
+        "three-phase-power": "three phase power",
+        "gas": "gas"
+      },
+      "purpose": {
+        "office": "office",
+        "reception": "reception",
+        "shop": "shop",
+        "sanitary": "sanitary facilities",
+        "other": "other"
+      },
+      "climate": {
+        "air-conditioning": "air conditioning",
+        "heating": "heating"
+      },
+      "kitchenType": {
+        "box": "closable box",
+        "modular": "open cabinet set"
+      },
+      "equipment": {
+        "grill": "grill",
+        "sink": "sink",
+        "fridge": "fridge",
+        "cabinets": "cabinets",
+        "lighting": "lighting"
+      }
+    },
+    "subcategory": {
+      "sauna": "Sauna",
+      "jacuzzi": "Hot tub",
+      "mieszkalne": "Residential",
+      "gastronomiczne": "Food service",
+      "uslugowe": "Service"
+    },
+    "infraredOn": "Yes, with infrared panels",
+    "lengthValue": "{value} m",
+    "originModel": "from the model",
+    "originChanged": "changed by you",
+    "noPreference": "no preference"
   }
 }

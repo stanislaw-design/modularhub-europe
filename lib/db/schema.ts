@@ -1873,10 +1873,28 @@ export const projectRequest = pgTable(
     inspirationImageUrl: text("inspiration_image_url"),
     // Uwagi pozycji, osobno od ogólnych extras_note.
     positionNote: text("position_note"),
+    // Spec 0093 AC-7, AC-12: podkategoria pozycji (czyta ją dopasowanie, więc prawdziwe kolumny)
+    // i pola rodziny pozycji { v: 1, kind, investor, model }. Kształt dokumentu pilnuje Zod w
+    // lib/project-request-position-specs.ts (wzorzec product.technical_specs).
+    spaSubcategory: spaSubcategoryEnum("spa_subcategory"),
+    containerSubcategory: containerSubcategoryEnum("container_subcategory"),
+    positionSpecs: jsonb("position_specs"),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [
+    check(
+      "project_request_spa_subcategory_family",
+      sql`${table.spaSubcategory} IS NULL OR ${table.families} = '["spa-modulowe"]'::jsonb`,
+    ),
+    check(
+      "project_request_container_subcategory_family",
+      sql`${table.containerSubcategory} IS NULL OR ${table.families} = '["kontenery-modulowe"]'::jsonb`,
+    ),
+    check(
+      "project_request_position_specs_shape",
+      sql`${table.positionSpecs} IS NULL OR (jsonb_typeof(${table.positionSpecs}) = 'object' AND ${table.positionSpecs}->>'v' = '1')`,
+    ),
     check(
       "project_request_group_position",
       sql`(${table.groupId} IS NULL) = (${table.positionIndex} IS NULL) AND (${table.positionIndex} IS NULL OR ${table.positionIndex} BETWEEN 1 AND 10)`,

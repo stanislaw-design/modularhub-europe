@@ -3974,7 +3974,6 @@
     "notesPlaceholder": "Wat anders moet dan op de visualisatie, bijv. deze vorm, een ander interieur.",
     "ownNotesLabel": "Beschrijving en bestanden",
     "ownNotesPlaceholder": "Wat we bouwen: verdiepingen, indeling, materialen. Voeg tekeningen toe.",
-    "likePrevious": "Zoals vorige",
     "duplicate": "Dupliceren",
     "removePosition": "Positie verwijderen",
     "addInspiration": "Inspiratie toevoegen",
@@ -4069,6 +4068,140 @@
     "doneEmailGroup": "De bevestiging gaat naar <b>{email}</b>. De nieuwe posities staan al in uw account.",
     "donePanel": "Naar account",
     "doneBackToInspirations": "Terug naar inspiraties",
-    "leaveGroupMode": "In plaats daarvan nieuwe aanvraag doen"
+    "leaveGroupMode": "In plaats daarvan nieuwe aanvraag doen",
+    "subcategoryLabel": "Soort object",
+    "errorSubcategory": "Kies het soort object.",
+    "errorSpecValue": "Controleer de waarde in deze rij.",
+    "copyRow": "Kopiëren",
+    "copyRowTo": "„{row}” kopiëren naar:",
+    "copyPosition": "Hele positie kopiëren naar…",
+    "copyPositionTo": "Hele positie kopiëren naar:",
+    "copyApply": "Kopiëren",
+    "copyCancel": "Annuleren",
+    "copyTarget": "Positie {index}: {name}",
+    "copyOtherKind": "andere productfamilie",
+    "copyOtherKindWindows": "andere productfamilie, alleen de termijnen worden gekopieerd",
+    "copyDone": "Gekopieerd naar {count, plural, one {# positie} other {# posities}}.",
+    "modelChangedNote": "Dit model is in de catalogus gewijzigd. Controleer de waarden van deze positie.",
+    "errorPositionModelChanged": "Het model in positie {index} is in de catalogus gewijzigd. Controleer deze positie en verstuur opnieuw.",
+    "errorPositionSubcategory": "Positie {index}: kies het soort object.",
+    "errorPositionField": "Positie {index}: controleer de rij „{row}”.",
+    "errorPositionValue": "Positie {index}: controleer de waarden van de positie.",
+    "rowNoValue": "geen voorkeur"
+  },
+  "PositionSpecs": {
+    "rows": {
+      "area": "Oppervlakte",
+      "standard": "Afwerkingsniveau",
+      "rooms": "Slaapkamers en badkamers",
+      "houseTech": "Technische eisen",
+      "seats": "Zitplaatsen",
+      "saunaHeating": "Verwarming",
+      "antechamber": "Voorruimte",
+      "waterHeating": "Waterverwarming",
+      "placement": "Plaatsing",
+      "sleepingPlaces": "Slaapplaatsen",
+      "inModule": "In de module",
+      "kitchenScope": "Soort keuken",
+      "connections": "Aansluitingen in de module",
+      "purpose": "Bestemming",
+      "climate": "Airco en verwarming",
+      "kitchenType": "Type",
+      "equipment": "Uitrusting",
+      "lengthM": "Lengte van de opstelling",
+      "windows": "Termijnen"
+    },
+    "fields": {
+      "bedrooms": "Slaapkamers",
+      "bathrooms": "Badkamers",
+      "heatSource": "Warmtebron",
+      "ventilation": "Ventilatie",
+      "energyClassMin": "Energieklasse minstens",
+      "heater": "Kachel",
+      "infraredPanels": "Infraroodpanelen",
+      "lengthM": "Lengte in meters",
+      "seats": "Zitplaatsen",
+      "sleepingPlaces": "Slaapplaatsen"
+    },
+    "values": {
+      "heatSource": {
+        "pompa-ciepla-powietrze-woda": "lucht-water warmtepomp",
+        "pompa-ciepla-grunt-woda": "bodem-water warmtepomp",
+        "gazowe": "gas",
+        "elektryczne": "elektrisch",
+        "biomasa-pellet": "biomassa, pellets"
+      },
+      "ventilation": {
+        "grawitacyjna": "natuurlijk",
+        "rekuperacja": "warmteterugwinning"
+      },
+      "heater": {
+        "electric": "elektrisch",
+        "wood": "houtgestookt"
+      },
+      "yesNo": {
+        "yes": "ja",
+        "no": "nee"
+      },
+      "waterHeating": {
+        "electric": "elektrisch",
+        "heat-pump": "warmtepomp",
+        "wood-fired": "houtgestookt"
+      },
+      "placement": {
+        "freestanding": "vrijstaand",
+        "inground": "ingegraven"
+      },
+      "inModule": {
+        "bathroom": "badkamer",
+        "wc": "toilet",
+        "kitchenette": "kitchenette"
+      },
+      "kitchenScope": {
+        "full": "volledige keuken",
+        "light": "licht (opwarmen, drankjes)",
+        "none": "geen keuken"
+      },
+      "connections": {
+        "water": "water",
+        "sewage": "riolering",
+        "three-phase-power": "krachtstroom",
+        "gas": "gas"
+      },
+      "purpose": {
+        "office": "kantoor",
+        "reception": "receptie",
+        "shop": "winkel",
+        "sanitary": "sanitair",
+        "other": "anders"
+      },
+      "climate": {
+        "air-conditioning": "airco",
+        "heating": "verwarming"
+      },
+      "kitchenType": {
+        "box": "afsluitbare kast",
+        "modular": "open kastenset"
+      },
+      "equipment": {
+        "grill": "grill",
+        "sink": "spoelbak",
+        "fridge": "koelkast",
+        "cabinets": "kasten",
+        "lighting": "verlichting"
+      }
+    },
+    "subcategory": {
+      "sauna": "Sauna",
+      "jacuzzi": "Jacuzzi",
+      "mieszkalne": "Wonen",
+      "gastronomiczne": "Horeca",
+      "uslugowe": "Dienstverlening"
+    },
+    "infraredOn": "Ja, met infraroodpanelen",
+    "lengthValue": "{value} m",
+    "originModel": "uit het model",
+    "originChanged": "door u gewijzigd",
+    "noPreference": "geen voorkeur"
   }
 }
