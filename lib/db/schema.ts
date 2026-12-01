@@ -327,6 +327,9 @@ export const bulkRequestStatusEnum = pgEnum("bulk_request_status", [
   "published",
   "accepted",
   "closed",
+  // Spec 0094: zapytanie niezweryfikowanego inwestora czeka na zatwierdzenie admina. Żadna lista
+  // statusów producenta go nie zawiera (lib/project-request-statuses.ts).
+  "pending_review",
 ]);
 
 // Spec 0070: powód zamknięcia dużego zamówienia.
@@ -1886,6 +1889,11 @@ export const projectRequest = pgTable(
     // Spec 0093 AC-17: kopia project_request_group.site_scope z chwili utworzenia zapytania, żeby
     // zapytanie było pełne bez grupy.
     siteScope: jsonb("site_scope"),
+    // Spec 0094: chwila zatwierdzenia przez admina, notatka odrzucenia widoczna dla inwestora i znacznik
+    // „trafiło do bramki” (odróżnia nigdy niezatwierdzone zapytanie od zwykłego open sprzed wdrożenia).
+    approvedAt: timestamp("approved_at", { withTimezone: true }),
+    reviewNote: text("review_note"),
+    heldForReview: boolean("held_for_review").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },

@@ -20,6 +20,8 @@ import { ConnectSelectionControl } from "@/components/internal/ConnectSelectionC
 import { ExtendDeadlineControl } from "@/components/internal/ExtendDeadlineControl";
 import { PublishSummaryControl } from "@/components/internal/PublishSummaryControl";
 import { QuotePublicationControls } from "@/components/internal/QuotePublicationControls";
+import { ReviewGateSection } from "@/components/internal/ReviewGateSection";
+import { getMatchedProducersForRequest } from "@/lib/db/project-request-matching";
 import { ProducerOverridesAdminSection } from "@/components/internal/ProducerOverridesAdminSection";
 import { PlatformQuoteComparison } from "@/components/internal/PlatformQuoteComparison";
 import { FinishPlatformSelectionControl } from "@/components/internal/PlatformSelectionControls";
@@ -90,6 +92,21 @@ export default async function InternalLargeOrderDetailPage({
   if (!order) notFound();
   // Dopasowanie dotyczy tylko zapytania wolnego; zapytanie o produkt idzie do producenta produktu.
   const producerMatches = kind === "request" ? await getProducerMatchesForAdmin(id) : null;
+  // Spec 0094 AC-7: blok "Zatwierdzenie" dla inwestycji czekającej na decyzję, z liczbą dopasowanych
+  // producentów przy każdej pozycji.
+  const isPendingReview = order.status === "pending_review" && Boolean(order.groupId);
+  const reviewPositions = isPendingReview
+    ? await Promise.all(
+        order.groupPositions.map(async (position) => ({
+          id: position.id,
+          positionIndex: position.positionIndex,
+          label: position.name ?? `Własny projekt (${position.family})`,
+          unitCount: position.unitCount,
+          pending: position.status === "pending_review",
+          matchedCount: position.status === "pending_review" ? (await getMatchedProducersForRequest(position.id)).length : 0,
+        })),
+      )
+    : [];
   // Pliki inwestora (spec 0070 AC-31, AC-32): admin widzi wszystkie, także ukryte i usunięte.
   // Panel admina jest po polsku niezależnie od języka adresu.
   // Spec 0092 AC-18: pliki wspólne inwestycji. Admin widzi je po id grupy (także ukryte i usunięte),
@@ -238,6 +255,15 @@ export default async function InternalLargeOrderDetailPage({
         </nav>
       )}
 
+      {isPendingReview && order.groupId && (
+        <ReviewGateSection
+          groupId={order.groupId}
+          currentId={order.id}
+          positions={reviewPositions}
+          listHref={`/${locale}/internal/large-orders`}
+        />
+      )}
+
       {brief && (
         <RequestBrief
           brief={brief}
@@ -277,13 +303,15 @@ export default async function InternalLargeOrderDetailPage({
         className={`grid grid-cols-2 gap-px overflow-hidden rounded-card border border-brand-steel bg-brand-steel ${brief ? "" : "sm:grid-cols-4"}`}
       >
         <Fact label="Termin ofert">
-          <span className="block font-semibold">{dateTimeFormatter.format(order.deadlineAt)}</span>
+          {order.status !== "pending_review" && <span className="block font-semibold">{dateTimeFormatter.format(order.deadlineAt)}</span>}
           {deadline && (
             <span className={`block text-data font-medium ${deadline.urgent ? "text-status-conditional" : "text-brand-technical-graphite"}`}>
               {deadline.text}
             </span>
           )}
-          {order.status !== "accepted" && order.status !== "closed" && <ExtendDeadlineControl id={id} kind={kind} />}
+          {order.status !== "accepted" && order.status !== "closed" && order.status !== "pending_review" && (
+            <ExtendDeadlineControl id={id} kind={kind} />
+          )}
         </Fact>
         {/* Ilość i kraj pokazuje już pasek RequestBrief. */}
         {!brief && (
@@ -314,7 +342,7 @@ export default async function InternalLargeOrderDetailPage({
             <h2 id="order-quotes-heading" className="text-h3 font-semibold">
               Oferty producentów
             </h2>
-            {order.status !== "closed" && <CloseRequestControl id={id} kind={kind} />}
+            {order.status !== "closed" && order.status !== "pending_review" && <CloseRequestControl id={id} kind={kind} />}
             {!isPlatform && pendingPublication > 0 && order.status !== "accepted" && order.status !== "closed" && (
               <PublishSummaryControl
                 id={id}

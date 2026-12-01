@@ -27,7 +27,7 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/panel-login-link-actions: reques
     await db.delete(pendingRegistration).where(eq(pendingRegistration.email, email));
   });
 
-  async function insertRequest(status: "open" | "closed" = "open") {
+  async function insertRequest(status: "open" | "closed" | "pending_review" = "open") {
     await db.insert(projectRequest).values({
       contactName: "Gość",
       contactEmail: email,
@@ -35,6 +35,7 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/panel-login-link-actions: reques
       projectType: "resort",
       families: ["dom"],
       unitCount: 10,
+      ...(status === "pending_review" ? { status: "pending_review" as const, heldForReview: true } : {}),
       ...(status === "closed" ? { status: "closed" as const, closedAt: new Date(), closedReason: "client_cancelled" as const } : {}),
     });
   }
@@ -48,6 +49,14 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/panel-login-link-actions: reques
     expect(signInMock).toHaveBeenCalledWith("resend", { email, redirect: false, redirectTo: "/de/panel/quotes" });
     const [pending] = await db.select().from(pendingRegistration).where(eq(pendingRegistration.email, email));
     expect(pending?.payload).toMatchObject({ name: "Gość" });
+  });
+
+  // Spec 0094 AC-4: gość z samym zapytaniem czekającym na zatwierdzenie też potrzebuje linku do panelu.
+  it("sends a sign in link to a guest whose only request waits for review", async () => {
+    await insertRequest("pending_review");
+
+    expect(await requestPanelLoginLink(email, "pl")).toEqual({ ok: true });
+    expect(signInMock).toHaveBeenCalledWith("resend", { email, redirect: false, redirectTo: "/pl/panel/quotes" });
   });
 
   it("gives the same answer and sends nothing for an address without an active request", async () => {

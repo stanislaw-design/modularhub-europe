@@ -11,7 +11,7 @@ import { notifyProducersOfClosedRequest } from "@/lib/notifications/large-order-
 
 export type LargeOrderKind = "request" | "product";
 export type LargeOrderCloseReason = "client_cancelled" | "no_offers" | "expired" | "staff_closed";
-type OpenStatus = "open" | "quoted" | "published" | "accepted";
+type OpenStatus = "open" | "quoted" | "published" | "accepted" | "pending_review";
 
 interface CloseLargeOrderInput {
   kind: LargeOrderKind;

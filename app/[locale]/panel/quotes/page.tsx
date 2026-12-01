@@ -24,6 +24,7 @@ import { listInquiryAttachments, type InquiryAttachmentItem } from "@/lib/inquir
 import type { Locale } from "@/lib/i18n/routing";
 import { requirePanelClientSession } from "@/lib/panel-session";
 import { BULK_REQUEST_EMAIL_LIMIT } from "@/lib/project-request-specs";
+import { OWNER_ACTIVE_STATUSES } from "@/lib/project-request-statuses";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
 // Remove this opt-out after verifying the segment passes validation without it.
@@ -37,7 +38,7 @@ function closedVisibleCutoff(): number {
 }
 // Powody zamknięcia, po których klient może wznowić zapytanie (zamknięte przez ModularHub nie).
 const REOPENABLE_REASONS: (string | null)[] = ["client_cancelled", "no_offers", "expired"];
-const ACTIVE_STATUSES:ClientRequestWithQuotes["status"][] = ["open", "quoted", "published"];
+const ACTIVE_STATUSES: readonly ClientRequestWithQuotes["status"][] = OWNER_ACTIVE_STATUSES;
 // "Teraz" dla blokady zmian plików; osobna funkcja tylko dla reguły react-hooks/purity.
 const getNow = () => Date.now();
 
@@ -129,7 +130,8 @@ export default async function ClientPanelQuotesPage({
       ACTIVE_STATUSES.includes(item.status) &&
       item.selectedQuoteId === null &&
       item.summaryPublishedAt === null &&
-      item.deadlineAt.getTime() >= nowMs
+      // Spec 0094 AC-4: przy pending_review termin jest tymczasowy i nie blokuje plików.
+      (item.status === "pending_review" || item.deadlineAt.getTime() >= nowMs)
     );
   }
 
@@ -139,15 +141,17 @@ export default async function ClientPanelQuotesPage({
       <Stack key={`${item.source}-${item.id}`} gap={2}>
         <div className="flex flex-wrap items-start justify-between gap-brand-3">
           <RequestHeader item={item} locale={locale} />
-          {ACTIVE_STATUSES.includes(item.status) && <CancelRequestButton id={item.id} kind={kind} />}
-          {item.status === "closed" && REOPENABLE_REASONS.includes(item.closedReason) && (
+          {ACTIVE_STATUSES.includes(item.status) && <CancelRequestButton id={item.id} kind={kind} neverApproved={item.status === "pending_review"} />}
+          {item.status === "closed" && !item.neverApproved && REOPENABLE_REASONS.includes(item.closedReason) && (
             <ReopenRequestButton id={item.id} kind={kind} />
           )}
         </div>
         {item.quotes.length === 0 ? (
           item.status !== "closed" && (
             <Text tone="muted" surface="v5">
-              {t("noQuotesYet", { date: dateFormatter.format(item.deadlineAt) })}
+              {item.status === "pending_review"
+                ? t("noQuotesPendingReview")
+                : t("noQuotesYet", { date: dateFormatter.format(item.deadlineAt) })}
             </Text>
           )
         ) : (

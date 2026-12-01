@@ -102,6 +102,7 @@ export function ExpandRow({
   invalid,
   facts,
   source,
+  fullWidth = false,
   children,
 }: {
   id: string;
@@ -111,6 +112,8 @@ export function ExpandRow({
   invalid?: boolean;
   facts: ReactNode;
   source?: ReactNode;
+  // Panel bez pustej kolumny na etykietę: kafelki wyboru dostają całą szerokość karty.
+  fullWidth?: boolean;
   children: ReactNode;
 }) {
   const panelId = `${id}-panel`;
@@ -138,8 +141,8 @@ export function ExpandRow({
           aria-hidden="true"
         />
       </button>
-      <div id={panelId} hidden={!open} className="pb-brand-3 sm:grid sm:grid-cols-[9.5rem_minmax(0,1fr)] sm:gap-brand-3">
-        <span aria-hidden="true" className="hidden sm:block" />
+      <div id={panelId} hidden={!open} className={fullWidth ? "pb-brand-3" : "pb-brand-3 sm:grid sm:grid-cols-[9.5rem_minmax(0,1fr)] sm:gap-brand-3"}>
+        {!fullWidth && <span aria-hidden="true" className="hidden sm:block" />}
         <div className="flex min-w-0 flex-col gap-brand-2">{children}</div>
       </div>
     </div>

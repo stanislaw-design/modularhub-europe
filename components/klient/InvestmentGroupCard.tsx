@@ -34,8 +34,10 @@ export async function InvestmentGroupCard({ group, positions, locale, actions, f
 
   function statusLabel(item: ClientProjectRequestWithQuotes): string {
     if (item.status === "closed") {
-      return `${tHeader("statusClosed")}${item.closedReason ? `: ${tHeader(`closedReason.${item.closedReason}`)}` : ""}`;
+      const reason = item.reviewNote ? tHeader("rejectedByTeam") : item.closedReason ? tHeader(`closedReason.${item.closedReason}`) : null;
+      return `${tHeader("statusClosed")}${reason ? `: ${reason}` : ""}`;
     }
+    if (item.status === "pending_review") return tHeader("statusPendingReview");
     if (item.status === "published") return tHeader("statusPublished");
     if (item.status === "accepted") return tHeader("statusAccepted");
     return tHeader("statusCollecting");

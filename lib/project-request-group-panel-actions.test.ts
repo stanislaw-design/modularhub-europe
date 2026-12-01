@@ -42,6 +42,7 @@ import {
   submitProjectRequestGroup,
   type SubmitProjectRequestGroupInput,
 } from "./project-request-group-actions";
+import { reopenRequest } from "./project-request-actions";
 
 describe.skipIf(!process.env.DATABASE_URL)("lib/project-request-group-actions: investor panel (spec 0092 slice 4)", () => {
   const producerUserId = crypto.randomUUID();
@@ -65,7 +66,7 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/project-request-group-actions: i
       { id: strangerUserId, email: strangerEmail, phone: "+48000000098", role: "client" },
     ]);
     await db.insert(client).values([
-      { id: ownerClientId, userId: ownerUserId },
+      { id: ownerClientId, userId: ownerUserId, b2bVerificationStatus: "approved" },
       { id: strangerClientId, userId: strangerUserId },
     ]);
     await db.insert(producer).values({
@@ -329,6 +330,61 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/project-request-group-actions: i
 
       expect(result).toMatchObject({ ok: false, errorCode: "email_limit", remaining: 0 });
       expect(await db.select().from(projectRequest).where(eq(projectRequest.groupId, groupId))).toHaveLength(5);
+    });
+  });
+
+  // Spec 0094 AC-3, AC-12, AC-13: grupa czekająca na zatwierdzenie (klient bez zatwierdzonego B2B).
+  describe("pending review group (spec 0094)", () => {
+    async function setB2b(status: "approved" | "not_submitted") {
+      await db.update(client).set({ b2bVerificationStatus: status }).where(eq(client.id, ownerClientId));
+    }
+
+    afterEach(async () => {
+      await setB2b("approved");
+    });
+
+    it("gives a new position the state of a group that still has pending requests, without mail to producers (AC-12)", async () => {
+      await setB2b("not_submitted");
+      const { groupId, ids } = await newGroup(2);
+      expect([...(await statuses(ids)).values()].every((row) => row.status === "pending_review")).toBe(true);
+
+      authMock.mockResolvedValue(ownerSession);
+      const result = await addPositionToGroup({ groupId, position: { family: "dom", unitCount: 1 } });
+      expect(result.ok).toBe(true);
+      const [row] = await db.select().from(projectRequest).where(eq(projectRequest.id, result.requestId!));
+      expect(row).toMatchObject({ status: "pending_review", heldForReview: true });
+      expect(producersNewMock).not.toHaveBeenCalled();
+      expect(clientReceivedMock).not.toHaveBeenCalled();
+    });
+
+    it("keeps a new position open when the group has no pending requests left (AC-12)", async () => {
+      const { groupId } = await newGroup(1);
+      authMock.mockResolvedValue(ownerSession);
+      const result = await addPositionToGroup({ groupId, position: { family: "dom", unitCount: 1 } });
+      const [row] = await db.select().from(projectRequest).where(eq(projectRequest.id, result.requestId!));
+      expect(row).toMatchObject({ status: "open", heldForReview: false });
+      expect(producersNewMock).toHaveBeenCalled();
+    });
+
+    it("lets the investor cancel a pending group, but not reopen it (AC-3, AC-13)", async () => {
+      await setB2b("not_submitted");
+      const { groupId, ids } = await newGroup(2);
+
+      authMock.mockResolvedValue(ownerSession);
+      expect(await cancelGroup(groupId)).toMatchObject({ ok: true });
+      const after = await statuses(ids);
+      expect([...after.values()].every((row) => row.status === "closed" && row.closedReason === "client_cancelled")).toBe(true);
+
+      expect(await reopenRequest(ids[0], "request")).toEqual({ ok: false, errorCode: "not_reopenable" });
+      expect((await statuses([ids[0]])).get(ids[0])?.status).toBe("closed");
+    });
+
+    it("still lets an approved investor cancel and reopen a normal request (AC-13)", async () => {
+      const { ids } = await newGroup(1);
+      authMock.mockResolvedValue(ownerSession);
+      expect(await cancelGroup((await db.select().from(projectRequest).where(eq(projectRequest.id, ids[0])))[0].groupId!)).toMatchObject({ ok: true });
+      expect(await reopenRequest(ids[0], "request")).toEqual({ ok: true });
+      expect((await statuses([ids[0]])).get(ids[0])?.status).toBe("open");
     });
   });
 });

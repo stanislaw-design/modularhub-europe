@@ -45,6 +45,7 @@ import {
   PrivateObjectTooLargeError,
   readPrivateObjectBytes,
 } from "@/lib/storage/private-r2-client";
+import { OWNER_ACTIVE_STATUSES, OWNER_ACTIVE_STATUSES_SQL_LIST } from "@/lib/project-request-statuses";
 
 // Spec 0070 część D (AC-28 do AC-34): pliki inwestora dołączone do zapytania
 // (project_request i bulk_product_inquiry), od spec 0092 także pliki wspólne grupy
@@ -109,9 +110,11 @@ interface RequestState {
 
 // AC-28, AC-33: aktywne zapytanie, bez wyboru oferty, przed terminem i przed publikacją podsumowania.
 function isLockedForOwner(parent: RequestState, now: Date): boolean {
-  if (parent.status !== "open" && parent.status !== "quoted" && parent.status !== "published") return true;
+  // Spec 0094 AC-4: zapytanie czekające na zatwierdzenie przyjmuje zmiany plików bez warunku terminu
+  // (deadline_at jest tam tymczasowe, ustala je dopiero zatwierdzenie).
+  if (!(OWNER_ACTIVE_STATUSES as readonly string[]).includes(parent.status)) return true;
   if (parent.selectedQuoteId) return true;
-  if (parent.deadlineAt.getTime() < now.getTime()) return true;
+  if (parent.status !== "pending_review" && parent.deadlineAt.getTime() < now.getTime()) return true;
   return parent.summaryPublishedAt !== null;
 }
 
@@ -525,22 +528,26 @@ async function mutateAttachment(args: {
 
 // Stan zapytania, od którego zależy zmiana pliku przez klienta lub gościa (AC-33),
 // sprawdzany w samym UPDATE, nie tylko w odczycie przed nim.
+// Spec 0094 AC-4: status z listy inwestora; dla pending_review bez warunku terminu.
+function ownerOpenSql(alias: string) {
+  const status = sql.raw(`"${alias}"."status"`);
+  const deadline = sql.raw(`"${alias}"."deadline_at"`);
+  return sql`(${status} IN ${sql.raw(OWNER_ACTIVE_STATUSES_SQL_LIST)} AND (${status} = 'pending_review' OR ${deadline} >= now()))`;
+}
+
+function mkExists(table: string, alias: string, column: string, attachmentColumn: string) {
+  return sql`EXISTS (
+    SELECT 1 FROM ${sql.identifier(table)} ${sql.raw(alias)}
+    WHERE ${sql.raw(`"${alias}"."${column}"`)} = ${sql.raw(`a."${attachmentColumn}"`)}
+      AND ${sql.raw(`"${alias}"."selected_quote_id"`)} IS NULL AND ${sql.raw(`"${alias}"."summary_published_at"`)} IS NULL
+      AND ${ownerOpenSql(alias)}
+  )`;
+}
+
 const OWNER_CAN_CHANGE_SQL = sql`(
-  EXISTS (
-    SELECT 1 FROM "project_request" r
-    WHERE r."id" = a."project_request_id" AND r."status" IN ('open', 'quoted', 'published')
-      AND r."selected_quote_id" IS NULL AND r."deadline_at" >= now() AND r."summary_published_at" IS NULL
-  )
-  OR EXISTS (
-    SELECT 1 FROM "bulk_product_inquiry" b
-    WHERE b."id" = a."bulk_product_inquiry_id" AND b."status" IN ('open', 'quoted', 'published')
-      AND b."selected_quote_id" IS NULL AND b."deadline_at" >= now() AND b."summary_published_at" IS NULL
-  )
-  OR EXISTS (
-    SELECT 1 FROM "project_request" g
-    WHERE g."group_id" = a."project_request_group_id" AND g."status" IN ('open', 'quoted', 'published')
-      AND g."selected_quote_id" IS NULL AND g."deadline_at" >= now() AND g."summary_published_at" IS NULL
-  )
+${mkExists("project_request", "r", "id", "project_request_id")}
+  OR ${mkExists("bulk_product_inquiry", "b", "id", "bulk_product_inquiry_id")}
+  OR ${mkExists("project_request", "g", "group_id", "project_request_group_id")}
 )`;
 
 interface AttachmentRef {

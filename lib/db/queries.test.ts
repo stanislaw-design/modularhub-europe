@@ -1,6 +1,7 @@
 import { eq, inArray } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { db } from "./client";
+import { canProducerSeeInquiryAttachments } from "./inquiry-attachment-access";
 import {
   getAllProductsForAdmin,
   getInquiryDetailForClient,
@@ -841,6 +842,7 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/db/queries: project request boar
   const bulkProductId = crypto.randomUUID();
   const openRequestId = crypto.randomUUID();
   const closedRequestId = crypto.randomUUID();
+  const pendingRequestId = crypto.randomUUID();
   const bulkInquiryId = crypto.randomUUID();
   const revealedQuoteId = crypto.randomUUID();
   const activeQuoteId = crypto.randomUUID();
@@ -873,6 +875,19 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/db/queries: project request boar
         families: ["dom"],
         unitCount: 15,
         status: "open",
+      },
+      {
+        // Spec 0094: czeka na zatwierdzenie, producent nie może go zobaczyć żadną ścieżką.
+        id: pendingRequestId,
+        clientId,
+        contactName: "Pending Investor",
+        contactEmail: `qb-pending-${pendingRequestId}@example.test`,
+        countryCode: "PL",
+        projectType: "resort",
+        families: ["dom"],
+        unitCount: 15,
+        status: "pending_review",
+        heldForReview: true,
       },
       {
         id: closedRequestId,
@@ -934,7 +949,7 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/db/queries: project request boar
     await db.delete(document).where(inArray(document.projectQuoteId, [revealedQuoteId, activeQuoteId]));
     await db.delete(projectQuote).where(inArray(projectQuote.id, [revealedQuoteId, activeQuoteId]));
     await db.delete(bulkProductInquiry).where(eq(bulkProductInquiry.id, bulkInquiryId));
-    await db.delete(projectRequest).where(inArray(projectRequest.id, [openRequestId, closedRequestId]));
+    await db.delete(projectRequest).where(inArray(projectRequest.id, [openRequestId, closedRequestId, pendingRequestId]));
     await db.delete(product).where(eq(product.id, bulkProductId));
     await db.delete(producerCapacityProfile).where(eq(producerCapacityProfile.producerId, producerId));
     await db.delete(producerDeliveryCountry).where(eq(producerDeliveryCountry.producerId, producerId));
@@ -950,6 +965,18 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/db/queries: project request boar
 
     it("returns null for a producer with no capacity profile row at all", async () => {
       expect(await getProducerVolumeVerificationStatus(unapprovedProducerId)).toBeNull();
+    });
+  });
+
+  describe("pending_review is closed by default (spec 0094 AC-2)", () => {
+    it("never reaches a matching producer: not on the board, no detail, no attachments", async () => {
+      const { items } = await getOpenProjectRequestsForBoard({ producerId, page: 1 });
+      expect(items.find((item) => item.id === pendingRequestId)).toBeUndefined();
+      // Kontrola: ten sam producent dopasowuje zwykłe zapytanie open z tej samej fixtury.
+      expect(items.find((item) => item.id === openRequestId)).toBeDefined();
+
+      expect(await getProjectRequestForBoardDetail(pendingRequestId, producerId)).toBeNull();
+      expect(await canProducerSeeInquiryAttachments(producerId, "request", pendingRequestId)).toBe(false);
     });
   });
 

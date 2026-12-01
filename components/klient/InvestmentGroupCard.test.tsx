@@ -26,6 +26,8 @@ function position(overrides: Partial<ClientProjectRequestWithQuotes>): ClientPro
     closedReason: null,
     selectedQuoteId: null,
     summaryPublishedAt: null,
+    reviewNote: null,
+    neverApproved: false,
     quotes: [],
     group,
     positionIndex: 1,

@@ -575,6 +575,20 @@
       "when": 1795962209047,
       "tag": "0081_site_scope",
       "breakpoints": true
+    },
+    {
+      "idx": 82,
+      "version": "7",
+      "when": 1796030683841,
+      "tag": "0082_request_review_gate",
+      "breakpoints": true
+    },
+    {
+      "idx": 83,
+      "version": "7",
+      "when": 1796030708397,
+      "tag": "0083_request_review_gate_triggers",
+      "breakpoints": true
     }
   ]
 }

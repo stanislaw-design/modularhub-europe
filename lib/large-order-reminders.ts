@@ -5,6 +5,7 @@ import { connectSelection, getPendingSelections } from "@/lib/large-order-connec
 import { sendDeadlineReminderToProducer, type DeadlineReminderThreshold } from "@/lib/notifications/large-order-producer";
 import { hasTeamRecipient, notifyTeamOfDeadlinePassed } from "@/lib/notifications/large-order-team";
 import { captureError } from "@/lib/observability";
+import { PRODUCER_VISIBLE_STATUSES_SQL_LIST } from "@/lib/project-request-statuses";
 
 // Bez "use server": logika cyklicznego zadania (co 6 godzin) (spec 0070 AC-17, AC-25), wołana tylko z
 // app/api/cron/large-orders-reminders/route.ts po sprawdzeniu sekretu.
@@ -54,12 +55,12 @@ async function findRequests(from: Date, to: Date, onlyIds?: string[]): Promise<D
   const result = await db.execute<DueRow>(sql`
     SELECT 'request' AS kind, r."id", r."deadline_at", r."country_code", r."unit_count"
       FROM "project_request" r
-      WHERE r."status" IN ('open', 'quoted', 'published') AND r."selected_quote_id" IS NULL AND ${idFilter('r."id"', onlyIds)}
+      WHERE r."status" IN ${sql.raw(PRODUCER_VISIBLE_STATUSES_SQL_LIST)} AND r."selected_quote_id" IS NULL AND ${idFilter('r."id"', onlyIds)}
         AND r."deadline_at" > ${from.toISOString()}::timestamptz AND r."deadline_at" <= ${to.toISOString()}::timestamptz
     UNION ALL
     SELECT 'product' AS kind, b."id", b."deadline_at", b."delivery_country_code", b."unit_count"
       FROM "bulk_product_inquiry" b
-      WHERE b."status" IN ('open', 'quoted', 'published') AND b."selected_quote_id" IS NULL AND ${idFilter('b."id"', onlyIds)}
+      WHERE b."status" IN ${sql.raw(PRODUCER_VISIBLE_STATUSES_SQL_LIST)} AND b."selected_quote_id" IS NULL AND ${idFilter('b."id"', onlyIds)}
         AND b."deadline_at" > ${from.toISOString()}::timestamptz AND b."deadline_at" <= ${to.toISOString()}::timestamptz
   `);
   return result.rows.map((row) => ({

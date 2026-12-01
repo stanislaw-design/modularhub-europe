@@ -65,11 +65,12 @@ test.describe("spec 0070: cała ścieżka przetargu", () => {
       { producerId: matchedId, family: "dom", status: "published", name: "E2E sciezka dom" },
       { producerId: strangerId, family: "dom", status: "published", name: "E2E sciezka obcy dom" },
     ]);
-    // Klient z danymi firmy czekającymi na zatwierdzenie B2B: wybór oferty ma poczekać.
+    // Klient zatwierdzony przy wysyłce (inaczej zapytanie czeka na zatwierdzenie, spec 0094); po
+    // wysłaniu test cofa B2B na "pending", żeby wybór oferty musiał poczekać.
     await db.insert(client).values({
       id: clientId,
       userId: clientUserId,
-      b2bVerificationStatus: "pending",
+      b2bVerificationStatus: "approved",
       companyName: "E2E Sciezka Sp. z o.o.",
       nip: `E2E${clientId.slice(0, 7)}`,
     });
@@ -123,6 +124,7 @@ test.describe("spec 0070: cała ścieżka przetargu", () => {
     expect(created.clientId).toBe(clientId);
     expect(created.unitCount).toBe(12);
     expect(created.status).toBe("open");
+    await db.update(client).set({ b2bVerificationStatus: "pending" }).where(eq(client.id, clientId));
     // AC-9: termin 14 dni od złożenia.
     const days = (created.deadlineAt.getTime() - created.createdAt.getTime()) / 86_400_000;
     expect(days).toBeGreaterThan(13.9);
@@ -135,6 +137,7 @@ test.describe("spec 0070: cała ścieżka przetargu", () => {
 
     await as(tokens.matched);
     await page.goto(`/pl/producer/panel/board/${requestId}`);
+    await page.getByRole("button", { name: "Złóż ofertę" }).click({ timeout: 60_000 });
     await expect(page.locator("#quote-total-price")).toBeVisible({ timeout: 60_000 });
     await page.locator("#quote-total-price").fill("900000");
     await page.locator("#quote-scope-included").fill("Dom w stanie deweloperskim");

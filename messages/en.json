@@ -981,7 +981,8 @@
     "verifyNotSubmitted": "Confirm your company to use ModularProjects.",
     "verifyPending": "We are verifying your company. We will let you know by email.",
     "verifyRejected": "We could not verify your company. Please correct the company details.",
-    "verifyLink": "Go to company details"
+    "verifyLink": "Go to company details",
+    "noQuotesPendingReview": "We are reviewing your request. The offer deadline starts after approval."
   },
   "QuoteComparisonTable": {
     "caption": "Comparison of manufacturer offers",
@@ -2759,7 +2760,11 @@
       "no_offers": "no offers",
       "expired": "deadline passed",
       "staff_closed": "closed by ModularHub"
-    }
+    },
+    "statusPendingReview": "Waiting for approval",
+    "deadlineAfterApproval": "The offer deadline starts after approval",
+    "rejectedByTeam": "rejected by our team",
+    "reviewNoteLabel": "Notes from our team"
   },
   "CancelRequestDialog": {
     "trigger": "Close request",
@@ -2770,7 +2775,8 @@
     "keep": "Keep it open",
     "notFound": "Request not found. Please refresh the page.",
     "notCancellable": "This request can no longer be closed here. Please contact ModularHub.",
-    "genericError": "The request could not be closed. Please try again."
+    "genericError": "The request could not be closed. Please try again.",
+    "descriptionPendingReview": "Producers cannot see this request yet. Once closed it cannot be reopened, but you can send a new one."
   },
   "BulkRequestLimitMessage": {
     "text": "You already have {count} of {max} active ModularProjects requests for this email address. Close one in your request list to add another.",
@@ -3754,7 +3760,41 @@
       "outdoor-kitchen": "outdoor kitchen"
     },
     "loginHint": "To follow the request and the offers, log in with {email}. We will send you a one time link, no password is needed.",
-    "cta": "Log in and view the request"
+    "cta": "Log in and view the request",
+    "subjectPending": "We have received your request and are reviewing it ({count, plural, one {# item} other {# items}})",
+    "introPending": "Thank you, your ModularProjects request has reached ModularHub. We review it before it goes to manufacturers. They will see it once it is approved, and we will then email you with the deadline for offers."
+  },
+  "LargeOrderClientGroupApprovedEmail": {
+    "subject": "Your request is published ({count, plural, one {# item} other {# items}})",
+    "greeting": "Hello {name},",
+    "intro": "We have reviewed your ModularProjects request and passed it to the matching producers. Offers are accepted until {deadline}. We will prepare a comparison of offers for each position.",
+    "cta": "Sign in and view your request",
+    "unitsDetail": "Quantity: {count}",
+    "ownProject": "Own project ({family})",
+    "families": {
+      "dom": "house",
+      "spa-modulowe": "modular spa",
+      "kontenery-modulowe": "modular container",
+      "outdoor-tv": "outdoor TV",
+      "outdoor-kitchen": "outdoor kitchen"
+    }
+  },
+  "LargeOrderClientGroupRejectedEmail": {
+    "subject": "We cannot pass your request to producers",
+    "greeting": "Hello {name},",
+    "intro": "We have reviewed your ModularProjects request and at this stage we are not passing it to producers. The request has been closed.",
+    "noteLabel": "Notes from our team",
+    "outro": "You can send a new request that takes these notes into account. If you have questions, reply to this email.",
+    "cta": "Send a new request",
+    "unitsDetail": "Quantity: {count}",
+    "ownProject": "Own project ({family})",
+    "families": {
+      "dom": "house",
+      "spa-modulowe": "modular spa",
+      "kontenery-modulowe": "modular container",
+      "outdoor-tv": "outdoor TV",
+      "outdoor-kitchen": "outdoor kitchen"
+    }
   },
   "LargeOrderTeamNewGroupEmail": {
     "subject": "New ModularProjects investment ({count, plural, one {# item} other {# items}}, {country})",
@@ -3774,7 +3814,10 @@
       "outdoor-tv": "outdoor TV",
       "outdoor-kitchen": "outdoor kitchen"
     },
-    "cta": "Open large orders in the panel"
+    "cta": "Open large orders in the panel",
+    "subjectPending": "Needs approval: new ModularProjects investment ({count, plural, one {# item} other {# items}}, {country})",
+    "introPending": "A client without approved B2B verification submitted the ModularProjects wizard. The requests are waiting for approval and are not visible to manufacturers. The offer deadline starts once approved.",
+    "ctaPending": "Open the request for approval"
   },
   "LargeOrderProducerNewGroupEmail": {
     "subject": "{count, plural, one {New ModularProjects request} other {New ModularProjects requests}} ({country})",
@@ -4030,8 +4073,8 @@
     "whatNextHeading": "What happens after sending",
     "whatNext1Title": "We match manufacturers",
     "whatNext1Body": "{count, plural, one {The item goes} other {Each of the # items goes}} only to verified manufacturers who build this type and deliver to the building country.",
-    "whatNext2Title": "Manufacturers submit quotes by {date}",
-    "whatNext2Body": "14 days to quote. We check quotes before you see them.",
+    "whatNext2Title": "Producers have 14 days to quote",
+    "whatNext2Body": "If your company is not verified with us yet, we review the request first, and the 14 days start after approval. We check the offers before you see them.",
     "whatNext3Title": "You get a quote comparison",
     "whatNext3Body": "In your panel and by email. You choose a manufacturer and we connect you.",
     "send": "Send request ({count, plural, one {# item} other {# items}})",
@@ -4110,7 +4153,10 @@
     "errorPositionSubcategory": "Item {index}: choose the type of unit.",
     "errorPositionField": "Item {index}: check the “{row}” row.",
     "errorPositionValue": "Item {index}: check the values of the item.",
-    "rowNoValue": "no preference"
+    "rowNoValue": "no preference",
+    "donePendingLead": "We have received your request ({count, plural, one {# item} other {# items}}) and are reviewing it. Producers will see it after approval, and the offer deadline starts then.",
+    "donePendingPositionMeta": "Position {index} · waiting for approval",
+    "whatNext2BodyGroup": "If the investment is still waiting for approval, the new items wait with it, and the 14 days start after approval. We check the offers before you see them."
   },
   "PositionSpecs": {
     "rows": {

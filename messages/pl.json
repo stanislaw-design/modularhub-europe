@@ -989,7 +989,8 @@
     "verifyNotSubmitted": "Potwierdź firmę, żeby korzystać z ModularProjects.",
     "verifyPending": "Czekamy na weryfikację Twojej firmy. Damy znać mailem.",
     "verifyRejected": "Nie udało się zweryfikować firmy. Popraw dane firmy.",
-    "verifyLink": "Przejdź do danych firmy"
+    "verifyLink": "Przejdź do danych firmy",
+    "noQuotesPendingReview": "Sprawdzamy zapytanie. Termin ofert ruszy po zatwierdzeniu."
   },
   "QuoteComparisonTable": {
     "caption": "Porównanie ofert producentów",
@@ -2767,7 +2768,11 @@
       "no_offers": "brak ofert",
       "expired": "upłynął termin",
       "staff_closed": "zamknięte przez ModularHub"
-    }
+    },
+    "statusPendingReview": "Czeka na zatwierdzenie",
+    "deadlineAfterApproval": "Termin ofert ruszy po zatwierdzeniu",
+    "rejectedByTeam": "odrzucone przez zespół",
+    "reviewNoteLabel": "Uwagi zespołu"
   },
   "CancelRequestDialog": {
     "trigger": "Zamknij zapytanie",
@@ -2778,7 +2783,8 @@
     "keep": "Nie zamykaj",
     "notFound": "Nie znaleziono zapytania. Odśwież stronę.",
     "notCancellable": "Tego zapytania nie można już zamknąć tutaj. Skontaktuj się z ModularHub.",
-    "genericError": "Nie udało się zamknąć zapytania. Spróbuj ponownie."
+    "genericError": "Nie udało się zamknąć zapytania. Spróbuj ponownie.",
+    "descriptionPendingReview": "Producenci jeszcze nie widzą tego zapytania. Po zamknięciu nie można go wznowić, ale możesz wysłać nowe."
   },
   "BulkRequestLimitMessage": {
     "text": "Masz już {count} z {max} aktywnych zapytań ModularProjects na ten adres e mail. Zamknij jedno na liście zapytań, żeby dodać kolejne.",
@@ -3762,7 +3768,41 @@
       "outdoor-kitchen": "kuchnia ogrodowa"
     },
     "loginHint": "Aby śledzić zapytanie i oferty, zaloguj się adresem {email}. Wyślemy Ci jednorazowy link, hasło nie jest potrzebne.",
-    "cta": "Zaloguj się i zobacz zapytanie"
+    "cta": "Zaloguj się i zobacz zapytanie",
+    "subjectPending": "Przyjęliśmy Twoje zapytanie i je sprawdzamy ({count, plural, one {# pozycja} few {# pozycje} many {# pozycji} other {# pozycji}})",
+    "introPending": "Dziękujemy, Twoje zapytanie ModularProjects dotarło do ModularHub. Zanim trafi do producentów, sprawdzamy je. Producenci zobaczą je po zatwierdzeniu, a wtedy damy Ci znać mailem i podamy termin składania ofert."
+  },
+  "LargeOrderClientGroupApprovedEmail": {
+    "subject": "Twoje zapytanie jest opublikowane ({count, plural, one {# pozycja} few {# pozycje} many {# pozycji} other {# pozycji}})",
+    "greeting": "Dzień dobry {name},",
+    "intro": "Sprawdziliśmy Twoje zapytanie ModularProjects i przekazaliśmy je dopasowanym producentom. Oferty przyjmujemy do {deadline}. Przygotujemy dla Ciebie porównanie ofert przy każdej pozycji.",
+    "cta": "Zaloguj się i zobacz zapytanie",
+    "unitsDetail": "Liczba sztuk: {count}",
+    "ownProject": "Własny projekt ({family})",
+    "families": {
+      "dom": "dom",
+      "spa-modulowe": "spa modułowe",
+      "kontenery-modulowe": "kontener modułowy",
+      "outdoor-tv": "telewizor zewnętrzny",
+      "outdoor-kitchen": "kuchnia ogrodowa"
+    }
+  },
+  "LargeOrderClientGroupRejectedEmail": {
+    "subject": "Nie możemy przekazać Twojego zapytania producentom",
+    "greeting": "Dzień dobry {name},",
+    "intro": "Sprawdziliśmy Twoje zapytanie ModularProjects i na tym etapie nie przekazujemy go producentom. Zapytanie zostało zamknięte.",
+    "noteLabel": "Uwagi zespołu",
+    "outro": "Możesz wysłać nowe zapytanie, uwzględniając powyższe uwagi. W razie pytań odpowiedz na ten mail.",
+    "cta": "Wyślij nowe zapytanie",
+    "unitsDetail": "Liczba sztuk: {count}",
+    "ownProject": "Własny projekt ({family})",
+    "families": {
+      "dom": "dom",
+      "spa-modulowe": "spa modułowe",
+      "kontenery-modulowe": "kontener modułowy",
+      "outdoor-tv": "telewizor zewnętrzny",
+      "outdoor-kitchen": "kuchnia ogrodowa"
+    }
   },
   "LargeOrderTeamNewGroupEmail": {
     "subject": "Nowa inwestycja ModularProjects ({count, plural, one {# pozycja} few {# pozycje} many {# pozycji} other {# pozycji}}, {country})",
@@ -3782,7 +3822,10 @@
       "outdoor-tv": "telewizor zewnętrzny",
       "outdoor-kitchen": "kuchnia ogrodowa"
     },
-    "cta": "Otwórz duże zamówienia w panelu"
+    "cta": "Otwórz duże zamówienia w panelu",
+    "subjectPending": "Wymaga zatwierdzenia: nowa inwestycja ModularProjects ({count, plural, one {# pozycja} few {# pozycje} many {# pozycji} other {# pozycji}}, {country})",
+    "introPending": "Klient bez zatwierdzonej weryfikacji B2B wysłał kreator ModularProjects. Zapytania czekają na zatwierdzenie i nie są widoczne dla producentów. Termin ofert ruszy po zatwierdzeniu.",
+    "ctaPending": "Otwórz zapytanie do zatwierdzenia"
   },
   "LargeOrderProducerNewGroupEmail": {
     "subject": "{count, plural, one {Nowe zapytanie} other {Nowe zapytania}} ModularProjects ({country})",
@@ -4038,8 +4081,8 @@
     "whatNextHeading": "Co stanie się po wysłaniu",
     "whatNext1Title": "Dopasujemy producentów",
     "whatNext1Body": "{count, plural, one {Pozycja trafi} other {Każda z # pozycji trafi}} tylko do zweryfikowanych producentów, którzy robią taki obiekt i dowożą do kraju budowy.",
-    "whatNext2Title": "Producenci składają oferty do {date}",
-    "whatNext2Body": "14 dni na wycenę. Oferty sprawdzamy, zanim je zobaczysz.",
+    "whatNext2Title": "Producenci mają 14 dni na wycenę",
+    "whatNext2Body": "Jeśli Twoja firma nie jest jeszcze u nas zweryfikowana, najpierw sprawdzimy zapytanie, a 14 dni ruszy po zatwierdzeniu. Oferty sprawdzamy, zanim je zobaczysz.",
     "whatNext3Title": "Dostajesz porównanie ofert",
     "whatNext3Body": "W panelu i mailem. Wybierasz producenta, a my łączymy Was ze sobą.",
     "send": "Wyślij zapytanie ({count, plural, one {# pozycja} few {# pozycje} other {# pozycji}})",
@@ -4118,7 +4161,10 @@
     "errorPositionSubcategory": "Pozycja {index}: wybierz rodzaj obiektu.",
     "errorPositionField": "Pozycja {index}: sprawdź wiersz „{row}”.",
     "errorPositionValue": "Pozycja {index}: sprawdź wartości pozycji.",
-    "rowNoValue": "bez preferencji"
+    "rowNoValue": "bez preferencji",
+    "donePendingLead": "Przyjęliśmy zapytanie ({count, plural, one {# pozycja} few {# pozycje} other {# pozycji}}) i je sprawdzamy. Producenci zobaczą je po zatwierdzeniu, a termin ofert ruszy od tej chwili.",
+    "donePendingPositionMeta": "Pozycja {index} · czeka na zatwierdzenie",
+    "whatNext2BodyGroup": "Jeśli inwestycja czeka jeszcze na zatwierdzenie, nowe pozycje poczekają razem z nią, a 14 dni ruszy po zatwierdzeniu. Oferty sprawdzamy, zanim je zobaczysz."
   },
   "PositionSpecs": {
     "rows": {

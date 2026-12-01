@@ -41,6 +41,8 @@ import { notifyClientOfRequestReceived } from "@/lib/notifications/large-order-c
 import { notifyProducersOfNewLargeOrder } from "@/lib/notifications/large-order-producer";
 import { notifyTeamOfClientCancelledGroup, notifyTeamOfNewLargeOrder } from "@/lib/notifications/large-order-team";
 import { linkRequestsToClientOnLogin } from "@/lib/project-quote-actions";
+import { reviewStateForClientId, type ReviewState } from "@/lib/project-request-review-gate";
+import { OWNER_ACTIVE_STATUSES,OWNER_ACTIVE_STATUSES_SQL_LIST, PRODUCER_VISIBLE_STATUSES_SQL_LIST } from "@/lib/project-request-statuses";
 
 // Spec 0092 AC-13, AC-14, AC-15, AC-17: wysyłka kreatora. Jedna grupa i N zwykłych zapytań 0070
 // w jednym db.batch (neon-http nie ma db.transaction; batch to jedna transakcja, więc błąd
@@ -72,6 +74,9 @@ export interface SubmitProjectRequestGroupResult {
   // najmniej 60 minut. Brak tokenu nie psuje zapytań, tylko wgrywanie.
   groupUploadToken?: string;
   uploadTokens?: Record<number, string>;
+  // Spec 0094 AC-5: czy zapytania czekają na zatwierdzenie (pending_review) czy są od razu widoczne
+  // dla producentów (published). Ustala serwer z sesji.
+  reviewState?: "pending_review" | "published";
   errorCode?: PositionErrorCode | "email_limit" | "generic";
   // Polski tekst zapasowy; interfejs tłumaczy kod błędu.
   error?: string;
@@ -135,9 +140,9 @@ const GENERIC_ERROR = "Nie udało się wysłać zapytania. Spróbuj ponownie.";
 async function countActiveRequestsForEmail(contactEmail: string): Promise<number> {
   const result = await db.execute<{ count: string }>(sql`
     SELECT count(*)::text AS count FROM (
-      SELECT id FROM "project_request" WHERE "contact_email" = ${contactEmail} AND NOT "is_platform_owned" AND "status" IN ('open', 'quoted', 'published')
+      SELECT id FROM "project_request" WHERE "contact_email" = ${contactEmail} AND NOT "is_platform_owned" AND "status" IN ${sql.raw(OWNER_ACTIVE_STATUSES_SQL_LIST)}
       UNION ALL
-      SELECT id FROM "bulk_product_inquiry" WHERE "contact_email" = ${contactEmail} AND "status" IN ('open', 'quoted', 'published')
+      SELECT id FROM "bulk_product_inquiry" WHERE "contact_email" = ${contactEmail} AND "status" IN ${sql.raw(PRODUCER_VISIBLE_STATUSES_SQL_LIST)}
     ) combined
   `);
   return Number(result.rows[0]?.count ?? 0);
@@ -153,6 +158,7 @@ export async function submitProjectRequestGroup(input: SubmitProjectRequestGroup
   const contactPhone = contact.contactPhone ?? null;
 
   let groupId: string;
+  let reviewState: ReviewState;
   let resolved: ResolvedPosition[];
   let requests: Array<{ id: string; positionIndex: number; deadlineAt: Date }>;
   let prepared: Array<{
@@ -170,6 +176,8 @@ export async function submitProjectRequestGroup(input: SubmitProjectRequestGroup
       resolveSignedInClientId(contactEmail),
       readModelSpecs(positions.map((position) => position.inspirationProductId).filter((id): id is string => Boolean(id))),
     ]);
+    // Spec 0094 AC-1: bramka z sesji i B2B klienta, nigdy z danych przeglądarki.
+    reviewState = await reviewStateForClientId(clientId);
     const outcomes = resolvePositions(positions, inspirations);
     if (!outcomes.ok) return outcomes.result;
     resolved = outcomes.resolved;
@@ -221,6 +229,8 @@ export async function submitProjectRequestGroup(input: SubmitProjectRequestGroup
           id: row.id,
           clientId,
           groupId,
+          status: reviewState,
+          heldForReview: reviewState === "pending_review",
           contactName: contact.contactName,
           contactEmail,
           contactPhone,
@@ -300,6 +310,8 @@ export async function submitProjectRequestGroup(input: SubmitProjectRequestGroup
       // Spec 0093 AC-27: podkategorie pozycji bez powtórzeń.
       subcategories: [...new Set(prepared.map((row) => row.subcategory).filter((value): value is string => Boolean(value)))],
       hasSiteScope: Boolean(general.siteScope),
+      // Spec 0094 AC-14.
+      reviewState: reviewState === "open" ? "published" : "pending_review",
     },
     groupId,
   );
@@ -312,15 +324,19 @@ export async function submitProjectRequestGroup(input: SubmitProjectRequestGroup
       countryCode: general.countryCode,
       contactLocale: locale,
       deadlineAt,
+      reviewState,
       positions: positionsForMail.map((position, index) => ({ ...position, matchedProducerCount: matchedCounts[index] })),
     });
   } catch (error) {
     captureError(error, { path: "submitProjectRequestGroup:notifyTeam" });
   }
-  try {
-    await notifyProducersOfNewGroup({ groupId, countryCode: general.countryCode, deadlineAt, positions: positionsForMail });
-  } catch (error) {
-    captureError(error, { path: "submitProjectRequestGroup:notifyProducers" });
+  // Spec 0094 AC-5: zapytanie z bramki nie idzie do producentów; mail wychodzi po zatwierdzeniu.
+  if (reviewState === "open") {
+    try {
+      await notifyProducersOfNewGroup({ groupId, countryCode: general.countryCode, deadlineAt, positions: positionsForMail });
+    } catch (error) {
+      captureError(error, { path: "submitProjectRequestGroup:notifyProducers" });
+    }
   }
   try {
     await notifyClientOfGroupReceived({
@@ -330,6 +346,7 @@ export async function submitProjectRequestGroup(input: SubmitProjectRequestGroup
       locale,
       countryCode: general.countryCode,
       deadlineAt,
+      reviewState,
       positions: positionsForMail,
     });
   } catch (error) {
@@ -345,6 +362,7 @@ export async function submitProjectRequestGroup(input: SubmitProjectRequestGroup
   return {
     ok: true,
     groupId,
+    reviewState: reviewState === "open" ? "published" : "pending_review",
     requests: requests.map(({ id, positionIndex }) => ({ id, positionIndex })),
     groupUploadToken: issueUploadToken("group", groupId, GROUP_UPLOAD_TOKEN_TTL_MS),
     uploadTokens,
@@ -356,7 +374,7 @@ export async function submitProjectRequestGroup(input: SubmitProjectRequestGroup
 // Grupa nie ma właściciela; właścicielem jest klient przypisany do jej zapytań (client_id).
 // ---------------------------------------------------------------------------
 
-const ACTIVE_STATUSES = ["open", "quoted", "published"] as const;
+const ACTIVE_STATUSES = OWNER_ACTIVE_STATUSES;
 
 // Zalogowany klient plus dowiązanie zapytań złożonych tym samym adresem bez logowania (jak
 // cancelRequest, spec 0037 AC-7). null: brak sesji klienta.
@@ -491,6 +509,8 @@ export interface AddPositionToGroupResult {
   requestId?: string;
   positionIndex?: number;
   uploadToken?: string;
+  // Spec 0094 AC-12: pozycja dołączona do grupy czekającej na zatwierdzenie też czeka.
+  reviewState?: "pending_review" | "published";
   errorCode?: "not_found" | "group_full" | "email_limit" | PositionErrorCode | "generic";
   error?: string;
   // Przy email_limit: ile pozycji można teraz wysłać (AC-17).
@@ -552,7 +572,7 @@ export async function addPositionToGroup(input: AddPositionToGroupInput): Promis
     return { ok: false, errorCode: "generic", error: GENERIC_ERROR };
   }
 
-  let inserted: { id: string; positionIndex: number | null; deadlineAt: Date };
+  let inserted: { id: string; positionIndex: number | null; deadlineAt: Date; status: string };
   try {
     const inspirations = await readModelSpecs(position.inspirationProductId ? [position.inspirationProductId] : []);
     const inspiration = position.inspirationProductId ? inspirations.get(position.inspirationProductId) : undefined;
@@ -586,7 +606,12 @@ export async function addPositionToGroup(input: AddPositionToGroupInput): Promis
         // Spec 0093 AC-17: kopia „Zakresu i terenu” grupy; pozycja nie ma własnego nadpisania.
         siteScope: group.siteScope ?? null,
       })
-      .returning({ id: projectRequest.id, positionIndex: projectRequest.positionIndex, deadlineAt: projectRequest.deadlineAt });
+      .returning({
+        id: projectRequest.id,
+        positionIndex: projectRequest.positionIndex,
+        deadlineAt: projectRequest.deadlineAt,
+        status: projectRequest.status,
+      });
   } catch (error) {
     if (isProjectRequestGroupFullError(error)) {
       return { ok: false, errorCode: "group_full", error: `Inwestycja ma już ${PROJECT_REQUEST_GROUP_MAX_POSITIONS} pozycji.` };
@@ -628,13 +653,18 @@ export async function addPositionToGroup(input: AddPositionToGroupInput): Promis
   } catch (error) {
     captureError(error, { path: "addPositionToGroup:notifyTeam" });
   }
-  try {
-    await notifyProducersOfNewLargeOrder({ kind: "request", id: inserted.id });
-  } catch (error) {
-    captureError(error, { path: "addPositionToGroup:notifyProducers" });
+  // Spec 0094 AC-12: pozycja dołączona do grupy czekającej na zatwierdzenie dziedziczy ten stan
+  // (wyzwalacz w bazie), więc bez maili do producentów i bez terminu ofert dla inwestora.
+  const heldByGate = inserted.status === "pending_review";
+  if (!heldByGate) {
+    try {
+      await notifyProducersOfNewLargeOrder({ kind: "request", id: inserted.id });
+    } catch (error) {
+      captureError(error, { path: "addPositionToGroup:notifyProducers" });
+    }
   }
   try {
-    await notifyClientOfRequestReceived({
+    if (!heldByGate) await notifyClientOfRequestReceived({
       kind: "request",
       id: inserted.id,
       email: group.contactEmail,
@@ -651,6 +681,7 @@ export async function addPositionToGroup(input: AddPositionToGroupInput): Promis
   return {
     ok: true,
     requestId: inserted.id,
+    reviewState: heldByGate ? "pending_review" : "published",
     positionIndex: inserted.positionIndex ?? undefined,
     uploadToken: issueUploadToken("request", inserted.id, GROUP_UPLOAD_TOKEN_TTL_MS),
   };

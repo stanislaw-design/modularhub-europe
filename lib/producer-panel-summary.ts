@@ -14,13 +14,14 @@ import {
   projectRequestView,
 } from "@/lib/db/schema";
 import { getProducerVolumeVerificationStatus } from "@/lib/db/queries";
+import { PRODUCER_VISIBLE_STATUSES } from "@/lib/project-request-statuses";
 
 // Spec 0074 (redesign panelu producenta): liczniki pulpitu i menu w jednym miejscu.
 // Każda funkcja dostaje producerId wyprowadzony z sesji przez wywołującego
 // (requirePanelProducerSession + getProducerIdForUser), nigdy z przeglądarki (AC-15).
 
 // Statusy, w których zapytanie przyjmuje wyceny (jak BOARD_OPEN_STATUSES w queries.ts).
-const OPEN_STATUSES = ["open", "quoted", "published"] as const;
+const OPEN_STATUSES = PRODUCER_VISIBLE_STATUSES;
 const LEGACY_STAGE = "legacy_direct" as const;
 
 // Jak PRODUCT_ID niżej: zapytanie z jedną tabelą traci kwalifikator kolumny w podzapytaniu.

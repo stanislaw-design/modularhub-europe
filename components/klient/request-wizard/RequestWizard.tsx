@@ -135,7 +135,7 @@ export function RequestWizard({ countries }: RequestWizardProps) {
   const [pending, setPending] = useState(false);
   const [submitError, setSubmitError] = useState<SubmitError | null>(null);
   const [jobs, setJobs] = useState<UploadJob[]>([]);
-  const [sent, setSent] = useState<{ positions: SentPosition[]; email: string; groupMode: boolean } | null>(null);
+  const [sent, setSent] = useState<SentSummary | null>(null);
   const [groupOverview, setGroupOverview] = useState<OwnGroupOverview | null>(null);
   const [planned, setPlanned] = useState<ProductFamily[]>([]);
   // Spec 0093 AC-10: wartości modeli z serwera (null: jeszcze się wczytują), ponowne pobranie po
@@ -245,6 +245,16 @@ export function RequestWizard({ countries }: RequestWizardProps) {
       }
     }
   }, [hydrated, locale, tCart]);
+
+  // Next trzyma wcześniej odwiedzoną stronę (ze stanem) przy ponownym wejściu na tę samą trasę, więc
+  // kreator może wrócić na „Co planujesz?”, choć koszyk ma już modele. Efekt odpala się też przy
+  // ponownym pokazaniu strony; z modelami w koszyku ten krok nie ma już sensu.
+  useEffect(() => {
+    if (step === "plan" && !isCartEmpty(getRequestCart())) {
+      /* eslint-disable-next-line react-hooks/set-state-in-effect -- koszyk jest w pamięci przeglądarki */
+      setStep("general");
+    }
+  }, [step]);
 
   // Konto wypełnia puste pola kontaktu (AC-13).
   const accountEmail = accountPrefill?.email;
@@ -482,6 +492,7 @@ export function RequestWizard({ countries }: RequestWizardProps) {
         const groupId = cart.targetGroupId;
         const uploads: UploadJob[] = [];
         let added = 0;
+        let pendingReview = false;
         for (const [index, position] of positions.entries()) {
           const result = await addPositionToGroup({
             groupId,
@@ -498,9 +509,10 @@ export function RequestWizard({ countries }: RequestWizardProps) {
             return;
           }
           added += 1;
+          if (result.reviewState === "pending_review") pendingReview = true;
           uploads.push(...filesFor(position.id, "request", result.requestId, result.uploadToken, t("uploadWherePosition", { index: index + 1 })));
         }
-        finishSubmit(snapshot, groupOverview?.contactEmail ?? "", uploads, true);
+        finishSubmit({ positions: snapshot, email: groupOverview?.contactEmail ?? "", groupMode: true, pendingReview }, uploads);
         return;
       }
 
@@ -524,15 +536,16 @@ export function RequestWizard({ countries }: RequestWizardProps) {
           ...filesFor(position.id, "request", request.id, result.uploadTokens?.[request.positionIndex], t("uploadWherePosition", { index: index + 1 })),
         );
       });
-      finishSubmit(snapshot, contact.email.trim(), uploads, false);
+      const pendingReview = result.reviewState === "pending_review";
+      finishSubmit({ positions: snapshot, email: contact.email.trim(), groupMode: false, pendingReview }, uploads);
     } catch {
       setSubmitError({ code: "generic" });
       setPending(false);
     }
   }
 
-  function finishSubmit(snapshot: SentPosition[], email: string, uploads: UploadJob[], viaGroup: boolean) {
-    setSent({ positions: snapshot, email, groupMode: viaGroup });
+  function finishSubmit(summary: SentSummary, uploads: UploadJob[]) {
+    setSent(summary);
     clearRequestCart();
     setPending(false);
     if (uploads.length === 0) {
@@ -1054,7 +1067,7 @@ export function RequestWizard({ countries }: RequestWizardProps) {
                 <ol className="flex flex-col">
                   {[
                     [t("whatNext1Title"), t("whatNext1Body", { count: positions.length })],
-                    [t("whatNext2Title", { date: deadline }), t("whatNext2Body")],
+                    [t("whatNext2Title"), t(groupMode ? "whatNext2BodyGroup" : "whatNext2Body")],
                     [t("whatNext3Title"), t("whatNext3Body")],
                   ].map(([title, body], index, all) => (
                     <li key={title} className="relative grid grid-cols-[2rem_minmax(0,1fr)] gap-brand-2 pb-brand-3">
@@ -1296,6 +1309,13 @@ function AddTile({
   );
 }
 
+interface SentSummary {
+  positions: SentPosition[];
+  email: string;
+  groupMode: boolean;
+  pendingReview: boolean;
+}
+
 function SentView({
   step,
   jobs,
@@ -1306,7 +1326,7 @@ function SentView({
 }: {
   step: "sending" | "done";
   jobs: UploadJob[];
-  sent: { positions: SentPosition[]; email: string; groupMode: boolean } | null;
+  sent: SentSummary | null;
   deadline: string;
   locale: string;
   headingRef: RefObject<HTMLHeadingElement | null>;
@@ -1314,6 +1334,8 @@ function SentView({
   const t = useTranslations("RequestWizard");
   const doneCount = jobs.filter((job) => job.status === "done").length;
   const failed = jobs.filter((job) => job.status === "error");
+  // Spec 0094 AC-5: zapytanie czekające na zatwierdzenie nie pokazuje terminu ofert.
+  const pendingReview = sent?.pendingReview ?? false;
 
   if (step === "sending") {
     return (
@@ -1376,7 +1398,9 @@ function SentView({
         <h1 ref={headingRef} tabIndex={-1} className="font-display text-h1 font-bold text-brand-v5-ink outline-none">
           {t("doneHeading")}
         </h1>
-        <p className="max-w-[58ch] text-body-l text-brand-v5-muted">{t("doneLead", { count: sent?.positions.length ?? 0, date: deadline })}</p>
+        <p className="max-w-[58ch] text-body-l text-brand-v5-muted">{pendingReview
+            ? t("donePendingLead", { count: sent?.positions.length ?? 0 })
+            : t("doneLead", { count: sent?.positions.length ?? 0, date: deadline })}</p>
       </div>
       {failed.length > 0 && (
         <Notice tone="warn">
@@ -1389,7 +1413,9 @@ function SentView({
             <InspirationThumbnail src={position.imageUrl ?? null} className="h-12 w-16 rounded-[8px] text-brand-v5-muted" />
             <span className="min-w-0">
               <span className="block font-semibold break-words text-brand-v5-ink">{position.name}</span>
-              <span className="block text-data text-brand-v5-muted">{t("donePositionMeta", { index: index + 1, date: deadline })}</span>
+              <span className="block text-data text-brand-v5-muted">{pendingReview
+                  ? t("donePendingPositionMeta", { index: index + 1 })
+                  : t("donePositionMeta", { index: index + 1, date: deadline })}</span>
             </span>
             <span className="font-bold text-brand-v5-ink tabular-nums">× {position.unitCount}</span>
           </li>

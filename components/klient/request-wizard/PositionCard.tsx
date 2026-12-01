@@ -308,6 +308,7 @@ export function PositionCard({
                   />
                 }
                 source={<OriginTag origin={rowOriginFor("standard", position, model)} />}
+                fullWidth
               >
                 <div role="group" aria-label={t("standardLabel")} className="grid grid-cols-1 gap-brand-2 md:grid-cols-3">
                   {COMPLETION_STANDARDS.map((value) => (

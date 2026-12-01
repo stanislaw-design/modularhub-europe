@@ -21,6 +21,7 @@ import { MARKET_COUNTRY_CODES } from "@/lib/countries";
 import { storedLogisticsSchema, type StoredLogistics } from "@/lib/project-quote-specs";
 import type { RequestBriefSource } from "@/lib/request-brief";
 import { toPlatformQuoteVariant, type PlatformQuoteVariant } from "@/lib/platform-quote-variants";
+import { PRODUCER_VISIBLE_STATUSES } from "@/lib/project-request-statuses";
 import {
   bulkProductInquiry,
   client,
@@ -1025,6 +1026,8 @@ const ACTIVITY_FEED_LIMIT = 15;
 
 export interface AdminActivityFeedItem {
   id: string;
+  // Rodzaj zdarzenia: ikona i link na dashboardzie.
+  kind: "account" | "inquiry" | "offer";
   label: string;
   detail: string;
   at: Date;
@@ -1064,18 +1067,21 @@ export async function getAdminActivityFeed(): Promise<AdminActivityFeedItem[]> {
   const items: AdminActivityFeedItem[] = [
     ...accountRows.map((row) => ({
       id: `account-${row.id}`,
+      kind: "account" as const,
       label: "Nowe konto",
       detail: `${row.name ?? row.email} (${activityRoleLabel[row.role] ?? row.role})`,
       at: row.createdAt,
     })),
     ...inquiryRows.map((row) => ({
       id: `inquiry-${row.id}`,
+      kind: "inquiry" as const,
       label: row.stage === "legacy_direct" ? "Nowe zapytanie" : "Nowa sprawa",
       detail: row.name,
       at: row.receivedAt,
     })),
     ...offerRows.map((row) => ({
       id: `offer-${row.id}`,
+      kind: "offer" as const,
       label: "Nowa oferta",
       detail: row.producerName,
       at: row.submittedAt,
@@ -1227,7 +1233,7 @@ const BOARD_COLUMNS = {
 
 // Statusy, w których zapytanie jest na tablicy i można składać oferty (spec 0070:
 // `published` dochodzi, inaczej zapytanie znikałoby po publikacji podsumowania).
-const BOARD_OPEN_STATUSES = ["open", "quoted", "published"] as const;
+const BOARD_OPEN_STATUSES = PRODUCER_VISIBLE_STATUSES;
 
 // Zasila /producer/panel/board. Spec 0070 AC-10: tablica pokazuje producentowi
 // tylko zapytania, które pasują do niego regułą dopasowania
@@ -1776,6 +1782,10 @@ interface ClientRequestListFields {
   selectedQuoteId: string | null;
   // Od publikacji podsumowania klient nie zmienia już plików zapytania (spec 0070 AC-28).
   summaryPublishedAt: Date | null;
+  // Spec 0094 AC-11, AC-13: notatka odrzucenia i znak, że zapytanie z bramki nigdy nie zostało
+  // zatwierdzone (takiego nie można wznowić). Zapytanie o produkt: null i false.
+  reviewNote: string | null;
+  neverApproved: boolean;
 }
 
 export interface ClientProjectRequestWithQuotes extends ClientRequestListFields {
@@ -1841,6 +1851,9 @@ export async function getProjectRequestsWithQuotesForClient(
         closedReason: projectRequest.closedReason,
         selectedQuoteId: projectRequest.selectedQuoteId,
         summaryPublishedAt: projectRequest.summaryPublishedAt,
+        reviewNote: projectRequest.reviewNote,
+        heldForReview: projectRequest.heldForReview,
+        approvedAt: projectRequest.approvedAt,
         positionIndex: projectRequest.positionIndex,
         inspirationName: projectRequest.inspirationName,
         inspirationImageUrl: projectRequest.inspirationImageUrl,
@@ -2008,6 +2021,8 @@ export async function getProjectRequestsWithQuotesForClient(
     closedReason: row.closedReason,
     selectedQuoteId: row.selectedQuoteId,
     summaryPublishedAt: row.summaryPublishedAt,
+    reviewNote: row.reviewNote,
+    neverApproved: row.heldForReview && row.approvedAt === null,
     quotes: quotesByParentId.get(row.id) ?? [],
     group:
       row.groupId && row.groupCountryCode && row.groupCreatedAt
@@ -2031,6 +2046,8 @@ export async function getProjectRequestsWithQuotesForClient(
     closedReason: row.closedReason,
     selectedQuoteId: row.selectedQuoteId,
     summaryPublishedAt: row.summaryPublishedAt,
+    reviewNote: null,
+    neverApproved: false,
     quotes: quotesByParentId.get(row.id) ?? [],
   }));
 
@@ -2480,7 +2497,7 @@ export const LARGE_ORDERS_PAGE_SIZE = 25;
 
 export type LargeOrderKind = "request" | "product";
 
-export const LARGE_ORDER_STATUSES = ["open", "quoted", "published", "accepted", "closed"] as const;
+export const LARGE_ORDER_STATUSES = ["pending_review", ...PRODUCER_VISIBLE_STATUSES, "accepted", "closed"] as const;
 export type LargeOrderStatus = (typeof LARGE_ORDER_STATUSES)[number];
 
 export interface LargeOrderListItem {
@@ -2583,7 +2600,9 @@ export async function getLargeOrdersForAdmin({
             and ((o.kind = 'request' and q.project_request_id = o.id)
               or (o.kind = 'product' and q.bulk_product_inquiry_id = o.id))) as pending_publication_count
       from o ${where}
-      order by o.created_at desc
+      order by (o.status = 'pending_review') desc,
+               case when o.status = 'pending_review' then o.created_at end asc,
+               o.created_at desc
       limit ${LARGE_ORDERS_PAGE_SIZE} offset ${offset}`),
   ]);
 
@@ -2605,6 +2624,16 @@ export async function getLargeOrdersForAdmin({
       groupPositionCount: row.group_position_count,
     })),
   };
+}
+
+// Spec 0094 AC-6: licznik czekających inwestycji (grup) i najstarsza data złożenia, dla pulpitu admina.
+export async function getPendingReviewSummary(): Promise<{ groupCount: number; oldestAt: Date | null }> {
+  const result = await db.execute<{ group_count: number; oldest_at: string | Date | null }>(sql`
+    select count(distinct coalesce(group_id, id))::int as group_count, min(created_at) as oldest_at
+      from project_request
+     where status = 'pending_review'`);
+  const row = result.rows[0];
+  return { groupCount: row?.group_count ?? 0, oldestAt: row?.oldest_at ? new Date(row.oldest_at) : null };
 }
 
 export interface LargeOrderQuoteForAdmin {

@@ -458,6 +458,34 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/inquiry-attachment-actions: real
       expect(admin.ok).toBe(true);
     });
 
+    // Spec 0094 AC-4: pending_review przyjmuje pliki inwestora także po tymczasowym terminie.
+    it("lets the owner and a guest add and delete files of a pending_review request even past the temporary deadline", async () => {
+      const id = await newRequest({
+        status: "pending_review",
+        heldForReview: true,
+        deadlineAt: new Date(Date.now() - 24 * 60 * 60 * 1000),
+      });
+
+      authMock.mockResolvedValue(session(clientUserId, "client"));
+      const owner = await uploadInquiryAttachment("request", id, makeFile(PDF, "a.pdf"), { confirmedNoContactData: true });
+      expect(owner.ok).toBe(true);
+
+      authMock.mockResolvedValue(null);
+      const uploadToken = createUploadToken("request", id);
+      const guest = await uploadInquiryAttachment("request", id, makeFile(PDF, "b.pdf"), { uploadToken, confirmedNoContactData: true });
+      expect(guest.ok).toBe(true);
+
+      authMock.mockResolvedValue(session(clientUserId, "client"));
+      expect((await deleteInquiryAttachment(owner.attachmentId!)).ok).toBe(true);
+    });
+
+    it("still blocks the owner of an open request past its deadline", async () => {
+      const id = await newRequest({ deadlineAt: new Date(Date.now() - 24 * 60 * 60 * 1000) });
+      authMock.mockResolvedValue(session(clientUserId, "client"));
+      const owner = await uploadInquiryAttachment("request", id, makeFile(PDF, "a.pdf"), { confirmedNoContactData: true });
+      expect(owner).toMatchObject({ ok: false, errorCode: "closed" });
+    });
+
     it("reports a signing failure without writing a row", async () => {
       const id = await newRequest();
       const uploadToken = createUploadToken("request", id);

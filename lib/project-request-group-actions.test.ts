@@ -177,7 +177,10 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/project-request-group-actions: r
         extrasNote: "Teren nad jeziorem",
         contactLocale: "nl",
         trustSignal: "complete",
-        status: "open",
+        // Spec 0094 AC-1: gość trafia do bramki.
+        status: "pending_review",
+        heldForReview: true,
+        approvedAt: null,
       });
     }
     // Pozycja 1 (dom) ma własny metraż i standard i dziedziczy okno dostawy; pozycja 2 (sauna)
@@ -266,8 +269,10 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/project-request-group-actions: r
 
     expect(notifyClientMock).toHaveBeenCalledTimes(1);
     expect(notifyTeamMock).toHaveBeenCalledTimes(1);
-    expect(notifyProducersMock).toHaveBeenCalledTimes(1);
-    expect(notifyClientMock.mock.calls[0][0]).toMatchObject({ groupId: result.groupId, email, locale: "nl" });
+    // Spec 0094 AC-5: gość trafia do bramki, producenci dostają mail dopiero po zatwierdzeniu.
+    expect(notifyProducersMock).not.toHaveBeenCalled();
+    expect(notifyClientMock.mock.calls[0][0]).toMatchObject({ groupId: result.groupId, email, locale: "nl", reviewState: "pending_review" });
+    expect(notifyTeamMock.mock.calls[0][0]).toMatchObject({ reviewState: "pending_review" });
     expect(notifyClientMock.mock.calls[0][0].positions.map((position: { name: string | null }) => position.name)).toEqual([
       "Dom Testowy 80",
       "Sauna Testowa",
@@ -285,6 +290,7 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/project-request-group-actions: r
         hasOwnProject: true,
         subcategories: ["sauna"],
         hasSiteScope: false,
+        reviewState: "pending_review",
       },
       result.groupId,
     );
@@ -340,6 +346,80 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/project-request-group-actions: r
 
     for (const result of [noPositions, eleven, inverted]) expect(result).toMatchObject({ ok: false, errorCode: "validation" });
     expect(await db.select().from(projectRequestGroup).where(eq(projectRequestGroup.contactEmail, email))).toHaveLength(0);
+  });
+
+  // Spec 0094 AC-1, AC-5: bramka ustalana z sesji i B2B klienta.
+  describe("review gate (spec 0094)", () => {
+    async function signedInClient(b2b: "not_submitted" | "pending" | "approved" | "rejected") {
+      const email = newEmail();
+      const userId = crypto.randomUUID();
+      const clientId = crypto.randomUUID();
+      const { client } = await import("@/lib/db/schema");
+      await db.insert(users).values({ id: userId, email, phone: "+48000000093", role: "client" });
+      await db.insert(client).values({ id: clientId, userId, b2bVerificationStatus: b2b });
+      authMock.mockResolvedValue({ user: { id: userId, email, role: "client" }, expires: "2099-01-01" } as unknown as Session);
+      return {
+        email,
+        async cleanup() {
+          await db.delete(projectRequest).where(eq(projectRequest.contactEmail, email));
+          await db.delete(projectRequestGroup).where(eq(projectRequestGroup.contactEmail, email));
+          await db.delete(client).where(eq(client.id, clientId));
+          await db.delete(users).where(eq(users.id, userId));
+        },
+      };
+    }
+
+    it("sends a guest group to the gate: pending_review, no mail to producers, result says so (AC-1, AC-5)", async () => {
+      const result = await submitProjectRequestGroup(input(newEmail()));
+      expect(result).toMatchObject({ ok: true, reviewState: "pending_review" });
+      const rows = await requestsOf(result.groupId!);
+      expect(rows.every((row) => row.status === "pending_review" && row.heldForReview && row.approvedAt === null)).toBe(true);
+      expect(notifyProducersMock).not.toHaveBeenCalled();
+      expect(notifyClientMock.mock.calls[0][0]).toMatchObject({ reviewState: "pending_review" });
+    });
+
+    it("lets a client with approved B2B skip the gate: open, mail to producers (AC-1)", async () => {
+      const investor = await signedInClient("approved");
+      try {
+        const result = await submitProjectRequestGroup(input(investor.email));
+        expect(result).toMatchObject({ ok: true, reviewState: "published" });
+        const rows = await requestsOf(result.groupId!);
+        expect(rows.every((row) => row.status === "open" && !row.heldForReview)).toBe(true);
+        expect(notifyProducersMock).toHaveBeenCalledTimes(1);
+        expect(notifyClientMock.mock.calls[0][0]).toMatchObject({ reviewState: "open" });
+      } finally {
+        await investor.cleanup();
+      }
+    });
+
+    it.each(["not_submitted", "pending", "rejected"] as const)("sends a client with B2B %s to the gate (AC-1)", async (b2b) => {
+      const investor = await signedInClient(b2b);
+      try {
+        const result = await submitProjectRequestGroup(input(investor.email));
+        expect(result.reviewState).toBe("pending_review");
+        const rows = await requestsOf(result.groupId!);
+        expect(rows.every((row) => row.status === "pending_review")).toBe(true);
+        expect(notifyProducersMock).not.toHaveBeenCalled();
+      } finally {
+        await investor.cleanup();
+      }
+    });
+
+    it("treats a guest who types the email of a verified client as unverified (AC-1)", async () => {
+      const verified = await signedInClient("approved");
+      try {
+        authMock.mockResolvedValue(null);
+        const result = await submitProjectRequestGroup(input(verified.email));
+        expect(result.reviewState).toBe("pending_review");
+      } finally {
+        await verified.cleanup();
+      }
+    });
+
+    it("ignores a status or reviewState sent by the browser (AC-1)", async () => {
+      const result = await submitProjectRequestGroup({ ...input(newEmail()), reviewState: "published", status: "open" } as unknown as SubmitProjectRequestGroupInput);
+      expect(result.reviewState).toBe("pending_review");
+    });
   });
 
   it("links the requests to the signed in client when the email matches the session", async () => {

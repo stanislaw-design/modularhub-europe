@@ -981,7 +981,8 @@
     "verifyNotSubmitted": "Bestätigen Sie Ihre Firma, um ModularProjects zu nutzen.",
     "verifyPending": "Wir prüfen Ihre Firma. Wir melden uns per E-Mail.",
     "verifyRejected": "Ihre Firma konnte nicht verifiziert werden. Bitte korrigieren Sie die Firmendaten.",
-    "verifyLink": "Zu den Firmendaten"
+    "verifyLink": "Zu den Firmendaten",
+    "noQuotesPendingReview": "Wir prüfen Ihre Anfrage. Die Angebotsfrist beginnt nach der Freigabe."
   },
   "QuoteComparisonTable": {
     "caption": "Vergleich der Herstellerangebote",
@@ -2759,7 +2760,11 @@
       "no_offers": "keine Angebote",
       "expired": "Frist abgelaufen",
       "staff_closed": "von ModularHub geschlossen"
-    }
+    },
+    "statusPendingReview": "Wartet auf Freigabe",
+    "deadlineAfterApproval": "Die Angebotsfrist beginnt nach der Freigabe",
+    "rejectedByTeam": "von unserem Team abgelehnt",
+    "reviewNoteLabel": "Hinweise unseres Teams"
   },
   "CancelRequestDialog": {
     "trigger": "Anfrage schließen",
@@ -2770,7 +2775,8 @@
     "keep": "Offen lassen",
     "notFound": "Anfrage nicht gefunden. Bitte laden Sie die Seite neu.",
     "notCancellable": "Diese Anfrage kann hier nicht mehr geschlossen werden. Bitte wenden Sie sich an ModularHub.",
-    "genericError": "Die Anfrage konnte nicht geschlossen werden. Bitte versuchen Sie es erneut."
+    "genericError": "Die Anfrage konnte nicht geschlossen werden. Bitte versuchen Sie es erneut.",
+    "descriptionPendingReview": "Hersteller sehen diese Anfrage noch nicht. Nach dem Schließen kann sie nicht wieder geöffnet werden, Sie können aber eine neue senden."
   },
   "BulkRequestLimitMessage": {
     "text": "Sie haben bereits {count} von {max} aktiven ModularProjects-Anfragen mit dieser E-Mail-Adresse. Schließen Sie eine in Ihrer Anfrageliste, um eine weitere hinzuzufügen.",
@@ -3754,7 +3760,41 @@
       "outdoor-kitchen": "Outdoor-Küche"
     },
     "loginHint": "Um die Anfrage und die Angebote zu verfolgen, melden Sie sich mit {email} an. Wir senden Ihnen einen einmaligen Link, ein Passwort ist nicht nötig.",
-    "cta": "Anmelden und Anfrage ansehen"
+    "cta": "Anmelden und Anfrage ansehen",
+    "subjectPending": "Wir haben Ihre Anfrage erhalten und prüfen sie ({count, plural, one {# Position} other {# Positionen}})",
+    "introPending": "Vielen Dank, Ihre ModularProjects-Anfrage ist bei ModularHub eingegangen. Wir prüfen sie, bevor sie an die Hersteller geht. Die Hersteller sehen sie nach der Freigabe, dann informieren wir Sie per E-Mail und nennen die Angebotsfrist."
+  },
+  "LargeOrderClientGroupApprovedEmail": {
+    "subject": "Ihre Anfrage ist veröffentlicht ({count, plural, one {# Position} other {# Positionen}})",
+    "greeting": "Guten Tag {name},",
+    "intro": "Wir haben Ihre ModularProjects Anfrage geprüft und an die passenden Hersteller weitergegeben. Angebote nehmen wir bis zum {deadline} entgegen. Wir erstellen für Sie zu jeder Position einen Angebotsvergleich.",
+    "cta": "Anmelden und Anfrage ansehen",
+    "unitsDetail": "Stückzahl: {count}",
+    "ownProject": "Eigenes Projekt ({family})",
+    "families": {
+      "dom": "Haus",
+      "spa-modulowe": "Modul-Spa",
+      "kontenery-modulowe": "Modulcontainer",
+      "outdoor-tv": "Outdoor-TV",
+      "outdoor-kitchen": "Outdoor-Küche"
+    }
+  },
+  "LargeOrderClientGroupRejectedEmail": {
+    "subject": "Wir können Ihre Anfrage nicht an Hersteller weitergeben",
+    "greeting": "Guten Tag {name},",
+    "intro": "Wir haben Ihre ModularProjects Anfrage geprüft und geben sie in dieser Phase nicht an Hersteller weiter. Die Anfrage wurde geschlossen.",
+    "noteLabel": "Hinweise unseres Teams",
+    "outro": "Sie können eine neue Anfrage senden, die diese Hinweise berücksichtigt. Bei Fragen antworten Sie auf diese E-Mail.",
+    "cta": "Neue Anfrage senden",
+    "unitsDetail": "Stückzahl: {count}",
+    "ownProject": "Eigenes Projekt ({family})",
+    "families": {
+      "dom": "Haus",
+      "spa-modulowe": "Modul-Spa",
+      "kontenery-modulowe": "Modulcontainer",
+      "outdoor-tv": "Outdoor-TV",
+      "outdoor-kitchen": "Outdoor-Küche"
+    }
   },
   "LargeOrderTeamNewGroupEmail": {
     "subject": "Neue ModularProjects-Investition ({count, plural, one {# Position} other {# Positionen}}, {country})",
@@ -3774,7 +3814,10 @@
       "outdoor-tv": "Outdoor-TV",
       "outdoor-kitchen": "Outdoor-Küche"
     },
-    "cta": "Großaufträge im Panel öffnen"
+    "cta": "Großaufträge im Panel öffnen",
+    "subjectPending": "Freigabe nötig: neue ModularProjects-Investition ({count, plural, one {# Position} other {# Positionen}}, {country})",
+    "introPending": "Ein Kunde ohne freigegebene B2B-Verifizierung hat den ModularProjects-Assistenten abgeschickt. Die Anfragen warten auf Freigabe und sind für Hersteller nicht sichtbar. Die Angebotsfrist beginnt mit der Freigabe.",
+    "ctaPending": "Anfrage zur Freigabe öffnen"
   },
   "LargeOrderProducerNewGroupEmail": {
     "subject": "{count, plural, one {Neue ModularProjects-Anfrage} other {Neue ModularProjects-Anfragen}} ({country})",
@@ -4030,8 +4073,8 @@
     "whatNextHeading": "Was nach dem Versand passiert",
     "whatNext1Title": "Wir wählen passende Hersteller",
     "whatNext1Body": "{count, plural, one {Die Position geht} other {Jede der # Positionen geht}} nur an geprüfte Hersteller, die solche Objekte bauen und ins Bauland liefern.",
-    "whatNext2Title": "Hersteller senden Angebote bis {date}",
-    "whatNext2Body": "14 Tage für das Angebot. Wir prüfen die Angebote, bevor Sie sie sehen.",
+    "whatNext2Title": "Hersteller haben 14 Tage für ihr Angebot",
+    "whatNext2Body": "Wenn Ihr Unternehmen bei uns noch nicht verifiziert ist, prüfen wir zuerst die Anfrage, und die 14 Tage beginnen nach der Freigabe. Wir prüfen die Angebote, bevor Sie sie sehen.",
     "whatNext3Title": "Sie erhalten einen Angebotsvergleich",
     "whatNext3Body": "Im Konto und per E Mail. Sie wählen einen Hersteller, wir bringen Sie zusammen.",
     "send": "Anfrage senden ({count, plural, one {# Position} other {# Positionen}})",
@@ -4110,7 +4153,10 @@
     "errorPositionSubcategory": "Position {index}: Wählen Sie die Art des Objekts.",
     "errorPositionField": "Position {index}: Prüfen Sie die Zeile „{row}“.",
     "errorPositionValue": "Position {index}: Prüfen Sie die Werte der Position.",
-    "rowNoValue": "keine Vorgabe"
+    "rowNoValue": "keine Vorgabe",
+    "donePendingLead": "Wir haben Ihre Anfrage erhalten ({count, plural, one {# Position} other {# Positionen}}) und prüfen sie. Hersteller sehen sie nach der Freigabe, dann beginnt auch die Angebotsfrist.",
+    "donePendingPositionMeta": "Position {index} · wartet auf Freigabe",
+    "whatNext2BodyGroup": "Wenn die Investition noch auf die Freigabe wartet, warten die neuen Positionen mit ihr, und die 14 Tage beginnen nach der Freigabe. Wir prüfen die Angebote, bevor Sie sie sehen."
   },
   "PositionSpecs": {
     "rows": {

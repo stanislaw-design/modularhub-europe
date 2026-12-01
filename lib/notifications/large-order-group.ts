@@ -66,6 +66,8 @@ export interface GroupReceivedForClient {
   locale: string;
   countryCode: string;
   deadlineAt: Date;
+  // Spec 0094 AC-5: przy pending_review mail nie podaje terminu ofert (data jest tymczasowa).
+  reviewState?: "pending_review" | "open";
   positions: GroupPositionForMail[];
 }
 
@@ -74,17 +76,20 @@ export async function notifyClientOfGroupReceived(input: GroupReceivedForClient)
     const t = (await getTranslations({ locale: input.locale, namespace: "LargeOrderClientGroupReceivedEmail" })) as unknown as Translate;
     const deadline = new Intl.DateTimeFormat(DATE_LOCALES[input.locale] ?? "pl-PL", { dateStyle: "long" }).format(input.deadlineAt);
     const callbackUrl = `/${input.locale}/panel/quotes`;
-    const subject = t("subject", { count: input.positions.length });
+    const pending = input.reviewState === "pending_review";
+    const subject = t(pending ? "subjectPending" : "subject", { count: input.positions.length });
     const content: TransactionalEmailProps = {
       preview: subject,
       heading: subject,
       body: [
         t("greeting", { name: input.name }),
-        t("intro", { count: input.positions.length }),
+        t(pending ? "introPending" : "intro", { count: input.positions.length }),
         `${t("countryLabel")}: ${input.countryCode}`,
-        `${t("deadlineLabel")}: ${deadline}`,
+        pending ? undefined : `${t("deadlineLabel")}: ${deadline}`,
         t("loginHint", { email: input.email }),
-      ].join("\n"),
+      ]
+        .filter((line) => line !== undefined)
+        .join("\n"),
       items: input.positions.map((position) => positionItem(t, position)),
       ctaLabel: t("cta"),
       ctaHref: `${baseUrl()}/${input.locale}/login?callbackUrl=${encodeURIComponent(callbackUrl)}`,
@@ -106,6 +111,73 @@ export async function notifyClientOfGroupReceived(input: GroupReceivedForClient)
 }
 
 // ---------------------------------------------------------------------------
+// Spec 0094 AC-9, AC-10: decyzja admina o zapytaniu z bramki, krótki mail do inwestora.
+// ---------------------------------------------------------------------------
+
+export interface GroupDecisionForClient {
+  groupId: string;
+  email: string;
+  name: string;
+  locale: string;
+  positions: GroupPositionForMail[];
+}
+
+export async function notifyClientOfGroupApproved(input: GroupDecisionForClient & { deadlineAt: Date }): Promise<void> {
+  try {
+    const t = (await getTranslations({ locale: input.locale, namespace: "LargeOrderClientGroupApprovedEmail" })) as unknown as Translate;
+    const deadline = new Intl.DateTimeFormat(DATE_LOCALES[input.locale] ?? "pl-PL", { dateStyle: "long" }).format(input.deadlineAt);
+    const subject = t("subject", { count: input.positions.length });
+    const content: TransactionalEmailProps = {
+      preview: subject,
+      heading: subject,
+      body: [t("greeting", { name: input.name }), t("intro", { deadline })].join("\n"),
+      items: input.positions.map((position) => positionItem(t, position)),
+      ctaLabel: t("cta"),
+      ctaHref: `${baseUrl()}/${input.locale}/login?callbackUrl=${encodeURIComponent(`/${input.locale}/panel/quotes`)}`,
+      reference: shortReference(input.groupId),
+    };
+    await sendNotificationEmail({
+      to: input.email,
+      subject,
+      html: await render(TransactionalEmail(content)),
+      text: renderTransactionalEmailText(content),
+      emailType: "large_order_client_group_approved",
+      entityId: input.groupId,
+      distinctId: input.groupId,
+    });
+  } catch (error) {
+    captureError(error, { path: "notifications:notifyClientOfGroupApproved" });
+  }
+}
+
+export async function notifyClientOfGroupRejected(input: GroupDecisionForClient & { note: string }): Promise<void> {
+  try {
+    const t = (await getTranslations({ locale: input.locale, namespace: "LargeOrderClientGroupRejectedEmail" })) as unknown as Translate;
+    const subject = t("subject");
+    const content: TransactionalEmailProps = {
+      preview: subject,
+      heading: subject,
+      body: [t("greeting", { name: input.name }), t("intro"), `${t("noteLabel")}: ${input.note}`, t("outro")].join("\n"),
+      items: input.positions.map((position) => positionItem(t, position)),
+      ctaLabel: t("cta"),
+      ctaHref: `${baseUrl()}/${input.locale}/project-request`,
+      reference: shortReference(input.groupId),
+    };
+    await sendNotificationEmail({
+      to: input.email,
+      subject,
+      html: await render(TransactionalEmail(content)),
+      text: renderTransactionalEmailText(content),
+      emailType: "large_order_client_group_rejected",
+      entityId: input.groupId,
+      distinctId: input.groupId,
+    });
+  } catch (error) {
+    captureError(error, { path: "notifications:notifyClientOfGroupRejected" });
+  }
+}
+
+// ---------------------------------------------------------------------------
 // AC-20: zespół, po polsku, lista pozycji z liczbą dopasowanych producentów przy każdej.
 // ---------------------------------------------------------------------------
 
@@ -114,6 +186,8 @@ export interface NewGroupForTeam {
   countryCode: string;
   contactLocale: string;
   deadlineAt: Date;
+  // Spec 0094 AC-5: wariant "wymaga zatwierdzenia", bez terminu ofert.
+  reviewState?: "pending_review" | "open";
   positions: Array<GroupPositionForMail & { matchedProducerCount?: number }>;
 }
 
@@ -127,7 +201,8 @@ export async function notifyTeamOfNewGroup(input: NewGroupForTeam): Promise<void
   try {
     const t = (await getTranslations({ locale: "pl", namespace: "LargeOrderTeamNewGroupEmail" })) as unknown as Translate;
     const noMatchCount = input.positions.filter((position) => position.matchedProducerCount === 0).length;
-    const subject = t(noMatchCount > 0 ? "subjectNoMatch" : "subject", {
+    const pending = input.reviewState === "pending_review";
+    const subject = t(pending ? "subjectPending" : noMatchCount > 0 ? "subjectNoMatch" : "subject", {
       count: input.positions.length,
       country: input.countryCode,
     });
@@ -137,9 +212,9 @@ export async function notifyTeamOfNewGroup(input: NewGroupForTeam): Promise<void
       heading: subject,
       body: [
         noMatchCount > 0 ? t("noMatchWarning", { count: noMatchCount }) : undefined,
-        t("intro"),
+        t(pending ? "introPending" : "intro"),
         `${t("countryLabel")}: ${input.countryCode}`,
-        `${t("deadlineLabel")}: ${deadline}`,
+        pending ? undefined : `${t("deadlineLabel")}: ${deadline}`,
         `${t("languageLabel")}: ${input.contactLocale}`,
       ]
         .filter((line) => line !== undefined)
@@ -153,7 +228,7 @@ export async function notifyTeamOfNewGroup(input: NewGroupForTeam): Promise<void
           .filter((part) => part !== undefined)
           .join(", "),
       })),
-      ctaLabel: t("cta"),
+      ctaLabel: t(pending ? "ctaPending" : "cta"),
       ctaHref: `${baseUrl()}/pl/internal/large-orders`,
       reference: shortReference(input.groupId),
     };

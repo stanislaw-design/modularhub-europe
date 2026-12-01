@@ -4,6 +4,7 @@ import { bulkProductInquiry, client, projectQuote, projectRequest } from "@/lib/
 import { captureError, trackEvent } from "@/lib/observability";
 import { notifyOfConnection } from "@/lib/notifications/large-order-connection";
 import { notifyProducersOfOtherSelected } from "@/lib/notifications/large-order-producer";
+import { PRODUCER_VISIBLE_STATUSES, PRODUCER_VISIBLE_STATUSES_SQL_LIST } from "@/lib/project-request-statuses";
 
 // Bez "use server": to funkcja serwerowa wołana tylko z innych akcji i z zadania
 // czyszczącego, nigdy bezpośrednio z przeglądarki. Gdyby była akcją, każdy mógłby
@@ -23,7 +24,7 @@ export type ConnectSelectionOutcome =
   // Brak wyboru, zapytanie zamknięte albo wybrana oferta przestała być aktywna.
   | "skipped";
 
-const ACTIVE_STATUSES_SQL = sql`('open', 'quoted', 'published')`;
+const ACTIVE_STATUSES_SQL = sql.raw(PRODUCER_VISIBLE_STATUSES_SQL_LIST);
 
 function tables(kind: LargeOrderKind) {
   return kind === "request"
@@ -141,7 +142,7 @@ export async function getPendingSelections(scope: { clientId?: string } = {}): P
         and(
           scope.clientId ? eq(projectRequest.clientId, scope.clientId) : undefined,
           eq(projectRequest.isPlatformOwned, false),
-          inArray(projectRequest.status, ["open", "quoted", "published"]),
+          inArray(projectRequest.status, [...PRODUCER_VISIBLE_STATUSES]),
           sql`${projectRequest.selectedQuoteId} IS NOT NULL`,
         ),
       ),
@@ -151,7 +152,7 @@ export async function getPendingSelections(scope: { clientId?: string } = {}): P
       .where(
         and(
           scope.clientId ? eq(bulkProductInquiry.clientId, scope.clientId) : undefined,
-          inArray(bulkProductInquiry.status, ["open", "quoted", "published"]),
+          inArray(bulkProductInquiry.status, [...PRODUCER_VISIBLE_STATUSES]),
           sql`${bulkProductInquiry.selectedQuoteId} IS NOT NULL`,
         ),
       ),

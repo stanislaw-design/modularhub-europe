@@ -981,7 +981,8 @@
     "verifyNotSubmitted": "Bevestig uw bedrijf om ModularProjects te gebruiken.",
     "verifyPending": "We controleren uw bedrijf. We laten het u per e-mail weten.",
     "verifyRejected": "We konden uw bedrijf niet verifiëren. Pas de bedrijfsgegevens aan.",
-    "verifyLink": "Naar bedrijfsgegevens"
+    "verifyLink": "Naar bedrijfsgegevens",
+    "noQuotesPendingReview": "We beoordelen uw aanvraag. De offertetermijn start na goedkeuring."
   },
   "QuoteComparisonTable": {
     "caption": "Vergelijking van de offertes van fabrikanten",
@@ -2759,7 +2760,11 @@
       "no_offers": "geen offertes",
       "expired": "deadline verstreken",
       "staff_closed": "gesloten door ModularHub"
-    }
+    },
+    "statusPendingReview": "Wacht op goedkeuring",
+    "deadlineAfterApproval": "De offertetermijn start na goedkeuring",
+    "rejectedByTeam": "afgewezen door ons team",
+    "reviewNoteLabel": "Opmerkingen van ons team"
   },
   "CancelRequestDialog": {
     "trigger": "Aanvraag sluiten",
@@ -2770,7 +2775,8 @@
     "keep": "Open laten",
     "notFound": "Aanvraag niet gevonden. Vernieuw de pagina.",
     "notCancellable": "Deze aanvraag kan hier niet meer worden gesloten. Neem contact op met ModularHub.",
-    "genericError": "De aanvraag kon niet worden gesloten. Probeer het opnieuw."
+    "genericError": "De aanvraag kon niet worden gesloten. Probeer het opnieuw.",
+    "descriptionPendingReview": "Producenten zien deze aanvraag nog niet. Na het sluiten kan ze niet worden heropend, maar u kunt een nieuwe sturen."
   },
   "BulkRequestLimitMessage": {
     "text": "U heeft al {count} van {max} actieve ModularProjects-aanvragen met dit e-mailadres. Sluit er één in uw lijst met aanvragen om een nieuwe toe te voegen.",
@@ -3754,7 +3760,41 @@
       "outdoor-kitchen": "buitenkeuken"
     },
     "loginHint": "Om de aanvraag en de offertes te volgen, logt u in met {email}. U ontvangt een eenmalige link, een wachtwoord is niet nodig.",
-    "cta": "Inloggen en aanvraag bekijken"
+    "cta": "Inloggen en aanvraag bekijken",
+    "subjectPending": "We hebben uw aanvraag ontvangen en beoordelen deze ({count, plural, one {# positie} other {# posities}})",
+    "introPending": "Hartelijk dank, uw ModularProjects-aanvraag is bij ModularHub binnengekomen. We beoordelen deze voordat ze naar de fabrikanten gaat. Zij zien haar na goedkeuring, en dan laten we u per e-mail weten wat de deadline voor offertes is."
+  },
+  "LargeOrderClientGroupApprovedEmail": {
+    "subject": "Uw aanvraag is gepubliceerd ({count, plural, one {# positie} other {# posities}})",
+    "greeting": "Goedendag {name},",
+    "intro": "We hebben uw ModularProjects aanvraag beoordeeld en doorgegeven aan de passende producenten. Offertes nemen we aan tot {deadline}. Per positie maken we voor u een vergelijking van de offertes.",
+    "cta": "Inloggen en aanvraag bekijken",
+    "unitsDetail": "Aantal: {count}",
+    "ownProject": "Eigen project ({family})",
+    "families": {
+      "dom": "woning",
+      "spa-modulowe": "modulaire spa",
+      "kontenery-modulowe": "modulaire container",
+      "outdoor-tv": "buiten-tv",
+      "outdoor-kitchen": "buitenkeuken"
+    }
+  },
+  "LargeOrderClientGroupRejectedEmail": {
+    "subject": "We kunnen uw aanvraag niet aan producenten doorgeven",
+    "greeting": "Goedendag {name},",
+    "intro": "We hebben uw ModularProjects aanvraag beoordeeld en geven die in dit stadium niet door aan producenten. De aanvraag is gesloten.",
+    "noteLabel": "Opmerkingen van ons team",
+    "outro": "U kunt een nieuwe aanvraag sturen die rekening houdt met deze opmerkingen. Heeft u vragen, antwoord dan op deze e-mail.",
+    "cta": "Nieuwe aanvraag sturen",
+    "unitsDetail": "Aantal: {count}",
+    "ownProject": "Eigen project ({family})",
+    "families": {
+      "dom": "woning",
+      "spa-modulowe": "modulaire spa",
+      "kontenery-modulowe": "modulaire container",
+      "outdoor-tv": "buiten-tv",
+      "outdoor-kitchen": "buitenkeuken"
+    }
   },
   "LargeOrderTeamNewGroupEmail": {
     "subject": "Nieuwe ModularProjects-investering ({count, plural, one {# positie} other {# posities}}, {country})",
@@ -3774,7 +3814,10 @@
       "outdoor-tv": "buiten-tv",
       "outdoor-kitchen": "buitenkeuken"
     },
-    "cta": "Grote orders openen in het paneel"
+    "cta": "Grote orders openen in het paneel",
+    "subjectPending": "Goedkeuring nodig: nieuwe ModularProjects-investering ({count, plural, one {# positie} other {# posities}}, {country})",
+    "introPending": "Een klant zonder goedgekeurde B2B-verificatie heeft de ModularProjects-wizard verstuurd. De aanvragen wachten op goedkeuring en zijn niet zichtbaar voor fabrikanten. De deadline voor offertes start na goedkeuring.",
+    "ctaPending": "Open de aanvraag ter goedkeuring"
   },
   "LargeOrderProducerNewGroupEmail": {
     "subject": "{count, plural, one {Nieuwe ModularProjects-aanvraag} other {Nieuwe ModularProjects-aanvragen}} ({country})",
@@ -4030,8 +4073,8 @@
     "whatNextHeading": "Wat er na het verzenden gebeurt",
     "whatNext1Title": "We koppelen fabrikanten",
     "whatNext1Body": "{count, plural, one {De positie gaat} other {Elk van de # posities gaat}} alleen naar geverifieerde fabrikanten die zo'n object bouwen en naar het land van bouw leveren.",
-    "whatNext2Title": "Fabrikanten sturen offertes tot {date}",
-    "whatNext2Body": "14 dagen om te offreren. We controleren de offertes voordat u ze ziet.",
+    "whatNext2Title": "Producenten hebben 14 dagen om te offreren",
+    "whatNext2Body": "Is uw bedrijf nog niet bij ons geverifieerd, dan beoordelen we eerst de aanvraag en starten de 14 dagen na goedkeuring. We controleren de offertes voordat u ze ziet.",
     "whatNext3Title": "U krijgt een vergelijking van offertes",
     "whatNext3Body": "In uw account en per e mail. U kiest een fabrikant en wij brengen u in contact.",
     "send": "Aanvraag verzenden ({count, plural, one {# positie} other {# posities}})",
@@ -4110,7 +4153,10 @@
     "errorPositionSubcategory": "Positie {index}: kies het soort object.",
     "errorPositionField": "Positie {index}: controleer de rij „{row}”.",
     "errorPositionValue": "Positie {index}: controleer de waarden van de positie.",
-    "rowNoValue": "geen voorkeur"
+    "rowNoValue": "geen voorkeur",
+    "donePendingLead": "We hebben uw aanvraag ontvangen ({count, plural, one {# positie} other {# posities}}) en beoordelen die. Producenten zien haar na goedkeuring, en dan start ook de offertetermijn.",
+    "donePendingPositionMeta": "Positie {index} · wacht op goedkeuring",
+    "whatNext2BodyGroup": "Wacht de investering nog op goedkeuring, dan wachten de nieuwe posities mee en starten de 14 dagen na goedkeuring. We controleren de offertes voordat u ze ziet."
   },
   "PositionSpecs": {
     "rows": {

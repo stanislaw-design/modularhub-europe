@@ -124,8 +124,10 @@ test.describe("spec 0070: pliki inwestora", () => {
     expect(stored.every((row) => row.uploadedByKind === "guest" && row.uploadedByUserId === null)).toBe(true);
     expect(request.attachmentsChangedAt).not.toBeNull();
 
+    // Spec 0094: zapytanie gościa czeka na zatwierdzenie; test zatwierdza je wprost w bazie.
+    expect(request.status).toBe("pending_review");
     // Klient dostaje zapytanie na konto (jak przy logowaniu tym samym e mailem).
-    await db.update(projectRequest).set({ clientId }).where(eq(projectRequest.id, requestId));
+    await db.update(projectRequest).set({ clientId, status: "open", approvedAt: new Date() }).where(eq(projectRequest.id, requestId));
 
     // --- Dopasowany producent widzi i pobiera plik, obcy nie (AC-30, AC-31) ---
     await as(tokens.matched);

@@ -3,6 +3,7 @@ import { db } from "./client";
 import { producerMatchesProjectRequestSql } from "./project-request-matching";
 import { bulkProductInquiry, projectRequest } from "./schema";
 import type { InquiryKind } from "@/lib/inquiry-attachment-specs";
+import { PRODUCER_VISIBLE_STATUSES_SQL_LIST } from "@/lib/project-request-statuses";
 
 // Spec 0070 AC-31: czy producent widzi pliki inwestora danego zapytania. Jedna funkcja
 // dla listy i dla pobrania, liczona w SQL tą samą regułą dopasowania co AC-10 (dla
@@ -14,7 +15,7 @@ import type { InquiryKind } from "@/lib/inquiry-attachment-specs";
 //   c) ma na zapytaniu ofertę `accepted` (zawsze, także po zamknięciu).
 // Wartość contact_revealed_at nie bramkuje plików: producent potrzebuje planów do oferty,
 // a kontakt inwestora w polach systemu zostaje maskowany.
-const ACTIVE_STATUSES_SQL = sql`('open', 'quoted', 'published')`;
+const ACTIVE_STATUSES_SQL = sql.raw(PRODUCER_VISIBLE_STATUSES_SQL_LIST);
 
 function producerNotBlockedSql(producerId: string) {
   return sql`(

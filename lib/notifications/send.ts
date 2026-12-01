@@ -26,6 +26,9 @@ export type NotificationEmailType =
   // Spec 0092: jeden mail na grupę zapytań z kreatora (inwestor, zespół, każdy dopasowany producent).
   | "large_order_client_group_received"
   | "large_order_team_new_group"
+  // Spec 0094: decyzja admina o zapytaniu z bramki (zatwierdzone, odrzucone), mail do inwestora.
+  | "large_order_client_group_approved"
+  | "large_order_client_group_rejected"
   | "large_order_producer_new_group"
   | "large_order_team_client_cancelled"
   | "large_order_team_client_cancelled_group"

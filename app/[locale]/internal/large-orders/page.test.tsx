@@ -16,7 +16,7 @@ const redirectMock = vi.hoisted(() =>
 );
 vi.mock("next/navigation", async (importOriginal) => {
   const actual = await importOriginal<typeof import("next/navigation")>();
-  return { ...actual, redirect: (url: string) => redirectMock(url) };
+  return { ...actual, redirect: (url: string) => redirectMock(url), useRouter: () => ({ push: vi.fn() }) };
 });
 
 const getLargeOrdersForAdminMock = vi.hoisted(() => vi.fn());

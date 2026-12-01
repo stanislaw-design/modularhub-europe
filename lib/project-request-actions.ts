@@ -25,6 +25,7 @@ import { auth } from "@/auth";
 import { MARKET_COUNTRY_CODES } from "@/lib/countries";
 import { getClientIdForUser } from "@/lib/db/queries";
 import { captureError, trackEvent } from "@/lib/observability";
+import { OWNER_ACTIVE_STATUSES } from "@/lib/project-request-statuses";
 import {
   contactLocaleSchema,
   countMatchedProducers,
@@ -331,7 +332,7 @@ export async function cancelRequest(id: string, kind: "request" | "product"): Pr
       kind,
       id,
       reason: "client_cancelled",
-      fromStatuses: ["open", "quoted", "published"],
+      fromStatuses: OWNER_ACTIVE_STATUSES,
       clientId,
     });
 
@@ -427,6 +428,9 @@ export async function reopenRequest(id: string, kind: "request" | "product"): Pr
           eq(table.status, "closed"),
           inArray(table.closedReason, [...REOPENABLE_REASONS]),
           sql`${table.closedAt} >= now() - make_interval(days => ${REOPEN_WINDOW_DAYS})`,
+          // Spec 0094 AC-13: zapytanie, które trafiło do bramki i nigdy nie zostało zatwierdzone, nie
+          // wraca do statusu aktywnego inaczej niż przez approveGroup (anuluj i wznów nie omija bramki).
+          kind === "request" ? sql`NOT (${projectRequest.heldForReview} AND ${projectRequest.approvedAt} IS NULL)` : undefined,
         ),
       )
       .returning({ id: table.id });

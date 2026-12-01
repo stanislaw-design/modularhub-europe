@@ -11,11 +11,13 @@ import { SupportHelpLink } from "@/components/support/SupportHelpLink";
 interface CancelRequestButtonProps {
   id: string;
   kind: "request" | "product";
+  // Spec 0094 AC-13: zapytania, które nie przeszło zatwierdzenia, nie da się wznowić.
+  neverApproved?: boolean;
 }
 
 // Spec 0070 AC-37: klient zamyka własne zapytanie. Okno potwierdzenia z opisem skutków,
 // bez pola powodu (powód jest stały, client_cancelled). Po sukcesie odświeża listę.
-export function CancelRequestButton({ id, kind }: CancelRequestButtonProps) {
+export function CancelRequestButton({ id, kind, neverApproved = false }: CancelRequestButtonProps) {
   const t = useTranslations("CancelRequestDialog");
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -62,7 +64,7 @@ export function CancelRequestButton({ id, kind }: CancelRequestButtonProps) {
               {t("title")}
             </DialogTitle>
             <Text surface="v5" tone="muted" className="mt-brand-2">
-              {t("description")}
+              {t(neverApproved ? "descriptionPendingReview" : "description")}
             </Text>
             {error && (
               <p className="mt-brand-2 font-sans text-body text-status-blocked" role="alert">

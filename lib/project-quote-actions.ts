@@ -37,6 +37,7 @@ import {
 } from "@/lib/project-quote-specs";
 import { validateDocumentPdf } from "@/lib/storage/document-pdf-validation";
 import { sanitizeAttachmentFilename } from "@/lib/inquiry-attachment-specs";
+import { PRODUCER_VISIBLE_STATUSES_SQL_LIST } from "@/lib/project-request-statuses";
 import {
   createIntent,
   discardIntentObject,
@@ -137,7 +138,7 @@ function openForQuotesSql(target: QuoteTarget) {
   return sql`EXISTS (
     SELECT 1 FROM ${sql.identifier(table)} r
     WHERE r."id" = ${id} AND r."deadline_at" >= now() AND r."selected_quote_id" IS NULL
-      AND r."status" IN ('open', 'quoted', 'published')
+      AND r."status" IN ${sql.raw(PRODUCER_VISIBLE_STATUSES_SQL_LIST)}
   )`;
 }
 
@@ -460,7 +461,7 @@ export async function selectProjectQuote(quoteId: string): Promise<SelectProject
       FROM "project_quote" q
       WHERE q."id" = ${quoteId} AND q.${quoteLink} = r."id"
         AND q."status" = 'active' AND q."published_to_client_at" IS NOT NULL
-        AND r."client_id" = ${clientId} AND r."status" IN ('open', 'quoted', 'published')
+        AND r."client_id" = ${clientId} AND r."status" IN ${sql.raw(PRODUCER_VISIBLE_STATUSES_SQL_LIST)}
         AND NOT EXISTS (
           SELECT 1 FROM "project_quote" c WHERE c.${quoteLink} = r."id" AND c."contact_revealed_at" IS NOT NULL
         )

@@ -1,4 +1,4 @@
-import { Building2, Layers, CircleCheck, CircleDashed, Inbox, Link2, Megaphone, Package, XCircle, type LucideIcon } from "lucide-react";
+import { Building2, Layers, CircleCheck, CircleDashed, Hourglass, Inbox, Link2, Megaphone, Package, XCircle, type LucideIcon } from "lucide-react";
 import type { LargeOrderKind, LargeOrderStatus } from "@/lib/db/queries";
 
 // Każda plakietka ma własny kolor (pełne nazwy klas, żeby Tailwind je widział);
@@ -43,6 +43,7 @@ export function LargeOrderKindPill({ kind }: { kind: LargeOrderKind }) {
 }
 
 const STATUS: Record<LargeOrderStatus, { label: string; tone: Tone; icon: LucideIcon }> = {
+  pending_review: { label: "Czeka na zatwierdzenie", tone: "amber", icon: Hourglass },
   open: { label: "Zbieramy oferty", tone: "sky", icon: CircleDashed },
   quoted: { label: "Są oferty", tone: "indigo", icon: Inbox },
   published: { label: "Opublikowane", tone: "amber", icon: Megaphone },
@@ -51,6 +52,7 @@ const STATUS: Record<LargeOrderStatus, { label: string; tone: Tone; icon: Lucide
 };
 
 export const LARGE_ORDER_STATUS_LABEL: Record<LargeOrderStatus, string> = {
+  pending_review: STATUS.pending_review.label,
   open: STATUS.open.label,
   quoted: STATUS.quoted.label,
   published: STATUS.published.label,

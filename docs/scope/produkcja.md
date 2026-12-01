@@ -99,6 +99,8 @@ Start jest pilotem na Polsce. Pozostałe kraje z mocka silnika zgodności i wers
 | 80 | Przebieg strony publicznej pod inwestora (kierunek, etap 2) | Kierunek inwestycje | in progress |
 | 82 | Kreator zapytania z inspiracji: koszyk, pozycje i grupy zapytań (kierunek, etap 3) | Kierunek inwestycje | in progress |
 | 83 | Pola rodziny w kreatorze zapytania (kierunek, etap 3) | Kierunek inwestycje | in progress |
+| 84 | Bramka akceptacji zapytań przed publikacją (kierunek, etap 3) | Kierunek inwestycje | in progress |
+| 85 | Kreator wyceny producenta ze szkicem i ścieżką „sam PDF” | Kierunek inwestycje | in progress |
 
 ## Foundations
 
@@ -1082,6 +1084,29 @@ Kreator przestaje pytać każdą rodzinę jak o dom: znika domyślny metraż i s
   - [x] Kawałek 4, widok producenta i admina: `RequestBrief`, tabela i lista „Na co odpowiedzieć”, admin, podkategoria na tablicy, e2e, jedno verify i wdrożenie kawałków 2 do 4, satisfies AC-18 do AC-26, AC-28 (code in `components/producent/RequestBrief.tsx`, `components/producent/AnswerChecklist.tsx`, `lib/request-brief.ts`, `lib/request-brief-server.ts`; `/check verify`, migracje 0080 i 0081 na prodzie i wdrożenie kawałków 2 do 4 jeszcze przed nami)
 - [ ] Zweryfikuj: `/check verify pola rodziny w kreatorze zapytania`
 - [ ] Testuj: `/test pola rodziny w kreatorze zapytania`
+
+### 84. Bramka akceptacji zapytań przed publikacją (kierunek, etap 3) · full · in progress
+Zapytanie inwestora bez zatwierdzonej weryfikacji B2B czeka na admina (`pending_review`), niewidoczne dla producentów, aż admin zatwierdzi albo odrzuci całą inwestycję. Zatwierdzenie publikuje zapytanie, wysyła maile do dopasowanych producentów i startuje termin ofert (14 dni). Zweryfikowani inwestorzy i ścieżki admina działają jak dziś. Powstało z `/architect`, from spec 0094.
+**Done when:** gość wysyła inwestycję, producent jej nie widzi i nie dostaje maila, admin w `/internal` zatwierdza po sprawdzeniu dopasowań, a wtedy producent widzi zapytanie z terminem, a inwestor dostaje potwierdzenie; odrzucenie z notatką zamyka zapytanie i informuje inwestora.
+- [x] Zaprojektuj (spec): [0094](../specs/0094-bramka-akceptacji-zapytan/index.md)
+- [x] Zbuduj: `/develop bramka akceptacji zapytań` (code in `lib/project-request-review-actions.ts`, `lib/project-request-review-gate.ts`, `lib/project-request-statuses.ts`, `components/internal/ReviewGateSection.tsx`; migracje 0082 i 0083 na prod czekają na wdrożenie)
+  - [x] Kawałek 1, baza i bramka: migracje 0082 i 0083, stałe statusów i test strukturalny, `reviewStateFor`, dziedziczenie stanu pozycji, blokady inwestora, maile przy wysyłce, satisfies AC-1 do AC-5, AC-12, AC-13
+  - [x] Kawałek 2, admin: `approveGroup` i `rejectGroup`, maile po decyzji, lista, licznik i blok "Zatwierdzenie", satisfies AC-6 do AC-10
+  - [x] Kawałek 3, widok inwestora i zdarzenia: ekran "wysłane", panel, teksty w czterech językach, e2e, jedno verify i wdrożenie (migracje na prod przed wdrożeniem), satisfies AC-11, AC-14, AC-15
+- [ ] Zweryfikuj: `/check verify bramka akceptacji zapytań`
+- [ ] Testuj: `/test bramka akceptacji zapytań`
+
+### 85. Kreator wyceny producenta ze szkicem i ścieżką „sam PDF” · full · in progress
+Formularz wyceny w modalu zamienia się w osobną stronę z kreatorem w pięciu krokach. Pasek postępu cały czas pokazuje braki, a z boku widać podsumowanie zapytania. Szkic zapisuje się sam na serwerze, więc producent może dokończyć później, a przy kluczowych polach są dymki ⓘ. Na starcie kreatora jest szybka ścieżka „Wyślij sam PDF” dla producentów, którzy dziś wysyłają oferty mailem. Powstało z `/architect`, from spec 0095.
+**Done when:** producent zaczyna wycenę, przerywa ją i kończy na innym urządzeniu, w każdej chwili widząc, czego brakuje. Wysłana oferta jest taka sama jak z dzisiejszego formularza. Szkic nigdy nie trafia do inwestora i znika przy zamknięciu zapytania. Producent z gotowym PDF wysyła ofertę jednym kliknięciem, a inwestor po publikacji widzi ją jako „Szczegóły w PDF”.
+- [x] Zaprojektuj (spec): [0095](../specs/0095-kreator-wyceny-producenta/index.md)
+- [ ] Zbuduj: `/develop kreator wyceny producenta`
+  - [ ] Baza i cienki wątek na tablicy: migracja 0084, autozapis szkicu, pięć kroków, wysyłka usuwająca szkic, satisfies AC-1, AC-2, AC-7 do AC-9, AC-12, AC-14, AC-18, AC-29
+  - [ ] Postęp, układ i odporność: pasek kroków, stopka, podsumowanie, kolumna zapytania, poprawki, konflikty kart, zamknięcie w trakcie, satisfies AC-3 do AC-6, AC-10, AC-11, AC-13, AC-15, AC-20, AC-21
+  - [ ] Druga ścieżka, warianty, dymki i listy: zapytania o produkt, warianty 0077, `InfoTip`, „Moje wyceny”, blok w adminie, cron, satisfies AC-16, AC-17, AC-19
+  - [ ] Ścieżka „sam PDF”: oferta `pdf_only` w każdym widoku, wysyłka jednym kliknięciem, poprawka PDF na formularz, analityka, usunięcie modala i e2e, satisfies AC-22 do AC-28
+- [ ] Zweryfikuj: `/check verify kreator wyceny producenta`
+- [ ] Testuj: `/test kreator wyceny producenta`
 
 ## Deferred
 Poza zakresem tej epiki, świadomie odłożone.
