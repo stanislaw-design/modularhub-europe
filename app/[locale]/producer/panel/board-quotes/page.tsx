@@ -111,7 +111,7 @@ export default async function ProducerPanelBoardQuotesPage({
                     )}
                   </td>
                   <Text as="td" className="p-brand-2">
-                    <DataText>{priceFormatter.format(quote.totalPriceCents / 100)} €</DataText>
+                    <DataText>{quote.totalPriceCents === null ? t("priceInPdf") : `${priceFormatter.format(quote.totalPriceCents / 100)} €`}</DataText>
                   </Text>
                   <Text as="td" className="p-brand-2">
                     {quote.isPlatformOwned && quote.status === "rejected" ? tDetail("platformSelectionDone") : statusLabel[quote.status]}

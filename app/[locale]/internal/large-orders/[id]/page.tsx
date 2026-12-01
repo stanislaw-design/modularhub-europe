@@ -572,7 +572,7 @@ function QuoteCard({ quote, isSelected }: { quote: LargeOrderQuoteForAdmin; isSe
       <div className="grid gap-brand-3 border-y border-brand-steel py-brand-3 sm:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
           <p className="text-label font-medium uppercase tracking-[0.08em] text-brand-technical-graphite">Cena łączna</p>
-          <p className="text-h3 font-semibold tabular-nums">{formatMoney(quote.totalPriceCents, quote.currency)}</p>
+          <p className="text-h3 font-semibold tabular-nums">{quote.totalPriceCents === null ? "Cena w PDF" : formatMoney(quote.totalPriceCents, quote.currency)}</p>
           <p className="text-data text-brand-technical-graphite">
             {quote.priceTaxMode === "gross" ? "brutto" : "netto"}
             {quote.vatRatePercent ? `, VAT ${quote.vatRatePercent}%` : ""}

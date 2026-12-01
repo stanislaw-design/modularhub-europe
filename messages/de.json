@@ -1024,7 +1024,8 @@
     "attachmentLabel": "Angebot von {producer} (PDF)",
     "pendingNote": "Wir warten auf die Bestätigung Ihrer Firmendaten. Der Hersteller erhält Ihren Kontakt direkt danach. Bis dahin können Sie Ihre Auswahl ändern.",
     "connectedNote": "Die Parteien sind jetzt verbunden. Der Hersteller und ModularHub melden sich bei Ihnen. Bitte bestätigen Sie Preis, Umfang und Termin im System.",
-    "newLabel": "Neu"
+    "newLabel": "Neu",
+    "priceInPdf": "Preis im PDF"
   },
   "DownloadQuotePdfButton": {
     "download": "PDF herunterladen",
@@ -2013,7 +2014,10 @@
     "inspirationIntro": "Das Katalogmodell, das der Investor als Vorbild gewählt hat.",
     "inspirationLink": "Im Katalog ansehen",
     "inspirationUnavailable": "Dieses Modell ist nicht mehr im Katalog.",
-    "positionNoteLabel": "Anmerkungen zu dieser Position"
+    "positionNoteLabel": "Anmerkungen zu dieser Position",
+    "draftSavedNotice": "Entwurf gespeichert. Sie können ihn jederzeit vor der Angebotsfrist fertigstellen.",
+    "continueDraft": "Entwurf fertigstellen",
+    "draftSavedAt": "Gespeichert {date}"
   },
   "ProducerPlatformVariants": {
     "heading": "Ihre Angebotsvarianten",
@@ -2027,7 +2031,8 @@
     "withdrawError": "Die Variante konnte nicht zurückgezogen werden. Bitte versuchen Sie es erneut.",
     "addVariant": "Variante hinzufügen",
     "editTitle": "Variante bearbeiten",
-    "limitNote": "Sie haben fünf Varianten. Ziehen Sie eine zurück, um eine weitere hinzuzufügen."
+    "limitNote": "Sie haben fünf Varianten. Ziehen Sie eine zurück, um eine weitere hinzuzufügen.",
+    "priceInPdf": "Preis im PDF"
   },
   "QuoteForm": {
     "variantLabel": "Name der Variante",
@@ -2123,7 +2128,8 @@
     "statusAccepted": "Angenommen",
     "statusRejected": "Anderer Hersteller gewählt",
     "statusSuperseded": "Ersetzt",
-    "contactRevealedLabel": "Investorenkontakt"
+    "contactRevealedLabel": "Investorenkontakt",
+    "priceInPdf": "Preis im PDF"
   },
   "ProducerInquiryDetailPage": {
     "heading": "Anfragedetails",
@@ -4356,5 +4362,41 @@
       "gastronomiczne": "Gastronomie",
       "uslugowe": "Gewerbe"
     }
+  },
+  "QuoteWizard": {
+    "eyebrow": "Angebot",
+    "eyebrowVariant": "Variante überarbeiten: {variant}",
+    "untitledRequest": "Anfrage: {count} Stück, {country}",
+    "backToRequest": "Zurück zur Anfrage",
+    "stepsLabel": "Schritte des Angebots",
+    "steps": {
+      "1": "Preis",
+      "2": "Umfang",
+      "3": "Logistik",
+      "4": "Bedingungen",
+      "5": "Prüfen und senden"
+    },
+    "stepOf": "Schritt {current} von {total}",
+    "missingCount": "{count} fehlen",
+    "missingInStep": "In diesem Schritt fehlt:",
+    "missingBeforeSubmit": "Vor dem Senden ergänzen:",
+    "pdfNotInDraft": "Die Datei wird nicht im Entwurf gespeichert, wählen Sie sie direkt vor dem Senden.",
+    "saveLater": "Speichern und später fertigstellen",
+    "back": "Zurück",
+    "next": "Weiter",
+    "submit": "Angebot senden",
+    "saving": "Wird gespeichert…",
+    "savedAt": "Gespeichert {time}",
+    "saveFailed": "Nicht gespeichert, neuer Versuch",
+    "stoppedClosed": "Diese Anfrage nimmt keine Angebote mehr an.",
+    "stoppedLocked": "Ihr Angebot wurde dem Kunden bereits veröffentlicht. Eine neue Version können Sie einreichen, sobald ModularHub die Veröffentlichung zurückzieht.",
+    "stoppedNoAccess": "Sie haben keinen Zugriff mehr auf diese Anfrage.",
+    "stoppedConflict": "Der Entwurf wurde in einem anderen Fenster geändert.",
+    "stoppedGone": "Dieser Entwurf wurde gesendet oder verworfen.",
+    "stoppedInvalid": "Der Entwurf konnte nicht gespeichert werden, weil er zu groß oder beschädigt ist.",
+    "reloadLatest": "Neueste laden",
+    "refresh": "Seite aktualisieren",
+    "submittedHeading": "Angebot gesendet",
+    "submittedBody": "ModularHub prüft das Angebot, bevor es dem Investor gezeigt wird."
   }
 }

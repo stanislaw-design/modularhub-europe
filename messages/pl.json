@@ -1032,7 +1032,8 @@
     "attachmentLabel": "Oferta producenta {producer} (PDF)",
     "pendingNote": "Czekamy na potwierdzenie danych firmy, producent otrzyma Twój kontakt zaraz po niej. Do tego czasu możesz zmienić wybór.",
     "connectedNote": "Strony zostały połączone. Producent i ModularHub skontaktują się z Tobą. Ustalenia o cenie, zakresie i terminie potwierdzaj w systemie.",
-    "newLabel": "Nowa"
+    "newLabel": "Nowa",
+    "priceInPdf": "Cena w PDF"
   },
   "DownloadQuotePdfButton": {
     "download": "Pobierz PDF",
@@ -2021,7 +2022,10 @@
     "inspirationIntro": "Model z katalogu, który inwestor wskazał jako wzór.",
     "inspirationLink": "Zobacz w katalogu",
     "inspirationUnavailable": "Tego modelu nie ma już w katalogu.",
-    "positionNoteLabel": "Uwagi do tej pozycji"
+    "positionNoteLabel": "Uwagi do tej pozycji",
+    "draftSavedNotice": "Szkic zapisany. Dokończysz go w dowolnej chwili przed terminem ofert.",
+    "continueDraft": "Dokończ szkic",
+    "draftSavedAt": "Zapisano {date}"
   },
   "ProducerPlatformVariants": {
     "heading": "Twoje warianty oferty",
@@ -2035,7 +2039,8 @@
     "withdrawError": "Nie udało się wycofać wariantu. Spróbuj ponownie.",
     "addVariant": "Dodaj wariant",
     "editTitle": "Popraw wariant",
-    "limitNote": "Masz pięć wariantów. Wycofaj jeden, żeby dodać kolejny."
+    "limitNote": "Masz pięć wariantów. Wycofaj jeden, żeby dodać kolejny.",
+    "priceInPdf": "Cena w PDF"
   },
   "QuoteForm": {
     "variantLabel": "Nazwa wariantu",
@@ -2131,7 +2136,8 @@
     "statusAccepted": "Zaakceptowana",
     "statusRejected": "Wybrano innego producenta",
     "statusSuperseded": "Zastąpiona",
-    "contactRevealedLabel": "Kontakt inwestora"
+    "contactRevealedLabel": "Kontakt inwestora",
+    "priceInPdf": "Cena w PDF"
   },
   "ProducerInquiryDetailPage": {
     "heading": "Szczegóły zapytania",
@@ -4364,5 +4370,41 @@
       "gastronomiczne": "gastronomiczny",
       "uslugowe": "usługowy"
     }
+  },
+  "QuoteWizard": {
+    "eyebrow": "Wycena",
+    "eyebrowVariant": "Poprawka wariantu: {variant}",
+    "untitledRequest": "Zapytanie: {count} szt., {country}",
+    "backToRequest": "Wróć do zapytania",
+    "stepsLabel": "Kroki wyceny",
+    "steps": {
+      "1": "Cena",
+      "2": "Zakres",
+      "3": "Logistyka",
+      "4": "Warunki",
+      "5": "Podsumowanie i wysyłka"
+    },
+    "stepOf": "Krok {current} z {total}",
+    "missingCount": "brakuje {count}",
+    "missingInStep": "W tym kroku brakuje:",
+    "missingBeforeSubmit": "Przed wysłaniem uzupełnij:",
+    "pdfNotInDraft": "Plik nie jest zapisywany w szkicu, wybierz go tuż przed wysłaniem.",
+    "saveLater": "Zapisz i dokończ później",
+    "back": "Wstecz",
+    "next": "Dalej",
+    "submit": "Wyślij wycenę",
+    "saving": "Zapisywanie…",
+    "savedAt": "Zapisano {time}",
+    "saveFailed": "Nie zapisano, ponawiam",
+    "stoppedClosed": "To zapytanie nie przyjmuje już ofert.",
+    "stoppedLocked": "Twoja oferta jest już opublikowana klientowi. Nową wersję złożysz, gdy ModularHub cofnie jej publikację.",
+    "stoppedNoAccess": "Nie masz już dostępu do tego zapytania.",
+    "stoppedConflict": "Szkic zmieniono w innym oknie.",
+    "stoppedGone": "Ten szkic został wysłany albo odrzucony.",
+    "stoppedInvalid": "Szkicu nie udało się zapisać, bo jest za duży albo uszkodzony.",
+    "reloadLatest": "Wczytaj najnowszy",
+    "refresh": "Odśwież stronę",
+    "submittedHeading": "Wycena wysłana",
+    "submittedBody": "ModularHub przejrzy ofertę przed pokazaniem jej inwestorowi."
   }
 }

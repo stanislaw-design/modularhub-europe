@@ -77,7 +77,7 @@ export function QuoteComparisonTable({ quotes, locale, selectedQuoteId, requestC
       label: t("rowPrice"),
       cell: (quote) => (
         <>
-          <span className="font-medium">{money.format(quote.totalPriceCents / 100)}</span>
+          <span className="font-medium">{quote.totalPriceCents === null ? t("priceInPdf") : money.format(quote.totalPriceCents / 100)}</span>
           <br />
           <span className="text-brand-v5-muted">
             {quote.priceTaxMode === "gross"

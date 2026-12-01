@@ -37,7 +37,7 @@ export interface QuoteFormInitialValues {
 export interface PlatformQuoteVariant {
   id: string;
   variantLabel: string;
-  totalPriceCents: number;
+  totalPriceCents: number | null;
   currency: string;
   submittedAt: Date;
   initialValues: QuoteFormInitialValues;
@@ -49,7 +49,7 @@ export interface QuoteRowForVariant {
   currency: string;
   priceTaxMode: QuotePriceTaxMode;
   vatRatePercent: string | null;
-  totalPriceCents: number;
+  totalPriceCents: number | null;
   unitPriceCents: number | null;
   scopeIncluded: string | null;
   scopeExcluded: string | null;
@@ -99,7 +99,8 @@ export function toPlatformQuoteVariant(row: QuoteRowForVariant): PlatformQuoteVa
       variantLabel: row.variantLabel ?? "",
       priceTaxMode: row.priceTaxMode,
       vatRatePercent: row.vatRatePercent ?? "",
-      totalPriceEur: eur(row.totalPriceCents),
+      // Spec 0095 AC-10: oferta pdf_only nie ma ceny, pole startuje puste (nigdy "0").
+      totalPriceEur: row.totalPriceCents === null ? "" : eur(row.totalPriceCents),
       unitPriceEur: row.unitPriceCents === null ? "" : eur(row.unitPriceCents),
       scopeIncluded: row.scopeIncluded ?? "",
       scopeExcluded: row.scopeExcluded ?? "",

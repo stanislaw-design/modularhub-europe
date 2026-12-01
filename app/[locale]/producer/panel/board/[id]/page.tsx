@@ -7,13 +7,13 @@ import { InquiryAttachmentsPanel } from "@/components/inquiry-attachments/Inquir
 import { getInquiryAttachmentLabels } from "@/components/inquiry-attachments/getInquiryAttachmentLabels";
 import { AnswerChecklist } from "@/components/producent/AnswerChecklist";
 import { PlatformVariantsPanel } from "@/components/producent/PlatformVariantsPanel";
-import { QuoteFormModal } from "@/components/producent/QuoteFormModal";
 import { RequestBrief } from "@/components/producent/RequestBrief";
-import { Heading, Stack, StatusPill, Text } from "@/components/ui";
+import { Button, Heading, Stack, StatusPill, Text } from "@/components/ui";
 import {
   getProducerIdForUser,
   getProducerVolumeVerificationStatus,
   getProjectRequestForBoardDetail,
+  getQuoteDraft,
 } from "@/lib/db/queries";
 import { listInquiryAttachments, listSharedGroupAttachments } from "@/lib/inquiry-attachment-actions";
 import { resolveProductHref } from "@/lib/product-family-groups";
@@ -38,14 +38,17 @@ const getNow = () => Date.now();
 // uwagi, kontekst, pliki) z kolumną: przycisk oferty, ostrzeżenie o kraju, „Na co odpowiedzieć”.
 export default async function ProducerBoardDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string; id: string }>;
+  searchParams: Promise<{ draft?: string }>;
 }) {
-  const { locale, id } = await params;
+  const [{ locale, id }, query] = await Promise.all([params, searchParams]);
   const selfHref = `/${locale}/producer/panel/board/${id}`;
-  const [session, t] = await Promise.all([
+  const [session, t, tForm] = await Promise.all([
     requirePanelProducerSession(locale, selfHref),
     getTranslations("ProducerBoardDetailPage"),
+    getTranslations("QuoteForm"),
   ]);
 
   const producerId = await getProducerIdForUser(session.user.id);
@@ -103,6 +106,8 @@ export default async function ProducerBoardDetailPage({
   const isLocked = detail.ownQuoteStatus === "accepted";
   const showQuoteForm =
     !isPlatform && !isLocked && detail.acceptingQuotes && !detail.ownQuotePublished;
+  // Spec 0095 AC-1, AC-16: oferta składana w kreatorze na osobnej stronie, szkic ma pierwszeństwo.
+  const draft = showQuoteForm && producerId ? await getQuoteDraft(producerId, { projectRequestId: id }, "") : null;
   const ownQuoteStatusTone: Record<
     string,
     "approved" | "conditional" | "blocked"
@@ -156,8 +161,22 @@ export default async function ProducerBoardDetailPage({
         {!isPlatform && !showQuoteForm && !isLocked && !detail.ownQuotePublished && (
           <Text tone="muted">{t("quotesClosedNote")}</Text>
         )}
+        {showQuoteForm && query.draft === "saved" && (
+          <p role="status" className="font-sans text-body text-status-approved">
+            {t("draftSavedNotice")}
+          </p>
+        )}
         {showQuoteForm && (
-          <QuoteFormModal projectRequestId={detail.id} isRevision={detail.ownQuoteStatus !== null} />
+          <Stack gap={1}>
+            <Button as="a" href={`${selfHref}/quote`} className="w-full">
+              {draft ? t("continueDraft") : detail.ownQuoteStatus !== null ? tForm("openRevision") : tForm("open")}
+            </Button>
+            {draft && (
+              <Text variant="label" tone="muted">
+                {t("draftSavedAt", { date: dateFormatter.format(draft.updatedAt) })}
+              </Text>
+            )}
+          </Stack>
         )}
       </div>
       {!detail.deliversToCountry && (

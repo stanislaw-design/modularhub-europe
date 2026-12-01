@@ -343,6 +343,8 @@ export const bulkCloseReasonEnum = pgEnum("bulk_close_reason", [
 // Spec 0070: tryb ceny w ofercie (netto lub brutto), wynik zwycięskiego producenta
 // i rodzaj wyjątku admina od reguły dopasowania.
 export const quotePriceTaxModeEnum = pgEnum("quote_price_tax_mode", ["net", "gross"]);
+// Spec 0095 AC-25: oferta z formularza albo sam PDF (bez ceny i pól w bazie).
+export const projectQuoteKindEnum = pgEnum("project_quote_kind", ["form", "pdf_only"]);
 export const quoteProducerOutcomeEnum = pgEnum("quote_producer_outcome", ["signed", "no_agreement", "withdrew"]);
 export const projectRequestOverrideModeEnum = pgEnum("project_request_override_mode", ["include", "exclude"]);
 
@@ -2048,7 +2050,9 @@ export const projectQuote = pgTable(
     variantLabel: text("variant_label"),
     currency: text("currency").notNull().default("EUR"),
     unitPriceCents: bigint("unit_price_cents", { mode: "number" }),
-    totalPriceCents: bigint("total_price_cents", { mode: "number" }).notNull(),
+    // Spec 0095 AC-25: NULL tylko dla kind = 'pdf_only' (CHECK project_quote_form_has_price).
+    totalPriceCents: bigint("total_price_cents", { mode: "number" }),
+    kind: projectQuoteKindEnum("kind").notNull().default("form"),
     proposedLeadTimeWeeks: integer("proposed_lead_time_weeks"),
     notes: text("notes"),
     status: offerStatusEnum("status").notNull().default("active"),
@@ -2094,6 +2098,7 @@ export const projectQuote = pgTable(
     ),
     check("project_quote_unit_price_positive", sql`${table.unitPriceCents} IS NULL OR ${table.unitPriceCents} > 0`),
     check("project_quote_total_price_positive", sql`${table.totalPriceCents} > 0`),
+    check("project_quote_form_has_price", sql`${table.kind} = 'pdf_only' OR ${table.totalPriceCents} IS NOT NULL`),
     check(
       "project_quote_delivery_window_order",
       sql`${table.deliveryWindowFrom} IS NULL OR ${table.deliveryWindowTo} IS NULL OR ${table.deliveryWindowTo} >= ${table.deliveryWindowFrom}`,
@@ -2123,6 +2128,48 @@ export const projectQuote = pgTable(
     uniqueIndex("project_quote_accepted_per_bulk_inquiry")
       .on(table.bulkProductInquiryId)
       .where(sql`${table.status} = 'accepted'`),
+  ],
+);
+
+// Spec 0095: szkic wyceny producenta. Nigdy nie jest ofertą: żaden odczyt project_quote go nie
+// widzi. Klucz jak w project_quote_active_per_request_producer: (producent, zapytanie, nazwa
+// wariantu znormalizowana). Triggery z drizzle/0084 usuwają szkice przy zamknięciu zapytania.
+export const projectQuoteDraft = pgTable(
+  "project_quote_draft",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    producerId: uuid("producer_id")
+      .notNull()
+      .references(() => producer.id, { onDelete: "cascade" }),
+    projectRequestId: uuid("project_request_id").references(() => projectRequest.id, { onDelete: "cascade" }),
+    bulkProductInquiryId: uuid("bulk_product_inquiry_id").references(() => bulkProductInquiry.id, { onDelete: "cascade" }),
+    variantKey: text("variant_key").notNull().default(""),
+    baseQuoteId: uuid("base_quote_id").references(() => projectQuote.id, { onDelete: "set null" }),
+    payload: jsonb("payload").$type<Record<string, unknown>>().notNull(),
+    payloadVersion: smallint("payload_version").notNull().default(1),
+    lastStep: smallint("last_step").notNull().default(1),
+    revision: integer("revision").notNull().default(1),
+    updatedByUserId: text("updated_by_user_id").references(() => users.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    check(
+      "project_quote_draft_exactly_one_link",
+      sql`((${table.projectRequestId} IS NOT NULL)::int + (${table.bulkProductInquiryId} IS NOT NULL)::int) = 1`,
+    ),
+    check(
+      "project_quote_draft_product_inquiry_no_variant",
+      sql`${table.bulkProductInquiryId} IS NULL OR ${table.variantKey} = ''`,
+    ),
+    check("project_quote_draft_last_step", sql`${table.lastStep} BETWEEN 1 AND 5`),
+    uniqueIndex("project_quote_draft_per_request")
+      .on(table.producerId, table.projectRequestId, table.variantKey)
+      .where(sql`${table.projectRequestId} IS NOT NULL`),
+    uniqueIndex("project_quote_draft_per_product_inquiry")
+      .on(table.producerId, table.bulkProductInquiryId)
+      .where(sql`${table.bulkProductInquiryId} IS NOT NULL`),
+    index("project_quote_draft_producer_idx").on(table.producerId, table.updatedAt.desc()),
   ],
 );
 
@@ -2309,7 +2356,7 @@ export const uploadIntent = pgTable(
   (table) => [
     check(
       "upload_intent_purpose",
-      sql`${table.purpose} IN ('inquiry_attachment', 'project_quote_pdf', 'support_attachment')`,
+      sql`${table.purpose} IN ('inquiry_attachment', 'project_quote_pdf', 'support_attachment', 'project_quote_pdf_only')`,
     ),
     check("upload_intent_actor_kind", sql`${table.actorKind} IN ('staff', 'client', 'guest', 'producer')`),
     check("upload_intent_guest_has_no_user", sql`(${table.actorKind} = 'guest') = (${table.actorUserId} IS NULL)`),
@@ -2337,6 +2384,13 @@ export const uploadIntent = pgTable(
         AND ${table.bulkProductInquiryId} IS NULL
         AND ${table.projectRequestGroupId} IS NULL
         AND ${table.projectQuoteId} IS NULL
+      ) OR (
+        ${table.purpose} = 'project_quote_pdf_only'
+        AND ((${table.projectRequestId} IS NOT NULL)::int + (${table.bulkProductInquiryId} IS NOT NULL)::int) = 1
+        AND ${table.projectQuoteId} IS NULL
+        AND ${table.projectRequestGroupId} IS NULL
+        AND ${table.supportTicketId} IS NULL
+        AND ${table.actorKind} = 'producer'
       )`,
     ),
     uniqueIndex("upload_intent_r2_key_idx").on(table.r2Key),

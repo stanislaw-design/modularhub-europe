@@ -589,6 +589,13 @@
       "when": 1796030708397,
       "tag": "0083_request_review_gate_triggers",
       "breakpoints": true
+    },
+    {
+      "idx": 84,
+      "version": "7",
+      "when": 1796121886395,
+      "tag": "0084_quote_draft_and_pdf_only",
+      "breakpoints": true
     }
   ]
 }

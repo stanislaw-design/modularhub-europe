@@ -1024,7 +1024,8 @@
     "attachmentLabel": "Offer from {producer} (PDF)",
     "pendingNote": "We are waiting for your company details to be confirmed. The manufacturer will receive your contact right after. Until then you can change your choice.",
     "connectedNote": "The parties are now connected. The manufacturer and ModularHub will contact you. Please confirm price, scope and timing in the system.",
-    "newLabel": "New"
+    "newLabel": "New",
+    "priceInPdf": "Price in PDF"
   },
   "DownloadQuotePdfButton": {
     "download": "Download PDF",
@@ -2006,7 +2007,10 @@
     "inspirationIntro": "The catalogue model the investor chose as a reference.",
     "inspirationLink": "View in the catalogue",
     "inspirationUnavailable": "This model is no longer in the catalogue.",
-    "positionNoteLabel": "Notes for this item"
+    "positionNoteLabel": "Notes for this item",
+    "draftSavedNotice": "Draft saved. You can finish it any time before the quote deadline.",
+    "continueDraft": "Finish the draft",
+    "draftSavedAt": "Saved {date}"
   },
   "ProducerPlatformVariants": {
     "heading": "Your offer variants",
@@ -2020,7 +2024,8 @@
     "withdrawError": "Could not withdraw the variant. Please try again.",
     "addVariant": "Add a variant",
     "editTitle": "Edit variant",
-    "limitNote": "You have five variants. Withdraw one to add another."
+    "limitNote": "You have five variants. Withdraw one to add another.",
+    "priceInPdf": "Price in PDF"
   },
   "QuoteForm": {
     "variantLabel": "Variant name",
@@ -2116,7 +2121,8 @@
     "statusAccepted": "Accepted",
     "statusRejected": "Another producer chosen",
     "statusSuperseded": "Superseded",
-    "contactRevealedLabel": "Investor contact"
+    "contactRevealedLabel": "Investor contact",
+    "priceInPdf": "Price in PDF"
   },
   "ProducerInquiryDetailPage": {
     "heading": "Inquiry details",
@@ -4356,5 +4362,41 @@
       "gastronomiczne": "food service",
       "uslugowe": "service"
     }
+  },
+  "QuoteWizard": {
+    "eyebrow": "Quote",
+    "eyebrowVariant": "Revising variant: {variant}",
+    "untitledRequest": "Request: {count} units, {country}",
+    "backToRequest": "Back to the request",
+    "stepsLabel": "Quote steps",
+    "steps": {
+      "1": "Price",
+      "2": "Scope",
+      "3": "Logistics",
+      "4": "Terms",
+      "5": "Review and send"
+    },
+    "stepOf": "Step {current} of {total}",
+    "missingCount": "{count} missing",
+    "missingInStep": "Missing in this step:",
+    "missingBeforeSubmit": "Complete before sending:",
+    "pdfNotInDraft": "The file is not saved in the draft, choose it right before sending.",
+    "saveLater": "Save and finish later",
+    "back": "Back",
+    "next": "Next",
+    "submit": "Send quote",
+    "saving": "Saving…",
+    "savedAt": "Saved {time}",
+    "saveFailed": "Not saved, retrying",
+    "stoppedClosed": "This request no longer accepts quotes.",
+    "stoppedLocked": "Your quote has already been published to the client. You can submit a new version once ModularHub withdraws its publication.",
+    "stoppedNoAccess": "You no longer have access to this request.",
+    "stoppedConflict": "The draft was changed in another window.",
+    "stoppedGone": "This draft has been sent or discarded.",
+    "stoppedInvalid": "The draft could not be saved because it is too large or damaged.",
+    "reloadLatest": "Load the latest",
+    "refresh": "Refresh the page",
+    "submittedHeading": "Quote sent",
+    "submittedBody": "ModularHub will review the quote before showing it to the investor."
   }
 }

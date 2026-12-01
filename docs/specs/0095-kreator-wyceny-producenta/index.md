@@ -1,7 +1,7 @@
 # 0095. Kreator wyceny producenta ze szkicem na serwerze
 
 **Date**: 2026-12-01
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 

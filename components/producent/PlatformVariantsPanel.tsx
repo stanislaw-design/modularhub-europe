@@ -81,7 +81,7 @@ export function PlatformVariantsPanel({ projectRequestId, variants, locale, acce
                     {variant.variantLabel}
                   </Text>
                   <Text as="td" className="p-brand-2">
-                    {priceFormatter.format(variant.totalPriceCents / 100)} {variant.currency}
+                    {variant.totalPriceCents === null ? t("priceInPdf") : `${priceFormatter.format(variant.totalPriceCents / 100)} ${variant.currency}`}
                   </Text>
                   <Text as="td" className="p-brand-2">
                     {dateFormatter.format(variant.submittedAt)}

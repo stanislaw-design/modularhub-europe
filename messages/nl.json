@@ -1024,7 +1024,8 @@
     "attachmentLabel": "Offerte van {producer} (PDF)",
     "pendingNote": "We wachten op de bevestiging van uw bedrijfsgegevens. De fabrikant ontvangt uw contactgegevens direct daarna. Tot die tijd kunt u uw keuze wijzigen.",
     "connectedNote": "De partijen zijn nu verbonden. De fabrikant en ModularHub nemen contact met u op. Bevestig prijs, omvang en planning in het systeem.",
-    "newLabel": "Nieuw"
+    "newLabel": "Nieuw",
+    "priceInPdf": "Prijs in pdf"
   },
   "DownloadQuotePdfButton": {
     "download": "PDF downloaden",
@@ -2006,7 +2007,10 @@
     "inspirationIntro": "Het catalogusmodel dat de investeerder als voorbeeld heeft gekozen.",
     "inspirationLink": "Bekijk in de catalogus",
     "inspirationUnavailable": "Dit model staat niet meer in de catalogus.",
-    "positionNoteLabel": "Opmerkingen bij deze positie"
+    "positionNoteLabel": "Opmerkingen bij deze positie",
+    "draftSavedNotice": "Concept opgeslagen. U kunt het afmaken wanneer u wilt, vóór de offertedeadline.",
+    "continueDraft": "Concept afmaken",
+    "draftSavedAt": "Opgeslagen {date}"
   },
   "ProducerPlatformVariants": {
     "heading": "Uw offertevarianten",
@@ -2020,7 +2024,8 @@
     "withdrawError": "De variant kon niet worden ingetrokken. Probeer het opnieuw.",
     "addVariant": "Variant toevoegen",
     "editTitle": "Variant aanpassen",
-    "limitNote": "U heeft vijf varianten. Trek er een in om een nieuwe toe te voegen."
+    "limitNote": "U heeft vijf varianten. Trek er een in om een nieuwe toe te voegen.",
+    "priceInPdf": "Prijs in pdf"
   },
   "QuoteForm": {
     "variantLabel": "Naam van de variant",
@@ -2116,7 +2121,8 @@
     "statusAccepted": "Geaccepteerd",
     "statusRejected": "Andere producent gekozen",
     "statusSuperseded": "Vervangen",
-    "contactRevealedLabel": "Contact investeerder"
+    "contactRevealedLabel": "Contact investeerder",
+    "priceInPdf": "Prijs in pdf"
   },
   "ProducerInquiryDetailPage": {
     "heading": "Aanvraagdetails",
@@ -4356,5 +4362,41 @@
       "gastronomiczne": "horeca",
       "uslugowe": "bedrijf"
     }
+  },
+  "QuoteWizard": {
+    "eyebrow": "Offerte",
+    "eyebrowVariant": "Variant aanpassen: {variant}",
+    "untitledRequest": "Aanvraag: {count} stuks, {country}",
+    "backToRequest": "Terug naar de aanvraag",
+    "stepsLabel": "Stappen van de offerte",
+    "steps": {
+      "1": "Prijs",
+      "2": "Omvang",
+      "3": "Logistiek",
+      "4": "Voorwaarden",
+      "5": "Controleren en verzenden"
+    },
+    "stepOf": "Stap {current} van {total}",
+    "missingCount": "{count} ontbreken",
+    "missingInStep": "In deze stap ontbreekt:",
+    "missingBeforeSubmit": "Vul aan voor verzending:",
+    "pdfNotInDraft": "Het bestand wordt niet in het concept bewaard, kies het vlak voor verzending.",
+    "saveLater": "Opslaan en later afmaken",
+    "back": "Terug",
+    "next": "Volgende",
+    "submit": "Offerte verzenden",
+    "saving": "Opslaan…",
+    "savedAt": "Opgeslagen {time}",
+    "saveFailed": "Niet opgeslagen, opnieuw proberen",
+    "stoppedClosed": "Deze aanvraag neemt geen offertes meer aan.",
+    "stoppedLocked": "Uw offerte is al aan de klant gepubliceerd. U kunt een nieuwe versie indienen zodra ModularHub de publicatie intrekt.",
+    "stoppedNoAccess": "U hebt geen toegang meer tot deze aanvraag.",
+    "stoppedConflict": "Het concept is in een ander venster gewijzigd.",
+    "stoppedGone": "Dit concept is verzonden of verwijderd.",
+    "stoppedInvalid": "Het concept kon niet worden opgeslagen omdat het te groot of beschadigd is.",
+    "reloadLatest": "Nieuwste laden",
+    "refresh": "Pagina vernieuwen",
+    "submittedHeading": "Offerte verzonden",
+    "submittedBody": "ModularHub bekijkt de offerte voordat de investeerder die ziet."
   }
 }

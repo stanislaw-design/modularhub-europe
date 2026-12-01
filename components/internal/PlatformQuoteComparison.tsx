@@ -60,7 +60,7 @@ export function PlatformQuoteComparison({
       label: "Cena łączna",
       render: (q) => (
         <span>
-          <span className="block font-semibold tabular-nums">{formatMoney(q.totalPriceCents, q.currency)}</span>
+          <span className="block font-semibold tabular-nums">{q.totalPriceCents === null ? "Cena w PDF" : formatMoney(q.totalPriceCents, q.currency)}</span>
           <span className="block text-data text-brand-technical-graphite">
             {q.priceTaxMode === "gross" ? "brutto" : "netto"}
             {q.vatRatePercent ? `, VAT ${q.vatRatePercent}%` : ""}

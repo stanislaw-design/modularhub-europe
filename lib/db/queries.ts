@@ -22,6 +22,7 @@ import { storedLogisticsSchema, type StoredLogistics } from "@/lib/project-quote
 import type { RequestBriefSource } from "@/lib/request-brief";
 import { toPlatformQuoteVariant, type PlatformQuoteVariant } from "@/lib/platform-quote-variants";
 import { PRODUCER_VISIBLE_STATUSES } from "@/lib/project-request-statuses";
+import { openDraftParentSql } from "@/lib/quote-draft-sql";
 import {
   bulkProductInquiry,
   client,
@@ -54,6 +55,7 @@ import {
   productTranslation,
   productVariant,
   projectQuote,
+  projectQuoteDraft,
   projectRequest,
   users,
 } from "./schema";
@@ -1663,7 +1665,7 @@ export interface ProjectQuoteForProducer {
   source: "project_request" | "bulk_product_inquiry";
   sourceId: string;
   status: (typeof projectQuote.$inferSelect)["status"];
-  totalPriceCents: number;
+  totalPriceCents: number | null;
   unitPriceCents: number | null;
   proposedLeadTimeWeeks: number | null;
   submittedAt: Date;
@@ -1743,7 +1745,7 @@ export interface ClientReceivedQuote {
   producerId: string;
   producerName: string;
   status: (typeof projectQuote.$inferSelect)["status"];
-  totalPriceCents: number;
+  totalPriceCents: number | null;
   unitPriceCents: number | null;
   proposedLeadTimeWeeks: number | null;
   notes: string | null;
@@ -2644,7 +2646,7 @@ export interface LargeOrderQuoteForAdmin {
   producerName: string;
   status: (typeof projectQuote.$inferSelect)["status"];
   currency: string;
-  totalPriceCents: number;
+  totalPriceCents: number | null;
   unitPriceCents: number | null;
   proposedLeadTimeWeeks: number | null;
   notes: string | null;
@@ -3149,4 +3151,82 @@ export async function getProductNamesByIds(ids: string[]): Promise<Map<string, s
   if (valid.length === 0) return new Map();
   const rows = await db.select({ id: product.id, name: product.name }).from(product).where(inArray(product.id, valid));
   return new Map(rows.map((row) => [row.id, row.name ?? row.id]));
+}
+
+// ---------------------------------------------------------------------------
+// Spec 0095: szkic wyceny producenta i aktywne oferty w kształcie formularza.
+// ---------------------------------------------------------------------------
+
+export type QuoteDraftLink = { projectRequestId: string } | { bulkProductInquiryId: string };
+
+export interface QuoteDraftRow {
+  id: string;
+  variantKey: string;
+  baseQuoteId: string | null;
+  payload: unknown;
+  lastStep: number;
+  revision: number;
+  updatedAt: Date;
+}
+
+// AC-8, AC-14: szkic tego producenta dla klucza, pominięty przy zapytaniu zamkniętym albo po terminie.
+export async function getQuoteDraft(producerId: string, link: QuoteDraftLink, variantKey: string): Promise<QuoteDraftRow | null> {
+  const linkCondition =
+    "projectRequestId" in link
+      ? eq(projectQuoteDraft.projectRequestId, link.projectRequestId)
+      : eq(projectQuoteDraft.bulkProductInquiryId, link.bulkProductInquiryId);
+  const [row] = await db
+    .select({
+      id: projectQuoteDraft.id,
+      variantKey: projectQuoteDraft.variantKey,
+      baseQuoteId: projectQuoteDraft.baseQuoteId,
+      payload: projectQuoteDraft.payload,
+      lastStep: projectQuoteDraft.lastStep,
+      revision: projectQuoteDraft.revision,
+      updatedAt: projectQuoteDraft.updatedAt,
+    })
+    .from(projectQuoteDraft)
+    .where(
+      and(
+        eq(projectQuoteDraft.producerId, producerId),
+        linkCondition,
+        eq(projectQuoteDraft.variantKey, variantKey),
+        openDraftParentSql(),
+      ),
+    );
+  return row ?? null;
+}
+
+// AC-10: aktywne oferty producenta przy zapytaniu, w kształcie wartości startowych formularza
+// (dla zapytań klientów i o produkt najwyżej jedna, dla projektu własnego każdy wariant).
+export async function getOwnActiveQuotesForForm(producerId: string, link: QuoteDraftLink): Promise<PlatformQuoteVariant[]> {
+  const linkCondition =
+    "projectRequestId" in link
+      ? eq(projectQuote.projectRequestId, link.projectRequestId)
+      : eq(projectQuote.bulkProductInquiryId, link.bulkProductInquiryId);
+  const rows = await db
+    .select({
+      id: projectQuote.id,
+      variantLabel: projectQuote.variantLabel,
+      currency: projectQuote.currency,
+      priceTaxMode: projectQuote.priceTaxMode,
+      vatRatePercent: projectQuote.vatRatePercent,
+      totalPriceCents: projectQuote.totalPriceCents,
+      unitPriceCents: projectQuote.unitPriceCents,
+      scopeIncluded: projectQuote.scopeIncluded,
+      scopeExcluded: projectQuote.scopeExcluded,
+      logistics: projectQuote.logistics,
+      paymentPlan: projectQuote.paymentPlan,
+      validUntil: projectQuote.validUntil,
+      warrantyNote: projectQuote.warrantyNote,
+      proposedLeadTimeWeeks: projectQuote.proposedLeadTimeWeeks,
+      deliveryWindowFrom: projectQuote.deliveryWindowFrom,
+      deliveryWindowTo: projectQuote.deliveryWindowTo,
+      notes: projectQuote.notes,
+      submittedAt: projectQuote.submittedAt,
+    })
+    .from(projectQuote)
+    .where(and(eq(projectQuote.producerId, producerId), linkCondition, eq(projectQuote.status, "active")))
+    .orderBy(asc(projectQuote.submittedAt));
+  return rows.map(toPlatformQuoteVariant);
 }
