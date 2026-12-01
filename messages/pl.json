@@ -4384,7 +4384,6 @@
       "4": "Warunki",
       "5": "Podsumowanie i wysyłka"
     },
-    "stepOf": "Krok {current} z {total}",
     "missingCount": "brakuje {count}",
     "missingInStep": "W tym kroku brakuje:",
     "missingBeforeSubmit": "Przed wysłaniem uzupełnij:",
@@ -4405,6 +4404,26 @@
     "reloadLatest": "Wczytaj najnowszy",
     "refresh": "Odśwież stronę",
     "submittedHeading": "Wycena wysłana",
-    "submittedBody": "ModularHub przejrzy ofertę przed pokazaniem jej inwestorowi."
+    "submittedBody": "ModularHub przejrzy ofertę przed pokazaniem jej inwestorowi.",
+    "stepReady": "gotowe",
+    "stepCurrent": "bieżący krok",
+    "readyToSend": "gotowe do wysłania",
+    "stepOfTitle": "Krok {current} z {total} · {title}",
+    "requiredCounter": "Wymagane: {done} z {total}",
+    "notProvided": "Nie podano",
+    "weeksValue": "{count, plural, one {# tydzień} few {# tygodnie} many {# tygodni} other {# tygodnia}}",
+    "windowValue": "od {from} do {to}",
+    "windowFromValue": "od {from}",
+    "windowToValue": "do {to}",
+    "rangeValue": "od {min} do {max}",
+    "deliveryWindowLabel": "Okno dostawy",
+    "edit": "Edytuj",
+    "editStep": "Edytuj: {step}",
+    "summaryHeading": "Zapytanie",
+    "summaryPositions": "Pozycje",
+    "showRequest": "Pokaż zapytanie",
+    "hideRequest": "Ukryj zapytanie",
+    "fullRequest": "Pełne zapytanie",
+    "opensNewTab": "(otwiera nową kartę)"
   }
 }

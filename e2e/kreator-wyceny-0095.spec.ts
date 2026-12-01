@@ -94,7 +94,7 @@ test.describe("spec 0095: kreator wyceny ze szkicem", () => {
     await expect(async () => {
       await page.locator("#quote-total-price").fill("");
       await page.locator("#quote-total-price").fill("1.202.900");
-      await expect(page.getByRole("button", { name: /^1\. Cena ✓/ })).toBeVisible({ timeout: 2_000 });
+      await expect(page.getByRole("button", { name: /^1\. Cena, .*gotowe$/ })).toBeVisible({ timeout: 2_000 });
     }).toPass({ timeout: 60_000 });
     await goToStep(page, 3, "Logistyka");
     await expect(page).toHaveURL(/step=3/);

@@ -10,7 +10,13 @@ import { uploadQuotePdf } from "@/components/producent/upload-quote-pdf";
 import { Button, Card, Heading, Label, Stack, Text } from "@/components/ui";
 import type { QuoteFormInitialValues } from "@/lib/platform-quote-variants";
 import { submitProjectQuote } from "@/lib/project-quote-actions";
-import { formValuesToDraftPayload, missingFieldsForStep, QUOTE_FIELD_STEP, QUOTE_WIZARD_STEPS, type QuoteWizardStep } from "@/lib/quote-draft";
+import {
+  formValuesToDraftPayload,
+  missingFieldsForStep,
+  QUOTE_FIELD_STEP,
+  requiredQuoteFields,
+  type QuoteWizardStep,
+} from "@/lib/quote-draft";
 import { saveQuoteDraft, type SaveQuoteDraftErrorCode } from "@/lib/quote-draft-actions";
 import type { QuoteFormFieldKey } from "@/lib/quote-form-validation";
 import {
@@ -25,6 +31,8 @@ import {
   type QuoteFormValues,
   useQuoteFormController,
 } from "./quote-fields";
+import { QuoteStepBar } from "./QuoteStepBar";
+import { QuoteSummaryCards } from "./QuoteSummaryCards";
 
 const AUTOSAVE_DELAY_MS = 3000;
 const RETRY_DELAY_MS = 10_000;
@@ -256,39 +264,17 @@ export function QuoteWizard({
 
   const stepMissing = step === 5 ? [] : missingFieldsForStep(form.errors, step);
   const stepTitle = t(`steps.${step}`);
+  const requiredFields = requiredQuoteFields(form.values, requireVariant);
 
   return (
     <Stack gap={4}>
-      <nav aria-label={t("stepsLabel")}>
-        <ol className="flex flex-wrap gap-brand-2">
-          {QUOTE_WIZARD_STEPS.map((item) => {
-            const missing = item === 5 ? 0 : missingFieldsForStep(form.errors, item).length;
-            const current = item === step;
-            return (
-              <li key={item}>
-                <button
-                  type="button"
-                  onClick={() => goToStep(item)}
-                  aria-current={current ? "step" : undefined}
-                  className={`focus-ring flex items-center gap-brand-1 rounded-data border px-brand-2 py-brand-1 text-body ${
-                    current ? "border-brand-foundation-navy font-semibold text-brand-foundation-navy" : "border-brand-steel text-brand-technical-graphite"
-                  }`}
-                >
-                  <span>{`${item}. ${t(`steps.${item}`)}`}</span>
-                  {item !== 5 && (
-                    <span className={missing === 0 ? "text-status-approved" : "text-status-conditional"}>
-                      {missing === 0 ? `✓` : t("missingCount", { count: missing })}
-                    </span>
-                  )}
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-        <Text variant="label" tone="muted" className="mt-brand-1">
-          {t("stepOf", { current: step, total: QUOTE_WIZARD_STEPS.length })}
-        </Text>
-      </nav>
+      <QuoteStepBar
+        step={step}
+        errors={form.errors}
+        requiredDone={requiredFields.filter((key) => !form.errors[key]).length}
+        requiredTotal={requiredFields.length}
+        onSelect={(next) => goToStep(next)}
+      />
 
       {saveState.kind === "stopped" && <StoppedNotice reason={saveState.reason} />}
 
@@ -299,7 +285,7 @@ export function QuoteWizard({
           </h2>
           {step === 1 && isRevision && <Text tone="muted">{tForm("revisionIntro")}</Text>}
           {stepMissing.length > 0 && (
-            <QuoteMissingList form={form} fields={stepMissing} heading={t("missingInStep")} />
+            <QuoteMissingList form={form} fields={stepMissing} heading={t("missingInStep")} tone="info" />
           )}
           {step === 1 && (
             <>
@@ -312,6 +298,7 @@ export function QuoteWizard({
           {step === 4 && <QuoteTermsFields form={form} legend={false} />}
           {step === 5 && (
             <>
+              <QuoteSummaryCards form={form} onEdit={(target, key) => goToStep(target, key)} />
               <QuoteNotesField form={form} />
               <Stack gap={1} className="w-full">
                 <Label htmlFor="quote-pdf-file">{tPdf("label")}</Label>
@@ -341,6 +328,7 @@ export function QuoteWizard({
                 form={form}
                 fields={form.missingFields}
                 heading={t("missingBeforeSubmit")}
+                tone="info"
                 onSelect={(key) => goToStep(QUOTE_FIELD_STEP[key], key)}
               />
               {submitError && (

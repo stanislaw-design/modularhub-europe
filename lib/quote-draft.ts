@@ -42,6 +42,32 @@ export function missingFieldsForStep(errors: QuoteFormErrors, step: QuoteWizardS
   return QUOTE_FORM_FIELD_ORDER.filter((key) => errors[key] && QUOTE_FIELD_STEP[key] === step);
 }
 
+// AC-3: pola wymagane przy obecnych wartościach (nazwa wariantu tylko z `requireVariant`, kwoty
+// logistyki tylko w trybie kwota albo widełki). Licznik „Wymagane: X z Y” liczy je w tej kolejności.
+export function requiredQuoteFields(
+  values: Pick<QuoteFormInitialValues, "logistics">,
+  requireVariant: boolean,
+): QuoteFormFieldKey[] {
+  return QUOTE_FORM_FIELD_ORDER.filter((key) => {
+    if (key === "variantLabel") return requireVariant;
+    if (key === "totalPrice" || key === "scopeIncluded" || key === "validUntil") return true;
+    if (key.startsWith("logistics.")) {
+      const [, item, part] = key.split(".") as [string, QuoteLogisticsItem, "amount" | "max"];
+      const mode = values.logistics[item].mode;
+      return part === "amount" ? mode !== "tbd" : mode === "range";
+    }
+    return false;
+  });
+}
+
+export type QuoteStepState = "ready" | "missing";
+
+// AC-3: stan kroku w pasku. Krok 5 jest gotowy, gdy cała oferta nie ma braków.
+export function quoteStepStatus(errors: QuoteFormErrors, step: QuoteWizardStep): { state: QuoteStepState; missing: number } {
+  const missing = step === 5 ? QUOTE_FORM_FIELD_ORDER.filter((key) => errors[key]).length : missingFieldsForStep(errors, step).length;
+  return { state: missing === 0 ? "ready" : "missing", missing };
+}
+
 // AC-9: ten sam klucz co indeks project_quote_active_per_request_producer,
 // coalesce(lower(btrim(variant_label)), ''). btrim usuwa tylko spacje, stąd wyrażenie zamiast trim().
 export function quoteVariantKey(variantLabel: string | null | undefined): string {

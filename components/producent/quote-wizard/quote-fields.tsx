@@ -498,22 +498,27 @@ export function QuoteMissingList({
   fields,
   heading,
   onSelect,
+  tone = "error",
 }: {
   form: QuoteFormController;
   fields: readonly QuoteFormFieldKey[];
   heading: string;
   onSelect?: (key: QuoteFormFieldKey) => void;
+  // Kreator (spec 0095 AC-3): braki są informacją (bursztyn), czerwony tylko przy samym polu.
+  tone?: "error" | "info";
 }) {
   const t = useTranslations("QuoteForm");
   if (fields.length === 0) return null;
+  const boxClass = tone === "info" ? "border-status-conditional/50 bg-status-conditional/5" : "border-status-blocked/40 bg-status-blocked/5";
+  const itemClass = tone === "info" ? "text-brand-foundation-navy" : "text-status-blocked";
   return (
-    <div role="region" aria-label={heading} className="flex flex-col gap-brand-2 rounded-card border border-status-blocked/40 bg-status-blocked/5 p-brand-3">
+    <div role="region" aria-label={heading} className={`flex flex-col gap-brand-2 rounded-card border p-brand-3 ${boxClass}`}>
       <Text as="p" className="font-medium text-brand-foundation-navy">
         {heading}
       </Text>
       <ul className="flex list-disc flex-col gap-brand-1 pl-brand-4">
         {fields.map((key) => (
-          <li key={key} className="text-body text-status-blocked">
+          <li key={key} className={`text-body ${itemClass}`}>
             <button
               type="button"
               onClick={() => (onSelect ? onSelect(key) : form.focusField(key))}

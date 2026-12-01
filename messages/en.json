@@ -4376,7 +4376,6 @@
       "4": "Terms",
       "5": "Review and send"
     },
-    "stepOf": "Step {current} of {total}",
     "missingCount": "{count} missing",
     "missingInStep": "Missing in this step:",
     "missingBeforeSubmit": "Complete before sending:",
@@ -4397,6 +4396,26 @@
     "reloadLatest": "Load the latest",
     "refresh": "Refresh the page",
     "submittedHeading": "Quote sent",
-    "submittedBody": "ModularHub will review the quote before showing it to the investor."
+    "submittedBody": "ModularHub will review the quote before showing it to the investor.",
+    "stepReady": "done",
+    "stepCurrent": "current step",
+    "readyToSend": "ready to send",
+    "stepOfTitle": "Step {current} of {total} · {title}",
+    "requiredCounter": "Required: {done} of {total}",
+    "notProvided": "Not provided",
+    "weeksValue": "{count, plural, one {# week} other {# weeks}}",
+    "windowValue": "from {from} to {to}",
+    "windowFromValue": "from {from}",
+    "windowToValue": "until {to}",
+    "rangeValue": "from {min} to {max}",
+    "deliveryWindowLabel": "Delivery window",
+    "edit": "Edit",
+    "editStep": "Edit: {step}",
+    "summaryHeading": "Request",
+    "summaryPositions": "Items",
+    "showRequest": "Show request",
+    "hideRequest": "Hide request",
+    "fullRequest": "Full request",
+    "opensNewTab": "(opens in a new tab)"
   }
 }

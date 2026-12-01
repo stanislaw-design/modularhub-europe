@@ -4376,7 +4376,6 @@
       "4": "Voorwaarden",
       "5": "Controleren en verzenden"
     },
-    "stepOf": "Stap {current} van {total}",
     "missingCount": "{count} ontbreken",
     "missingInStep": "In deze stap ontbreekt:",
     "missingBeforeSubmit": "Vul aan voor verzending:",
@@ -4397,6 +4396,26 @@
     "reloadLatest": "Nieuwste laden",
     "refresh": "Pagina vernieuwen",
     "submittedHeading": "Offerte verzonden",
-    "submittedBody": "ModularHub bekijkt de offerte voordat de investeerder die ziet."
+    "submittedBody": "ModularHub bekijkt de offerte voordat de investeerder die ziet.",
+    "stepReady": "klaar",
+    "stepCurrent": "huidige stap",
+    "readyToSend": "klaar om te verzenden",
+    "stepOfTitle": "Stap {current} van {total} · {title}",
+    "requiredCounter": "Verplicht: {done} van {total}",
+    "notProvided": "Niet opgegeven",
+    "weeksValue": "{count, plural, one {# week} other {# weken}}",
+    "windowValue": "van {from} tot {to}",
+    "windowFromValue": "vanaf {from}",
+    "windowToValue": "tot {to}",
+    "rangeValue": "van {min} tot {max}",
+    "deliveryWindowLabel": "Leveringsvenster",
+    "edit": "Bewerken",
+    "editStep": "Bewerken: {step}",
+    "summaryHeading": "Aanvraag",
+    "summaryPositions": "Posities",
+    "showRequest": "Aanvraag tonen",
+    "hideRequest": "Aanvraag verbergen",
+    "fullRequest": "Volledige aanvraag",
+    "opensNewTab": "(opent in een nieuw tabblad)"
   }
 }

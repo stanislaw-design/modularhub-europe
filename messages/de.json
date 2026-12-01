@@ -4376,7 +4376,6 @@
       "4": "Bedingungen",
       "5": "Prüfen und senden"
     },
-    "stepOf": "Schritt {current} von {total}",
     "missingCount": "{count} fehlen",
     "missingInStep": "In diesem Schritt fehlt:",
     "missingBeforeSubmit": "Vor dem Senden ergänzen:",
@@ -4397,6 +4396,26 @@
     "reloadLatest": "Neueste laden",
     "refresh": "Seite aktualisieren",
     "submittedHeading": "Angebot gesendet",
-    "submittedBody": "ModularHub prüft das Angebot, bevor es dem Investor gezeigt wird."
+    "submittedBody": "ModularHub prüft das Angebot, bevor es dem Investor gezeigt wird.",
+    "stepReady": "fertig",
+    "stepCurrent": "aktueller Schritt",
+    "readyToSend": "bereit zum Senden",
+    "stepOfTitle": "Schritt {current} von {total} · {title}",
+    "requiredCounter": "Pflichtfelder: {done} von {total}",
+    "notProvided": "Nicht angegeben",
+    "weeksValue": "{count, plural, one {# Woche} other {# Wochen}}",
+    "windowValue": "vom {from} bis {to}",
+    "windowFromValue": "ab {from}",
+    "windowToValue": "bis {to}",
+    "rangeValue": "von {min} bis {max}",
+    "deliveryWindowLabel": "Lieferfenster",
+    "edit": "Bearbeiten",
+    "editStep": "Bearbeiten: {step}",
+    "summaryHeading": "Anfrage",
+    "summaryPositions": "Positionen",
+    "showRequest": "Anfrage anzeigen",
+    "hideRequest": "Anfrage ausblenden",
+    "fullRequest": "Vollständige Anfrage",
+    "opensNewTab": "(öffnet in neuem Tab)"
   }
 }
