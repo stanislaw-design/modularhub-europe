@@ -12,6 +12,7 @@ const emptyRun = {
   deadlineAlertsSent: 0,
   selectionsChecked: 0,
   selectionsConnected: 0,
+  quoteDraftsPurged: 0,
   errors: 0,
 };
 

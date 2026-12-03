@@ -6,6 +6,7 @@ import { sendDeadlineReminderToProducer, type DeadlineReminderThreshold } from "
 import { hasTeamRecipient, notifyTeamOfDeadlinePassed } from "@/lib/notifications/large-order-team";
 import { captureError } from "@/lib/observability";
 import { PRODUCER_VISIBLE_STATUSES_SQL_LIST } from "@/lib/project-request-statuses";
+import { purgeExpiredQuoteDrafts } from "@/lib/quote-draft-cleanup";
 
 // Bez "use server": logika cyklicznego zadania (co 6 godzin) (spec 0070 AC-17, AC-25), wołana tylko z
 // app/api/cron/large-orders-reminders/route.ts po sprawdzeniu sekretu.
@@ -30,6 +31,7 @@ export interface LargeOrderReminderRun {
   deadlineAlertsSent: number;
   selectionsChecked: number;
   selectionsConnected: number;
+  quoteDraftsPurged: number;
   errors: number;
 }
 
@@ -112,6 +114,7 @@ export async function runLargeOrderReminders(
     deadlineAlertsSent: 0,
     selectionsChecked: 0,
     selectionsConnected: 0,
+    quoteDraftsPurged: 0,
     errors: 0,
   };
 
@@ -190,6 +193,14 @@ export async function runLargeOrderReminders(
   } catch (error) {
     run.errors += 1;
     captureError(error, { path: "largeOrderReminders:findPendingSelections" });
+  }
+
+  // 4. Szkice wycen tydzień po terminie (spec 0095 AC-14).
+  try {
+    run.quoteDraftsPurged = await purgeExpiredQuoteDrafts(now, onlyIds);
+  } catch (error) {
+    run.errors += 1;
+    captureError(error, { path: "largeOrderReminders:purgeQuoteDrafts" });
   }
 
   return run;

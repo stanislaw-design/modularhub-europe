@@ -4,15 +4,20 @@ import { z } from "zod";
 import { sql } from "drizzle-orm";
 import { auth } from "@/auth";
 import { db } from "@/lib/db/client";
-import { getProducerIdForUser } from "@/lib/db/queries";
-import { captureError } from "@/lib/observability";
+import { getOwnActiveQuotesForForm, getProducerIdForUser } from "@/lib/db/queries";
+import { captureError, trackEvent } from "@/lib/observability";
 import {
   checkQuoteTargetAccess,
   openForQuotesSql,
   ownPublishedQuoteSql,
   type QuoteTarget,
 } from "@/lib/project-quote-access";
-import { QUOTE_DRAFT_MAX_BYTES, quoteDraftPayloadSchema, quoteVariantKey } from "@/lib/quote-draft";
+import {
+  formValuesToDraftPayload,
+  QUOTE_DRAFT_MAX_BYTES,
+  quoteDraftPayloadSchema,
+  quoteVariantKey,
+} from "@/lib/quote-draft";
 
 // Spec 0095: autozapis szkicu wyceny. Szkic nigdy nie trafia do project_quote. Dostęp jak przy
 // wysyłce oferty (checkQuoteTargetAccess), producent zawsze z sesji, nigdy z przeglądarki.
@@ -109,16 +114,24 @@ export async function saveQuoteDraft(input: SaveQuoteDraftInput): Promise<SaveQu
         "projectRequestId" in target
           ? sql`("producer_id", "project_request_id", "variant_key") WHERE "project_request_id" IS NOT NULL`
           : sql`("producer_id", "bulk_product_inquiry_id") WHERE "bulk_product_inquiry_id" IS NOT NULL`;
-      const inserted = await db.execute<{ revision: number }>(sql`
+      const inserted = await db.execute<{ revision: number; base_quote_id: string | null }>(sql`
         INSERT INTO "project_quote_draft" ("producer_id", "project_request_id", "bulk_product_inquiry_id", "variant_key", "base_quote_id", "payload", "last_step", "revision", "updated_by_user_id")
         SELECT ${producerId}, ${"projectRequestId" in target ? target.projectRequestId : null}::uuid,
           ${"bulkProductInquiryId" in target ? target.bulkProductInquiryId : null}::uuid, ${data.variantKey},
           ${activeQuoteForKeySql(target, producerId, data.variantKey)}, ${payloadJson}::jsonb, ${data.lastStep}, 1, ${userId}
         WHERE ${writable}
         ON CONFLICT ${conflictTarget} DO NOTHING
-        RETURNING "revision"
+        RETURNING "revision", "base_quote_id"
       `);
-      if (inserted.rows[0]) return { ok: true, revision: Number(inserted.rows[0].revision), created: true };
+      const created = inserted.rows[0];
+      if (created) {
+        trackEvent(
+          "quote_draft_saved",
+          { source: "projectRequestId" in target ? "project_request" : "bulk_product_inquiry", isRevision: created.base_quote_id !== null },
+          userId,
+        );
+        return { ok: true, revision: Number(created.revision), created: true };
+      }
     } else {
       const updated = await db.execute<{ revision: number }>(sql`
         UPDATE "project_quote_draft"
@@ -160,4 +173,78 @@ export async function discardQuoteDraft(input: DiscardQuoteDraftInput): Promise<
     captureError(error, { path: "discardQuoteDraft", userId: actor.userId });
     return { ok: false };
   }
+}
+
+const rebaseSchema = z
+  .object({ ...linkSchema, mode: z.enum(["continue", "restart"]), knownRevision: z.number().int().positive() })
+  .refine((data) => Boolean(data.projectRequestId) !== Boolean(data.bulkProductInquiryId));
+
+export type RebaseQuoteDraftInput = z.input<typeof rebaseSchema>;
+
+export type RebaseQuoteDraftErrorCode = Exclude<SaveQuoteDraftErrorCode, "invalid"> | "no_active_version";
+
+export type RebaseQuoteDraftResult = { ok: true; revision: number } | { ok: false; errorCode: RebaseQuoteDraftErrorCode };
+
+// AC-11: oferta dla klucza zmieniła się od rozpoczęcia szkicu. "continue" przestawia tylko
+// base_quote_id (wysłanie zastąpi aktualną wersję), "restart" nadpisuje szkic danymi aktualnej
+// oferty. Znany numer wersji jak przy zapisie (AC-21), więc nowszy szkic z innego okna zostaje.
+export async function rebaseQuoteDraft(input: RebaseQuoteDraftInput): Promise<RebaseQuoteDraftResult> {
+  const parsed = rebaseSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, errorCode: "no_access" };
+  const data = parsed.data;
+  const actor = await loadProducer();
+  if (!actor) return { ok: false, errorCode: "no_access" };
+  const { producerId, userId } = actor;
+  const target = targetOf(data);
+
+  try {
+    const access = await checkQuoteTargetAccess(producerId, target);
+    if (!access.ok) return { ok: false, errorCode: access.code };
+    const active = (await getOwnActiveQuotesForForm(producerId, target)).find(
+      (quote) => quoteVariantKey(quote.variantLabel) === data.variantKey,
+    );
+    if (!active) return { ok: false, errorCode: "no_active_version" };
+
+    const keyMatch = draftKeySql(target, producerId, data.variantKey);
+    const restart =
+      data.mode === "restart"
+        ? sql`"payload" = ${JSON.stringify(formValuesToDraftPayload(active.initialValues, false))}::jsonb, "last_step" = 1,`
+        : sql``;
+    const updated = await db.execute<{ revision: number }>(sql`
+      UPDATE "project_quote_draft"
+      SET ${restart} "base_quote_id" = ${active.id}, "revision" = "revision" + 1, "updated_at" = now(), "updated_by_user_id" = ${userId}
+      WHERE ${keyMatch} AND "revision" = ${data.knownRevision}
+        AND ${openForQuotesSql(target)} AND NOT ${ownPublishedQuoteSql(target, producerId)}
+      RETURNING "revision"
+    `);
+    if (updated.rows[0]) return { ok: true, revision: Number(updated.rows[0].revision) };
+
+    const current = await db.execute<{ revision: number }>(sql`SELECT "revision" FROM "project_quote_draft" WHERE ${keyMatch}`);
+    if (!current.rows[0]) return { ok: false, errorCode: "gone" };
+    if (Number(current.rows[0].revision) !== data.knownRevision) return { ok: false, errorCode: "conflict" };
+    const recheck = await checkQuoteTargetAccess(producerId, target);
+    return { ok: false, errorCode: recheck.ok ? "conflict" : recheck.code };
+  } catch (error) {
+    captureError(error, { path: "rebaseQuoteDraft", userId });
+    return { ok: false, errorCode: "error" };
+  }
+}
+
+const wizardEventSchema = z.object({
+  source: z.enum(["project_request", "bulk_product_inquiry"]),
+  isRevision: z.boolean(),
+  // Brak kroku to pierwsze otwarcie kreatora bez szkicu.
+  step: z.number().int().min(1).max(5).optional(),
+});
+
+// AC-28: zdarzenia kreatora idą z serwera, bo analityka w przeglądarce działa tylko na stronach
+// klienta. Bez identyfikatorów, kwot i treści.
+export async function trackQuoteWizardEvent(input: z.input<typeof wizardEventSchema>): Promise<void> {
+  const parsed = wizardEventSchema.safeParse(input);
+  if (!parsed.success) return;
+  const session = await auth();
+  if (!session || session.user.role !== "producer") return;
+  const { source, isRevision, step } = parsed.data;
+  if (step === undefined) trackEvent("quote_wizard_started", { source, isRevision }, session.user.id);
+  else trackEvent("quote_wizard_step_viewed", { source, isRevision, step }, session.user.id);
 }

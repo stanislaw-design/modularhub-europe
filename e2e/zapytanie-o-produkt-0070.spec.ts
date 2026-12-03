@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { clickSubmitQuote, expectQuoteSent, fillQuoteRequired, startFormIfAsked } from "./quote-wizard-helper";
 import { eq, inArray } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { assertDevOrStagingDatabase } from "@/lib/db/dev-database-guard";
@@ -6,6 +7,7 @@ import {
   auditLog,
   bulkProductInquiry,
   client,
+  emailMessage,
   producer,
   producerMember,
   product,
@@ -77,6 +79,7 @@ test.describe("spec 0070: zapytanie o produkt", () => {
     await db.delete(bulkProductInquiry).where(eq(bulkProductInquiry.id, inquiryId));
     await db.delete(product).where(eq(product.id, productId));
     await db.delete(client).where(eq(client.id, clientId));
+    await db.delete(emailMessage).where(inArray(emailMessage.producerId, [ownerId, otherId]));
     await db.delete(producerMember).where(inArray(producerMember.producerId, [ownerId, otherId]));
     await db.delete(producer).where(inArray(producer.id, [ownerId, otherId]));
     await db.delete(auditLog).where(inArray(auditLog.actorUserId, [adminUserId, ownerUserId, clientUserId]));
@@ -103,14 +106,12 @@ test.describe("spec 0070: zapytanie o produkt", () => {
     await page.goto("/pl/producer/panel/product-inquiries");
     await expect(page).toHaveURL(/\/pl\/producer\/panel\/inquiries/, { timeout: 60_000 });
     await page.getByRole("link", { name: productName }).click();
-    await page.getByRole("button", { name: "Złóż ofertę" }).click();
-    await expect(page.locator("#quote-total-price")).toBeVisible({ timeout: 60_000 });
+    await page.getByRole("link", { name: "Złóż ofertę" }).click();
+    await startFormIfAsked(page);
     expect(await page.locator("main").innerText()).not.toMatch(/e2e-pi-investor|\+48000000995/);
-    await page.locator("#quote-total-price").fill("700000");
-    await page.locator("#quote-scope-included").fill("Dom w stanie deweloperskim");
-    await page.locator("#quote-valid-until").fill("2099-12-31");
-    await page.getByRole("button", { name: "Wyślij wycenę" }).click();
-    await expect(page.getByText("Wycena wysłana.")).toBeVisible({ timeout: 15_000 });
+    await fillQuoteRequired(page, { price: "700000", scope: "Dom w stanie deweloperskim", validUntil: "2099-12-31" });
+    await clickSubmitQuote(page);
+    await expectQuoteSent(page);
     const [quote] = await db.select().from(projectQuote).where(eq(projectQuote.producerId, ownerId));
     expect(quote).toMatchObject({ bulkProductInquiryId: inquiryId, status: "active", publishedToClientAt: null });
 

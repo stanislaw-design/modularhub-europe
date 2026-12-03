@@ -1,12 +1,8 @@
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { notFound, redirect } from "next/navigation";
 import { InquiryAttachmentsPanel } from "@/components/inquiry-attachments/InquiryAttachmentsPanel";
 import { getInquiryAttachmentLabels } from "@/components/inquiry-attachments/getInquiryAttachmentLabels";
-import { QuoteRequestSummary } from "@/components/producent/quote-wizard/QuoteRequestSummary";
-import { QuoteWizard } from "@/components/producent/quote-wizard/QuoteWizard";
-import { Heading, Stack, Text } from "@/components/ui";
+import { QuoteWizardLayout } from "@/components/producent/quote-wizard/QuoteWizardLayout";
 import {
   getOwnActiveQuotesForForm,
   getProducerIdForUser,
@@ -16,7 +12,13 @@ import {
 } from "@/lib/db/queries";
 import { listInquiryAttachments, listSharedGroupAttachments } from "@/lib/inquiry-attachment-actions";
 import { requirePanelProducerSession } from "@/lib/panel-session";
-import { draftPayloadToFormValues, emptyQuoteFormValues, parseQuoteWizardStep, quoteVariantKey } from "@/lib/quote-draft";
+import {
+  draftPayloadToFormValues,
+  emptyQuoteFormValues,
+  parseQuoteWizardStep,
+  quoteDraftBaseState,
+  quoteVariantKey,
+} from "@/lib/quote-draft";
 import { daysUntilDeadline, titleNounKey } from "@/lib/request-brief";
 import { readRequestBrief } from "@/lib/request-brief-server";
 
@@ -86,14 +88,17 @@ export default async function ProducerBoardQuotePage({
       ? activeQuotes.find((quote) => quoteVariantKey(quote.variantLabel) === variantKey)
       : undefined
     : activeQuotes[0];
-  if (isVariantRevision && !baseQuote) notFound();
 
   const draft = blockedReason ? null : await getQuoteDraft(producerId, link, variantKey);
+  // Wariant wycofany: strona istnieje tylko wtedy, gdy został po nim szkic (AC-11).
+  if (isVariantRevision && !baseQuote && !draft) notFound();
+  const variantName = baseQuote?.variantLabel ?? variantParam;
+  const draftBase = draft ? quoteDraftBaseState(draft.baseQuoteId, baseQuote?.id ?? null) : "current";
   // AC-8, AC-10: szkic ma pierwszeństwo, bez szkicu start z aktualnej oferty dla klucza.
   const initialValues = draft
     ? draftPayloadToFormValues(draft.payload)
     : (baseQuote?.initialValues ?? emptyQuoteFormValues());
-  if (isVariantRevision && baseQuote) initialValues.variantLabel = baseQuote.variantLabel;
+  if (isVariantRevision) initialValues.variantLabel = variantName;
   const initialStep = parseQuoteWizardStep(query.step) ?? (draft ? (parseQuoteWizardStep(String(draft.lastStep)) ?? 1) : 1);
 
   const files =
@@ -129,63 +134,41 @@ export default async function ProducerBoardQuotePage({
     ) : null;
 
   return (
-    <Stack gap={5}>
-      <Link
-        href={requestHref}
-        className="focus-ring inline-flex w-fit items-center gap-brand-1 rounded-data text-body text-brand-technical-graphite hover:text-brand-foundation-navy"
-      >
-        <ArrowLeft className="size-4" aria-hidden="true" />
-        {t("backToRequest")}
-      </Link>
-      <Stack gap={1}>
-        <Text variant="label" tone="muted">
-          {isVariantRevision ? t("eyebrowVariant", { variant: baseQuote!.variantLabel }) : t("eyebrow")}
-        </Text>
-        <Heading level="h1">{title}</Heading>
-      </Stack>
-
-      {/* AC-6: podsumowanie zapytania po prawej, na węższym ekranie zwinięte nad formularzem. */}
-      <div className="flex flex-col gap-brand-4 xl:grid xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start">
-        <aside className="min-w-0 xl:order-2">
-          <QuoteRequestSummary
-            title={title}
-            positions={[
-              {
-                name: brief.inspiration?.name ?? tBrief("ownProject"),
-                units: tBrief(`noun.${titleNounKey(brief)}`, { count: brief.unitCount }),
-              },
-            ]}
-            place={brief.locationDetail ? `${brief.countryName}, ${brief.locationDetail}` : brief.countryName}
-            deadline={new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(brief.deadlineAt)}
-            deadlineNote={daysLeft < 0 ? tBrief("deadlinePassed") : tBrief("daysLeft", { days: daysLeft })}
-            deadlineUrgent={daysLeft >= 0 && daysLeft <= 3}
-            fullRequestHref={requestHref}
-            files={files}
-          />
-        </aside>
-        <div className="min-w-0 xl:order-1">
-          {blockedReason ? (
-            <div role="alert" className="flex flex-col gap-brand-2 rounded-card border border-brand-steel p-brand-4">
-              <Text className="font-medium">{blockedReason}</Text>
-              <Link href={requestHref} className="focus-ring w-fit rounded-data font-medium text-brand-passage-blue hover:underline">
-                {t("backToRequest")}
-              </Link>
-            </div>
-          ) : (
-            <QuoteWizard
-              link={link}
-              variantKey={variantKey}
-              requireVariant={isPlatform}
-              variantReadOnly={isVariantRevision}
-              isRevision={baseQuote !== undefined}
-              initialValues={initialValues}
-              initialStep={initialStep}
-              draftRevision={draft?.revision ?? null}
-              backHref={requestHref}
-            />
-          )}
-        </div>
-      </div>
-    </Stack>
+    <QuoteWizardLayout
+      eyebrow={isVariantRevision ? t("eyebrowVariant", { variant: variantName }) : t("eyebrow")}
+      title={title}
+      summary={{
+        positions: [
+          {
+            name: brief.inspiration?.name ?? tBrief("ownProject"),
+            units: tBrief(`noun.${titleNounKey(brief)}`, { count: brief.unitCount }),
+          },
+        ],
+        place: brief.locationDetail ? `${brief.countryName}, ${brief.locationDetail}` : brief.countryName,
+        deadline: new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(brief.deadlineAt),
+        deadlineNote: daysLeft < 0 ? tBrief("deadlinePassed") : tBrief("daysLeft", { days: daysLeft }),
+        deadlineUrgent: daysLeft >= 0 && daysLeft <= 3,
+        files,
+      }}
+      blockedReason={blockedReason}
+      wizard={{
+        link,
+        variantKey,
+        requireVariant: isPlatform,
+        variantReadOnly: isVariantRevision,
+        isRevision: baseQuote !== undefined,
+        initialValues,
+        initialStep,
+        draftRevision: draft?.revision ?? null,
+        draftBase,
+        // AC-22: nowa oferta i poprawka oferty pdf_only bez szkicu zaczynają od wyboru ścieżki.
+        startWithChoice: !draft && !query.step && (!baseQuote || baseQuote.kind === "pdf_only"),
+        basePdf:
+          baseQuote?.kind === "pdf_only" && baseQuote.pdfFilename
+            ? { quoteId: baseQuote.id, filename: baseQuote.pdfFilename }
+            : null,
+        backHref: requestHref,
+      }}
+    />
   );
 }

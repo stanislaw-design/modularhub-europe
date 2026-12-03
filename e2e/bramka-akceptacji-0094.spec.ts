@@ -135,13 +135,13 @@ test.describe("spec 0094: bramka akceptacji zapytań", () => {
     await page.goto(`/pl/producer/panel/board/${requestId}`);
     // Zalogowany producent z zatwierdzonym wolumenem dostaje 404 (adres zostaje), bez treści zapytania.
     await expect(page.getByRole("heading", { name: /Nie znaleziono|404|nie istnieje/i }).first()).toBeVisible({ timeout: 60_000 });
-    await expect(page.getByRole("button", { name: "Złóż ofertę" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Złóż ofertę" })).toHaveCount(0);
   }
 
   async function expectVisibleToProducer(page: Page, requestId: string) {
     await signIn(page, tokens.producer);
     await page.goto(`/pl/producer/panel/board/${requestId}`);
-    await expect(page.getByRole("button", { name: "Złóż ofertę" })).toBeVisible({ timeout: 90_000 });
+    await expect(page.getByRole("link", { name: "Złóż ofertę" })).toBeVisible({ timeout: 90_000 });
     await expect(page.getByText("Termin ofert", { exact: true })).toBeVisible();
   }
 

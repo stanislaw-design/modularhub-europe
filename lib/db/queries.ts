@@ -1451,34 +1451,7 @@ export async function getProjectRequestForBoardDetail(
   const acceptingQuotes = row.matches === true && isOnBoard && row.selectedQuoteId === null && row.item.deadlineAt.getTime() >= Date.now();
 
   const isPlatform = row.item.isPlatformOwned;
-  const ownVariants = isPlatform
-    ? (
-        await db
-          .select({
-            id: projectQuote.id,
-            variantLabel: projectQuote.variantLabel,
-            currency: projectQuote.currency,
-            priceTaxMode: projectQuote.priceTaxMode,
-            vatRatePercent: projectQuote.vatRatePercent,
-            totalPriceCents: projectQuote.totalPriceCents,
-            unitPriceCents: projectQuote.unitPriceCents,
-            scopeIncluded: projectQuote.scopeIncluded,
-            scopeExcluded: projectQuote.scopeExcluded,
-            logistics: projectQuote.logistics,
-            paymentPlan: projectQuote.paymentPlan,
-            validUntil: projectQuote.validUntil,
-            warrantyNote: projectQuote.warrantyNote,
-            proposedLeadTimeWeeks: projectQuote.proposedLeadTimeWeeks,
-            deliveryWindowFrom: projectQuote.deliveryWindowFrom,
-            deliveryWindowTo: projectQuote.deliveryWindowTo,
-            notes: projectQuote.notes,
-            submittedAt: projectQuote.submittedAt,
-          })
-          .from(projectQuote)
-          .where(and(eq(projectQuote.projectRequestId, id), eq(projectQuote.producerId, producerId), eq(projectQuote.status, "active")))
-          .orderBy(asc(projectQuote.submittedAt))
-      ).map(toPlatformQuoteVariant)
-    : [];
+  const ownVariants = isPlatform ? await getOwnActiveQuotesForForm(producerId, { projectRequestId: id }) : [];
   const [acceptedOwn] = isPlatform
     ? await db
         .select({ id: projectQuote.id })
@@ -1665,6 +1638,7 @@ export interface ProjectQuoteForProducer {
   source: "project_request" | "bulk_product_inquiry";
   sourceId: string;
   status: (typeof projectQuote.$inferSelect)["status"];
+  kind: (typeof projectQuote.$inferSelect)["kind"];
   totalPriceCents: number | null;
   unitPriceCents: number | null;
   proposedLeadTimeWeeks: number | null;
@@ -1691,6 +1665,7 @@ export async function getProjectQuotesForProducer(producerId: string): Promise<P
       projectRequestId: projectQuote.projectRequestId,
       bulkProductInquiryId: projectQuote.bulkProductInquiryId,
       status: projectQuote.status,
+      kind: projectQuote.kind,
       totalPriceCents: projectQuote.totalPriceCents,
       unitPriceCents: projectQuote.unitPriceCents,
       proposedLeadTimeWeeks: projectQuote.proposedLeadTimeWeeks,
@@ -1721,6 +1696,7 @@ export async function getProjectQuotesForProducer(producerId: string): Promise<P
     source: row.projectRequestId ? ("project_request" as const) : ("bulk_product_inquiry" as const),
     sourceId: (row.projectRequestId ?? row.bulkProductInquiryId) as string,
     status: row.status,
+    kind: row.kind,
     totalPriceCents: row.totalPriceCents,
     unitPriceCents: row.unitPriceCents,
     proposedLeadTimeWeeks: row.proposedLeadTimeWeeks,
@@ -1745,6 +1721,8 @@ export interface ClientReceivedQuote {
   producerId: string;
   producerName: string;
   status: (typeof projectQuote.$inferSelect)["status"];
+  // Spec 0095 AC-26: dla 'pdf_only' ekran nie pokazuje pól formularza, tylko plik.
+  kind: (typeof projectQuote.$inferSelect)["kind"];
   totalPriceCents: number | null;
   unitPriceCents: number | null;
   proposedLeadTimeWeeks: number | null;
@@ -1903,6 +1881,7 @@ export async function getProjectRequestsWithQuotesForClient(
             producerId: projectQuote.producerId,
             producerName: producer.name,
             status: projectQuote.status,
+            kind: projectQuote.kind,
             totalPriceCents: projectQuote.totalPriceCents,
             unitPriceCents: projectQuote.unitPriceCents,
             proposedLeadTimeWeeks: projectQuote.proposedLeadTimeWeeks,
@@ -1983,6 +1962,7 @@ export async function getProjectRequestsWithQuotesForClient(
       producerId: row.producerId,
       producerName: row.producerName,
       status: row.status,
+      kind: row.kind,
       totalPriceCents: row.totalPriceCents,
       unitPriceCents: row.unitPriceCents,
       proposedLeadTimeWeeks: row.proposedLeadTimeWeeks,
@@ -2645,6 +2625,7 @@ export interface LargeOrderQuoteForAdmin {
   producerId: string;
   producerName: string;
   status: (typeof projectQuote.$inferSelect)["status"];
+  kind: (typeof projectQuote.$inferSelect)["kind"];
   currency: string;
   totalPriceCents: number | null;
   unitPriceCents: number | null;
@@ -2892,6 +2873,7 @@ export async function getLargeOrderForAdmin(kind: LargeOrderKind, id: string): P
       producerId: q.producerId,
       producerName,
       status: q.status,
+      kind: q.kind,
       currency: q.currency,
       totalPriceCents: q.totalPriceCents,
       unitPriceCents: q.unitPriceCents,
@@ -3208,6 +3190,8 @@ export async function getOwnActiveQuotesForForm(producerId: string, link: QuoteD
     .select({
       id: projectQuote.id,
       variantLabel: projectQuote.variantLabel,
+      kind: projectQuote.kind,
+      pdfFilename: document.filename,
       currency: projectQuote.currency,
       priceTaxMode: projectQuote.priceTaxMode,
       vatRatePercent: projectQuote.vatRatePercent,
@@ -3226,7 +3210,116 @@ export async function getOwnActiveQuotesForForm(producerId: string, link: QuoteD
       submittedAt: projectQuote.submittedAt,
     })
     .from(projectQuote)
+    .leftJoin(
+      document,
+      and(eq(document.projectQuoteId, projectQuote.id), eq(document.purpose, "project_quote_pdf"), isNull(document.deletedAt)),
+    )
     .where(and(eq(projectQuote.producerId, producerId), linkCondition, eq(projectQuote.status, "active")))
     .orderBy(asc(projectQuote.submittedAt));
   return rows.map(toPlatformQuoteVariant);
+}
+
+// AC-16: klucze szkiców producenta w projekcie własnym ('' to szkic nowego wariantu).
+export async function getQuoteDraftVariantKeys(producerId: string, projectRequestId: string): Promise<string[]> {
+  const rows = await db
+    .select({ variantKey: projectQuoteDraft.variantKey })
+    .from(projectQuoteDraft)
+    .where(
+      and(
+        eq(projectQuoteDraft.producerId, producerId),
+        eq(projectQuoteDraft.projectRequestId, projectRequestId),
+        openDraftParentSql(),
+      ),
+    );
+  return rows.map((row) => row.variantKey);
+}
+
+export interface ProducerQuoteDraft {
+  id: string;
+  link: QuoteDraftLink;
+  variantKey: string;
+  // Nazwa wariantu do wyświetlenia (projekt własny), null dla pozostałych zapytań.
+  variantLabel: string | null;
+  isPlatformOwned: boolean;
+  projectTitle: string | null;
+  productName: string | null;
+  unitCount: number;
+  countryName: string;
+  updatedAt: Date;
+  // Czy istnieje aktywna oferta dla klucza szkicu („Szkic poprawki”).
+  hasActiveQuote: boolean;
+}
+
+// AC-14, AC-16: szkice producenta do „Moich wycen”, od ostatnio zmienionego. Z treści szkicu
+// czytana jest tylko nazwa nowego wariantu.
+export async function getQuoteDraftsForProducer(producerId: string): Promise<ProducerQuoteDraft[]> {
+  // Oferty tego producenta dla klucza szkicu (ta sama normalizacja nazwy co indeks ofert).
+  const sameKeyQuote = sql`q."producer_id" = d."producer_id"
+    AND (q."project_request_id" = d."project_request_id" OR q."bulk_product_inquiry_id" = d."bulk_product_inquiry_id")
+    AND (d."bulk_product_inquiry_id" IS NOT NULL OR coalesce(lower(btrim(q."variant_label")), '') = d."variant_key")`;
+  const result = await db.execute<{
+    id: string;
+    project_request_id: string | null;
+    bulk_product_inquiry_id: string | null;
+    variant_key: string;
+    variant_label: string | null;
+    is_platform_owned: boolean;
+    project_title: string | null;
+    product_name: string | null;
+    unit_count: number;
+    country_name: string;
+    updated_at: string;
+    has_active_quote: boolean;
+  }>(sql`
+    SELECT d."id", d."project_request_id", d."bulk_product_inquiry_id", d."variant_key",
+      CASE
+        WHEN d."variant_key" = '' THEN nullif(btrim(d."payload"->>'variantLabel'), '')
+        ELSE coalesce(
+          (SELECT q."variant_label" FROM "project_quote" q WHERE ${sameKeyQuote} ORDER BY q."submitted_at" DESC LIMIT 1),
+          d."variant_key")
+      END AS "variant_label",
+      coalesce(r."is_platform_owned", false) AS "is_platform_owned",
+      r."title" AS "project_title",
+      p."name" AS "product_name",
+      coalesce(r."unit_count", b."unit_count") AS "unit_count",
+      c."name" AS "country_name",
+      d."updated_at",
+      EXISTS (SELECT 1 FROM "project_quote" q WHERE ${sameKeyQuote} AND q."status" = 'active') AS "has_active_quote"
+    FROM "project_quote_draft" d
+    LEFT JOIN "project_request" r ON r."id" = d."project_request_id"
+    LEFT JOIN "bulk_product_inquiry" b ON b."id" = d."bulk_product_inquiry_id"
+    LEFT JOIN "product" p ON p."id" = b."product_id"
+    JOIN "country" c ON c."code" = coalesce(r."country_code", b."delivery_country_code")
+    WHERE d."producer_id" = ${producerId} AND ${openDraftParentSql(sql.raw("d"))}
+    ORDER BY d."updated_at" DESC
+  `);
+  return result.rows.map((row) => ({
+    id: row.id,
+    link: row.project_request_id
+      ? { projectRequestId: row.project_request_id }
+      : { bulkProductInquiryId: row.bulk_product_inquiry_id as string },
+    variantKey: row.variant_key,
+    variantLabel: row.is_platform_owned ? row.variant_label : null,
+    isPlatformOwned: row.is_platform_owned,
+    projectTitle: row.project_title,
+    productName: row.product_name,
+    unitCount: Number(row.unit_count),
+    countryName: row.country_name,
+    updatedAt: new Date(row.updated_at),
+    hasActiveQuote: row.has_active_quote,
+  }));
+}
+
+// AC-17: dla admina tylko fakt istnienia szkicu (firma i data), nigdy treść.
+export async function getQuoteDraftActivityForRequest(
+  kind: "request" | "product",
+  id: string,
+): Promise<{ id: string; producerName: string; updatedAt: Date }[]> {
+  const linkColumn = kind === "request" ? projectQuoteDraft.projectRequestId : projectQuoteDraft.bulkProductInquiryId;
+  return db
+    .select({ id: projectQuoteDraft.id, producerName: producer.name, updatedAt: projectQuoteDraft.updatedAt })
+    .from(projectQuoteDraft)
+    .innerJoin(producer, eq(producer.id, projectQuoteDraft.producerId))
+    .where(and(eq(linkColumn, id), openDraftParentSql()))
+    .orderBy(desc(projectQuoteDraft.updatedAt));
 }

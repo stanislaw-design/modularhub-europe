@@ -1,4 +1,11 @@
-import { confirmProjectQuotePdfUpload, requestProjectQuotePdfUpload, type QuotePdfErrorCode } from "@/lib/project-quote-actions";
+import {
+  confirmProjectQuotePdfUpload,
+  requestPdfOnlyQuoteUpload,
+  requestProjectQuotePdfUpload,
+  submitPdfOnlyQuote,
+  type PdfOnlyQuoteErrorCode,
+  type QuotePdfErrorCode,
+} from "@/lib/project-quote-actions";
 import { putFileToSignedUrl } from "@/lib/storage/direct-upload-client";
 
 export type QuotePdfUploadErrorCode = QuotePdfErrorCode | "upload_failed";
@@ -34,6 +41,40 @@ export async function uploadQuotePdf(
     }
     if (result.ok && result.documentId) return { ok: true, documentId: result.documentId };
     return { ok: false, errorCode: result.errorCode ?? "generic" };
+  } catch {
+    return { ok: false, errorCode: "generic" };
+  }
+}
+
+export type PdfOnlyQuoteResult =
+  | { ok: true; quoteId: string }
+  | { ok: false; errorCode: PdfOnlyQuoteErrorCode | "upload_failed" };
+
+// Oferta "sam PDF" (spec 0095 AC-23, AC-24): prośba o adres, PUT prosto do R2 i od razu wysłanie
+// oferty, więc nie ma stanu "plik wgrany, oferta niewysłana".
+export async function sendPdfOnlyQuote(
+  link: { projectRequestId: string } | { bulkProductInquiryId: string },
+  file: File,
+  offer: { notes?: string; variantLabel?: string; draftVariantKey: string },
+  onProgress?: (fraction: number) => void,
+): Promise<PdfOnlyQuoteResult> {
+  try {
+    const requested = await requestPdfOnlyQuoteUpload({ ...link, filename: file.name, sizeBytes: file.size });
+    if (!requested.ok) return { ok: false, errorCode: requested.errorCode };
+
+    const put = await putFileToSignedUrl(requested.uploadUrl, file, "application/pdf", onProgress);
+    if (!put.ok) return { ok: false, errorCode: "upload_failed" };
+
+    const submit = () => submitPdfOnlyQuote({ ...link, ...offer, intentId: requested.intentId });
+    let result = await submit();
+    for (
+      let attempt = 0;
+      !result.ok && attempt < CONFIRM_MAX_RETRIES && (CONFIRM_RETRY_CODES as PdfOnlyQuoteErrorCode[]).includes(result.errorCode);
+      attempt++
+    ) {
+      result = await submit();
+    }
+    return result.ok ? { ok: true, quoteId: result.quoteId } : { ok: false, errorCode: result.errorCode };
   } catch {
     return { ok: false, errorCode: "generic" };
   }

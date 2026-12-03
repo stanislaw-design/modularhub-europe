@@ -4,10 +4,11 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { QuoteFormModal } from "@/components/producent/QuoteFormModal";
+import { DownloadQuotePdfButton } from "@/components/producent/DownloadQuotePdfButton";
 import { Button, Heading, Stack, Text } from "@/components/ui";
 import type { PlatformQuoteVariant } from "@/lib/platform-quote-variants";
 import { withdrawProjectQuoteVariant } from "@/lib/platform-project-actions";
+import { quoteVariantKey, quoteWizardVariantHref } from "@/lib/quote-draft";
 
 const MAX_VARIANTS = 5;
 
@@ -17,12 +18,20 @@ interface PlatformVariantsPanelProps {
   locale: string;
   // Czy projekt jeszcze przyjmuje oferty (termin, brak zakończonego wyboru).
   acceptingQuotes: boolean;
+  // Spec 0095 AC-16: klucze szkiców tego producenta w projekcie ('' to szkic nowego wariantu).
+  draftVariantKeys: string[];
 }
 
 // Spec 0077 AC-44: lista aktywnych wariantów producenta w projekcie własnym. Producent może poprawić
-// wariant (formularz wypełnia się jego danymi, ta sama nazwa zastępuje wersję), wycofać go albo dodać
+// wariant (kreator wypełnia się jego danymi, ta sama nazwa zastępuje wersję), wycofać go albo dodać
 // nowy (do pięciu). Po zakończeniu wyboru lub terminie panel jest tylko do odczytu.
-export function PlatformVariantsPanel({ projectRequestId, variants, locale, acceptingQuotes }: PlatformVariantsPanelProps) {
+export function PlatformVariantsPanel({
+  projectRequestId,
+  variants,
+  locale,
+  acceptingQuotes,
+  draftVariantKeys,
+}: PlatformVariantsPanelProps) {
   const t = useTranslations("ProducerPlatformVariants");
   const tGuide = useTranslations("HelpTutorials");
   const router = useRouter();
@@ -43,7 +52,10 @@ export function PlatformVariantsPanel({ projectRequestId, variants, locale, acce
     });
   }
 
+  const requestHref = `/${locale}/producer/panel/board/${projectRequestId}`;
   const canAdd = acceptingQuotes && variants.length < MAX_VARIANTS;
+  // Rozpoczęty szkic nowego wariantu zostaje dostępny także przy komplecie wariantów.
+  const hasNewDraft = acceptingQuotes && draftVariantKeys.includes("");
 
   return (
     <section className="flex flex-col gap-brand-3 border-t border-brand-steel pt-brand-4">
@@ -81,7 +93,18 @@ export function PlatformVariantsPanel({ projectRequestId, variants, locale, acce
                     {variant.variantLabel}
                   </Text>
                   <Text as="td" className="p-brand-2">
-                    {variant.totalPriceCents === null ? t("priceInPdf") : `${priceFormatter.format(variant.totalPriceCents / 100)} ${variant.currency}`}
+                    {variant.kind === "pdf_only" || variant.totalPriceCents === null ? (
+                      <span className="flex flex-col items-start gap-brand-1">
+                        {t("priceInPdf")}
+                        {variant.pdfFilename === null ? (
+                          <span className="text-brand-technical-graphite">{t("pdfUnavailable")}</span>
+                        ) : (
+                          <DownloadQuotePdfButton quoteId={variant.id} />
+                        )}
+                      </span>
+                    ) : (
+                      `${priceFormatter.format(variant.totalPriceCents / 100)} ${variant.currency}`
+                    )}
                   </Text>
                   <Text as="td" className="p-brand-2">
                     {dateFormatter.format(variant.submittedAt)}
@@ -89,15 +112,14 @@ export function PlatformVariantsPanel({ projectRequestId, variants, locale, acce
                   <td className="p-brand-2">
                     {acceptingQuotes && (
                       <div className="flex flex-wrap justify-end gap-brand-2">
-                        <QuoteFormModal
-                          key={`${variant.id}-${variant.submittedAt.getTime()}`}
-                          projectRequestId={projectRequestId}
-                          isRevision
-                          requireVariant
-                          initialValues={variant.initialValues}
-                          triggerLabel={t("edit")}
-                          compact
-                        />
+                        <Button
+                          as="a"
+                          href={quoteWizardVariantHref(requestHref, variant.variantLabel)}
+                          variant="secondary"
+                          size="sm"
+                        >
+                          {draftVariantKeys.includes(quoteVariantKey(variant.variantLabel)) ? t("continueRevision") : t("edit")}
+                        </Button>
                         <Button type="button" variant="secondary" size="sm" disabled={isPending} onClick={() => withdraw(variant.id)}>
                           {isPending ? t("withdrawing") : t("withdraw")}
                         </Button>
@@ -116,15 +138,11 @@ export function PlatformVariantsPanel({ projectRequestId, variants, locale, acce
         </p>
       )}
       {acceptingQuotes && !canAdd && <Text tone="muted">{t("limitNote")}</Text>}
-      {canAdd && (
+      {(canAdd || hasNewDraft) && (
         <Stack gap={1} className="sm:max-w-xs">
-          <QuoteFormModal
-            key={`new-${variants.map((variant) => variant.id).join("-")}`}
-            projectRequestId={projectRequestId}
-            isRevision={false}
-            requireVariant
-            triggerLabel={t("addVariant")}
-          />
+          <Button as="a" href={quoteWizardVariantHref(requestHref, null)} className="w-full">
+            {hasNewDraft ? t("continueNewVariant") : t("addVariant")}
+          </Button>
         </Stack>
       )}
     </section>

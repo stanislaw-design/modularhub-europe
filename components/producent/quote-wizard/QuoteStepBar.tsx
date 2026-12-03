@@ -113,7 +113,7 @@ function StepBadge({ item, state, current }: { item: QuoteWizardStep; state: "re
   return (
     <span
       aria-hidden="true"
-      className={`${base} ${current ? "bg-brand-foundation-navy text-white" : "border-2 border-status-conditional text-status-conditional"}`}
+      className={`${base} ${current ? "bg-brand-foundation-navy text-brand-warm-white" : "border-2 border-status-conditional text-status-conditional"}`}
     >
       {item}
     </span>

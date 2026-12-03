@@ -137,7 +137,8 @@ export interface NewQuoteForTeam {
   countryCode: string;
   unitCount: number;
   producerName: string;
-  totalPriceCents: number;
+  // Spec 0095 AC-25: null to oferta pdf_only, cena jest tylko w pliku.
+  totalPriceCents: number | null;
   // Spec 0077: nazwa wariantu oferty w projekcie własnym.
   variantLabel?: string | null;
 }
@@ -151,9 +152,10 @@ export async function notifyTeamOfNewQuote(order: NewQuoteForTeam): Promise<void
   try {
     const t = await getTranslations({ locale: "pl", namespace: "LargeOrderTeamNewQuoteEmail" });
     const subject = t("subject", { units: order.unitCount, country: order.countryCode });
-    const total = new Intl.NumberFormat("pl-PL", { style: "currency", currency: "EUR" }).format(
-      order.totalPriceCents / 100,
-    );
+    const total =
+      order.totalPriceCents === null
+        ? t("pdfOnly")
+        : new Intl.NumberFormat("pl-PL", { style: "currency", currency: "EUR" }).format(order.totalPriceCents / 100);
     const content: TransactionalEmailProps = {
       preview: subject,
       heading: subject,

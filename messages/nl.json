@@ -1025,7 +1025,9 @@
     "pendingNote": "We wachten op de bevestiging van uw bedrijfsgegevens. De fabrikant ontvangt uw contactgegevens direct daarna. Tot die tijd kunt u uw keuze wijzigen.",
     "connectedNote": "De partijen zijn nu verbonden. De fabrikant en ModularHub nemen contact met u op. Bevestig prijs, omvang en planning in het systeem.",
     "newLabel": "Nieuw",
-    "priceInPdf": "Prijs in pdf"
+    "inPdf": "in de pdf",
+    "detailsInPdf": "Details in de pdf",
+    "pdfUnavailable": "Bestand niet beschikbaar, neem contact op met ModularHub"
   },
   "DownloadQuotePdfButton": {
     "download": "PDF downloaden",
@@ -2009,6 +2011,7 @@
     "inspirationUnavailable": "Dit model staat niet meer in de catalogus.",
     "positionNoteLabel": "Opmerkingen bij deze positie",
     "draftSavedNotice": "Concept opgeslagen. U kunt het afmaken wanneer u wilt, vóór de offertedeadline.",
+    "draftDiscardedNotice": "Concept verwijderd.",
     "continueDraft": "Concept afmaken",
     "draftSavedAt": "Opgeslagen {date}"
   },
@@ -2018,20 +2021,21 @@
     "columnVariant": "Variant",
     "columnPrice": "Totaalprijs",
     "columnSubmitted": "Ingediend",
-    "edit": "Aanpassen",
+    "edit": "Bewerken",
     "withdraw": "Intrekken",
     "withdrawing": "Intrekken…",
     "withdrawError": "De variant kon niet worden ingetrokken. Probeer het opnieuw.",
     "addVariant": "Variant toevoegen",
     "editTitle": "Variant aanpassen",
     "limitNote": "U heeft vijf varianten. Trek er een in om een nieuwe toe te voegen.",
-    "priceInPdf": "Prijs in pdf"
+    "priceInPdf": "Prijs in pdf",
+    "continueRevision": "Wijziging afronden",
+    "continueNewVariant": "Nieuwe variant afronden",
+    "pdfUnavailable": "Bestand niet beschikbaar, neem contact op met ModularHub"
   },
   "QuoteForm": {
     "variantLabel": "Naam van de variant",
     "variantHint": "Bijvoorbeeld \"Ruwbouw\" of \"Sleutelklaar\". U kunt maximaal vijf varianten per project indienen.",
-    "heading": "Uw offerte",
-    "intro": "Dien je offerte in voor deze aanvraag.",
     "revisionIntro": "Je past een eerder ingediende offerte aan — de nieuwe versie vervangt de vorige.",
     "priceSection": "Prijs",
     "priceTaxModeLabel": "Prijs opgegeven als",
@@ -2068,11 +2072,9 @@
     "submitQuote": "Offerte verzenden",
     "submitRevision": "Aangepaste offerte verzenden",
     "submitting": "Verzenden…",
-    "submittedMessage": "Offerte verzonden.",
     "genericError": "De offerte kon niet worden opgeslagen. Probeer het opnieuw.",
     "open": "Offerte indienen",
     "openRevision": "Offerte aanpassen",
-    "close": "Sluiten",
     "priceHint": "Vul alle bedragen in euro (EUR) in, alleen cijfers, bijv. 1 202 900. Geen woorden als „vanaf”, „tot” of een valuta in het veld.",
     "totalPricePlaceholder": "bijv. 1 202 900",
     "amountReadAs": "Gelezen als: {amount} EUR",
@@ -2122,7 +2124,12 @@
     "statusRejected": "Andere producent gekozen",
     "statusSuperseded": "Vervangen",
     "contactRevealedLabel": "Contact investeerder",
-    "priceInPdf": "Prijs in pdf"
+    "priceInPdf": "Prijs in pdf",
+    "statusDraft": "Concept",
+    "statusDraftRevision": "Concept wijziging",
+    "draftContinue": "Afronden",
+    "draftContinueNamed": "Concept afronden: {title}",
+    "pdfUnavailable": "Bestand niet beschikbaar, neem contact op met ModularHub"
   },
   "ProducerInquiryDetailPage": {
     "heading": "Aanvraagdetails",
@@ -3003,7 +3010,8 @@
     "intro": "Een producent heeft een offerte ingediend. De klant ziet die pas nadat u de samenvatting publiceert.",
     "producerLabel": "Fabrikant",
     "totalLabel": "Totaalprijs (EUR)",
-    "cta": "Offerte bekijken in het paneel"
+    "cta": "Offerte bekijken in het paneel",
+    "pdfOnly": "Offerte als pdf"
   },
   "LargeOrderClientSummaryPublishedEmail": {
     "subject": "De offertevergelijking voor uw aanvraag is klaar",
@@ -4416,6 +4424,56 @@
     "showRequest": "Aanvraag tonen",
     "hideRequest": "Aanvraag verbergen",
     "fullRequest": "Volledige aanvraag",
-    "opensNewTab": "(opent in een nieuw tabblad)"
+    "opensNewTab": "(opent in een nieuw tabblad)",
+    "baseChanged": "De offerte is gewijzigd sinds u dit concept begon.",
+    "baseChangedHint": "Als u verdergaat met het concept, vervangt verzenden de huidige versie van de offerte.",
+    "continueDraft": "Doorgaan met concept",
+    "restartDraft": "Beginnen met de huidige offerte",
+    "baseWithdrawn": "De offerte waarmee dit concept begon, is niet meer actief. U kunt het concept alleen bekijken of verwijderen.",
+    "rebaseFailed": "Het concept kon niet worden bijgewerkt. Probeer het opnieuw.",
+    "discard": "Concept verwijderen",
+    "discardHeading": "Concept verwijderen?",
+    "discardBody": "De ingevulde gegevens worden verwijderd. Een ingediende offerte, als die er is, blijft ongewijzigd.",
+    "discardCancel": "Concept bewaren",
+    "discarding": "Verwijderen…",
+    "discardFailed": "Het concept kon niet worden verwijderd. Probeer het opnieuw.",
+    "leaveConfirm": "U heeft niet opgeslagen wijzigingen. Pagina verlaten?",
+    "submitNotSaved": "Het concept kon niet worden opgeslagen vóór verzending. Probeer het opnieuw.",
+    "unitsCount": "{count, plural, one {# eenheid} other {# eenheden}}",
+    "discardShort": "Verwijderen",
+    "discardNamed": "Concept verwijderen: {title}",
+    "choiceHeading": "Hoe wilt u uw offerte indienen?",
+    "choicePdfTitle": "Alleen een pdf sturen (het snelst)",
+    "choicePdfBody": "U heeft uw offerte al als pdf. Upload het bestand en wij bekijken het.",
+    "choiceFormTitle": "Formulier stap voor stap invullen",
+    "choiceFormBody": "Vijf korte stappen. Het concept wordt automatisch opgeslagen en de investeerder kan uw offerte makkelijker vergelijken.",
+    "pdfHeading": "Offerte als pdf",
+    "pdfFileLabel": "Offertebestand",
+    "pdfNotesLabel": "Notitie (optioneel)",
+    "pdfDraftWarning": "Als u de pdf-offerte verstuurt, wordt uw formulierconcept verwijderd.",
+    "pdfSend": "Pdf-offerte versturen",
+    "pdfSending": "Versturen… {percent}%",
+    "pdfUploadFailed": "Het bestand kon niet worden geüpload. Probeer het opnieuw.",
+    "pdfBack": "Terug naar de keuze",
+    "preferPdf": "Ik stuur liever alleen een pdf",
+    "variantRequired": "Vul een variantnaam in (1 tot 60 tekens).",
+    "variantLimit": "U heeft in dit project al vijf actieve varianten. Trek er een in om een nieuwe toe te voegen.",
+    "currentPdfKept": "Het bestand van uw huidige offerte gaat mee naar de nieuwe versie.",
+    "removeFile": "Bestand verwijderen",
+    "restoreFile": "Vorig bestand terugzetten"
+  },
+  "InfoTip": {
+    "label": "Meer informatie: {field}"
+  },
+  "QuoteTips": {
+    "variant": "Een variant is een aparte offerte binnen hetzelfde project, bijvoorbeeld casco en sleutelklaar. U kunt maximaal vijf varianten indienen.",
+    "priceTaxMode": "Geef aan of uw bedragen inclusief btw zijn. Wij rekenen niets voor u om, de investeerder ziet de prijs met deze vermelding.",
+    "price": "De totaalprijs geldt voor de hele aanvraag, alle eenheden samen. Vul een prijs per eenheid in als elke eenheid evenveel kost.",
+    "vat": "Het btw-tarief voor deze offerte. Bij verkoop aan een bedrijf in een ander EU land kan het tarief 0% zijn, controleer dit bij uw boekhouder.",
+    "scopeIncluded": "Wees concreet, bijvoorbeeld modules in casco plus afwerking, elektrische en waterinstallatie, ramen met driedubbel glas. Hoe preciezer, hoe makkelijker offertes te vergelijken zijn.",
+    "logistics": "Bedrag: u kent de kosten. Bandbreedte: u kent de marge. Later te offreren: de kosten zijn onbekend, de investeerder ziet dat ze niet zijn inbegrepen, nooit als nul.",
+    "validUntil": "Tot en met deze dag geldt de genoemde prijs. Kies een datum die u bij de huidige materiaalprijzen kunt waarmaken.",
+    "leadTime": "De levertijd is het aantal weken vanaf het tekenen van het contract. Het leveringsvenster zijn de concrete data waarop u kunt leveren, als u die al weet.",
+    "pdf": "Uw offertedocument, bijvoorbeeld met tekeningen. De investeerder ziet het pas nadat ModularHub de offerte heeft gepubliceerd. Het concept bewaart het bestand niet."
   }
 }

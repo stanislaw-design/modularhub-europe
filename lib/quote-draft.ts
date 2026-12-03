@@ -75,6 +75,22 @@ export function quoteVariantKey(variantLabel: string | null | undefined): string
   return variantLabel.replace(/^ +| +$/g, "").toLowerCase();
 }
 
+// AC-1: adres kreatora dla wariantu projektu własnego; null to nowy wariant (`?variant=new`).
+// Wariant nazwany dosłownie "new" dostaje wielką literę, żeby nie udawał nowego; klucz zostaje ten sam.
+export function quoteWizardVariantHref(requestHref: string, variant: string | null): string {
+  const value = variant === null ? "new" : variant === "new" ? "New" : variant;
+  return `${requestHref}/quote?variant=${encodeURIComponent(value)}`;
+}
+
+// AC-11: szkic wobec aktywnej oferty dla swojego klucza. "changed": od rozpoczęcia szkicu pojawiła
+// się inna wersja. "withdrawn": szkic startował z oferty, która nie jest już aktywna.
+export type QuoteDraftBaseState = "current" | "changed" | "withdrawn";
+
+export function quoteDraftBaseState(draftBaseQuoteId: string | null, activeQuoteId: string | null): QuoteDraftBaseState {
+  if (activeQuoteId === null) return draftBaseQuoteId === null ? "current" : "withdrawn";
+  return draftBaseQuoteId === activeQuoteId ? "current" : "changed";
+}
+
 export const QUOTE_DRAFT_MAX_BYTES = 64 * 1024;
 
 const draftText = (max: number) => z.string().max(max).optional();

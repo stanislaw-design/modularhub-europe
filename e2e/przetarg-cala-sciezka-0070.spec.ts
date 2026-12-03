@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { clickSubmitQuote, expectQuoteSent, fillQuoteRequired, startFormIfAsked } from "./quote-wizard-helper";
 import { finishRequest, startOwnProjectRequest } from "./request-wizard";
 import { eq, gte, inArray, or } from "drizzle-orm";
 import { db } from "@/lib/db/client";
@@ -137,13 +138,11 @@ test.describe("spec 0070: cała ścieżka przetargu", () => {
 
     await as(tokens.matched);
     await page.goto(`/pl/producer/panel/board/${requestId}`);
-    await page.getByRole("button", { name: "Złóż ofertę" }).click({ timeout: 60_000 });
-    await expect(page.locator("#quote-total-price")).toBeVisible({ timeout: 60_000 });
-    await page.locator("#quote-total-price").fill("900000");
-    await page.locator("#quote-scope-included").fill("Dom w stanie deweloperskim");
-    await page.locator("#quote-valid-until").fill("2099-12-31");
-    await page.getByRole("button", { name: "Wyślij wycenę" }).click();
-    await expect(page.getByText("Wycena wysłana.")).toBeVisible({ timeout: 15_000 });
+    await page.getByRole("link", { name: "Złóż ofertę" }).click({ timeout: 60_000 });
+    await startFormIfAsked(page);
+    await fillQuoteRequired(page, { price: "900000", scope: "Dom w stanie deweloperskim", validUntil: "2099-12-31" });
+    await clickSubmitQuote(page);
+    await expectQuoteSent(page);
     const [quote] = await db.select().from(projectQuote).where(eq(projectQuote.projectRequestId, requestId));
     expect(quote.publishedToClientAt).toBeNull();
 

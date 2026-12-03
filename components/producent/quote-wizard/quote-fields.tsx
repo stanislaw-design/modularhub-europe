@@ -2,7 +2,7 @@
 
 import { type ComponentProps, type ReactNode, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Input, Label, Radio, Stack, Text, Textarea } from "@/components/ui";
+import { InfoTip, Input, Label, Radio, Stack, Text, Textarea } from "@/components/ui";
 import type { QuoteFormInitialValues, QuoteLogisticsDraftValues } from "@/lib/platform-quote-variants";
 import {
   QUOTE_LOGISTICS_ITEMS,
@@ -262,17 +262,21 @@ const legendClass = "mb-brand-2 font-display text-body-l font-semibold text-bran
 // (spec 0095 AC-2), bo zmiana nazwy tworzyłaby nowy wariant obok starego.
 export function QuoteVariantField({ form, readOnly = false }: { form: QuoteFormController; readOnly?: boolean }) {
   const t = useTranslations("QuoteForm");
+  const tTips = useTranslations("QuoteTips");
   if (!form.requireVariant) return null;
   return (
     <Stack gap={1} className="w-full">
-      <Label htmlFor="quote-variant-label" required={!readOnly}>
-        {t("variantLabel")}
-      </Label>
+      <TipRow field={t("variantLabel")} tip={tTips("variant")} fieldId="quote-variant-label">
+        <Label htmlFor="quote-variant-label" required={!readOnly}>
+          {t("variantLabel")}
+        </Label>
+      </TipRow>
       <Input
         id="quote-variant-label"
         maxLength={60}
         required
         readOnly={readOnly}
+        disabled={form.disabled}
         value={form.values.variantLabel}
         onChange={(event) => form.setField("variantLabel", event.target.value)}
         {...form.validationProps("variantLabel")}
@@ -287,15 +291,23 @@ export function QuoteVariantField({ form, readOnly = false }: { form: QuoteFormC
 
 export function QuotePriceFields({ form, legend = true }: { form: QuoteFormController; legend?: boolean }) {
   const t = useTranslations("QuoteForm");
+  const tTips = useTranslations("QuoteTips");
   const { values } = form;
   return (
     <fieldset className="flex flex-col gap-brand-3" disabled={form.disabled}>
       {legend ? <legend className={legendClass}>{t("priceSection")}</legend> : <legend className="sr-only">{t("priceSection")}</legend>}
       <Text tone="muted">{t("priceHint")}</Text>
-      <div role="radiogroup" aria-label={t("priceTaxModeLabel")} className="flex flex-wrap items-center gap-x-brand-4 gap-y-brand-2">
-        <Text as="span" variant="label" tone="muted">
-          {t("priceTaxModeLabel")}
-        </Text>
+      <div
+        id="quote-price-tax-mode"
+        role="radiogroup"
+        aria-label={t("priceTaxModeLabel")}
+        className="flex flex-wrap items-center gap-x-brand-4 gap-y-brand-2"
+      >
+        <TipRow field={t("priceTaxModeLabel")} tip={tTips("priceTaxMode")} fieldId="quote-price-tax-mode">
+          <Text as="span" variant="label" tone="muted">
+            {t("priceTaxModeLabel")}
+          </Text>
+        </TipRow>
         {(["net", "gross"] as const).map((mode) => (
           <label key={mode} className="flex items-center gap-brand-2 text-body">
             <Radio name="quote-price-tax-mode" value={mode} checked={values.priceTaxMode === mode} onChange={() => form.setPriceTaxMode(mode)} />
@@ -305,9 +317,11 @@ export function QuotePriceFields({ form, legend = true }: { form: QuoteFormContr
       </div>
       <div className="grid grid-cols-1 gap-brand-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
         <Stack gap={1}>
-          <Label htmlFor="quote-total-price" required>
-            {t("totalPriceLabel")}
-          </Label>
+          <TipRow field={t("totalPriceLabel")} tip={tTips("price")} fieldId="quote-total-price">
+            <Label htmlFor="quote-total-price" required>
+              {t("totalPriceLabel")}
+            </Label>
+          </TipRow>
           <EuroInput
             id="quote-total-price"
             required
@@ -329,7 +343,9 @@ export function QuotePriceFields({ form, legend = true }: { form: QuoteFormContr
           {form.fieldError("unitPrice") ?? form.amountReadAs(values.unitPriceEur)}
         </Stack>
         <Stack gap={1}>
-          <Label htmlFor="quote-vat-rate">{t("vatRateLabel")}</Label>
+          <TipRow field={t("vatRateLabel")} tip={tTips("vat")} fieldId="quote-vat-rate">
+            <Label htmlFor="quote-vat-rate">{t("vatRateLabel")}</Label>
+          </TipRow>
           <Input
             id="quote-vat-rate"
             inputMode="decimal"
@@ -347,13 +363,16 @@ export function QuotePriceFields({ form, legend = true }: { form: QuoteFormContr
 
 export function QuoteScopeFields({ form, legend = true }: { form: QuoteFormController; legend?: boolean }) {
   const t = useTranslations("QuoteForm");
+  const tTips = useTranslations("QuoteTips");
   return (
     <fieldset className="flex flex-col gap-brand-3" disabled={form.disabled}>
       {legend ? <legend className={legendClass}>{t("scopeSection")}</legend> : <legend className="sr-only">{t("scopeSection")}</legend>}
       <Stack gap={1} className="w-full">
-        <Label htmlFor="quote-scope-included" required>
-          {t("scopeIncludedLabel")}
-        </Label>
+        <TipRow field={t("scopeIncludedLabel")} tip={tTips("scopeIncluded")} fieldId="quote-scope-included">
+          <Label htmlFor="quote-scope-included" required>
+            {t("scopeIncludedLabel")}
+          </Label>
+        </TipRow>
         <Textarea
           id="quote-scope-included"
           required
@@ -379,10 +398,15 @@ export function QuoteScopeFields({ form, legend = true }: { form: QuoteFormContr
 
 export function QuoteLogisticsFields({ form, legend = true }: { form: QuoteFormController; legend?: boolean }) {
   const t = useTranslations("QuoteForm");
+  const tTips = useTranslations("QuoteTips");
   return (
     <fieldset className="flex flex-col gap-brand-3" disabled={form.disabled}>
       {legend ? <legend className={legendClass}>{t("logisticsSection")}</legend> : <legend className="sr-only">{t("logisticsSection")}</legend>}
-      <Text tone="muted">{t("logisticsHint")}</Text>
+      <div id="quote-logistics-hint">
+        <TipRow field={t("logisticsSection")} tip={tTips("logistics")} fieldId="quote-logistics-hint">
+          <Text tone="muted">{t("logisticsHint")}</Text>
+        </TipRow>
+      </div>
       {QUOTE_LOGISTICS_ITEMS.map((item) => (
         <LogisticsRow key={item} item={item} form={form} />
       ))}
@@ -401,15 +425,18 @@ export function QuoteTermsFields({
   withNotes?: boolean;
 }) {
   const t = useTranslations("QuoteForm");
+  const tTips = useTranslations("QuoteTips");
   const { values } = form;
   return (
     <fieldset className="flex flex-col gap-brand-3" disabled={form.disabled}>
       {legend ? <legend className={legendClass}>{t("termsSection")}</legend> : <legend className="sr-only">{t("termsSection")}</legend>}
       <div className="grid grid-cols-1 gap-brand-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
         <Stack gap={1}>
-          <Label htmlFor="quote-valid-until" required>
-            {t("validUntilLabel")}
-          </Label>
+          <TipRow field={t("validUntilLabel")} tip={tTips("validUntil")} fieldId="quote-valid-until">
+            <Label htmlFor="quote-valid-until" required>
+              {t("validUntilLabel")}
+            </Label>
+          </TipRow>
           <Input
             id="quote-valid-until"
             type="date"
@@ -421,7 +448,9 @@ export function QuoteTermsFields({
           {form.fieldError("validUntil")}
         </Stack>
         <Stack gap={1}>
-          <Label htmlFor="quote-lead-time">{t("leadTimeLabel")}</Label>
+          <TipRow field={t("leadTimeLabel")} tip={tTips("leadTime")} fieldId="quote-lead-time">
+            <Label htmlFor="quote-lead-time">{t("leadTimeLabel")}</Label>
+          </TipRow>
           <Input
             id="quote-lead-time"
             inputMode="numeric"
@@ -529,6 +558,17 @@ export function QuoteMissingList({
           </li>
         ))}
       </ul>
+    </div>
+  );
+}
+
+// Etykieta pola z dymkiem ⓘ obok (spec 0095 AC-19). Ujemny margines trzyma wysokość wiersza,
+// więc pola w sąsiednich kolumnach zostają w jednej linii.
+function TipRow({ children, field, tip, fieldId }: { children: ReactNode; field: string; tip: string; fieldId: string }) {
+  return (
+    <div className="flex items-center gap-brand-1">
+      {children}
+      <InfoTip field={field} text={tip} fieldId={fieldId} className="-my-1 shrink-0" />
     </div>
   );
 }

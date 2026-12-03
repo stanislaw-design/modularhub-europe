@@ -14,6 +14,7 @@ import {
   getProducerVolumeVerificationStatus,
   getProjectRequestForBoardDetail,
   getQuoteDraft,
+  getQuoteDraftVariantKeys,
 } from "@/lib/db/queries";
 import { listInquiryAttachments, listSharedGroupAttachments } from "@/lib/inquiry-attachment-actions";
 import { resolveProductHref } from "@/lib/product-family-groups";
@@ -108,6 +109,8 @@ export default async function ProducerBoardDetailPage({
     !isPlatform && !isLocked && detail.acceptingQuotes && !detail.ownQuotePublished;
   // Spec 0095 AC-1, AC-16: oferta składana w kreatorze na osobnej stronie, szkic ma pierwszeństwo.
   const draft = showQuoteForm && producerId ? await getQuoteDraft(producerId, { projectRequestId: id }, "") : null;
+  const draftVariantKeys =
+    isPlatform && producerId && detail.acceptingQuotes ? await getQuoteDraftVariantKeys(producerId, id) : [];
   const ownQuoteStatusTone: Record<
     string,
     "approved" | "conditional" | "blocked"
@@ -161,9 +164,9 @@ export default async function ProducerBoardDetailPage({
         {!isPlatform && !showQuoteForm && !isLocked && !detail.ownQuotePublished && (
           <Text tone="muted">{t("quotesClosedNote")}</Text>
         )}
-        {showQuoteForm && query.draft === "saved" && (
+        {detail.acceptingQuotes && (query.draft === "saved" || query.draft === "discarded") && (
           <p role="status" className="font-sans text-body text-status-approved">
-            {t("draftSavedNotice")}
+            {query.draft === "saved" ? t("draftSavedNotice") : t("draftDiscardedNotice")}
           </p>
         )}
         {showQuoteForm && (
@@ -267,6 +270,7 @@ export default async function ProducerBoardDetailPage({
           variants={detail.ownVariants}
           locale={locale}
           acceptingQuotes={detail.acceptingQuotes}
+          draftVariantKeys={draftVariantKeys}
         />
       )}
     </Stack>

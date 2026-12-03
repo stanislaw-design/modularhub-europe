@@ -51,6 +51,7 @@ import {
   rejectIntent,
   supersedeSameUpload,
   UPLOAD_URL_TTL_SECONDS,
+  type UploadIntentRow,
 } from "@/lib/storage/direct-upload";
 import {
   buildSignedDownloadUrl,
@@ -94,6 +95,8 @@ const submitProjectQuoteSchema = z
     // Spec 0095 AC-12: wysyłka z kreatora, klucz szkicu do usunięcia razem z powstałą ofertą.
     fromDraft: z.boolean().optional(),
     draftVariantKey: z.string().max(60).optional(),
+    // Spec 0095 AC-27: poprzednia wersja, której PDF przechodzi do nowej (jako kopia obiektu).
+    keepPdfFromQuoteId: z.uuid().optional(),
     ...projectQuoteFieldsShape,
   })
   .refine((data) => Boolean(data.projectRequestId) !== Boolean(data.bulkProductInquiryId), {
@@ -112,6 +115,7 @@ const VARIANT_REQUIRED_ERROR = "Podaj nazwę wariantu (1 do 60 znaków).";
 const VARIANT_NOT_ALLOWED_ERROR = "To zapytanie klienta nie przyjmuje wariantów oferty.";
 const VARIANT_LIMIT_ERROR = "Masz już pięć aktywnych wariantów w tym projekcie. Wycofaj jeden, żeby dodać kolejny.";
 const DRAFT_KEY_MISMATCH_ERROR = "Szkic nie pasuje do tej oferty. Odśwież stronę.";
+const KEPT_PDF_UNAVAILABLE_ERROR = "Plik z poprzedniej wersji jest niedostępny. Wybierz plik jeszcze raz albo go usuń.";
 
 // Producent odpowiada wyceną na project_request (musi mieć
 // volumeVerificationStatus = 'approved', pasować do zapytania regułą
@@ -123,7 +127,8 @@ const DRAFT_KEY_MISMATCH_ERROR = "Szkic nie pasuje do tej oferty. Odśwież stro
 //
 // Spec 0095 AC-12: `fromDraft` (wysyłka z kreatora) usuwa szkic o kluczu `draftVariantKey` w tym
 // samym batchu, ale tylko gdy oferta faktycznie powstała (INSERT odrzucony warunkiem wstawia
-// 0 wierszy i nie przerywa batcha, stąd warunek EXISTS na nowym id).
+// 0 wierszy i nie przerywa batcha, stąd warunek EXISTS na nowym id). Ten sam warunek ma wiersz
+// `document` z PDF przeniesionym z poprzedniej wersji (`keepPdfFromQuoteId`, AC-27).
 export async function submitProjectQuote(input: SubmitProjectQuoteInput): Promise<SubmitProjectQuoteResult> {
   const parsed = submitProjectQuoteSchema.safeParse(input);
   if (!parsed.success) {
@@ -171,6 +176,20 @@ export async function submitProjectQuote(input: SubmitProjectQuoteInput): Promis
   const openForQuotes = openForQuotesSql(target);
   const ownPublishedQuote = ownPublishedQuoteSql(target, producerId);
 
+  // AC-27: kopia pliku powstaje przed batchem (nigdy wspólny klucz R2 dla dwóch wierszy `document`).
+  let keptPdf: CopiedQuotePdf | null = null;
+  if (data.keepPdfFromQuoteId) {
+    try {
+      const copy = await copyPdfOfPreviousVersion(data.keepPdfFromQuoteId, producerId, target);
+      if (!copy) return { ok: false, error: KEPT_PDF_UNAVAILABLE_ERROR };
+      keptPdf = copy;
+    } catch (error) {
+      captureError(error, { path: "submitProjectQuote:copyPdf", userId: session.user.id });
+      return { ok: false, error: GENERIC_ERROR };
+    }
+  }
+  let isRevision = false;
+
   try {
     // Oba kroki niosą warunek openForQuotes: batch jest atomowy, ale jego kroki
     // nie zależą od siebie, więc bez tego samego warunku w kroku zastąpienia
@@ -182,6 +201,15 @@ export async function submitProjectQuote(input: SubmitProjectQuoteInput): Promis
     const draftLink = data.projectRequestId
       ? sql`"project_request_id" = ${data.projectRequestId}`
       : sql`"bulk_product_inquiry_id" = ${data.bulkProductInquiryId!}`;
+    const keptPdfSteps = keptPdf
+      ? [
+          db.execute(sql`
+            INSERT INTO "document" ("id", "r2_key", "filename", "mime_type", "size_bytes", "purpose", "owner_user_id", "project_quote_id", "created_at")
+            SELECT ${randomUUID()}, ${keptPdf.r2Key}, ${keptPdf.filename}, 'application/pdf', ${keptPdf.sizeBytes}, 'project_quote_pdf', ${session.user.id}, ${newQuoteId}, now()
+            WHERE EXISTS (SELECT 1 FROM "project_quote" WHERE "id" = ${newQuoteId})
+          `),
+        ]
+      : [];
     const batchResults = await db.batch([
       lockStep,
       data.projectRequestId
@@ -215,35 +243,95 @@ export async function submitProjectQuote(input: SubmitProjectQuoteInput): Promis
         WHERE ${data.fromDraft === true} AND "producer_id" = ${producerId} AND ${draftLink} AND "variant_key" = ${draftVariantKey}
           AND EXISTS (SELECT 1 FROM "project_quote" WHERE "id" = ${newQuoteId})
       `),
+      ...keptPdfSteps,
     ]);
 
+    const supersedeResult = batchResults[1] as { rowCount: number | null };
+    isRevision = (supersedeResult.rowCount ?? 0) > 0;
     const insertResult = batchResults[2] as { rowCount: number | null };
     if ((insertResult.rowCount ?? 0) === 0) {
+      if (keptPdf) await discardIntentObject({ r2Key: keptPdf.r2Key });
       return { ok: false, error: await explainRejectedQuote(target, producerId) };
     }
 
-    if (data.projectRequestId) {
-      await db
-        .update(projectRequest)
-        .set({ status: "quoted" })
-        .where(and(eq(projectRequest.id, data.projectRequestId), eq(projectRequest.status, "open")));
-    } else {
-      await db
-        .update(bulkProductInquiry)
-        .set({ status: "quoted" })
-        .where(and(eq(bulkProductInquiry.id, data.bulkProductInquiryId!), eq(bulkProductInquiry.status, "open")));
-    }
+    await markTargetQuoted(target);
   } catch (error) {
-    if (getPgErrorCode(error) === "P0001" && getPgErrorMessage(error)?.includes("platform_quote_variant_limit_exceeded")) {
+    // Plik mógł już zostać przypięty (błąd po batchu), wtedy kopia zostaje.
+    if (keptPdf) await discardUnattachedPdf(keptPdf.r2Key);
+    if (isVariantLimitError(error)) {
       return { ok: false, error: VARIANT_LIMIT_ERROR };
     }
     captureError(error, { path: "submitProjectQuote", userId: session.user.id });
     return { ok: false, error: isUniqueViolation(error) ? "Ktoś właśnie zapisał wycenę na to zapytanie. Odśwież i spróbuj ponownie." : GENERIC_ERROR };
   }
 
-  trackEvent("project_quote_submitted", { quoteId: newQuoteId }, session.user.id);
+  trackEvent(
+    "project_quote_submitted",
+    { quoteId: newQuoteId, source: quoteSource(target), isRevision, fromDraft: data.fromDraft === true, kind: "form" },
+    session.user.id,
+  );
   await alertTeamOfNewQuote(target, producerId, totalPriceCents, storedVariantLabel);
   return { ok: true, quoteId: newQuoteId };
+}
+
+function quoteSource(target: QuoteTarget): "project_request" | "bulk_product_inquiry" {
+  return "projectRequestId" in target ? "project_request" : "bulk_product_inquiry";
+}
+
+function isVariantLimitError(error: unknown): boolean {
+  return getPgErrorCode(error) === "P0001" && Boolean(getPgErrorMessage(error)?.includes("platform_quote_variant_limit_exceeded"));
+}
+
+// Pierwsza oferta przenosi zapytanie z "open" na "quoted"; inne statusy zostają.
+async function markTargetQuoted(target: QuoteTarget): Promise<void> {
+  if ("projectRequestId" in target) {
+    await db
+      .update(projectRequest)
+      .set({ status: "quoted" })
+      .where(and(eq(projectRequest.id, target.projectRequestId), eq(projectRequest.status, "open")));
+    return;
+  }
+  await db
+    .update(bulkProductInquiry)
+    .set({ status: "quoted" })
+    .where(and(eq(bulkProductInquiry.id, target.bulkProductInquiryId), eq(bulkProductInquiry.status, "open")));
+}
+
+interface CopiedQuotePdf {
+  r2Key: string;
+  filename: string;
+  sizeBytes: number;
+}
+
+// Spec 0095 AC-27: kopia PDF poprzedniej wersji pod nowym kluczem. Oferta musi należeć do tego
+// producenta i tego zapytania; null, gdy nie należy albo nie ma aktywnego pliku.
+async function copyPdfOfPreviousVersion(quoteId: string, producerId: string, target: QuoteTarget): Promise<CopiedQuotePdf | null> {
+  const linkCondition =
+    "projectRequestId" in target
+      ? eq(projectQuote.projectRequestId, target.projectRequestId)
+      : eq(projectQuote.bulkProductInquiryId, target.bulkProductInquiryId);
+  const [row] = await db
+    .select({ r2Key: document.r2Key, filename: document.filename, sizeBytes: document.sizeBytes })
+    .from(projectQuote)
+    .innerJoin(
+      document,
+      and(eq(document.projectQuoteId, projectQuote.id), eq(document.purpose, "project_quote_pdf"), isNull(document.deletedAt)),
+    )
+    .where(and(eq(projectQuote.id, quoteId), eq(projectQuote.producerId, producerId), linkCondition));
+  if (!row) return null;
+  const r2Key = `quote-pdfs/${randomUUID()}.pdf`;
+  await copyPrivateObject(row.r2Key, r2Key, null, "application/pdf");
+  return { r2Key, filename: row.filename, sizeBytes: Number(row.sizeBytes) };
+}
+
+async function discardUnattachedPdf(r2Key: string): Promise<void> {
+  try {
+    const [attached] = await db.select({ id: document.id }).from(document).where(eq(document.r2Key, r2Key)).limit(1);
+    if (!attached) await discardIntentObject({ r2Key });
+  } catch (error) {
+    // Bez odpowiedzi z bazy nie wiemy, czy plik jest przypięty, więc zostaje.
+    captureError(error, { path: "discardUnattachedPdf" });
+  }
 }
 
 // Spec 0070 AC-24: zespół dostaje mail o nowej ofercie (klient jej jeszcze nie widzi).
@@ -251,7 +339,7 @@ export async function submitProjectQuote(input: SubmitProjectQuoteInput): Promis
 async function alertTeamOfNewQuote(
   target: QuoteTarget,
   producerId: string,
-  totalPriceCents: number,
+  totalPriceCents: number | null,
   variantLabel: string | null,
 ): Promise<void> {
   try {
@@ -572,6 +660,40 @@ export async function requestProjectQuotePdfUpload(
   }
 }
 
+// Sprawdzenie wgranego pliku (HEAD, rozmiar, cała zawartość PDF) i kopia na klucz ostateczny.
+// Plik niezgodny zużywa zamiar. Wspólne dla potwierdzenia PDF oferty i oferty "sam PDF".
+async function promoteUploadedQuotePdf(
+  intent: UploadIntentRow,
+  userId: string,
+): Promise<{ ok: true; finalKey: string; sizeBytes: number } | { ok: false; errorCode: QuotePdfErrorCode }> {
+  const reject = async () => {
+    await rejectIntent(intent);
+    return { ok: false as const, errorCode: "file_rejected" as const };
+  };
+  const head = await headPrivateObject(intent.r2Key);
+  if (!head) return { ok: false, errorCode: "not_uploaded" };
+  if (head.size !== intent.declaredSizeBytes || head.size > MAX_QUOTE_PDF_BYTES) return reject();
+
+  let bytes: Buffer;
+  let etag: string | null;
+  try {
+    ({ bytes, etag } = await readPrivateObjectBytes(intent.r2Key, intent.declaredSizeBytes));
+  } catch (error) {
+    if (error instanceof PrivateObjectTooLargeError) return reject();
+    throw error;
+  }
+  if (bytes.byteLength !== intent.declaredSizeBytes || !validateDocumentPdf(bytes, MAX_QUOTE_PDF_BYTES).ok) return reject();
+
+  const finalKey = `quote-pdfs/${randomUUID()}.pdf`;
+  try {
+    await copyPrivateObject(intent.r2Key, finalKey, etag, "application/pdf");
+  } catch (error) {
+    captureError(error, { path: "promoteUploadedQuotePdf:copy", userId });
+    return { ok: false, errorCode: "generic" };
+  }
+  return { ok: true, finalKey, sizeBytes: bytes.byteLength };
+}
+
 // Krok 2: potwierdza wgranie. Sprawdza uprawnienia i powiązanie zamiaru, HEAD, zawartość (PDF w całości
 // przez `validateDocumentPdf`), kopiuje na klucz ostateczny i dopiero wtedy w jednej transakcji zużywa
 // zamiar, miękko usuwa stary dokument i wstawia nowy. Warunek "oferta aktywna i należy do producenta"
@@ -601,36 +723,9 @@ export async function confirmProjectQuotePdfUpload(intentId: string): Promise<Up
       return quotePdfFail("quote_inactive");
     }
 
-    const head = await headPrivateObject(intent.r2Key);
-    if (!head) return quotePdfFail("not_uploaded");
-    if (head.size !== intent.declaredSizeBytes || head.size > MAX_QUOTE_PDF_BYTES) {
-      await rejectIntent(intent);
-      return quotePdfFail("file_rejected");
-    }
-
-    let bytes: Buffer;
-    let etag: string | null;
-    try {
-      ({ bytes, etag } = await readPrivateObjectBytes(intent.r2Key, intent.declaredSizeBytes));
-    } catch (error) {
-      if (error instanceof PrivateObjectTooLargeError) {
-        await rejectIntent(intent);
-        return quotePdfFail("file_rejected");
-      }
-      throw error;
-    }
-    if (bytes.byteLength !== intent.declaredSizeBytes || !validateDocumentPdf(bytes, MAX_QUOTE_PDF_BYTES).ok) {
-      await rejectIntent(intent);
-      return quotePdfFail("file_rejected");
-    }
-
-    const finalKey = `quote-pdfs/${randomUUID()}.pdf`;
-    try {
-      await copyPrivateObject(intent.r2Key, finalKey, etag, "application/pdf");
-    } catch (error) {
-      captureError(error, { path: "confirmProjectQuotePdfUpload:copy", userId: session.user.id });
-      return quotePdfFail("generic");
-    }
+    const promoted = await promoteUploadedQuotePdf(intent, session.user.id);
+    if (!promoted.ok) return quotePdfFail(promoted.errorCode);
+    const { finalKey, sizeBytes } = promoted;
 
     const newDocumentId = randomUUID();
     const consumable = sql`EXISTS (
@@ -656,7 +751,7 @@ export async function confirmProjectQuotePdfUpload(intentId: string): Promise<Up
             RETURNING "id"
           )
           INSERT INTO "document" ("id", "r2_key", "filename", "mime_type", "size_bytes", "purpose", "owner_user_id", "project_quote_id", "created_at")
-          SELECT ${newDocumentId}, ${finalKey}, ${intent.filename}, 'application/pdf', ${bytes.byteLength}, 'project_quote_pdf', ${session.user.id}, ${quoteId}, now()
+          SELECT ${newDocumentId}, ${finalKey}, ${intent.filename}, 'application/pdf', ${sizeBytes}, 'project_quote_pdf', ${session.user.id}, ${quoteId}, now()
           FROM c
           RETURNING "id"
         `),
@@ -677,6 +772,222 @@ export async function confirmProjectQuotePdfUpload(intentId: string): Promise<Up
   } catch (error) {
     captureError(error, { path: "confirmProjectQuotePdfUpload", userId: session.user.id });
     return quotePdfFail("generic");
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Oferta "sam PDF" (spec 0095 AC-23 do AC-25): jedno kliknięcie wgrywa plik i wysyła ofertę
+// kind = 'pdf_only' bez ceny. Oferta i jej plik powstają w jednym batchu albo wcale.
+// ---------------------------------------------------------------------------
+
+export type PdfOnlyQuoteErrorCode = QuotePdfErrorCode | "closed" | "locked" | "variant_required" | "variant_limit";
+
+type PdfOnlyFailure = { ok: false; errorCode: PdfOnlyQuoteErrorCode; error?: string };
+
+const quoteLinkShape = {
+  projectRequestId: z.uuid().optional(),
+  bulkProductInquiryId: z.uuid().optional(),
+};
+const hasExactlyOneLink = (data: { projectRequestId?: string; bulkProductInquiryId?: string }) =>
+  Boolean(data.projectRequestId) !== Boolean(data.bulkProductInquiryId);
+
+const requestPdfOnlySchema = z
+  .object({ ...quoteLinkShape, filename: z.string().max(500), sizeBytes: z.number().int().positive() })
+  .refine(hasExactlyOneLink);
+
+const submitPdfOnlySchema = z
+  .object({
+    ...quoteLinkShape,
+    intentId: z.uuid(),
+    notes: z.string().trim().max(5000).optional(),
+    variantLabel: z.string().max(200).optional(),
+    draftVariantKey: z.string().max(60).optional(),
+  })
+  .refine(hasExactlyOneLink);
+
+function targetFromLink(data: { projectRequestId?: string; bulkProductInquiryId?: string }): QuoteTarget {
+  return data.projectRequestId ? { projectRequestId: data.projectRequestId } : { bulkProductInquiryId: data.bulkProductInquiryId! };
+}
+
+export async function requestPdfOnlyQuoteUpload(
+  input: z.input<typeof requestPdfOnlySchema>,
+): Promise<{ ok: true; intentId: string; uploadUrl: string } | PdfOnlyFailure> {
+  const session = await auth();
+  if (!session || session.user.role !== "producer") return { ok: false, errorCode: "no_access" };
+  const parsed = requestPdfOnlySchema.safeParse(input);
+  if (!parsed.success) return { ok: false, errorCode: "invalid_type" };
+  const data = parsed.data;
+  if (data.sizeBytes > MAX_QUOTE_PDF_BYTES) return { ok: false, errorCode: "too_large" };
+  if (!data.filename.trim().toLowerCase().endsWith(".pdf")) return { ok: false, errorCode: "invalid_type" };
+
+  try {
+    const producerId = await getProducerIdForUser(session.user.id);
+    if (!producerId) return { ok: false, errorCode: "no_access" };
+    const target = targetFromLink(data);
+    const access = await checkQuoteTargetAccess(producerId, target);
+    if (!access.ok) return { ok: false, errorCode: access.code, error: access.error };
+
+    const intentInput = {
+      purpose: "project_quote_pdf_only" as const,
+      target,
+      actorKind: "producer" as const,
+      actorUserId: session.user.id,
+      mimeType: "application/pdf",
+      declaredSizeBytes: data.sizeBytes,
+      filename: sanitizeAttachmentFilename(data.filename),
+      consentConfirmed: false,
+    };
+    await supersedeSameUpload(intentInput);
+    const intent = await createIntent(intentInput);
+    try {
+      const uploadUrl = await buildSignedUploadUrl(intent.r2Key, UPLOAD_URL_TTL_SECONDS, "application/pdf", data.sizeBytes);
+      return { ok: true, intentId: intent.id, uploadUrl };
+    } catch (error) {
+      captureError(error, { path: "requestPdfOnlyQuoteUpload:sign", userId: session.user.id });
+      await rejectIntent({ id: intent.id, r2Key: intent.r2Key });
+      return { ok: false, errorCode: "generic" };
+    }
+  } catch (error) {
+    captureError(error, { path: "requestPdfOnlyQuoteUpload", userId: session.user.id });
+    return { ok: false, errorCode: "generic" };
+  }
+}
+
+export async function submitPdfOnlyQuote(
+  input: z.input<typeof submitPdfOnlySchema>,
+): Promise<{ ok: true; quoteId: string } | PdfOnlyFailure> {
+  const session = await auth();
+  if (!session || session.user.role !== "producer") return { ok: false, errorCode: "no_access" };
+  const parsed = submitPdfOnlySchema.safeParse(input);
+  if (!parsed.success) return { ok: false, errorCode: "no_access" };
+  const data = parsed.data;
+  const userId = session.user.id;
+
+  try {
+    const producerId = await getProducerIdForUser(userId);
+    if (!producerId) return { ok: false, errorCode: "no_access" };
+    const target = targetFromLink(data);
+
+    // Wgranie musi być producenta z tej samej firmy i do tego samego zapytania.
+    const intent = await loadIntent(data.intentId);
+    const sameTarget =
+      intent &&
+      ("projectRequestId" in target
+        ? intent.projectRequestId === target.projectRequestId
+        : intent.bulkProductInquiryId === target.bulkProductInquiryId);
+    if (
+      !intent ||
+      !sameTarget ||
+      intent.purpose !== "project_quote_pdf_only" ||
+      intent.actorKind !== "producer" ||
+      !intent.actorUserId ||
+      intent.consumedAt ||
+      intent.purgedAt
+    ) {
+      return { ok: false, errorCode: "no_access" };
+    }
+    if (intent.actorUserId !== userId && (await getProducerIdForUser(intent.actorUserId)) !== producerId) {
+      return { ok: false, errorCode: "no_access" };
+    }
+
+    const access = await checkQuoteTargetAccess(producerId, target);
+    if (!access.ok) return { ok: false, errorCode: access.code, error: access.error };
+    const variantLabel = data.variantLabel?.trim() ?? "";
+    if (access.isPlatformOwned) {
+      if (variantLabel.length < 1 || variantLabel.length > 60) {
+        return { ok: false, errorCode: "variant_required", error: VARIANT_REQUIRED_ERROR };
+      }
+    } else if (variantLabel.length > 0) {
+      return { ok: false, errorCode: "no_access", error: VARIANT_NOT_ALLOWED_ERROR };
+    }
+    const storedVariantLabel = access.isPlatformOwned ? variantLabel : null;
+    const draftVariantKey = data.draftVariantKey ?? quoteVariantKey(storedVariantLabel);
+    if (draftVariantKey !== "" && draftVariantKey !== quoteVariantKey(storedVariantLabel)) {
+      return { ok: false, errorCode: "no_access", error: DRAFT_KEY_MISMATCH_ERROR };
+    }
+    if (intent.expired) return { ok: false, errorCode: "expired" };
+
+    const promoted = await promoteUploadedQuotePdf(intent, userId);
+    if (!promoted.ok) return { ok: false, errorCode: promoted.errorCode };
+    const { finalKey, sizeBytes } = promoted;
+
+    const newQuoteId = randomUUID();
+    const isProjectRequest = "projectRequestId" in target;
+    const targetId = isProjectRequest ? target.projectRequestId : target.bulkProductInquiryId;
+    const linkColumn = sql.identifier(isProjectRequest ? "project_request_id" : "bulk_product_inquiry_id");
+    // Ta sama reguła co w submitProjectQuote: przyjęta wycena blokuje nowe wersje (dla zapytania o
+    // produkt tylko własna). Każdy krok przed zużyciem wgrania wymaga, by było ono jeszcze wolne.
+    const acceptedOwner = isProjectRequest ? sql`TRUE` : sql`"producer_id" = ${producerId}`;
+    const writable = sql`${openForQuotesSql(target)} AND NOT ${ownPublishedQuoteSql(target, producerId)}
+      AND NOT EXISTS (SELECT 1 FROM "project_quote" WHERE ${linkColumn} = ${targetId} AND "status" = 'accepted' AND ${acceptedOwner})
+      AND EXISTS (SELECT 1 FROM "upload_intent" WHERE "id" = ${intent.id} AND "consumed_at" IS NULL AND "expires_at" > now())`;
+    const sameVariant = isProjectRequest
+      ? sql`coalesce(lower(btrim("variant_label")), '') = coalesce(lower(btrim(${storedVariantLabel}::text)), '')`
+      : sql`TRUE`;
+    const created = sql`EXISTS (SELECT 1 FROM "project_quote" WHERE "id" = ${newQuoteId})`;
+
+    let isRevision = false;
+    try {
+      const results = await db.batch([
+        db.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${targetId}))`),
+        db.execute(sql`
+          UPDATE "project_quote" SET "status" = 'superseded'
+          WHERE ${linkColumn} = ${targetId} AND "producer_id" = ${producerId} AND "status" = 'active'
+            AND ${sameVariant} AND ${writable}
+        `),
+        db.execute(sql`
+          INSERT INTO "project_quote" ("id", ${linkColumn}, "producer_id", "variant_label", "currency", "kind", "notes", "status", "submitted_at", "created_at")
+          SELECT ${newQuoteId}, ${targetId}, ${producerId}, ${storedVariantLabel}, 'EUR', 'pdf_only', ${data.notes || null}, 'active', now(), now()
+          WHERE ${writable}
+        `),
+        db.execute(sql`
+          INSERT INTO "document" ("id", "r2_key", "filename", "mime_type", "size_bytes", "purpose", "owner_user_id", "project_quote_id", "created_at")
+          SELECT ${randomUUID()}, ${finalKey}, ${intent.filename}, 'application/pdf', ${sizeBytes}, 'project_quote_pdf', ${userId}, ${newQuoteId}, now()
+          WHERE ${created}
+        `),
+        db.execute(sql`
+          UPDATE "upload_intent" SET "consumed_at" = now()
+          WHERE "id" = ${intent.id} AND "consumed_at" IS NULL AND ${created}
+        `),
+        db.execute(sql`
+          DELETE FROM "project_quote_draft"
+          WHERE "producer_id" = ${producerId} AND ${linkColumn} = ${targetId} AND "variant_key" = ${draftVariantKey} AND ${created}
+        `),
+      ]);
+      isRevision = ((results[1] as { rowCount: number | null }).rowCount ?? 0) > 0;
+      if (((results[2] as { rowCount: number | null }).rowCount ?? 0) === 0) {
+        await discardIntentObject({ r2Key: finalKey });
+        const recheck = await checkQuoteTargetAccess(producerId, target);
+        return {
+          ok: false,
+          errorCode: recheck.ok ? "closed" : recheck.code,
+          error: await explainRejectedQuote(target, producerId),
+        };
+      }
+    } catch (error) {
+      await discardUnattachedPdf(finalKey);
+      if (isVariantLimitError(error)) return { ok: false, errorCode: "variant_limit", error: VARIANT_LIMIT_ERROR };
+      captureError(error, { path: "submitPdfOnlyQuote", userId });
+      return { ok: false, errorCode: "generic" };
+    }
+
+    // Oferta już istnieje: dalsze kroki są dodatkiem i ich błąd jej nie cofa.
+    try {
+      await markTargetQuoted(target);
+    } catch (error) {
+      captureError(error, { path: "submitPdfOnlyQuote:markTargetQuoted", userId });
+    }
+    await discardIntentObject(intent);
+    trackEvent(
+      "project_quote_submitted",
+      { quoteId: newQuoteId, source: quoteSource(target), isRevision, fromDraft: false, kind: "pdf_only" },
+      userId,
+    );
+    await alertTeamOfNewQuote(target, producerId, null, storedVariantLabel);
+    return { ok: true, quoteId: newQuoteId };
+  } catch (error) {
+    captureError(error, { path: "submitPdfOnlyQuote", userId });
+    return { ok: false, errorCode: "generic" };
   }
 }
 

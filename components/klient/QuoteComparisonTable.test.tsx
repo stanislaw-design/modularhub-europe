@@ -19,6 +19,7 @@ function quote(overrides: Partial<ClientReceivedQuote> = {}): ClientReceivedQuot
     producerId: "producer-1",
     producerName: "Dom Sp. z o.o.",
     status: "active",
+    kind: "form",
     totalPriceCents: 90_000_000,
     unitPriceCents: null,
     proposedLeadTimeWeeks: null,

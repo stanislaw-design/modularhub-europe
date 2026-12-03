@@ -41,6 +41,10 @@ export type EventName =
   | "request_reopened"
   | "project_quote_outcome_reported"
   | "project_quote_submitted"
+  // Spec 0095 AC-28: kreator wyceny (source, isRevision, step; bez kwot i treści).
+  | "quote_wizard_started"
+  | "quote_draft_saved"
+  | "quote_wizard_step_viewed"
   | "project_quote_selected"
   | "large_order_connected"
   | "project_quote_pdf_uploaded"

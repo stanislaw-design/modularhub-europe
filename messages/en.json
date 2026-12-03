@@ -1025,7 +1025,9 @@
     "pendingNote": "We are waiting for your company details to be confirmed. The manufacturer will receive your contact right after. Until then you can change your choice.",
     "connectedNote": "The parties are now connected. The manufacturer and ModularHub will contact you. Please confirm price, scope and timing in the system.",
     "newLabel": "New",
-    "priceInPdf": "Price in PDF"
+    "inPdf": "in the PDF",
+    "detailsInPdf": "Details in the PDF",
+    "pdfUnavailable": "File unavailable, please contact ModularHub"
   },
   "DownloadQuotePdfButton": {
     "download": "Download PDF",
@@ -2009,6 +2011,7 @@
     "inspirationUnavailable": "This model is no longer in the catalogue.",
     "positionNoteLabel": "Notes for this item",
     "draftSavedNotice": "Draft saved. You can finish it any time before the quote deadline.",
+    "draftDiscardedNotice": "Draft discarded.",
     "continueDraft": "Finish the draft",
     "draftSavedAt": "Saved {date}"
   },
@@ -2025,13 +2028,14 @@
     "addVariant": "Add a variant",
     "editTitle": "Edit variant",
     "limitNote": "You have five variants. Withdraw one to add another.",
-    "priceInPdf": "Price in PDF"
+    "priceInPdf": "Price in PDF",
+    "continueRevision": "Finish revision",
+    "continueNewVariant": "Finish new variant",
+    "pdfUnavailable": "File unavailable, please contact ModularHub"
   },
   "QuoteForm": {
     "variantLabel": "Variant name",
     "variantHint": "For example \"Shell stage\" or \"Turnkey\". You can submit up to five variants in one project.",
-    "heading": "Your quote",
-    "intro": "Submit your quote for this request.",
     "revisionIntro": "You're revising a quote you already submitted — the new version replaces the previous one.",
     "priceSection": "Price",
     "priceTaxModeLabel": "Price given as",
@@ -2068,11 +2072,9 @@
     "submitQuote": "Submit quote",
     "submitRevision": "Submit revised quote",
     "submitting": "Submitting…",
-    "submittedMessage": "Quote submitted.",
     "genericError": "Couldn't save the quote. Please try again.",
     "open": "Submit an offer",
     "openRevision": "Revise your offer",
-    "close": "Close",
     "priceHint": "Enter all amounts in euros (EUR), digits only, e.g. 1 202 900. No words like “from”, “up to” or a currency in the field.",
     "totalPricePlaceholder": "e.g. 1 202 900",
     "amountReadAs": "Read as: {amount} EUR",
@@ -2122,7 +2124,12 @@
     "statusRejected": "Another producer chosen",
     "statusSuperseded": "Superseded",
     "contactRevealedLabel": "Investor contact",
-    "priceInPdf": "Price in PDF"
+    "priceInPdf": "Price in PDF",
+    "statusDraft": "Draft",
+    "statusDraftRevision": "Revision draft",
+    "draftContinue": "Finish",
+    "draftContinueNamed": "Finish draft: {title}",
+    "pdfUnavailable": "File unavailable, please contact ModularHub"
   },
   "ProducerInquiryDetailPage": {
     "heading": "Inquiry details",
@@ -3003,7 +3010,8 @@
     "intro": "A producer has submitted an offer. The client cannot see it until you publish the summary.",
     "producerLabel": "Producer",
     "totalLabel": "Total price (EUR)",
-    "cta": "Review the offer in the panel"
+    "cta": "Review the offer in the panel",
+    "pdfOnly": "Offer as a PDF"
   },
   "LargeOrderClientSummaryPublishedEmail": {
     "subject": "The comparison of offers for your request is ready",
@@ -4416,6 +4424,56 @@
     "showRequest": "Show request",
     "hideRequest": "Hide request",
     "fullRequest": "Full request",
-    "opensNewTab": "(opens in a new tab)"
+    "opensNewTab": "(opens in a new tab)",
+    "baseChanged": "The offer has changed since you started this draft.",
+    "baseChangedHint": "If you continue the draft, sending it will replace the current version of the offer.",
+    "continueDraft": "Continue draft",
+    "restartDraft": "Start from the current offer",
+    "baseWithdrawn": "The offer this draft started from is no longer active. You can only review the draft or discard it.",
+    "rebaseFailed": "We could not update the draft. Try again.",
+    "discard": "Discard draft",
+    "discardHeading": "Discard this draft?",
+    "discardBody": "The data you entered will be removed. A submitted offer, if there is one, stays unchanged.",
+    "discardCancel": "Keep draft",
+    "discarding": "Discarding…",
+    "discardFailed": "We could not discard the draft. Try again.",
+    "leaveConfirm": "You have unsaved changes. Leave this page?",
+    "submitNotSaved": "We could not save the draft before sending. Try again.",
+    "unitsCount": "{count, plural, one {# unit} other {# units}}",
+    "discardShort": "Discard",
+    "discardNamed": "Discard draft: {title}",
+    "choiceHeading": "How do you want to submit your offer?",
+    "choicePdfTitle": "Send a PDF only (fastest)",
+    "choicePdfBody": "You already have your offer as a PDF. Upload the file and we will review it.",
+    "choiceFormTitle": "Fill in the form step by step",
+    "choiceFormBody": "Five short steps. The draft saves itself and the investor can compare your offer more easily.",
+    "pdfHeading": "Offer as a PDF",
+    "pdfFileLabel": "Offer file",
+    "pdfNotesLabel": "Note (optional)",
+    "pdfDraftWarning": "Sending the PDF offer will delete your form draft.",
+    "pdfSend": "Send PDF offer",
+    "pdfSending": "Sending… {percent}%",
+    "pdfUploadFailed": "The file could not be uploaded. Please try again.",
+    "pdfBack": "Back to the choice",
+    "preferPdf": "I'd rather send just a PDF",
+    "variantRequired": "Enter a variant name (1 to 60 characters).",
+    "variantLimit": "You already have five active variants in this project. Withdraw one to add another.",
+    "currentPdfKept": "The file from your current offer will carry over to the new version.",
+    "removeFile": "Remove file",
+    "restoreFile": "Restore previous file"
+  },
+  "InfoTip": {
+    "label": "More information: {field}"
+  },
+  "QuoteTips": {
+    "variant": "A variant is a separate offer within the same project, for example shell only and turnkey. You can submit up to five variants.",
+    "priceTaxMode": "Mark whether your amounts include VAT. We do not recalculate anything for you, the investor sees the price with this note.",
+    "price": "The total price covers the whole request, all units together. Add a price per unit if every unit costs the same.",
+    "vat": "The VAT rate for this offer. When selling to a company in another EU country the rate may be 0%, check this with your accountant.",
+    "scopeIncluded": "Be specific, for example modules in developer standard, electrical and plumbing systems, triple glazed windows. The more detail, the easier offers are to compare.",
+    "logistics": "Amount: you know the cost. Range: you know the bracket. To be quoted later: the cost is unknown, the investor sees it is not included, never as zero.",
+    "validUntil": "The price applies until this day. Pick a date you can keep with current material prices.",
+    "leadTime": "Lead time is the number of weeks from signing the contract. The delivery window is the exact dates when you can deliver, if you already know them.",
+    "pdf": "Your offer document, for example with drawings. The investor sees it only after ModularHub publishes the offer. The draft does not store the file."
   }
 }

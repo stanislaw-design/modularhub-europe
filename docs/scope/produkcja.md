@@ -1100,11 +1100,12 @@ Zapytanie inwestora bez zatwierdzonej weryfikacji B2B czeka na admina (`pending_
 Formularz wyceny w modalu zamienia się w osobną stronę z kreatorem w pięciu krokach. Pasek postępu cały czas pokazuje braki, a z boku widać podsumowanie zapytania. Szkic zapisuje się sam na serwerze, więc producent może dokończyć później, a przy kluczowych polach są dymki ⓘ. Na starcie kreatora jest szybka ścieżka „Wyślij sam PDF” dla producentów, którzy dziś wysyłają oferty mailem. Powstało z `/architect`, from spec 0095.
 **Done when:** producent zaczyna wycenę, przerywa ją i kończy na innym urządzeniu, w każdej chwili widząc, czego brakuje. Wysłana oferta jest taka sama jak z dzisiejszego formularza. Szkic nigdy nie trafia do inwestora i znika przy zamknięciu zapytania. Producent z gotowym PDF wysyła ofertę jednym kliknięciem, a inwestor po publikacji widzi ją jako „Szczegóły w PDF”.
 - [x] Zaprojektuj (spec): [0095](../specs/0095-kreator-wyceny-producenta/index.md)
-- [ ] Zbuduj: `/develop kreator wyceny producenta`
+- [x] Zbuduj: `/develop kreator wyceny producenta`
   - [x] Baza i cienki wątek na tablicy: migracja 0084, autozapis szkicu, pięć kroków, wysyłka usuwająca szkic, satisfies AC-1, AC-2, AC-7 do AC-9, AC-12, AC-14, AC-18, AC-29
-  - [ ] Postęp, układ i odporność: pasek kroków, stopka, podsumowanie, kolumna zapytania, poprawki, konflikty kart, zamknięcie w trakcie, satisfies AC-3 do AC-6, AC-10, AC-11, AC-13, AC-15, AC-20, AC-21
-  - [ ] Druga ścieżka, warianty, dymki i listy: zapytania o produkt, warianty 0077, `InfoTip`, „Moje wyceny”, blok w adminie, cron, satisfies AC-16, AC-17, AC-19
-  - [ ] Ścieżka „sam PDF”: oferta `pdf_only` w każdym widoku, wysyłka jednym kliknięciem, poprawka PDF na formularz, analityka, usunięcie modala i e2e, satisfies AC-22 do AC-28
+  - [x] Postęp, układ i odporność: pasek kroków, stopka, podsumowanie, kolumna zapytania, poprawki, konflikty kart, zamknięcie w trakcie, satisfies AC-3 do AC-6, AC-10, AC-11, AC-13, AC-15, AC-20, AC-21
+  - [x] Druga ścieżka, warianty, dymki i listy: zapytania o produkt, warianty 0077, `InfoTip`, „Moje wyceny”, blok w adminie, cron, satisfies AC-16, AC-17, AC-19
+  - [x] Ścieżka „sam PDF”: oferta `pdf_only` w każdym widoku, wysyłka jednym kliknięciem, poprawka PDF na formularz, analityka, usunięcie modala i e2e, satisfies AC-22 do AC-28
+  - code in `app/[locale]/producer/panel/`, `components/producent/quote-wizard/`, `components/ui/InfoTip.tsx`, `lib/quote-draft*.ts`
 - [ ] Zweryfikuj: `/check verify kreator wyceny producenta`
 - [ ] Testuj: `/test kreator wyceny producenta`
 

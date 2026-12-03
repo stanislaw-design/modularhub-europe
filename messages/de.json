@@ -1025,7 +1025,9 @@
     "pendingNote": "Wir warten auf die Bestätigung Ihrer Firmendaten. Der Hersteller erhält Ihren Kontakt direkt danach. Bis dahin können Sie Ihre Auswahl ändern.",
     "connectedNote": "Die Parteien sind jetzt verbunden. Der Hersteller und ModularHub melden sich bei Ihnen. Bitte bestätigen Sie Preis, Umfang und Termin im System.",
     "newLabel": "Neu",
-    "priceInPdf": "Preis im PDF"
+    "inPdf": "im PDF",
+    "detailsInPdf": "Details im PDF",
+    "pdfUnavailable": "Datei nicht verfügbar, bitte wenden Sie sich an ModularHub"
   },
   "DownloadQuotePdfButton": {
     "download": "PDF herunterladen",
@@ -2016,6 +2018,7 @@
     "inspirationUnavailable": "Dieses Modell ist nicht mehr im Katalog.",
     "positionNoteLabel": "Anmerkungen zu dieser Position",
     "draftSavedNotice": "Entwurf gespeichert. Sie können ihn jederzeit vor der Angebotsfrist fertigstellen.",
+    "draftDiscardedNotice": "Entwurf verworfen.",
     "continueDraft": "Entwurf fertigstellen",
     "draftSavedAt": "Gespeichert {date}"
   },
@@ -2032,13 +2035,14 @@
     "addVariant": "Variante hinzufügen",
     "editTitle": "Variante bearbeiten",
     "limitNote": "Sie haben fünf Varianten. Ziehen Sie eine zurück, um eine weitere hinzuzufügen.",
-    "priceInPdf": "Preis im PDF"
+    "priceInPdf": "Preis im PDF",
+    "continueRevision": "Änderung abschließen",
+    "continueNewVariant": "Neue Variante abschließen",
+    "pdfUnavailable": "Datei nicht verfügbar, bitte wenden Sie sich an ModularHub"
   },
   "QuoteForm": {
     "variantLabel": "Name der Variante",
     "variantHint": "Zum Beispiel „Rohbau“ oder „Schlüsselfertig“. Sie können bis zu fünf Varianten pro Projekt abgeben.",
-    "heading": "Ihr Angebot",
-    "intro": "Gib dein Angebot für diese Anfrage ab.",
     "revisionIntro": "Du überarbeitest ein bereits eingereichtes Angebot — die neue Version ersetzt die vorherige.",
     "priceSection": "Preis",
     "priceTaxModeLabel": "Preis angegeben als",
@@ -2075,11 +2079,9 @@
     "submitQuote": "Angebot senden",
     "submitRevision": "Überarbeitetes Angebot senden",
     "submitting": "Wird gesendet…",
-    "submittedMessage": "Angebot gesendet.",
     "genericError": "Das Angebot konnte nicht gespeichert werden. Bitte versuche es erneut.",
     "open": "Angebot abgeben",
     "openRevision": "Angebot überarbeiten",
-    "close": "Schließen",
     "priceHint": "Alle Beträge in Euro (EUR) angeben, nur Ziffern, z. B. 1 202 900. Keine Wörter wie „ab“, „bis“ und keine Währung im Feld.",
     "totalPricePlaceholder": "z. B. 1 202 900",
     "amountReadAs": "Erkannt: {amount} EUR",
@@ -2129,7 +2131,12 @@
     "statusRejected": "Anderer Hersteller gewählt",
     "statusSuperseded": "Ersetzt",
     "contactRevealedLabel": "Investorenkontakt",
-    "priceInPdf": "Preis im PDF"
+    "priceInPdf": "Preis im PDF",
+    "statusDraft": "Entwurf",
+    "statusDraftRevision": "Änderungsentwurf",
+    "draftContinue": "Abschließen",
+    "draftContinueNamed": "Entwurf abschließen: {title}",
+    "pdfUnavailable": "Datei nicht verfügbar, bitte wenden Sie sich an ModularHub"
   },
   "ProducerInquiryDetailPage": {
     "heading": "Anfragedetails",
@@ -3003,7 +3010,8 @@
     "intro": "Ein Hersteller hat ein Angebot abgegeben. Der Kunde sieht es erst, wenn Sie die Zusammenfassung veröffentlichen.",
     "producerLabel": "Hersteller",
     "totalLabel": "Gesamtpreis (EUR)",
-    "cta": "Angebot im Panel prüfen"
+    "cta": "Angebot im Panel prüfen",
+    "pdfOnly": "Angebot als PDF"
   },
   "LargeOrderClientSummaryPublishedEmail": {
     "subject": "Der Angebotsvergleich zu Ihrer Anfrage ist fertig",
@@ -4416,6 +4424,56 @@
     "showRequest": "Anfrage anzeigen",
     "hideRequest": "Anfrage ausblenden",
     "fullRequest": "Vollständige Anfrage",
-    "opensNewTab": "(öffnet in neuem Tab)"
+    "opensNewTab": "(öffnet in neuem Tab)",
+    "baseChanged": "Das Angebot hat sich seit Beginn dieses Entwurfs geändert.",
+    "baseChangedHint": "Wenn Sie den Entwurf fortsetzen, ersetzt das Absenden die aktuelle Version des Angebots.",
+    "continueDraft": "Entwurf fortsetzen",
+    "restartDraft": "Mit dem aktuellen Angebot beginnen",
+    "baseWithdrawn": "Das Angebot, mit dem dieser Entwurf begonnen wurde, ist nicht mehr aktiv. Sie können den Entwurf nur ansehen oder verwerfen.",
+    "rebaseFailed": "Der Entwurf konnte nicht aktualisiert werden. Versuchen Sie es erneut.",
+    "discard": "Entwurf verwerfen",
+    "discardHeading": "Entwurf verwerfen?",
+    "discardBody": "Die eingegebenen Daten werden entfernt. Ein bereits abgegebenes Angebot bleibt unverändert.",
+    "discardCancel": "Entwurf behalten",
+    "discarding": "Wird verworfen…",
+    "discardFailed": "Der Entwurf konnte nicht verworfen werden. Versuchen Sie es erneut.",
+    "leaveConfirm": "Sie haben nicht gespeicherte Änderungen. Seite verlassen?",
+    "submitNotSaved": "Der Entwurf konnte vor dem Absenden nicht gespeichert werden. Versuchen Sie es erneut.",
+    "unitsCount": "{count, plural, one {# Einheit} other {# Einheiten}}",
+    "discardShort": "Verwerfen",
+    "discardNamed": "Entwurf verwerfen: {title}",
+    "choiceHeading": "Wie möchten Sie Ihr Angebot abgeben?",
+    "choicePdfTitle": "Nur PDF senden (am schnellsten)",
+    "choicePdfBody": "Sie haben Ihr Angebot schon als PDF. Laden Sie die Datei hoch, wir prüfen sie.",
+    "choiceFormTitle": "Formular Schritt für Schritt ausfüllen",
+    "choiceFormBody": "Fünf kurze Schritte. Der Entwurf wird automatisch gespeichert und der Investor kann Ihr Angebot leichter vergleichen.",
+    "pdfHeading": "Angebot als PDF",
+    "pdfFileLabel": "Angebotsdatei",
+    "pdfNotesLabel": "Notiz (optional)",
+    "pdfDraftWarning": "Beim Senden des PDF-Angebots wird Ihr Formularentwurf gelöscht.",
+    "pdfSend": "PDF-Angebot senden",
+    "pdfSending": "Wird gesendet… {percent}%",
+    "pdfUploadFailed": "Die Datei konnte nicht hochgeladen werden. Bitte versuchen Sie es erneut.",
+    "pdfBack": "Zurück zur Auswahl",
+    "preferPdf": "Ich sende lieber nur ein PDF",
+    "variantRequired": "Geben Sie einen Variantennamen ein (1 bis 60 Zeichen).",
+    "variantLimit": "Sie haben in diesem Projekt bereits fünf aktive Varianten. Ziehen Sie eine zurück, um eine neue hinzuzufügen.",
+    "currentPdfKept": "Die Datei Ihres aktuellen Angebots wird in die neue Version übernommen.",
+    "removeFile": "Datei entfernen",
+    "restoreFile": "Vorherige Datei wiederherstellen"
+  },
+  "InfoTip": {
+    "label": "Mehr Informationen: {field}"
+  },
+  "QuoteTips": {
+    "variant": "Eine Variante ist ein eigenes Angebot im selben Projekt, zum Beispiel Rohbau und schlüsselfertig. Sie können bis zu fünf Varianten abgeben.",
+    "priceTaxMode": "Geben Sie an, ob Ihre Beträge die MwSt. enthalten. Wir rechnen nichts für Sie um, der Investor sieht den Preis mit diesem Hinweis.",
+    "price": "Der Gesamtpreis umfasst die ganze Anfrage, alle Einheiten zusammen. Nennen Sie den Preis pro Einheit, wenn jede Einheit gleich viel kostet.",
+    "vat": "Der MwSt.-Satz für dieses Angebot. Beim Verkauf an ein Unternehmen in einem anderen EU Land kann der Satz 0 % betragen, klären Sie das mit Ihrer Buchhaltung.",
+    "scopeIncluded": "Schreiben Sie konkret, zum Beispiel Module im Ausbaustandard, Elektro und Wasserinstallation, dreifach verglaste Fenster. Je genauer, desto leichter lassen sich Angebote vergleichen.",
+    "logistics": "Betrag: Sie kennen die Kosten. Spanne: Sie kennen den Rahmen. Spätere Kalkulation: Die Kosten sind unbekannt, der Investor sieht, dass sie nicht enthalten sind, nie als null.",
+    "validUntil": "Bis zu diesem Tag gilt der genannte Preis. Wählen Sie ein Datum, das Sie bei den aktuellen Materialpreisen einhalten können.",
+    "leadTime": "Die Lieferzeit ist die Anzahl der Wochen ab Vertragsunterzeichnung. Das Lieferfenster sind die konkreten Daten, an denen Sie liefern können, falls Sie diese schon kennen.",
+    "pdf": "Ihr Angebotsdokument, zum Beispiel mit Zeichnungen. Der Investor sieht es erst, nachdem ModularHub das Angebot veröffentlicht hat. Der Entwurf speichert die Datei nicht."
   }
 }

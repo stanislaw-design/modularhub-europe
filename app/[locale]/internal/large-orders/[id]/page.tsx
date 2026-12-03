@@ -28,7 +28,12 @@ import { FinishPlatformSelectionControl } from "@/components/internal/PlatformSe
 import { RequestBrief } from "@/components/producent/RequestBrief";
 import { Heading, Stack, Text } from "@/components/ui";
 import { getProducerMatchesForAdmin } from "@/lib/db/project-request-matching";
-import { getLargeOrderForAdmin, type LargeOrderKind, type LargeOrderQuoteForAdmin } from "@/lib/db/queries";
+import {
+  getLargeOrderForAdmin,
+  getQuoteDraftActivityForRequest,
+  type LargeOrderKind,
+  type LargeOrderQuoteForAdmin,
+} from "@/lib/db/queries";
 import { listInquiryAttachments } from "@/lib/inquiry-attachment-actions";
 import { resolveProductHref } from "@/lib/product-family-groups";
 import { readRequestBrief } from "@/lib/request-brief-server";
@@ -90,6 +95,7 @@ export default async function InternalLargeOrderDetailPage({
   const kind: LargeOrderKind = kindParam === "product" ? "product" : "request";
   const order = await getLargeOrderForAdmin(kind, id);
   if (!order) notFound();
+  const quoteDrafts = await getQuoteDraftActivityForRequest(kind, id);
   // Dopasowanie dotyczy tylko zapytania wolnego; zapytanie o produkt idzie do producenta produktu.
   const producerMatches = kind === "request" ? await getProducerMatchesForAdmin(id) : null;
   // Spec 0094 AC-7: blok "Zatwierdzenie" dla inwestycji czekającej na decyzję, z liczbą dopasowanych
@@ -387,6 +393,25 @@ export default async function InternalLargeOrderDetailPage({
             )}
           </section>
 
+          {/* Spec 0095 AC-17: tylko kto i kiedy, bez treści szkicu. */}
+          {quoteDrafts.length > 0 && (
+            <section aria-labelledby="order-drafts-heading" className="flex flex-col gap-brand-2">
+              <h2 id="order-drafts-heading" className="text-h3 font-semibold">
+                W trakcie wyceny
+              </h2>
+              <ul className="flex flex-col divide-y divide-brand-steel/50 rounded-card border border-brand-steel">
+                {quoteDrafts.map((draft) => (
+                  <li key={draft.id} className="flex flex-wrap items-center justify-between gap-brand-2 p-brand-3">
+                    <span className="font-medium">{draft.producerName}</span>
+                    <span className="text-data text-brand-technical-graphite">
+                      Ostatnia zmiana {dateTimeFormatter.format(draft.updatedAt)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
           {producerMatches && <ProducerOverridesAdminSection projectRequestId={order.id} producers={producerMatches} />}
 
           {!brief && (
@@ -569,19 +594,28 @@ function QuoteCard({ quote, isSelected }: { quote: LargeOrderQuoteForAdmin; isSe
         </div>
       </header>
 
-      <div className="grid gap-brand-3 border-y border-brand-steel py-brand-3 sm:grid-cols-[1.4fr_1fr_1fr_1fr]">
-        <div>
+      {quote.kind === "pdf_only" || quote.totalPriceCents === null ? (
+        // Spec 0095 AC-26: oferta pdf_only nie ma ceny ani pól formularza, wszystko jest w pliku.
+        <div className="border-y border-brand-steel py-brand-3">
           <p className="text-label font-medium uppercase tracking-[0.08em] text-brand-technical-graphite">Cena łączna</p>
-          <p className="text-h3 font-semibold tabular-nums">{quote.totalPriceCents === null ? "Cena w PDF" : formatMoney(quote.totalPriceCents, quote.currency)}</p>
-          <p className="text-data text-brand-technical-graphite">
-            {quote.priceTaxMode === "gross" ? "brutto" : "netto"}
-            {quote.vatRatePercent ? `, VAT ${quote.vatRatePercent}%` : ""}
-          </p>
+          <p className="text-h3 font-semibold">Cena w PDF</p>
+          <p className="text-data text-brand-technical-graphite">Producent wysłał samą ofertę PDF.</p>
         </div>
-        <KeyTerm label="Cena za sztukę" value={quote.unitPriceCents ? formatMoney(quote.unitPriceCents, quote.currency) : null} />
-        <KeyTerm label="Produkcja" value={quote.proposedLeadTimeWeeks ? `${quote.proposedLeadTimeWeeks} tyg.` : null} />
-        <KeyTerm label="Ważna do" value={quote.validUntil} />
-      </div>
+      ) : (
+        <div className="grid gap-brand-3 border-y border-brand-steel py-brand-3 sm:grid-cols-[1.4fr_1fr_1fr_1fr]">
+          <div>
+            <p className="text-label font-medium uppercase tracking-[0.08em] text-brand-technical-graphite">Cena łączna</p>
+            <p className="text-h3 font-semibold tabular-nums">{formatMoney(quote.totalPriceCents, quote.currency)}</p>
+            <p className="text-data text-brand-technical-graphite">
+              {quote.priceTaxMode === "gross" ? "brutto" : "netto"}
+              {quote.vatRatePercent ? `, VAT ${quote.vatRatePercent}%` : ""}
+            </p>
+          </div>
+          <KeyTerm label="Cena za sztukę" value={quote.unitPriceCents ? formatMoney(quote.unitPriceCents, quote.currency) : null} />
+          <KeyTerm label="Produkcja" value={quote.proposedLeadTimeWeeks ? `${quote.proposedLeadTimeWeeks} tyg.` : null} />
+          <KeyTerm label="Ważna do" value={quote.validUntil} />
+        </div>
+      )}
 
       {filledDetails.length > 0 && (
         <dl className="grid grid-cols-1 gap-x-brand-4 gap-y-brand-3 sm:grid-cols-2">
@@ -601,7 +635,11 @@ function QuoteCard({ quote, isSelected }: { quote: LargeOrderQuoteForAdmin; isSe
       {hasLogistics && <Text tone="muted">Logistyka: {JSON.stringify(quote.logistics)}</Text>}
 
       <footer className="flex flex-col gap-brand-3">
-        {quote.hasPdf ? <DownloadQuotePdfButton quoteId={quote.id} /> : <Text tone="muted">Brak pliku PDF.</Text>}
+        {quote.hasPdf ? (
+          <DownloadQuotePdfButton quoteId={quote.id} />
+        ) : (
+          <Text tone="muted">{quote.kind === "pdf_only" ? "Plik niedostępny, skontaktuj się z ModularHub." : "Brak pliku PDF."}</Text>
+        )}
         {quote.status === "active" && (
           <QuotePublicationControls
             quoteId={quote.id}

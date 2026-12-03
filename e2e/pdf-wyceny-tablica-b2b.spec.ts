@@ -1,10 +1,12 @@
 import { expect, test } from "@playwright/test";
+import { expectQuoteSent, fillQuoteRequired, goToStep, openQuoteWizard } from "./quote-wizard-helper";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { assertDevOrStagingDatabase } from "@/lib/db/dev-database-guard";
 import {
   client,
   document,
+  emailMessage,
   producer,
   producerCapacityProfile,
   producerDeliveryCountry,
@@ -13,6 +15,7 @@ import {
   projectQuote,
   projectRequest,
   sessions,
+  uploadIntent,
   users,
 } from "@/lib/db/schema";
 
@@ -80,6 +83,7 @@ test.describe("spec 0063: PDF wyceny over 1 MB through a real browser request (A
   });
 
   test.afterAll(async () => {
+    await db.delete(uploadIntent).where(eq(uploadIntent.actorUserId, producerUserId));
     await db.delete(document).where(eq(document.ownerUserId, producerUserId));
     await db.delete(projectQuote).where(and(eq(projectQuote.projectRequestId, projectRequestId), eq(projectQuote.producerId, producerId)));
     await db.delete(sessions).where(eq(sessions.sessionToken, sessionToken));
@@ -87,6 +91,7 @@ test.describe("spec 0063: PDF wyceny over 1 MB through a real browser request (A
     await db.delete(product).where(eq(product.producerId, producerId));
     await db.delete(producerDeliveryCountry).where(eq(producerDeliveryCountry.producerId, producerId));
     await db.delete(producerCapacityProfile).where(eq(producerCapacityProfile.producerId, producerId));
+    await db.delete(emailMessage).where(eq(emailMessage.producerId, producerId));
     await db.delete(producerMember).where(eq(producerMember.producerId, producerId));
     await db.delete(producer).where(eq(producer.id, producerId));
     await db.delete(users).where(eq(users.id, producerUserId));
@@ -105,12 +110,9 @@ test.describe("spec 0063: PDF wyceny over 1 MB through a real browser request (A
     const padding = Buffer.alloc(oneMb + 200 * 1024, "A");
     const pdfBuffer = Buffer.concat([header, padding, footer]);
 
-    await page.goto(`/pl/producer/panel/board/${projectRequestId}`);
-    await expect(page.getByText("Podaj wycenę na to zapytanie.")).toBeVisible();
-
-    await page.locator("#quote-total-price").fill("500000");
-    await page.locator("#quote-scope-included").fill("Dom w stanie deweloperskim");
-    await page.locator("#quote-valid-until").fill("2099-12-31");
+    await openQuoteWizard(page, `/pl/producer/panel/board/${projectRequestId}/quote`);
+    await fillQuoteRequired(page, { price: "500000", scope: "Dom w stanie deweloperskim", validUntil: "2099-12-31" });
+    await goToStep(page, 5, "Podsumowanie i wysyłka");
     await page.locator("#quote-pdf-file").setInputFiles({
       name: "wycena-e2e.pdf",
       mimeType: "application/pdf",
@@ -122,7 +124,7 @@ test.describe("spec 0063: PDF wyceny over 1 MB through a real browser request (A
     // call), so this always resolves once the request lands -- proving the
     // multipart POST was NOT rejected at the transport layer (a rejected
     // request would never reach this far).
-    await expect(page.getByText("Wycena wysłana.")).toBeVisible({ timeout: 15_000 });
+    await expectQuoteSent(page);
 
     // What happens next to the PDF itself depends on whether the private R2
     // bucket (spec 0063 Build plan #1, a manual Cloudflare step) has been
@@ -194,6 +196,7 @@ test.describe("spec 0063 regression: a file between 10MB and 20MB must not crash
   });
 
   test.afterAll(async () => {
+    await db.delete(uploadIntent).where(eq(uploadIntent.actorUserId, producerUserId));
     await db.delete(document).where(eq(document.ownerUserId, producerUserId));
     await db.delete(projectQuote).where(and(eq(projectQuote.projectRequestId, projectRequestId), eq(projectQuote.producerId, producerId)));
     await db.delete(sessions).where(eq(sessions.sessionToken, sessionToken));
@@ -201,6 +204,7 @@ test.describe("spec 0063 regression: a file between 10MB and 20MB must not crash
     await db.delete(product).where(eq(product.producerId, producerId));
     await db.delete(producerDeliveryCountry).where(eq(producerDeliveryCountry.producerId, producerId));
     await db.delete(producerCapacityProfile).where(eq(producerCapacityProfile.producerId, producerId));
+    await db.delete(emailMessage).where(eq(emailMessage.producerId, producerId));
     await db.delete(producerMember).where(eq(producerMember.producerId, producerId));
     await db.delete(producer).where(eq(producer.id, producerId));
     await db.delete(users).where(eq(users.id, producerUserId));
@@ -211,10 +215,9 @@ test.describe("spec 0063 regression: a file between 10MB and 20MB must not crash
       { name: "authjs.session-token", value: sessionToken, url: "http://localhost:3000", httpOnly: true, sameSite: "Lax" },
     ]);
 
-    await page.goto(`/pl/producer/panel/board/${projectRequestId}`);
-    await page.locator("#quote-total-price").fill("333000");
-    await page.locator("#quote-scope-included").fill("Dom w stanie deweloperskim");
-    await page.locator("#quote-valid-until").fill("2099-12-31");
+    await openQuoteWizard(page, `/pl/producer/panel/board/${projectRequestId}/quote`);
+    await fillQuoteRequired(page, { price: "333000", scope: "Dom w stanie deweloperskim", validUntil: "2099-12-31" });
+    await goToStep(page, 5, "Podsumowanie i wysyłka");
     await page.locator("#quote-pdf-file").setInputFiles({
       name: "pietnascie-mb.pdf",
       mimeType: "application/pdf",
@@ -222,7 +225,7 @@ test.describe("spec 0063 regression: a file between 10MB and 20MB must not crash
     });
     await page.getByRole("button", { name: "Wyślij wycenę" }).click();
 
-    await expect(page.getByText("Wycena wysłana.")).toBeVisible({ timeout: 30_000 });
+    await expectQuoteSent(page);
     await expect(page.getByText("pietnascie-mb.pdf")).toBeVisible({ timeout: 30_000 });
     await expect(page.getByText("Coś poszło nie tak.")).not.toBeVisible();
   });
@@ -280,6 +283,7 @@ test.describe("spec 0063: download button on client and producer quote screens",
   });
 
   test.afterAll(async () => {
+    await db.delete(uploadIntent).where(eq(uploadIntent.actorUserId, producerUserId));
     await db.delete(document).where(eq(document.ownerUserId, producerUserId));
     // Spec 0070 AC-16: wybór klienta zapisuje selected_quote_id na zapytaniu (klucz obcy do oferty).
     await db.update(projectRequest).set({ selectedQuoteId: null }).where(eq(projectRequest.id, projectRequestId));
@@ -291,6 +295,7 @@ test.describe("spec 0063: download button on client and producer quote screens",
     await db.delete(product).where(eq(product.producerId, producerId));
     await db.delete(producerDeliveryCountry).where(eq(producerDeliveryCountry.producerId, producerId));
     await db.delete(producerCapacityProfile).where(eq(producerCapacityProfile.producerId, producerId));
+    await db.delete(emailMessage).where(eq(emailMessage.producerId, producerId));
     await db.delete(producerMember).where(eq(producerMember.producerId, producerId));
     await db.delete(producer).where(eq(producer.id, producerId));
     await db.delete(users).where(eq(users.id, producerUserId));
@@ -310,13 +315,12 @@ test.describe("spec 0063: download button on client and producer quote screens",
     await context.addCookies([
       { name: "authjs.session-token", value: producerSessionToken, url: "http://localhost:3000", httpOnly: true, sameSite: "Lax" },
     ]);
-    await page.goto(`/pl/producer/panel/board/${projectRequestId}`);
-    await page.locator("#quote-total-price").fill("420000");
-    await page.locator("#quote-scope-included").fill("Dom w stanie deweloperskim");
-    await page.locator("#quote-valid-until").fill("2099-12-31");
+    await openQuoteWizard(page, `/pl/producer/panel/board/${projectRequestId}/quote`);
+    await fillQuoteRequired(page, { price: "420000", scope: "Dom w stanie deweloperskim", validUntil: "2099-12-31" });
+    await goToStep(page, 5, "Podsumowanie i wysyłka");
     await page.locator("#quote-pdf-file").setInputFiles({ name: "oferta.pdf", mimeType: "application/pdf", buffer: fakePdfBuffer(2048) });
     await page.getByRole("button", { name: "Wyślij wycenę" }).click();
-    await expect(page.getByText("Wycena wysłana.")).toBeVisible({ timeout: 15_000 });
+    await expectQuoteSent(page);
     await expect(page.getByText("oferta.pdf")).toBeVisible({ timeout: 15_000 });
 
     // Spec 0070 AC-13: klient widzi ofertę dopiero po publikacji przez administratora.

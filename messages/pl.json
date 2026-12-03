@@ -1033,7 +1033,9 @@
     "pendingNote": "Czekamy na potwierdzenie danych firmy, producent otrzyma Twój kontakt zaraz po niej. Do tego czasu możesz zmienić wybór.",
     "connectedNote": "Strony zostały połączone. Producent i ModularHub skontaktują się z Tobą. Ustalenia o cenie, zakresie i terminie potwierdzaj w systemie.",
     "newLabel": "Nowa",
-    "priceInPdf": "Cena w PDF"
+    "inPdf": "w PDF",
+    "detailsInPdf": "Szczegóły w PDF",
+    "pdfUnavailable": "Plik niedostępny, skontaktuj się z ModularHub"
   },
   "DownloadQuotePdfButton": {
     "download": "Pobierz PDF",
@@ -2024,6 +2026,7 @@
     "inspirationUnavailable": "Tego modelu nie ma już w katalogu.",
     "positionNoteLabel": "Uwagi do tej pozycji",
     "draftSavedNotice": "Szkic zapisany. Dokończysz go w dowolnej chwili przed terminem ofert.",
+    "draftDiscardedNotice": "Szkic odrzucony.",
     "continueDraft": "Dokończ szkic",
     "draftSavedAt": "Zapisano {date}"
   },
@@ -2033,20 +2036,21 @@
     "columnVariant": "Wariant",
     "columnPrice": "Cena łączna",
     "columnSubmitted": "Złożono",
-    "edit": "Popraw",
+    "edit": "Edytuj",
     "withdraw": "Wycofaj",
     "withdrawing": "Wycofywanie…",
     "withdrawError": "Nie udało się wycofać wariantu. Spróbuj ponownie.",
     "addVariant": "Dodaj wariant",
     "editTitle": "Popraw wariant",
     "limitNote": "Masz pięć wariantów. Wycofaj jeden, żeby dodać kolejny.",
-    "priceInPdf": "Cena w PDF"
+    "priceInPdf": "Cena w PDF",
+    "continueRevision": "Dokończ poprawkę",
+    "continueNewVariant": "Dokończ nowy wariant",
+    "pdfUnavailable": "Plik niedostępny, skontaktuj się z ModularHub"
   },
   "QuoteForm": {
     "variantLabel": "Nazwa wariantu",
     "variantHint": "Np. „Stan surowy” albo „Pod klucz”. Możesz złożyć do pięciu wariantów w jednym projekcie.",
-    "heading": "Twoja wycena",
-    "intro": "Podaj wycenę na to zapytanie.",
     "revisionIntro": "Poprawiasz wcześniej złożoną wycenę — nowa wersja zastąpi poprzednią.",
     "priceSection": "Cena",
     "priceTaxModeLabel": "Cena podana jako",
@@ -2083,11 +2087,9 @@
     "submitQuote": "Wyślij wycenę",
     "submitRevision": "Wyślij poprawioną wycenę",
     "submitting": "Wysyłanie…",
-    "submittedMessage": "Wycena wysłana.",
     "genericError": "Nie udało się zapisać wyceny. Spróbuj ponownie.",
     "open": "Złóż ofertę",
     "openRevision": "Popraw ofertę",
-    "close": "Zamknij",
     "priceHint": "Wszystkie kwoty podaj w euro (EUR), same cyfry, np. 1 202 900. Bez słów „od”, „do” ani waluty w polu.",
     "totalPricePlaceholder": "np. 1 202 900",
     "amountReadAs": "Odczytano: {amount} EUR",
@@ -2137,7 +2139,12 @@
     "statusRejected": "Wybrano innego producenta",
     "statusSuperseded": "Zastąpiona",
     "contactRevealedLabel": "Kontakt inwestora",
-    "priceInPdf": "Cena w PDF"
+    "priceInPdf": "Cena w PDF",
+    "statusDraft": "Szkic",
+    "statusDraftRevision": "Szkic poprawki",
+    "draftContinue": "Dokończ",
+    "draftContinueNamed": "Dokończ szkic: {title}",
+    "pdfUnavailable": "Plik niedostępny, skontaktuj się z ModularHub"
   },
   "ProducerInquiryDetailPage": {
     "heading": "Szczegóły zapytania",
@@ -3011,7 +3018,8 @@
     "intro": "Producent złożył ofertę. Klient jej nie widzi, dopóki nie opublikujesz podsumowania.",
     "producerLabel": "Producent",
     "totalLabel": "Cena łączna (EUR)",
-    "cta": "Przejrzyj ofertę w panelu"
+    "cta": "Przejrzyj ofertę w panelu",
+    "pdfOnly": "Oferta w PDF"
   },
   "LargeOrderClientSummaryPublishedEmail": {
     "subject": "Porównanie ofert na Twoje zapytanie jest gotowe",
@@ -4424,6 +4432,56 @@
     "showRequest": "Pokaż zapytanie",
     "hideRequest": "Ukryj zapytanie",
     "fullRequest": "Pełne zapytanie",
-    "opensNewTab": "(otwiera nową kartę)"
+    "opensNewTab": "(otwiera nową kartę)",
+    "baseChanged": "Od rozpoczęcia szkicu oferta się zmieniła.",
+    "baseChangedHint": "Jeśli będziesz kontynuować szkic, wysłanie zastąpi aktualną wersję oferty.",
+    "continueDraft": "Kontynuuj szkic",
+    "restartDraft": "Zacznij od aktualnej oferty",
+    "baseWithdrawn": "Oferta, od której zaczął się ten szkic, nie jest już aktywna. Szkic można tylko przejrzeć albo odrzucić.",
+    "rebaseFailed": "Nie udało się zaktualizować szkicu. Spróbuj ponownie.",
+    "discard": "Odrzuć szkic",
+    "discardHeading": "Odrzucić szkic?",
+    "discardBody": "Wpisane dane znikną. Złożona oferta, jeśli była, zostaje bez zmian.",
+    "discardCancel": "Zostaw szkic",
+    "discarding": "Odrzucanie…",
+    "discardFailed": "Nie udało się odrzucić szkicu. Spróbuj ponownie.",
+    "leaveConfirm": "Masz niezapisane zmiany. Opuścić stronę?",
+    "submitNotSaved": "Nie udało się zapisać szkicu przed wysłaniem. Spróbuj ponownie.",
+    "unitsCount": "{count} szt.",
+    "discardShort": "Odrzuć",
+    "discardNamed": "Odrzuć szkic: {title}",
+    "choiceHeading": "Jak chcesz złożyć ofertę?",
+    "choicePdfTitle": "Wyślij sam PDF (najszybciej)",
+    "choicePdfBody": "Masz gotową ofertę w PDF. Wgraj plik, a my ją przejrzymy.",
+    "choiceFormTitle": "Wypełnij formularz krok po kroku",
+    "choiceFormBody": "Pięć krótkich kroków. Szkic zapisuje się sam, a inwestor łatwiej porówna ofertę.",
+    "pdfHeading": "Oferta w PDF",
+    "pdfFileLabel": "Plik oferty",
+    "pdfNotesLabel": "Notatka (opcjonalnie)",
+    "pdfDraftWarning": "Wysłanie oferty PDF usunie szkic formularza.",
+    "pdfSend": "Wyślij ofertę PDF",
+    "pdfSending": "Wysyłanie… {percent}%",
+    "pdfUploadFailed": "Nie udało się wgrać pliku. Spróbuj ponownie.",
+    "pdfBack": "Wróć do wyboru",
+    "preferPdf": "Wolę wysłać sam PDF",
+    "variantRequired": "Podaj nazwę wariantu (1 do 60 znaków).",
+    "variantLimit": "Masz już pięć aktywnych wariantów w tym projekcie. Wycofaj jeden, żeby dodać kolejny.",
+    "currentPdfKept": "Plik z obecnej oferty przejdzie do nowej wersji.",
+    "removeFile": "Usuń plik",
+    "restoreFile": "Przywróć poprzedni plik"
+  },
+  "InfoTip": {
+    "label": "Więcej informacji: {field}"
+  },
+  "QuoteTips": {
+    "variant": "Wariant to osobna oferta w tym samym projekcie, np. stan surowy i pod klucz. Możesz złożyć do pięciu wariantów.",
+    "priceTaxMode": "Zaznacz, czy podane kwoty zawierają VAT. Nic nie przeliczamy za Ciebie, inwestor zobaczy cenę z tą informacją.",
+    "price": "Cena całkowita obejmuje całe zapytanie, wszystkie sztuki razem. Cenę za sztukę podaj, jeśli każda sztuka kosztuje tyle samo.",
+    "vat": "Stawka VAT dla tej oferty. Przy sprzedaży firmie z innego kraju UE stawka może wynosić 0%, sprawdź to ze swoją księgowością.",
+    "scopeIncluded": "Wypisz konkretnie, np. moduły w stanie deweloperskim, instalacja elektryczna i wodna, okna trzyszybowe. Im dokładniej, tym łatwiej porównać oferty.",
+    "logistics": "Kwota: znasz koszt. Widełki: znasz przedział. Do późniejszej wyceny: koszt nieznany, inwestor zobaczy, że nie jest wliczony, nigdy jako zero.",
+    "validUntil": "Do tego dnia obowiązuje podana cena. Ustaw datę, której możesz dotrzymać przy obecnych cenach materiałów.",
+    "leadTime": "Czas realizacji to liczba tygodni od podpisania umowy. Okno dostawy to konkretne daty, w których możesz dostarczyć, jeśli już je znasz.",
+    "pdf": "Twój dokument oferty, np. z rysunkami. Inwestor zobaczy go dopiero po opublikowaniu oferty przez ModularHub. Szkic nie przechowuje pliku."
   }
 }

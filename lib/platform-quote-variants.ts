@@ -5,6 +5,10 @@ import {
   type QuoteLogisticsMode,
   type QuotePriceTaxMode,
 } from "@/lib/project-quote-specs";
+import { emptyQuoteFormValues } from "@/lib/quote-draft";
+
+// Spec 0095 AC-25: 'pdf_only' to oferta bez ceny i pól formularza, całość jest w pliku PDF.
+export type QuoteKind = "form" | "pdf_only";
 
 // Spec 0077 AC-44: wariant oferty producenta w projekcie własnym, w kształcie, który formularz
 // oferty (QuoteForm) wypełnia jako wartości początkowe przy poprawianiu wariantu. Same napisy,
@@ -37,6 +41,9 @@ export interface QuoteFormInitialValues {
 export interface PlatformQuoteVariant {
   id: string;
   variantLabel: string;
+  kind: QuoteKind;
+  // Nazwa pliku PDF tej wersji; null, gdy oferta nie ma pliku.
+  pdfFilename: string | null;
   totalPriceCents: number | null;
   currency: string;
   submittedAt: Date;
@@ -46,6 +53,8 @@ export interface PlatformQuoteVariant {
 export interface QuoteRowForVariant {
   id: string;
   variantLabel: string | null;
+  kind: QuoteKind;
+  pdfFilename: string | null;
   currency: string;
   priceTaxMode: QuotePriceTaxMode;
   vatRatePercent: string | null;
@@ -92,14 +101,18 @@ export function toPlatformQuoteVariant(row: QuoteRowForVariant): PlatformQuoteVa
   return {
     id: row.id,
     variantLabel: row.variantLabel ?? "",
+    kind: row.kind,
+    pdfFilename: row.pdfFilename,
     totalPriceCents: row.totalPriceCents,
     currency: row.currency,
     submittedAt: row.submittedAt,
-    initialValues: {
+    // Spec 0095 AC-10: poprawka oferty pdf_only przez formularz startuje z pustymi polami, bo
+    // domyślne wartości z bazy (netto, puste pozycje logistyki) nie są niczyim wyborem.
+    initialValues: row.kind === "pdf_only" ? { ...emptyQuoteFormValues(), variantLabel: row.variantLabel ?? "" } : {
       variantLabel: row.variantLabel ?? "",
       priceTaxMode: row.priceTaxMode,
       vatRatePercent: row.vatRatePercent ?? "",
-      // Spec 0095 AC-10: oferta pdf_only nie ma ceny, pole startuje puste (nigdy "0").
+      // Brak ceny nigdy nie staje się "0".
       totalPriceEur: row.totalPriceCents === null ? "" : eur(row.totalPriceCents),
       unitPriceEur: row.unitPriceCents === null ? "" : eur(row.unitPriceCents),
       scopeIncluded: row.scopeIncluded ?? "",
