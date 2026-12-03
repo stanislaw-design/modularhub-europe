@@ -1,7 +1,7 @@
 # 0007. Realizacja: oś statusów zamówienia (widok klienta)
 
 **Date**: 2026-08-14
-**Status**: Accepted
+**Status**: Superseded by [kierunek inwestycje](../../scope/kierunek-inwestycje.md) (2026-11-23, wcześniej: Accepted). Po wyborze producenta inwestor działa z nim sam, więc śledzenie realizacji zamówienia przez ModularHub nie jest naszą rolą.
 
 ## Summary
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { Dialog, DialogBackdrop, DialogPanel } from "@headlessui/react";
-import { Heart, Menu, User, X } from "lucide-react";
+import { Menu, User, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -61,7 +61,7 @@ export function SiteHeader({ locale }: SiteHeaderProps) {
     session?.user.role === "admin"
       ? { label: t("adminPanel"), href: `/${locale}/internal`, icon: false }
       : session?.user.role === "client"
-        ? { label: t("myProfile"), href: `/${locale}/panel/inquiries`, icon: true }
+        ? { label: t("myProfile"), href: `/${locale}/panel/quotes`, icon: true }
         : session?.user.role === "producer"
           ? { label: t("producerPanel"), href: `/${locale}/producer/panel`, icon: true }
           : { label: t("start"), href: `/${locale}/registration`, icon: false };
@@ -96,23 +96,6 @@ export function SiteHeader({ locale }: SiteHeaderProps) {
             surface="v5"
             triggerClassName={`hidden disabled:cursor-default disabled:opacity-50 sm:flex ${navTextClass}`}
           />
-          {/* Favorites requires a client session (requirePanelClientSession
-              redirects anonymous visitors straight to login), so the link is
-              pointless chrome for a signed-out visitor rather than a real
-              destination. Producers have no favorites of their own either,
-              so the link is dropped for that role too. */}
-          {showSkeleton && (
-            <span aria-hidden="true" className={`${SKELETON} hidden h-5 w-24 sm:block ${skeletonVisibility}`} />
-          )}
-          {session && session.user.role !== "producer" && (
-            <Link
-              href={`/${locale}/panel/favorites`}
-              className={`focus-ring hidden items-center gap-1 rounded-data text-body font-medium sm:flex ${navTextClass}`}
-            >
-              <Heart className="size-4" aria-hidden="true" />
-              {t("favorites")}
-            </Link>
-          )}
           {showAnonymous && (
             <Link
               href={`/${locale}/login`}
@@ -232,8 +215,8 @@ export function SiteHeader({ locale }: SiteHeaderProps) {
             {/* Account actions, dropped into the slide out menu (spec 0030
                 AC-4/AC-5) so they're reachable below `sm`, where the header
                 row hides them. Sign in moved up next to the CTA button above;
-                everything left here (theme, language, and — session
-                permitting — favorites) hides itself at `sm` the same as the
+                everything left here (theme and language; favorites
+                left with spec 0090) hides itself at `sm` the same as the
                 row's own equivalents appear there, so the whole group can
                 fold at `sm` too, once nothing inside it would still show. */}
             <div
@@ -256,29 +239,6 @@ export function SiteHeader({ locale }: SiteHeaderProps) {
                     />
                   </div>
                 </li>
-                {/* Favorites requires a client session (see the header row's
-                    twin above), so it's dropped here too for a signed-out
-                    visitor rather than linking to a page that just bounces
-                    them to login, and for a producer session, which has no
-                    favorites of its own either. A client gets it in the
-                    "Panel klienta" group of the navigation instead (spec 0072
-                    AC-7), so it only stays here for an admin. No client/admin link here
-                    either: the CTA button above already becomes "Mój
-                    profil"/"Panel administratora" for those sessions, so
-                    repeating it here would always be a duplicate, not just on
-                    desktop. */}
-                {session?.user.role === "admin" && (
-                  <li>
-                    <Link
-                      href={`/${locale}/panel/favorites`}
-                      onClick={() => setIsMenuOpen(false)}
-                      className="focus-ring flex items-center gap-1 rounded-data text-body font-medium text-brand-v5-ink hover:text-brand-v5-amber-strong"
-                    >
-                      <Heart className="size-4" aria-hidden="true" />
-                      {t("favorites")}
-                    </Link>
-                  </li>
-                )}
               </ul>
             </div>
           </DialogPanel>

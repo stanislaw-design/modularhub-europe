@@ -6,19 +6,23 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button, Text } from "@/components/ui";
 import { cancelRequest } from "@/lib/project-request-actions";
+import { SupportHelpLink } from "@/components/support/SupportHelpLink";
 
 interface CancelRequestButtonProps {
   id: string;
   kind: "request" | "product";
+  // Spec 0094 AC-13: zapytania, które nie przeszło zatwierdzenia, nie da się wznowić.
+  neverApproved?: boolean;
 }
 
 // Spec 0070 AC-37: klient zamyka własne zapytanie. Okno potwierdzenia z opisem skutków,
 // bez pola powodu (powód jest stały, client_cancelled). Po sukcesie odświeża listę.
-export function CancelRequestButton({ id, kind }: CancelRequestButtonProps) {
+export function CancelRequestButton({ id, kind, neverApproved = false }: CancelRequestButtonProps) {
   const t = useTranslations("CancelRequestDialog");
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [needsHelp, setNeedsHelp] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   function handleConfirm() {
@@ -26,6 +30,7 @@ export function CancelRequestButton({ id, kind }: CancelRequestButtonProps) {
     startTransition(async () => {
       const result = await cancelRequest(id, kind);
       if (!result.ok) {
+        setNeedsHelp(result.errorCode === "not_cancellable");
         setError(result.errorCode === "not_cancellable" ? t("notCancellable") : result.errorCode === "not_found" ? t("notFound") : t("genericError"));
         return;
       }
@@ -59,13 +64,14 @@ export function CancelRequestButton({ id, kind }: CancelRequestButtonProps) {
               {t("title")}
             </DialogTitle>
             <Text surface="v5" tone="muted" className="mt-brand-2">
-              {t("description")}
+              {t(neverApproved ? "descriptionPendingReview" : "description")}
             </Text>
             {error && (
               <p className="mt-brand-2 font-sans text-body text-status-blocked" role="alert">
                 {error}
               </p>
             )}
+            {error && needsHelp && <SupportHelpLink role="client" className="mt-brand-1 text-body text-brand-v5-ink" />}
             <div className="mt-brand-4 flex flex-wrap justify-end gap-brand-2">
               <Button type="button" variant="secondary" surface="v5" onClick={() => setOpen(false)} disabled={isPending}>
                 {t("keep")}

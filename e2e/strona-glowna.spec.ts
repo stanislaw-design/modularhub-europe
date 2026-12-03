@@ -2,16 +2,17 @@ import { expect, test } from "@playwright/test";
 import de from "../messages/de.json";
 import pl from "../messages/pl.json";
 
-// Strona główna: SEO, kraje wg języka, filtr budżetu i brak pustych sekcji (spec 0073 AC-11).
+// Strona główna: SEO i brak pustych sekcji (spec 0073 AC-11), dwoje drzwi, pływający
+// przycisk zapytania i przekierowania listy producentów (spec 0090 kawałek 4).
 // Używa dev DB z .env.local (reguła AGENTS.md o DATABASE_URL w procesie Playwright).
 test.describe.configure({ timeout: 120_000 });
 
 const LOCALES = [
-  { locale: "pl", messages: pl, country: "Polska" },
-  { locale: "de", messages: de, country: "Deutschland" },
+  { locale: "pl", messages: pl },
+  { locale: "de", messages: de },
 ] as const;
 
-for (const { locale, messages, country } of LOCALES) {
+for (const { locale, messages } of LOCALES) {
   test.describe(`strona główna /${locale} (spec 0073)`, () => {
     test("SEO: jeden h1, tytuł, canonical i JSON-LD w języku strony (AC-11, AC-14)", async ({ page }) => {
       await page.goto(`/${locale}`);
@@ -31,34 +32,43 @@ for (const { locale, messages, country } of LOCALES) {
       await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image");
     });
 
-    test("wyszukiwarka: kraje w języku strony, budżet trafia do /results jako priceMax (AC-1, AC-2)", async ({
-      page,
-    }) => {
+    test("hero: dwoje drzwi, do zapytania i do „Co planujesz?” (spec 0090 AC-1, spec 0092 AC-1)", async ({ page }) => {
       await page.goto(`/${locale}`);
 
-      await page.getByRole("button", { name: messages.SearchCard.whereAriaLabel }).click();
-      await expect(page.getByRole("option", { name: country })).toBeVisible();
-      await page.keyboard.press("Escape");
-
-      await page.getByRole("button", { name: messages.SearchCard.budgetLabel, exact: true }).click();
-      await page.getByRole("option", { name: messages.SearchCard.budget50to100k }).click();
-      await page.getByRole("button", { name: messages.SearchCard.searchButton }).click();
-
-      await expect(page).toHaveURL(new RegExp(`/${locale}/results\?.*priceMax=100000`));
+      const hero = page.locator("section").first();
+      await expect(hero.getByRole("link", { name: new RegExp(messages.EntryDoors.project.title) })).toHaveAttribute(
+        "href",
+        `/${locale}/project-request`,
+      );
+      await hero.getByRole("link", { name: new RegExp(messages.EntryDoors.idea.title) }).click();
+      await expect(page).toHaveURL((url) => url.pathname === `/${locale}/project-request` && url.searchParams.get("door") === "idea");
     });
 
-    test("wyszukiwarka: kraj jest opcjonalny i ma sześć opcji, szukanie działa bez kraju (spec 0082 AC-7)", async ({
-      page,
-    }) => {
+    test("sekcje w ustalonej kolejności, bez starych sekcji i bez cen (spec 0090 AC-2, AC-22)", async ({ page }) => {
       await page.goto(`/${locale}`);
 
-      await page.getByRole("button", { name: messages.SearchCard.whereAriaLabel }).click();
-      await expect(page.getByRole("option")).toHaveCount(6 + (await page.getByRole("option", { name: messages.SearchCard.wherePlaceholder }).count()));
-      await page.keyboard.press("Escape");
+      const headings = await page.locator("main h2").allTextContents();
+      const order = [
+        messages.InspirationTeaser.heading,
+        messages.ModularProjectsSteps.heading,
+        messages.MarketStats.heading,
+        messages.ClosingDoors.heading,
+        messages.Faq.heading,
+      ].map((heading) => headings.indexOf(heading));
+      expect(order.every((index) => index >= 0)).toBe(true);
+      expect([...order].sort((a, b) => a - b)).toEqual(order);
+      expect(await page.locator("main").textContent()).not.toMatch(/\d\s?€|\bEUR\b/);
+      await expect(page.locator("main table")).toHaveCount(0);
+    });
 
-      await page.getByRole("button", { name: messages.SearchCard.searchButton }).click();
-      await expect(page).toHaveURL(new RegExp(`/${locale}/results`));
-      expect(new URL(page.url()).searchParams.has("country")).toBe(false);
+    test("pływający „Zgłoś projekt” pojawia się po przewinięciu hero (spec 0090 AC-3)", async ({ page }) => {
+      await page.goto(`/${locale}`);
+      const floating = page.locator('a[data-request-cta="floating"]');
+      await expect(floating).toHaveAttribute("href", `/${locale}/project-request`);
+      await expect(floating).toHaveCSS("opacity", "0");
+
+      await page.locator("#jak-to-dziala").scrollIntoViewIfNeeded();
+      await expect(floating).toHaveCSS("opacity", "1");
     });
 
     test("żadna sekcja nie zostaje z pustym nagłówkiem (AC-9)", async ({ page }) => {
@@ -72,3 +82,19 @@ for (const { locale, messages, country } of LOCALES) {
     });
   });
 }
+
+test.describe("lista producentów przekierowana (spec 0090 AC-14)", () => {
+  test("/producers, profil producenta i /verified-manufacturers dają 308 bez parametrów", async ({ request }) => {
+    const cases = [
+      ["/pl/producers", "/pl"],
+      ["/de/producers/0b6c1a4e-1111-4222-8333-444455556666", "/de"],
+      ["/pl/verified-manufacturers?q=dom", "/pl/results"],
+    ] as const;
+    for (const [from, to] of cases) {
+      const response = await request.get(from, { maxRedirects: 0 });
+      expect(response.status(), from).toBe(308);
+      expect(new URL(response.headers().location, "http://x").pathname).toBe(to);
+      expect(new URL(response.headers().location, "http://x").search).toBe("");
+    }
+  });
+});

@@ -1,5 +1,7 @@
 # Katalog domów modułowych — założenia domenowe
 
+> ⚠️ **Kierunek 2026-11-23:** dokument zakłada klienta porównującego pojedyncze domy z cenami w wynikach. Dziś katalog to ściana inspiracji dla inwestora, z klasami cenowymi w zakresach zamiast cen, patrz [kierunek-inwestycje.md](../scope/kierunek-inwestycje.md). Założenia o danych (metraż, standard, zakres) zostają przydatne.
+
 **Stan analizy:** 2026-08-22  
 **Charakter danych:** fikcyjne projekty demonstracyjne, oparte na realnych wzorcach ofertowych; nie są ofertami firm źródłowych.
 

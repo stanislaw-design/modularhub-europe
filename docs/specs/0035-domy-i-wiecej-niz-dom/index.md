@@ -1,7 +1,7 @@
 # 0035. Domy i Więcej niż dom: dwie grupy wyszukiwania
 
 **Date**: 2026-09-11
-**Status**: In Progress
+**Status**: In Progress (Partially superseded by [0090](../0090-przebieg-strony-inwestora/index.md) 2026-11-23: grupy wyszukiwania w karcie hero, która znika)
 
 ## Summary
 

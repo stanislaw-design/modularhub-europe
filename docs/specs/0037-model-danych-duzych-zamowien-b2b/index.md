@@ -1,7 +1,7 @@
 # 0037. Model danych dla dużych zamówień B2B
 
 **Date**: 2026-09-13
-**Status**: In Progress
+**Status**: In Progress (Partially superseded by [kierunek inwestycje](../../scope/kierunek-inwestycje.md) 2026-11-23: nieaktualne próg dużego zamówienia (10+, później 3) i historia przeglądania modeli konkretnego producenta; w mocy: model `project_request`)
 
 ## Summary
 

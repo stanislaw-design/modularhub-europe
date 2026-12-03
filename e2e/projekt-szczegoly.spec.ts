@@ -20,15 +20,14 @@ test.describe("/pl/project/[id]", () => {
       "Producent",
     ]);
 
-    await expect(page.getByRole("link", { name: "Wyślij zapytanie" }).first()).toHaveAttribute(
-      "href",
-      "/pl/inquiry?projects=prj-modulor-family-90"
-    );
-    // "Dodaj do shortlisty"/"Sprawdź działkę pod ten projekt" used to also
-    // close the page as a button row; that row is gone (redundant with the
-    // mobile sticky bar's icon buttons, and desktop already has "Porównaj z
-    // innym domem" in the hero card), so there's nothing left to assert here
-    // at this (desktop) viewport.
+    // Spec 0092 AC-2: model trafia do koszyka zapytania bez zmiany strony.
+    const add = page.getByRole("button", { name: /^Dodaj .* do zapytania$/ }).first();
+    await add.click();
+    await expect(page.getByRole("button", { name: /^Usuń .* z zapytania$/ }).first()).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByTestId("request-cart-bar")).toContainText("1 inspiracja");
+    // Spec 0090 AC-8: bez serca ulubionych i bez "Porównaj z innym domem".
+    await expect(page.getByRole("button", { name: /ulubion/i })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Porównaj z innym domem" })).toHaveCount(0);
   });
 
   test("hides sections with no source data, without an empty placeholder (AC-4)", async ({ page }) => {
@@ -39,14 +38,26 @@ test.describe("/pl/project/[id]", () => {
     await expect(page.getByText("Nie kwalifikuje się do zgłoszenia uproszczonego")).toHaveCount(0);
   });
 
-  test("shows Wycena indywidualna instead of a price range when priceOnRequest is true (AC-5)", async ({
-    page,
-  }) => {
-    await page.goto("/pl/project/prj-baltyk-loft-120");
+  // Spec 0090 AC-7, AC-22: po jednej opublikowanej stronie każdej rodziny (dane dev) i
+  // /commercial-displays: żadnej kwoty w EUR i żadnego Offer w JSON-LD.
+  for (const path of [
+    "/pl/project/aldea",
+    "/pl/sauna/cocospa-bergen-300",
+    "/pl/outdoor-kitchen/compact-240",
+    "/pl/outdoor-tv/custom-lift-szafka-z-podnosnikiem-tv-na-zamowienie",
+    "/pl/commercial-displays",
+  ]) {
+    test(`shows no amount and no Offer on ${path} (spec 0090 AC-7, AC-22)`, async ({ page }) => {
+      const response = await page.goto(path);
+      expect(response?.status()).toBe(200);
 
-    await expect(page.getByText("Wycena indywidualna")).toBeVisible();
-    await expect(page.getByText(/\d{3}\s?000.*€/)).toHaveCount(0);
-  });
+      await expect(page.locator("main")).not.toContainText("€");
+      await expect(page.getByRole("button", { name: /ulubion/i })).toHaveCount(0);
+      for (const script of await page.locator('script[type="application/ld+json"]').allTextContents()) {
+        expect(script).not.toContain('"offers"');
+      }
+    });
+  }
 
   test("returns Next.js's standard 404 for an unknown project id (AC-6)", async ({ page }) => {
     const response = await page.goto("/pl/project/nieistniejace-id");

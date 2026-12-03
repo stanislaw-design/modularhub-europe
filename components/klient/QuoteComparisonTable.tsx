@@ -71,41 +71,64 @@ export function QuoteComparisonTable({ quotes, locale, selectedQuoteId, requestC
     superseded: t("statusSuperseded"),
   };
 
+  // Spec 0095 AC-26: oferta pdf_only nie ma pól formularza. Zamiast wartości domyślnych z bazy
+  // (netto, "do wyceny") każde takie pole odsyła do pliku.
+  const inPdf = <span className="text-brand-v5-muted">{t("inPdf")}</span>;
+
+  function priceCell(quote: ClientReceivedQuote): ReactNode {
+    if (quote.kind === "pdf_only" || quote.totalPriceCents === null) {
+      return (
+        <div className="flex flex-col items-start gap-brand-2">
+          <span className="font-medium">{t("detailsInPdf")}</span>
+          {quote.hasPdf ? (
+            <DownloadQuotePdfButton quoteId={quote.id} />
+          ) : (
+            <span className="text-brand-v5-muted">{t("pdfUnavailable")}</span>
+          )}
+        </div>
+      );
+    }
+    return (
+      <>
+        <span className="font-medium">{money.format(quote.totalPriceCents / 100)}</span>
+        <br />
+        <span className="text-brand-v5-muted">
+          {quote.priceTaxMode === "gross"
+            ? quote.vatRatePercent === null
+              ? t("priceGross")
+              : t("priceGrossVat", { rate: quote.vatRatePercent })
+            : quote.vatRatePercent === null
+              ? t("priceNet")
+              : t("priceNetVat", { rate: quote.vatRatePercent })}
+        </span>
+      </>
+    );
+  }
+
+  // Pole z formularza oferty: dla pdf_only zawsze "w PDF".
+  function formCell(cell: (quote: ClientReceivedQuote) => ReactNode) {
+    return function renderFormCell(quote: ClientReceivedQuote): ReactNode {
+      return quote.kind === "pdf_only" ? inPdf : cell(quote);
+    };
+  }
+
   const rows: { key: string; label: string; cell: (quote: ClientReceivedQuote) => ReactNode }[] = [
-    {
-      key: "price",
-      label: t("rowPrice"),
-      cell: (quote) => (
-        <>
-          <span className="font-medium">{money.format(quote.totalPriceCents / 100)}</span>
-          <br />
-          <span className="text-brand-v5-muted">
-            {quote.priceTaxMode === "gross"
-              ? quote.vatRatePercent === null
-                ? t("priceGross")
-                : t("priceGrossVat", { rate: quote.vatRatePercent })
-              : quote.vatRatePercent === null
-                ? t("priceNet")
-                : t("priceNetVat", { rate: quote.vatRatePercent })}
-          </span>
-        </>
-      ),
-    },
-    { key: "unitPrice", label: t("rowUnitPrice"), cell: (quote) => (quote.unitPriceCents ? money.format(quote.unitPriceCents / 100) : noData) },
-    { key: "scopeIncluded", label: t("rowScopeIncluded"), cell: (quote) => textOrNoData(quote.scopeIncluded) },
-    { key: "scopeExcluded", label: t("rowScopeExcluded"), cell: (quote) => textOrNoData(quote.scopeExcluded) },
-    { key: "transport", label: t("rowTransport"), cell: (quote) => logisticsCell(quote, "transport") },
-    { key: "assembly", label: t("rowAssembly"), cell: (quote) => logisticsCell(quote, "assembly") },
-    { key: "crane", label: t("rowCrane"), cell: (quote) => logisticsCell(quote, "crane") },
-    { key: "paymentPlan", label: t("rowPaymentPlan"), cell: (quote) => textOrNoData(quote.paymentPlan) },
-    { key: "validUntil", label: t("rowValidUntil"), cell: (quote) => (quote.validUntil ? formatDate(quote.validUntil) : noData) },
-    { key: "warranty", label: t("rowWarranty"), cell: (quote) => textOrNoData(quote.warrantyNote) },
+    { key: "price", label: t("rowPrice"), cell: priceCell },
+    { key: "unitPrice", label: t("rowUnitPrice"), cell: formCell((quote) => (quote.unitPriceCents ? money.format(quote.unitPriceCents / 100) : noData)) },
+    { key: "scopeIncluded", label: t("rowScopeIncluded"), cell: formCell((quote) => textOrNoData(quote.scopeIncluded)) },
+    { key: "scopeExcluded", label: t("rowScopeExcluded"), cell: formCell((quote) => textOrNoData(quote.scopeExcluded)) },
+    { key: "transport", label: t("rowTransport"), cell: formCell((quote) => logisticsCell(quote, "transport")) },
+    { key: "assembly", label: t("rowAssembly"), cell: formCell((quote) => logisticsCell(quote, "assembly")) },
+    { key: "crane", label: t("rowCrane"), cell: formCell((quote) => logisticsCell(quote, "crane")) },
+    { key: "paymentPlan", label: t("rowPaymentPlan"), cell: formCell((quote) => textOrNoData(quote.paymentPlan)) },
+    { key: "validUntil", label: t("rowValidUntil"), cell: formCell((quote) => (quote.validUntil ? formatDate(quote.validUntil) : noData)) },
+    { key: "warranty", label: t("rowWarranty"), cell: formCell((quote) => textOrNoData(quote.warrantyNote)) },
     {
       key: "leadTime",
       label: t("rowLeadTime"),
-      cell: (quote) => (quote.proposedLeadTimeWeeks ? t("leadTimeWeeks", { weeks: quote.proposedLeadTimeWeeks }) : noData),
+      cell: formCell((quote) => (quote.proposedLeadTimeWeeks ? t("leadTimeWeeks", { weeks: quote.proposedLeadTimeWeeks }) : noData)),
     },
-    { key: "deliveryWindow", label: t("rowDeliveryWindow"), cell: deliveryWindowCell },
+    { key: "deliveryWindow", label: t("rowDeliveryWindow"), cell: formCell(deliveryWindowCell) },
     { key: "notes", label: t("rowNotes"), cell: (quote) => textOrNoData(quote.notes) },
     { key: "advisorNote", label: t("rowAdvisorNote"), cell: (quote) => textOrNoData(quote.advisorNote) },
     {
@@ -147,6 +170,11 @@ export function QuoteComparisonTable({ quotes, locale, selectedQuoteId, requestC
               {quotes.map((quote) => (
                 <th key={quote.id} scope="col" className="p-brand-2 font-medium">
                   {quote.producerName}
+                  {quote.isNew && (
+                    <span className="ml-2 inline-flex items-center rounded-full bg-brand-v5-amber px-2 align-middle text-label font-semibold leading-5 text-brand-v5-amber-foreground">
+                      {t("newLabel")}
+                    </span>
+                  )}
                   <br />
                   <span className="text-label font-normal text-brand-v5-muted">{dateFormatter.format(quote.submittedAt)}</span>
                 </th>

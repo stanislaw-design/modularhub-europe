@@ -5,37 +5,32 @@
   "SiteHeader": {
     "nav": {
       "groups": {
-        "catalog": "Katalog",
-        "orders": "Zamówienia",
+        "inspirations": "Inspiracje",
+        "modularProjects": "ModularProjects",
         "platform": "Platforma",
-        "clientPanel": "Panel klienta",
-        "producers": "Dla producentów",
+        "clientPanel": "Moje konto",
         "producerPanel": "Panel producenta"
       },
-      "catalog": {
-        "houses": "Domy modułowe",
+      "inspirations": {
+        "houses": "Domy",
         "saunas": "Sauny",
-        "outdoorTv": "Outdoor TV",
-        "containers": "Kontenery modułowe",
-        "outdoorKitchen": "Kuchnie ogrodowe"
+        "outdoorKitchen": "Kuchnie ogrodowe",
+        "displays": "Ekrany"
       },
-      "orders": {
-        "largeOrder": "Zapytanie ModularProjects (od 3 domów)",
-        "modularProjects": "Realizacje ModularProjects",
-        "verifiedManufacturers": "Zweryfikowani producenci"
-      },
-      "platform": {
-        "howItWorks": "Jak to działa",
-        "faq": "Najczęstsze pytania",
+      "main": {
+        "request": "Zgłoś projekt",
+        "realizations": "Realizacje",
+        "producers": "Dla producentów",
         "contact": "Kontakt"
       },
       "clientPanel": {
-        "inquiries": "Moje zapytania",
-        "favorites": "Ulubione",
-        "verification": "Weryfikacja firmy"
+        "quotes": "Moje zapytania",
+        "settings": "Ustawienia"
       },
-      "producers": {
-        "join": "Dołącz jako producent"
+      "footer": {
+        "howItWorks": "Jak to działa",
+        "faq": "Najczęstsze pytania",
+        "help": "Pomoc"
       },
       "producerPanel": {
         "home": "Panel producenta",
@@ -43,7 +38,6 @@
         "inquiries": "Zapytania"
       }
     },
-    "favorites": "Ulubione",
     "adminPanel": "Panel administratora",
     "myProfile": "Mój profil",
     "producerPanel": "Panel producenta",
@@ -233,7 +227,17 @@
     "floorPlanLinkLabel": "Zobacz rzut projektu {name}",
     "selectForCompare": "Porównaj {name} z innymi domami",
     "selectForCompareSauna": "Porównaj {name} z innymi saunami",
-    "compareLabel": "Porównaj"
+    "compareLabel": "Porównaj",
+    "familyLabel": {
+      "dom": "Dom",
+      "sauna": "Sauna",
+      "spa-modulowe": "Spa modułowe",
+      "kontenery-modulowe": "Kontener modułowy",
+      "outdoor-tv": "Outdoor TV",
+      "outdoor-kitchen": "Kuchnia ogrodowa"
+    },
+    "areaShort": "{area} m²",
+    "seatingValue": "{count, plural, one {# miejsce} few {# miejsca} many {# miejsc} other {# miejsca}}"
   },
   "ProductFamilyNoun": {
     "dom": {
@@ -273,8 +277,12 @@
     "modelCount": "{count, plural, one {# model} few {# modele} many {# modeli} other {# modeli}}"
   },
   "ResultsHeader": {
-    "hint": "Zawęź listę według metrażu, ceny i innych kryteriów.",
+    "hint": "Inspiracje do Twojej inwestycji. Zawęź listę według rodzaju i metrażu, a wybrany model dołącz do zapytania ModularProjects.",
     "hintOutdoorTv": "Zawęź listę według sposobu montażu i przeznaczenia."
+  },
+  "ResultsPage": {
+    "metaTitle": "Inspiracje: domy i obiekty modułowe | ModularHub Europe",
+    "metaDescription": "Modele domów, saun i kuchni ogrodowych od zweryfikowanych producentów jako inspiracja do Twojej inwestycji. Wybierz kierunek i opisz projekt w jednym zapytaniu ModularProjects."
   },
   "EmptyResults": {
     "heading": "Brak {familyMany} pasujących do wybranych kryteriów",
@@ -977,7 +985,12 @@
     "activeCounter": "Aktywne zapytania: {count} z {max}",
     "limitHint": "Zamknij jedno zapytanie, żeby dodać kolejne.",
     "noQuotesYet": "Czekamy na oferty producentów, termin do {date}.",
-    "closedGroupHeading": "Zamknięte zapytania"
+    "closedGroupHeading": "Zamknięte zapytania",
+    "verifyNotSubmitted": "Potwierdź firmę, żeby korzystać z ModularProjects.",
+    "verifyPending": "Czekamy na weryfikację Twojej firmy. Damy znać mailem.",
+    "verifyRejected": "Nie udało się zweryfikować firmy. Popraw dane firmy.",
+    "verifyLink": "Przejdź do danych firmy",
+    "noQuotesPendingReview": "Sprawdzamy zapytanie. Termin ofert ruszy po zatwierdzeniu."
   },
   "QuoteComparisonTable": {
     "caption": "Porównanie ofert producentów",
@@ -1018,7 +1031,11 @@
     "attachmentsHeading": "Załączniki",
     "attachmentLabel": "Oferta producenta {producer} (PDF)",
     "pendingNote": "Czekamy na potwierdzenie danych firmy, producent otrzyma Twój kontakt zaraz po niej. Do tego czasu możesz zmienić wybór.",
-    "connectedNote": "Strony zostały połączone. Producent i ModularHub skontaktują się z Tobą. Ustalenia o cenie, zakresie i terminie potwierdzaj w systemie."
+    "connectedNote": "Strony zostały połączone. Producent i ModularHub skontaktują się z Tobą. Ustalenia o cenie, zakresie i terminie potwierdzaj w systemie.",
+    "newLabel": "Nowa",
+    "inPdf": "w PDF",
+    "detailsInPdf": "Szczegóły w PDF",
+    "pdfUnavailable": "Plik niedostępny, skontaktuj się z ModularHub"
   },
   "DownloadQuotePdfButton": {
     "download": "Pobierz PDF",
@@ -1041,6 +1058,7 @@
     "heading": "Profil"
   },
   "KlientProjektPage": {
+    "backToInspirations": "Wróć do inspiracji",
     "price": "Cena",
     "priceOnRequest": "Wycena indywidualna",
     "priceOnRequestHint": "Cena ustalana bezpośrednio z producentem po zgłoszeniu zapytania.",
@@ -1098,7 +1116,7 @@
     "addToShortlist": "Dodaj do shortlisty",
     "checkPlot": "Sprawdź działkę pod ten projekt",
     "from": "od",
-    "priceAndScopeHeading": "Cena i zakres",
+    "priceAndScopeHeading": "Zakres standardów",
     "variantPickerAriaLabel": "Standard wykończenia",
     "priceForStandard": "Cena · {standard}",
     "netVat": "netto",
@@ -1121,7 +1139,7 @@
     "sectionNavScrollRight": "Przewiń pasek sekcji w prawo",
     "sectionNav": {
       "uklad": "Układ domu",
-      "cena": "Cena i zakres",
+      "cena": "Zakres",
       "opcje": "Opcje dodatkowe",
       "dzialka": "Działka i dostawa",
       "harmonogram": "Harmonogram",
@@ -1157,7 +1175,9 @@
     "collaborationHeading": "Sposób współpracy",
     "commercialUsesHeading": "Zastosowania komercyjne",
     "optionsShowMore": "Pokaż więcej opcji ({count})",
-    "optionsShowLess": "Pokaż mniej opcji"
+    "optionsShowLess": "Pokaż mniej opcji",
+    "askInModularProjects": "Zapytaj w ModularProjects",
+    "requestNote": "Ten model trafi do zapytania jako inspiracja. Opiszesz w nim całą inwestycję."
   },
   "OutdoorTvPage": {
     "price": "Cena",
@@ -1183,7 +1203,8 @@
       "wPraktyce": "W praktyce",
       "partner": "Partner",
       "faq": "Dokumenty i pytania"
-    }
+    },
+    "askInModularProjects": "Zapytaj w ModularProjects"
   },
   "ProjectVideoSection": {
     "realUseHeading": "Jak to wygląda w praktyce",
@@ -1197,23 +1218,23 @@
     "heading": "Najczęstsze pytania",
     "subheading": "Nie znalazłeś odpowiedzi? Napisz do nas przez formularz kontaktowy.",
     "howQuestion": "Jak dokładnie działa ModularHub?",
-    "howAnswer": "Wyszukujesz domy, porównujesz do trzech projektów, a następnie wysyłasz jedno zapytanie do wybranych producentów zamiast pisać do każdego osobno. Wstępną ocenę zgodności z przepisami dostajesz w ofercie podsumowującej.",
-    "costQuestion": "Czy korzystanie z platformy jest płatne?",
-    "costAnswer": "Przeglądanie ofert, porównywanie i wysyłanie zapytań są bezpłatne. Płatny jest wyłącznie opcjonalny raport analizy działki pod konkretny projekt.",
-    "priceQuestion": "Dlaczego cena to widełki, a nie jedna kwota?",
-    "priceAnswer": "Ostateczna cena zależy od standardu wykończenia, transportu do Twojej lokalizacji i zakresu montażu. Widełki pokazują realny zakres, zanim otrzymasz wiążącą ofertę od producenta.",
-    "complianceQuestion": "Kiedy dostanę ocenę zgodności projektu?",
-    "complianceAnswer": "Wstępną ocenę zgodności projektu z przepisami kraju budowy dostajesz w ofercie podsumowującej, po rozmowie z naszym zespołem. Jest orientacyjna i nie stanowi porady prawnej.",
+    "howAnswer": "Opisujesz inwestycję w jednym zapytaniu. Zweryfikowani producenci składają oferty, Ty dostajesz ich podsumowanie, a my łączymy Cię z wybranym producentem.",
+    "costQuestion": "Ile kosztuje korzystanie z platformy?",
+    "costAnswer": "Zapytanie do niczego Cię nie zobowiązuje. Zasady współpracy podajemy, zanim połączymy Cię z wybranym producentem.",
+    "priceQuestion": "Dlaczego na stronie nie ma cen?",
+    "priceAnswer": "Cena zależy od standardu wykończenia, transportu do Twojej lokalizacji i zakresu montażu. Dlatego producenci podają ją w ofertach na Twoje zapytanie, a my zestawiamy je w podsumowaniu.",
     "producersQuestion": "Skąd wiadomo, że producenci są sprawdzeni?",
-    "producersAnswer": "Każdy producent na platformie przechodzi weryfikację ModularHub, widoczną jako odznaka na jego karcie, zanim jego projekty pojawią się w wynikach wyszukiwania.",
-    "timeQuestion": "Ile czasu zajmuje otrzymanie ofert?",
-    "timeAnswer": "Zwykle do 48 godzin od wysłania zapytania — producenci odpowiadają bezpośrednio na adres podany w formularzu kontaktowym."
+    "producersAnswer": "Każdy producent przechodzi weryfikację ModularHub, zanim jego modele pojawią się na stronie i zanim dostanie Twoje zapytanie.",
+    "timeQuestion": "Kiedy dostanę oferty?",
+    "timeAnswer": "Zapytanie ma termin składania ofert. Zobaczysz go w swoim panelu razem z ofertami, które już wpłynęły.",
+    "projectQuestion": "Czy mogę zapytać o projekt, który już mam?",
+    "projectAnswer": "Tak. Wybierz „Mam projekt”, opisz inwestycję i dołącz rysunki. Jeśli dopiero szukasz pomysłu, zacznij od inspiracji i wskaż model, który Ci się podoba."
   },
   "ProjectCostComparisonTable": {
     "onlyDifferences": "Pokaż tylko różnice",
     "showMore": "Pokaż więcej ({count})",
     "showFewer": "Pokaż mniej",
-    "tableCaption": "Porównanie kosztów między wariantami wykończenia",
+    "tableCaption": "Zakres poszczególnych standardów wykończenia",
     "lineItemColumn": "Pozycja",
     "priceFrom": "od {price} €",
     "priceOnRequest": "Wycena indywidualna",
@@ -1481,14 +1502,15 @@
       "dokumenty": "Dokumenty i pytania"
     },
     "optionsShowMore": "Pokaż więcej opcji ({count})",
-    "optionsShowLess": "Pokaż mniej opcji"
+    "optionsShowLess": "Pokaż mniej opcji",
+    "askInModularProjects": "Zapytaj w ModularProjects"
   },
   "SaunaCategoryPage": {
     "metaTitle": "Sauny | ModularHub Europe",
-    "metaDescription": "Sauny modułowe od sprawdzonych producentów. Porównaj liczbę miejsc, drewno, izolację i cenę, filtruj po producencie i wyślij zapytanie.",
+    "metaDescription": "Sauny modułowe od zweryfikowanych producentów jako inspiracja do inwestycji: hotel, osiedle domków, strefa wellness. Opisz projekt w jednym zapytaniu ModularProjects.",
     "heading": "Sauny",
     "modelCount": "Modeli: {count}",
-    "intro": "Gotowe sauny modułowe od producentów z naszej platformy. Zawęź listę po liczbie miejsc, cenie lub producencie, a potem zestaw do trzech modeli obok siebie.",
+    "intro": "Sauny do obiektów wypoczynkowych, hoteli i osiedli. Potraktuj je jako inspirację: wybierz model, który pokazuje kierunek, a my zbierzemy oferty producentów na Twoją liczbę sztuk.",
     "breadcrumbAriaLabel": "Ścieżka nawigacji",
     "breadcrumbHome": "Strona główna",
     "breadcrumbCurrent": "Sauny",
@@ -1565,95 +1587,6 @@
     "keywordPlaceholder": "Nazwa lub opis",
     "searchAriaLabel": "Szukaj",
     "clearFilters": "Wyczyść filtry"
-  },
-  "SearchCard": {
-    "budgetAny": "Dowolny budżet",
-    "budgetUpTo50k": "do 50K €",
-    "budget50to100k": "50K–100K €",
-    "budget100to150k": "100K–150K €",
-    "budget150to250k": "150K–250K €",
-    "budgetOver250k": "powyżej 250K €",
-    "categoryHome": "Domy",
-    "categoryMore": "Więcej niż dom",
-    "categoryAriaLabel": "Kategoria produktu",
-    "whereLabel": "Gdzie budujesz?",
-    "wherePlaceholder": "Dowolny kraj",
-    "whereAriaLabel": "Kraj docelowy",
-    "budgetLabel": "Budżet",
-    "budgetAriaLabel": "Budżet",
-    "areaLabel": "Powierzchnia",
-    "areaPlaceholder": "Dowolna",
-    "searchButton": "Szukaj domów",
-    "categoryLinksAriaLabel": "Kategorie w grupie Więcej niż dom",
-    "categoryLinkSpa": "Sauny",
-    "categoryLinkContainers": "Kontenery",
-    "categoryLinkOutdoorTv": "Outdoor TV",
-    "categoryLinkOutdoorKitchen": "Kuchnie ogrodowe"
-  },
-  "FloatingSearchButton": {
-    "prompt": "Czego dziś szukasz?",
-    "buttonAriaLabel": "Przejdź do wyników wyszukiwania"
-  },
-  "Testimonials": {
-    "heading": "Co mówią nasi klienci",
-    "subheading": "Opinie ilustracyjne, w oczekiwaniu na pierwszych klientów.",
-    "countryPl": "Polska",
-    "countryDe": "Niemcy",
-    "countryNl": "Holandia",
-    "quote1": "Zapytanie do trzech producentów wysłałam w jeden wieczór, zamiast pisać do każdego osobno. Odpowiedzi przyszły w dwa dni.",
-    "quote2": "Jedno zapytanie do kilku producentów zamiast pisania do każdego osobno oszczędziło mi tygodni korespondencji.",
-    "quote3": "Podobało mi się, że od razu widziałam rozbitą cenę — dom, transport, montaż — a nie jeden tajemniczy zakres.",
-    "quote4": "Porównanie trzech projektów obok siebie pokazało mi, że dopłacałem za metry, których nie potrzebowałem.",
-    "quote5": "Platforma niezależna od producentów, więc czułam, że doradzają mi, a nie sprzedają."
-  },
-  "ClosingCta": {
-    "eyebrow": "Nie wiesz, od czego zacząć?",
-    "heading": "Otrzymaj 3 dopasowane oferty w 48 godzin",
-    "body": "Powiedz nam, czego potrzebujesz, a my przejrzymy dla Ciebie spersonalizowane oferty od najlepszych producentów.",
-    "cta": "Otrzymaj darmowe oferty",
-    "step1Title": "Powiedz nam, czego potrzebujesz",
-    "step1Description": "Odpowiedz na kilka pytań o Twój wymarzony dom.",
-    "step2Title": "Dobieramy najlepszych producentów",
-    "step2Description": "Wybieramy sprawdzonych producentów dopasowanych do Twojego projektu.",
-    "step3Title": "Otrzymujesz oferty",
-    "step3Description": "Otrzymujesz oferty i wybierasz najlepszą opcję dla siebie."
-  },
-  "HowItWorksExplainer": {
-    "heading": "Jak działa ModularHub",
-    "subheading": "Pięć kroków od pierwszego wyszukiwania do odbioru kluczy.",
-    "stage1Title": "Szukaj",
-    "stage1Description": "Wybierz metraż w wyszukiwarce, przejrzyj dopasowane domy. Kraj budowy podasz w zapytaniu.",
-    "stage2Title": "Porównaj",
-    "stage2Description": "Zestaw do trzech projektów obok siebie: cena, metraż, standard.",
-    "stage3Title": "Poznaj zgodność",
-    "stage3Description": "Wstępną ocenę zgodności projektu dostajesz w ofercie podsumowującej.",
-    "stage4Title": "Zapytaj o oferty",
-    "stage4Description": "Wyślij jedno zapytanie do wybranych producentów naraz.",
-    "stage5Title": "Odbierz dom",
-    "stage5Description": "Śledź produkcję, transport i montaż aż po odbiór kluczy.",
-    "actorYou": "Robisz Ty",
-    "actorUs": "Robimy my",
-    "actorProducer": "Robi producent",
-    "cta": "Zacznij od wyszukiwania"
-  },
-  "CategoryShowcase": {
-    "headingUnderline": "Więcej",
-    "headingRest": "niż dom",
-    "spaName": "Sauny",
-    "spaDescription": "Sauny modułowe do Twojego ogrodu",
-    "containersName": "Kontenery modułowe",
-    "containersDescription": "Gastronomiczne, usługowe i mieszkalne, gotowe do ustawienia",
-    "imageAlt": "Przykładowa realizacja z kategorii {category}",
-    "viewOffers": "Zobacz oferty",
-    "viewOffersShort": "Zobacz",
-    "productCount": {
-      "one": "1 produkt",
-      "few": "{count} produkty",
-      "many": "{count} produktów"
-    },
-    "priceFrom": "od {price} €",
-    "nextCategory": "Następna kategoria",
-    "dotLabel": "Przejdź do kategorii {category}"
   },
   "FamilyTabs": {
     "navAriaLabel": "Rodzina produktu",
@@ -1754,13 +1687,19 @@
     "genericError": "Nie udało się zapisać decyzji. Spróbuj ponownie."
   },
   "Hero": {
+    "eyebrowService": "ModularProjects",
+    "eyebrowTagline": "inwestycje modułowe w Europie",
     "trustVerified": "Zweryfikowani producenci",
-    "trustPricing": "Przejrzyste ceny",
     "headingLine1": "Twój",
-    "headingUnderline1": "dom.",
-    "headingLine2": "Mądrze",
-    "headingUnderline2": "wybrany.",
-    "subheading": "Porównaj sprawdzone domy modułowe z całej Europy."
+    "headingUnderline1": "projekt.",
+    "headingLine2": "Nasi",
+    "headingUnderline2": "producenci.",
+    "subheading": "Opisz inwestycję raz. Zweryfikowani producenci modułowi składają oferty, a my zbieramy je w jedno podsumowanie.",
+    "trustOneRequest": "Jedno zapytanie, oferty kilku producentów",
+    "trustSummary": "Podsumowanie ofert w jednym miejscu",
+    "statProducers": "{count, plural, one {producent} few {producenci} many {producentów} other {producenta}}",
+    "statModels": "{count, plural, one {model w katalogu} few {modele w katalogu} many {modeli w katalogu} other {modelu w katalogu}}",
+    "statCountries": "{count, plural, one {kraj w Europie} few {kraje w Europie} many {krajów w Europie} other {kraju w Europie}}"
   },
   "ComplianceEngineShowcase": {
     "headingBefore": "Wstępna ocena",
@@ -1775,25 +1714,6 @@
     "step2Text": "Ustalamy z Tobą kraj budowy i wymagania.",
     "step3Title": "Dostajesz ofertę podsumowującą",
     "step3Text": "Zawiera wstępną ocenę zgodności projektu."
-  },
-  "CompareHomesTeaser": {
-    "heading": "Porównaj domy obok siebie",
-    "subheading": "Zestaw do trzech projektów i zobacz różnice w cenie, metrażu i pokojach na jednym ekranie.",
-    "compareButton": "Porównaj domy",
-    "captionCompare": "Przykładowe porównanie {count} domów: cena, metraż i liczba pokoi",
-    "featureColumnSr": "Cecha",
-    "priceFromRow": "Cena od",
-    "floorAreaRow": "Metraż",
-    "roomsRow": "Pokoje",
-    "pricePerM2Row": "Cena za m²",
-    "bedroomsRow": "Sypialnie",
-    "warrantyRow": "Gwarancja konstrukcji",
-    "perSquareMeter": "{price} / m²",
-    "warrantyYears": "{count, plural, one {# rok} few {# lata} many {# lat} other {# lat}}",
-    "bestLowest": "Najniższa",
-    "bestLargest": "Największy",
-    "bestMost": "Najwięcej",
-    "bestLongest": "Najdłuższa"
   },
   "ProducerShowcase": {
     "heading": "Zweryfikowani producenci",
@@ -1822,11 +1742,6 @@
     "deliveryTo": "Dostawa: {countries}",
     "modelsHeading": "Modele producenta",
     "noModels": "Ten producent nie ma teraz opublikowanych modeli."
-  },
-  "PopularHomes": {
-    "heading": "Popularne domy",
-    "subheading": "Wybrane projekty od zweryfikowanych producentów, z ceną i standardem wykończenia.",
-    "viewAll": "Zobacz wszystkie domy"
   },
   "PanelTabs": {
     "navAriaLabel": "Panel klienta",
@@ -1873,7 +1788,7 @@
     "sectionContactHeading": "Twoje dane",
     "sectionInvestorHeading": "Status inwestora",
     "investorLabel": "Jestem inwestorem",
-    "investorDescription": "Planujesz zamówienie od 3 domów wzwyż.",
+    "investorDescription": "Planujesz inwestycję w domy modułowe, od jednej willi po cały park.",
     "nameLabel": "Imię i nazwisko",
     "phoneLabel": "Telefon",
     "companyNameLabel": "Nazwa firmy",
@@ -1925,21 +1840,35 @@
     "greeting": "Witaj, {company}",
     "noProfile": "Nie znaleziono danych firmy dla tego konta.",
     "addProduct": "Dodaj produkt",
-    "reactionHeading": "Wymaga Twojej reakcji",
+    "reactionHeading": "Najważniejsze akcje",
     "reactionEmpty": "Nic nie czeka na Twoją reakcję",
-    "reactionCta": "Otwórz",
-    "needsOfferTitle": "{count, plural, one {# zapytanie czeka na ofertę} few {# zapytania czekają na ofertę} many {# zapytań czeka na ofertę} other {# zapytania czeka na ofertę}}",
-    "oldestToday": "Najstarsze wpłynęło dziś",
-    "oldestDays": "Najstarsze czeka {days} d.",
-    "decisionTitle": "Klient podjął decyzję w sprawie Twojej oferty",
-    "decisionDetail": "Sprawdź decyzję i dalsze kroki",
-    "boardTitle": "{count, plural, one {# zapytanie ModularProjects czeka na Twoją wycenę} few {# zapytania ModularProjects czekają na Twoją wycenę} many {# zapytań ModularProjects czeka na Twoją wycenę} other {# zapytania ModularProjects czeka na Twoją wycenę}}",
-    "boardDetail": "Złóż wycenę, zanim minie termin",
-    "capacityNotSubmitted": "Uzupełnij profil zdolności, żeby zobaczyć ModularProjects",
-    "capacityPending": "Profil zdolności czeka na weryfikację",
-    "capacityRejected": "Profil zdolności odrzucony, popraw go",
-    "tileInquiries": "Otwarte zapytania",
-    "tileInquiriesDetail": "Wysłane oferty: {count}",
+    "reactionCtaWin": "Zobacz szczegóły",
+    "reactionCtaQuote": "Wyceń",
+    "reactionCtaResult": "Zobacz wynik",
+    "reactionCtaCapacity": "Uzupełnij",
+    "reactionShowMore": "Pokaż więcej ({count})",
+    "decisionAcceptedTitle": "Klient wybrał Twoją ofertę",
+    "decisionAcceptedPlatformTitle": "ModularHub wybrał Twoją ofertę",
+    "decisionRejectedTitle": "Klient wybrał innego producenta",
+    "decisionRejectedPlatformTitle": "ModularHub wybrał inną ofertę",
+    "deadlineDaysTitle": "{days, plural, one {Termin oferty mija za # dzień} few {Termin oferty mija za # dni} many {Termin oferty mija za # dni} other {Termin oferty mija za # dnia}}",
+    "deadlineTodayTitle": "Termin oferty mija dziś",
+    "projectUnits": "{count, plural, one {# dom} few {# domy} many {# domów} other {# domu}}",
+    "projectsHeading": "ModularProjects",
+    "projectsSeeAll": "Zobacz wszystkie ({count})",
+    "projectsNew": "Nowe",
+    "projectsDeadline": "Oferty do {date}",
+    "projectsDeadlineDays": "{days, plural, one {za # dzień} few {za # dni} many {za # dni} other {za # dnia}}",
+    "projectsDeadlineToday": "dziś",
+    "projectsEmpty": "Nie ma nowych projektów do wyceny",
+    "projectsEmptyLink": "Przejdź do ModularProjects",
+    "projectsLocked": "Po zatwierdzeniu mocy produkcyjnych zobaczysz tu projekty inwestorów.",
+    "projectsLockedLink": "Uzupełnij moce produkcyjne",
+    "tileBoard": "ModularProjects do wyceny",
+    "tileBoardNew": "{count, plural, one {# nowy} few {# nowe} many {# nowych} other {# nowego}}",
+    "capacityNotSubmitted": "Uzupełnij moce produkcyjne, żeby zobaczyć ModularProjects",
+    "capacityPending": "Moce produkcyjne czekają na weryfikację",
+    "capacityRejected": "Moce produkcyjne odrzucone, popraw je",
     "tileQuotes": "Moje wyceny",
     "tileQuotesDetail": "Czekają na klienta",
     "tileProducts": "Aktywne produkty",
@@ -1947,7 +1876,7 @@
     "checklistHeading": "Dokończ profil",
     "checklistProgress": "{done} z {total}",
     "taskCompany": "Uzupełnij dane firmy",
-    "taskCapacity": "Zatwierdź profil zdolności",
+    "taskCapacity": "Zatwierdź moce produkcyjne",
     "taskCertificate": "Dodaj certyfikat",
     "taskProducts": "Uzupełnij produkty"
   },
@@ -2025,29 +1954,35 @@
     "filterClear": "Wyczyść filtry",
     "emptyFiltered": "Brak zapytań pasujących do wybranych filtrów.",
     "heading": "ModularProjects",
-    "intro": "Zapytania ModularProjects dopasowane do Twojego profilu: rodzin produktów i mocy. Złóż wycenę na dowolne z nich.",
+    "intro": "Zapytania inwestorów dopasowane do Twoich produktów i mocy produkcyjnych.",
     "notApprovedHeading": "ModularProjects jest dostępne tylko dla zweryfikowanych wolumenowo producentów",
-    "notApprovedDescription": "Uzupełnij swój profil zdolności produkcyjnej, żeby administrator mógł Cię zweryfikować.",
-    "completeProfileLink": "Uzupełnij profil zdolności",
+    "notApprovedDescription": "Uzupełnij moce produkcyjne, żeby administrator mógł Cię zweryfikować.",
+    "completeProfileLink": "Uzupełnij moce produkcyjne",
     "emptyMessage": "Brak zapytań dopasowanych do Twojego profilu.",
-    "columnCountry": "Kraj",
-    "columnProjectType": "Typ przedsięwzięcia",
-    "columnUnits": "Sztuki",
-    "trustSignalNew": "Nowe",
-    "trustSignalComplete": "Dane kompletne",
+    "trustSignalNew": "Dane kontaktowe niepełne",
     "previousPage": "Poprzednia",
     "nextPage": "Następna",
     "pageLabel": "Strona {current} z {total}",
     "paginationAriaLabel": "Strony ModularProjects",
-    "columnFamilies": "Rodziny",
-    "columnFloorArea": "Metraż (m²)",
     "columnDeadline": "Termin ofert",
     "columnOwnQuote": "Twoja oferta",
     "ownQuoteNone": "Nie złożono",
-    "notDeliveringNote": "Nie masz tego kraju na liście dostaw",
-    "notDeliveringLink": "Dodaj kraj w profilu zdolności",
+    "notDeliveringNote": "Poza Twoimi krajami dostaw",
+    "notDeliveringLink": "Dodaj kraj w mocach produkcyjnych",
     "onlyMyCountries": "Tylko moje kraje dostawy",
-    "hiddenByDelivery": "Ukryto {count, plural, one {# zapytanie} few {# zapytania} many {# zapytań} other {# zapytania}} spoza Twoich krajów dostawy."
+    "hiddenByDelivery": "Ukryto {count, plural, one {# zapytanie} few {# zapytania} many {# zapytań} other {# zapytania}} spoza Twoich krajów dostawy.",
+    "newLabel": "Nowe",
+    "columnRequest": "Zapytanie",
+    "outsideDelivery": "{count, plural, one {# zapytanie jest} few {# zapytania są} many {# zapytań jest} other {# zapytania jest}} z krajów spoza Twojej listy dostaw.",
+    "columnCountry": "Kraj",
+    "columnProjectType": "Typ przedsięwzięcia",
+    "columnFamilies": "Rodziny",
+    "sortLabel": "Sortuj",
+    "sortNewest": "Najnowsze",
+    "sortOldest": "Najstarsze",
+    "sortDeadlineSoon": "Najbliższy termin ofert",
+    "sortDeadlineLate": "Najdalszy termin ofert",
+    "sortByDeadline": "Sortuj po terminie ofert"
   },
   "ProducerBoardDetailPage": {
     "platformBuyerLabel": "Zamawiający",
@@ -2076,7 +2011,7 @@
     "locationDetailLabel": "Lokalizacja",
     "extrasNoteLabel": "Dodatkowe uwagi",
     "trustSignalLabel": "Dane kontaktowe inwestora",
-    "trustSignalNew": "Nowe",
+    "trustSignalNew": "Dane kontaktowe niepełne",
     "trustSignalComplete": "Dane kompletne",
     "ownQuoteStatusLabel": "Twoja wycena",
     "ownQuoteStatusActive": "Aktywna",
@@ -2084,7 +2019,16 @@
     "ownQuoteStatusRejected": "Odrzucona",
     "ownQuoteStatusSuperseded": "Zastąpiona nowszą",
     "notDeliveringNote": "Nie masz tego kraju na liście dostaw",
-    "notDeliveringLink": "Dodaj kraj w profilu zdolności"
+    "notDeliveringLink": "Dodaj kraj w mocach produkcyjnych",
+    "inspirationHeading": "Inspiracja inwestora",
+    "inspirationIntro": "Model z katalogu, który inwestor wskazał jako wzór.",
+    "inspirationLink": "Zobacz w katalogu",
+    "inspirationUnavailable": "Tego modelu nie ma już w katalogu.",
+    "positionNoteLabel": "Uwagi do tej pozycji",
+    "draftSavedNotice": "Szkic zapisany. Dokończysz go w dowolnej chwili przed terminem ofert.",
+    "draftDiscardedNotice": "Szkic odrzucony.",
+    "continueDraft": "Dokończ szkic",
+    "draftSavedAt": "Zapisano {date}"
   },
   "ProducerPlatformVariants": {
     "heading": "Twoje warianty oferty",
@@ -2092,19 +2036,21 @@
     "columnVariant": "Wariant",
     "columnPrice": "Cena łączna",
     "columnSubmitted": "Złożono",
-    "edit": "Popraw",
+    "edit": "Edytuj",
     "withdraw": "Wycofaj",
     "withdrawing": "Wycofywanie…",
     "withdrawError": "Nie udało się wycofać wariantu. Spróbuj ponownie.",
     "addVariant": "Dodaj wariant",
     "editTitle": "Popraw wariant",
-    "limitNote": "Masz pięć wariantów. Wycofaj jeden, żeby dodać kolejny."
+    "limitNote": "Masz pięć wariantów. Wycofaj jeden, żeby dodać kolejny.",
+    "priceInPdf": "Cena w PDF",
+    "continueRevision": "Dokończ poprawkę",
+    "continueNewVariant": "Dokończ nowy wariant",
+    "pdfUnavailable": "Plik niedostępny, skontaktuj się z ModularHub"
   },
   "QuoteForm": {
     "variantLabel": "Nazwa wariantu",
     "variantHint": "Np. „Stan surowy” albo „Pod klucz”. Możesz złożyć do pięciu wariantów w jednym projekcie.",
-    "heading": "Twoja wycena",
-    "intro": "Podaj wycenę na to zapytanie.",
     "revisionIntro": "Poprawiasz wcześniej złożoną wycenę — nowa wersja zastąpi poprzednią.",
     "priceSection": "Cena",
     "priceTaxModeLabel": "Cena podana jako",
@@ -2141,11 +2087,9 @@
     "submitQuote": "Wyślij wycenę",
     "submitRevision": "Wyślij poprawioną wycenę",
     "submitting": "Wysyłanie…",
-    "submittedMessage": "Wycena wysłana.",
     "genericError": "Nie udało się zapisać wyceny. Spróbuj ponownie.",
     "open": "Złóż ofertę",
     "openRevision": "Popraw ofertę",
-    "close": "Zamknij",
     "priceHint": "Wszystkie kwoty podaj w euro (EUR), same cyfry, np. 1 202 900. Bez słów „od”, „do” ani waluty w polu.",
     "totalPricePlaceholder": "np. 1 202 900",
     "amountReadAs": "Odczytano: {amount} EUR",
@@ -2194,7 +2138,13 @@
     "statusAccepted": "Zaakceptowana",
     "statusRejected": "Wybrano innego producenta",
     "statusSuperseded": "Zastąpiona",
-    "contactRevealedLabel": "Kontakt inwestora"
+    "contactRevealedLabel": "Kontakt inwestora",
+    "priceInPdf": "Cena w PDF",
+    "statusDraft": "Szkic",
+    "statusDraftRevision": "Szkic poprawki",
+    "draftContinue": "Dokończ",
+    "draftContinueNamed": "Dokończ szkic: {title}",
+    "pdfUnavailable": "Plik niedostępny, skontaktuj się z ModularHub"
   },
   "ProducerInquiryDetailPage": {
     "heading": "Szczegóły zapytania",
@@ -2228,12 +2178,12 @@
     "moreProjectsLabel": "Inne projekty ModularProjects"
   },
   "ProjectRequestPage": {
-    "metaTitle": "ModularProjects: zgłoś duży projekt (od 3 domów) | ModularHub Europe",
-    "metaDescription": "Wyślij jedno zapytanie ModularProjects o duży projekt inwestycyjny (3 i więcej domów modułowych) do zweryfikowanych producentów w Europie, bez zakładania konta."
+    "metaTitle": "ModularProjects: zgłoś projekt inwestycyjny | ModularHub Europe",
+    "metaDescription": "Wyślij jedno zapytanie ModularProjects o projekt inwestycyjny z domami modułowymi, od jednego domu po cały park, do zweryfikowanych producentów w Europie, bez zakładania konta."
   },
   "ProjectRequestFlow": {
     "heading": "Zgłoś duży projekt w ModularProjects",
-    "intro": "ModularProjects to jedno zapytanie o projekt obejmujący 3 i więcej domów modułowych — trafi ono do zweryfikowanych, gotowych na wolumen producentów.",
+    "intro": "ModularProjects to jedno zapytanie o Twój projekt inwestycyjny, od jednego domu po cały park. Trafi ono do zweryfikowanych producentów.",
     "sentHeading": "Zapytanie wysłane",
     "backToHome": "Wróć do strony głównej",
     "sectionAboutHeading": "O projekcie",
@@ -2243,9 +2193,7 @@
     "locationDetailLabel": "Lokalizacja (opcjonalnie)",
     "sectionDetailsHeading": "Szczegóły",
     "unitCountLabel": "Liczba domów",
-    "unitCountHint": "Podaj jedną dokładną liczbę, od 3 domów. Nie znasz jej jeszcze? Wpisz liczbę pierwszego etapu, a resztę opisz w uwagach.",
-    "unitCountSmallHint": "Przy 1 lub 2 domach użyj zwykłej ścieżki zapytania:",
-    "unitCountSmallHintLink": "wybierz projekt w katalogu i zapytaj producenta.",
+    "unitCountHint": "Podaj jedną dokładną liczbę domów. Nie znasz jej jeszcze? Wpisz liczbę pierwszego etapu, a resztę opisz w uwagach.",
     "floorAreaMinLabel": "Powierzchnia od (m², opcjonalnie)",
     "floorAreaMaxLabel": "Powierzchnia do (m², opcjonalnie)",
     "completionStandardLabel": "Standard wykończenia (opcjonalnie)",
@@ -2282,7 +2230,8 @@
     "stepperLabel": "Postęp formularza",
     "stepAnnouncement": "Krok {current} z {total}: {label}",
     "locationDetailVisibilityHint": "Ta informacja jest widoczna dla wszystkich zweryfikowanych wolumenowo producentów w ModularProjects — nie wpisuj tu danych, które Cię identyfikują.",
-    "extrasNoteVisibilityHint": "Ta notatka jest widoczna dla wszystkich zweryfikowanych wolumenowo producentów w ModularProjects — nie wpisuj tu danych, które Cię identyfikują."
+    "extrasNoteVisibilityHint": "Ta notatka jest widoczna dla wszystkich zweryfikowanych wolumenowo producentów w ModularProjects — nie wpisuj tu danych, które Cię identyfikują.",
+    "inspirationLine": "Inspiracja: {url}"
   },
   "ProjectRequestConfirmationCard": {
     "statusLabel": "Wysłano",
@@ -2320,7 +2269,7 @@
     "nameLabel": "Imię i nazwisko",
     "phoneLabel": "Telefon (opcjonalnie)",
     "unitCountLabel": "Liczba domów",
-    "unitCountHint": "Podaj jedną dokładną liczbę, od 3 domów. Nie znasz jej jeszcze? Wpisz liczbę pierwszego etapu, a resztę opisz w uwagach.",
+    "unitCountHint": "Podaj jedną dokładną liczbę domów. Nie znasz jej jeszcze? Wpisz liczbę pierwszego etapu, a resztę opisz w uwagach.",
     "unitCountSmallHint": "Przy 1 lub 2 domach użyj zwykłej ścieżki zapytania:",
     "unitCountSmallHintLink": "wybierz projekt w katalogu i zapytaj producenta.",
     "deliveryCountryLabel": "Kraj dostawy",
@@ -2335,40 +2284,26 @@
   },
   "ProducerPanelSidebar": {
     "navAriaLabel": "Panel producenta",
-    "home": "Strona Główna",
-    "signOut": "Wyloguj",
-    "openMenu": "Otwórz menu",
-    "closeMenu": "Zamknij menu",
-    "menu": "Menu",
-    "collapseSidebar": "Zwiń menu",
-    "expandSidebar": "Rozwiń menu",
     "dashboard": "Pulpit",
-    "groupOrders": "Zlecenia",
-    "groupOffer": "Oferta",
-    "groupCompany": "Firma",
     "inquiries": "Zapytania",
     "board": "ModularProjects",
     "products": "Produkty",
-    "capacity": "Profil zdolności",
-    "settings": "Ustawienia firmy",
+    "capacity": "Moce produkcyjne",
     "inquiriesBadgeLabel": "Zapytania wymagające Twojej reakcji: {count}",
-    "boardBadgeLabel": "Zapytania ModularProjects czekające na Twoją wycenę: {count}"
+    "boardBadgeLabel": "Nowe zapytania ModularProjects, jeszcze nieotwarte: {count}",
+    "capacityNotSubmittedLabel": "Uzupełnij moce produkcyjne",
+    "capacityRejectedLabel": "Moce produkcyjne odrzucone, popraw je"
   },
   "ClientPanelSidebar": {
     "navAriaLabel": "Panel klienta",
     "zapytania": "Zapytania",
     "ulubione": "Ulubione",
-    "profil": "Profil",
-    "unreadBadgeLabel": "Nowa oferta",
-    "home": "Strona Główna",
-    "signOut": "Wyloguj",
-    "openMenu": "Otwórz menu",
-    "closeMenu": "Zamknij menu",
-    "menu": "Menu",
-    "collapseSidebar": "Zwiń menu",
-    "expandSidebar": "Rozwiń menu",
     "quotes": "ModularProjects",
-    "weryfikacja": "Zweryfikuj konto"
+    "catalog": "Przeglądaj katalog",
+    "quotesBadgeLabel": "Nowe wyceny ModularProjects: {count}",
+    "inquiriesBadgeLabel": "Zapytania z nową ofertą: {count}",
+    "verificationNotSubmittedLabel": "Potwierdź firmę, żeby korzystać z ModularProjects",
+    "verificationRejectedLabel": "Dane firmy odrzucone, popraw je"
   },
   "CaseChat": {
     "heading": "Rozmowa z doradcą",
@@ -2750,11 +2685,11 @@
     "producerText": "Chcesz dodać swoje produkty do katalogu? Zacznij od rejestracji, a pytania wyślij na adres powyżej.",
     "producerLink": "Dołącz jako producent",
     "largeOrderHeading": "Mam projekt na ModularProjects",
-    "largeOrderText": "Planujesz zamówić wiele jednostek naraz (od 3 domów)? Opisz projekt w zapytaniu ModularProjects.",
+    "largeOrderText": "Planujesz inwestycję, od jednego domu po wiele jednostek? Opisz projekt w zapytaniu ModularProjects.",
     "largeOrderLink": "Zapytanie ModularProjects"
   },
   "ProducerPanelCapacityPage": {
-    "heading": "Profil zdolności produkcyjnej",
+    "heading": "Moce produkcyjne",
     "intro": "Uzupełnij profil, żeby administrator mógł Cię zweryfikować. Zweryfikowani producenci widzą zapytania ModularProjects, które pasują do ich rodzin produktów i mocy. Kraje dostawy są deklaracją informacyjną.",
     "noProducer": "Nie znaleziono konta producenta.",
     "status": {
@@ -2846,7 +2781,11 @@
       "no_offers": "brak ofert",
       "expired": "upłynął termin",
       "staff_closed": "zamknięte przez ModularHub"
-    }
+    },
+    "statusPendingReview": "Czeka na zatwierdzenie",
+    "deadlineAfterApproval": "Termin ofert ruszy po zatwierdzeniu",
+    "rejectedByTeam": "odrzucone przez zespół",
+    "reviewNoteLabel": "Uwagi zespołu"
   },
   "CancelRequestDialog": {
     "trigger": "Zamknij zapytanie",
@@ -2857,7 +2796,8 @@
     "keep": "Nie zamykaj",
     "notFound": "Nie znaleziono zapytania. Odśwież stronę.",
     "notCancellable": "Tego zapytania nie można już zamknąć tutaj. Skontaktuj się z ModularHub.",
-    "genericError": "Nie udało się zamknąć zapytania. Spróbuj ponownie."
+    "genericError": "Nie udało się zamknąć zapytania. Spróbuj ponownie.",
+    "descriptionPendingReview": "Producenci jeszcze nie widzą tego zapytania. Po zamknięciu nie można go wznowić, ale możesz wysłać nowe."
   },
   "BulkRequestLimitMessage": {
     "text": "Masz już {count} z {max} aktywnych zapytań ModularProjects na ten adres e mail. Zamknij jedno na liście zapytań, żeby dodać kolejne.",
@@ -2907,7 +2847,7 @@
   "ReopenRequestButton": {
     "trigger": "Wznów zapytanie",
     "reopening": "Wznawianie…",
-    "emailLimit": "Masz już 3 z 3 aktywnych zapytań ModularProjects na ten adres e mail. Zamknij jedno na liście zapytań, żeby wznowić to.",
+    "emailLimit": "Masz już 15 z 15 aktywnych zapytań ModularProjects na ten adres e mail. Zamknij jedno na liście zapytań, żeby wznowić to.",
     "notReopenable": "Tego zapytania nie można już wznowić. Złóż nowe zapytanie albo skontaktuj się z ModularHub.",
     "notFound": "Nie znaleziono zapytania. Odśwież stronę.",
     "genericError": "Nie udało się wznowić zapytania. Spróbuj ponownie."
@@ -3034,6 +2974,17 @@
       "not_found": "Nie znaleziono pliku.",
       "reason_required": "Podaj powód ukrycia pliku.",
       "generic": "Nie udało się zapisać pliku. Spróbuj ponownie."
+    },
+    "sharedFilesHeading": "Pliki wspólne inwestycji",
+    "sharedFilesIntro": "Pliki, które inwestor dołączył do całej inwestycji, na przykład plan terenu. Dotyczą także tego zapytania.",
+    "sharedFilesClientIntro": "Pliki dla wszystkich pozycji inwestycji, na przykład plan terenu. Producenci każdej pozycji widzą je przy swoim zapytaniu.",
+    "fileLabel": {
+      "interior": "Wnętrze",
+      "facade": "Elewacja",
+      "layout": "Układ",
+      "materials": "Materiały",
+      "site": "Teren",
+      "other": "Inne"
     }
   },
   "LargeOrderProducerNewRequestEmail": {
@@ -3067,7 +3018,8 @@
     "intro": "Producent złożył ofertę. Klient jej nie widzi, dopóki nie opublikujesz podsumowania.",
     "producerLabel": "Producent",
     "totalLabel": "Cena łączna (EUR)",
-    "cta": "Przejrzyj ofertę w panelu"
+    "cta": "Przejrzyj ofertę w panelu",
+    "pdfOnly": "Oferta w PDF"
   },
   "LargeOrderClientSummaryPublishedEmail": {
     "subject": "Porównanie ofert na Twoje zapytanie jest gotowe",
@@ -3106,7 +3058,7 @@
   },
   "HomePage": {
     "metaTitle": "ModularHub Europe | Domy modułowe od zweryfikowanych producentów",
-    "metaDescription": "Porównaj sprawdzone domy modułowe z całej Europy: zweryfikowani producenci, przejrzyste ceny i jedno zapytanie do wielu producentów."
+    "metaDescription": "Moduły, domki i sauny od zweryfikowanych producentów z całej Europy. Opisz inwestycję w jednym zapytaniu, a producenci złożą oferty."
   },
   "ErrorPage": {
     "heading": "Coś poszło nie tak",
@@ -3147,9 +3099,6 @@
     "save": "Zapisz zmiany",
     "saved": "Zapisano.",
     "saveError": "Nie udało się zapisać danych firmy.",
-    "communicationHeading": "Język komunikacji",
-    "communicationLocaleLabel": "Język maili o zapytaniach i ofertach",
-    "communicationHint": "W tym języku wysyłamy maile o dużych zamówieniach, przypomnieniach i wyniku wyboru. Nie zmienia języka panelu.",
     "emailTrackingHeading": "Pomiar otwarć i kliknięć w mailach",
     "emailTrackingStatusOn": "Zgoda jest udzielona.",
     "emailTrackingStatusOff": "Zgoda nie jest udzielona.",
@@ -3250,7 +3199,7 @@
   },
   "ModularProjectsPage": {
     "metaTitle": "Realizacje ModularProjects | ModularHub Europe",
-    "metaDescription": "Duże realizacje ModularHub Europe: zdjęcia wizualizacji, projektu konstrukcji i budowy. Zobacz, jak powstają projekty od 3 domów.",
+    "metaDescription": "Realizacje ModularHub Europe: zdjęcia wizualizacji, projektu konstrukcji i budowy. Zobacz, jak powstają projekty inwestycyjne z domów modułowych.",
     "heading": "Realizacje ModularProjects",
     "intro": "Tak wyglądają duże projekty realizowane przez ModularHub Europe. Zobacz wizualizacje, projekt konstrukcji i zdjęcia z budowy.",
     "empty": "Pierwsze realizacje pojawią się tutaj wkrótce.",
@@ -3307,7 +3256,7 @@
       "stepsLabel": "Jak złożyć ofertę",
       "step1Title": "Zarejestruj firmę",
       "step1Text": "Kilka minut, bez opłat.",
-      "step2Title": "Uzupełnij profil zdolności",
+      "step2Title": "Uzupełnij moce produkcyjne",
       "step2Text": "Moce produkcyjne, technologia i kraje dostaw.",
       "step3Title": "Wyceń na tablicy zapytań",
       "step3Text": "Widełki cenowe w pełni wystarczą.",
@@ -3480,7 +3429,8 @@
       "partner": "Partner",
       "dokumenty": "Dokumenty i pytania"
     },
-    "onRequestOptionsNote": "Wybrane dodatki wycenimy w ofercie, cena powyżej ich nie obejmuje."
+    "onRequestOptionsNote": "Wybrane dodatki wycenimy w ofercie, cena powyżej ich nie obejmuje.",
+    "askInModularProjects": "Zapytaj w ModularProjects"
   },
   "OutdoorKitchenSpecs": {
     "heading": "Wymiary i wyposażenie",
@@ -3512,9 +3462,9 @@
   },
   "OutdoorKitchenCategoryPage": {
     "metaTitle": "Kuchnie ogrodowe | ModularHub Europe",
-    "metaDescription": "Kuchnie ogrodowe w zamykanej obudowie i modułowe zestawy ze sprzętem. Porównaj wymiary, wyposażenie i cenę, a potem wyślij zapytanie.",
+    "metaDescription": "Kuchnie ogrodowe w obudowie i zestawy modułowe jako inspiracja do inwestycji: ogródki domków, tarasy hoteli, strefy wspólne. Opisz projekt w jednym zapytaniu ModularProjects.",
     "heading": "Kuchnie ogrodowe",
-    "intro": "Gotowe kuchnie na taras i do ogrodu. Wybierz zamykaną kuchnię w obudowie albo otwarty zestaw modułowy ze sprzętem w cenie.",
+    "intro": "Kuchnie na tarasy domków, hoteli i strefy wspólne. Potraktuj je jako inspirację: wybierz model, który pokazuje kierunek, a my zbierzemy oferty producentów na Twoją liczbę sztuk.",
     "sections": {
       "box": {
         "heading": "Kuchnie w obudowie",
@@ -3549,5 +3499,989 @@
     "heading": "Twoja hala. Nasze zamówienia.",
     "body": "Produkujesz domy modułowe, sauny albo kuchnie ogrodowe? Inwestorzy szukają producentów.",
     "cta": "Dla producentów"
+  },
+  "SupportCategories": {
+    "login": "Logowanie",
+    "products": "Produkty",
+    "orders_offers": "Zlecenia i oferty",
+    "profile_verification": "Profil i weryfikacja",
+    "inquiries": "Zapytania",
+    "offers_comparison": "Oferty i porównanie",
+    "company_verification": "Weryfikacja firmy",
+    "files": "Pliki",
+    "other": "Inne"
+  },
+  "SupportTicketForm": {
+    "contextNote": "Sami dołączymy adres strony i dane techniczne przeglądarki. Odpowiadamy w ciągu 1 dnia roboczego.",
+    "emailLabel": "Adres e mail do odpowiedzi",
+    "categoryLabel": "Czego dotyczy problem?",
+    "categoryPlaceholder": "Wybierz kategorię",
+    "descriptionLabel": "Opis problemu",
+    "descriptionHint": "Co chcesz zrobić i co dzieje się zamiast tego? Od 10 do 4000 znaków.",
+    "screenshotsLabel": "Zrzuty ekranu (opcjonalnie)",
+    "screenshotsHint": "Do {max} obrazów JPEG, PNG albo WebP, każdy do 5 MB.",
+    "addScreenshot": "Dodaj zrzut ekranu",
+    "removeScreenshot": "Usuń {name}",
+    "submit": "Wyślij zgłoszenie",
+    "submitting": "Wysyłanie…",
+    "errors": {
+      "categoryRequired": "Wybierz kategorię.",
+      "descriptionRequired": "Opisz problem.",
+      "descriptionTooShort": "Opis musi mieć co najmniej {min} znaków.",
+      "descriptionTooLong": "Opis może mieć najwyżej {max} znaków.",
+      "emailRequired": "Podaj adres e mail.",
+      "emailInvalid": "Podaj poprawny adres e mail.",
+      "tooManyScreenshots": "Możesz dodać najwyżej {max} zrzuty ekranu.",
+      "screenshotType": "Dozwolone są obrazy JPEG, PNG albo WebP.",
+      "screenshotTooLarge": "Zrzut ekranu może mieć najwyżej 5 MB.",
+      "rateLimited": "W krótkim czasie wysłano już dużo zgłoszeń. Spróbuj za godzinę albo zadzwoń: {phone}.",
+      "generic": "Nie udało się wysłać zgłoszenia. Spróbuj ponownie albo zadzwoń: {phone}."
+    },
+    "success": {
+      "heading": "Zgłoszenie wysłane. Numer: {reference}",
+      "body": "Odezwiemy się w ciągu 1 dnia roboczego, potwierdzenie przyszło też mailem. W pilnych sprawach zadzwoń: {phone}.",
+      "uploading": "Dołączamy zrzuty ekranu…",
+      "screenshotFailed": "Zgłoszenie wysłane, ale zrzut nie został dołączony.",
+      "retryUpload": "Spróbuj dołączyć ponownie"
+    }
+  },
+  "HelpPage": {
+    "heading": "Pomoc",
+    "introProducer": "Odpowiedzi na najczęstsze pytania producentów i szybki kontakt z naszym zespołem.",
+    "introClient": "Odpowiedzi na najczęstsze pytania inwestorów i szybki kontakt z naszym zespołem.",
+    "faqHeading": "Najczęstsze pytania",
+    "troubleshootHeading": "Coś nie działa?",
+    "troubleshoot": {
+      "refresh": "Odśwież stronę.",
+      "relogin": "Wyloguj się i zaloguj ponownie nowym linkiem z maila.",
+      "otherBrowser": "Spróbuj w innej przeglądarce albo w oknie prywatnym.",
+      "fileFormat": "Plik się nie wgrywa? Sprawdź format (PDF, JPEG, PNG, WebP) i rozmiar (do 20 MB).",
+      "stillBroken": "Dalej nie działa? Wyślij zgłoszenie poniżej albo zadzwoń:"
+    },
+    "phoneUrgent": "(w pilnych sprawach)",
+    "responsePromise": "Odpowiadamy w ciągu 1 dnia roboczego.",
+    "reportHeading": "Zgłoś problem"
+  },
+  "ProducerHelpFaq": {
+    "q1": "Od czego zacząć?",
+    "a1": "Na pulpicie masz przewodnik „Pierwsze kroki”. To podpowiedź, nie obowiązek: kroki możesz robić w dowolnej kolejności albo go ukryć.",
+    "q2": "Kiedy zobaczę zlecenia od inwestorów?",
+    "a2": "Gdy uzupełnisz moce produkcyjne (kraje dostaw, liczba domów na miesiąc), a nasz zespół je zatwierdzi. Wtedy w menu „ModularProjects” zobaczysz zapytania dopasowane do Twojej firmy.",
+    "q3": "Jak wygląda weryfikacja?",
+    "a3": "Sprawdzamy profil ręcznie. Stan widzisz na pulpicie. Jeśli coś trzeba poprawić, zobaczysz powód i link do profilu.",
+    "q4": "Czy muszę mieć doświadczenie w eksporcie?",
+    "a4": "Nie. Mile widziane, ale w sprawach eksportu pomagamy.",
+    "q5": "Czy muszę dodać produkty, żeby składać oferty?",
+    "a5": "Nie. Produkty w katalogu pomagają inwestorom poznać Twoją ofertę, ale oferty na zlecenia składasz niezależnie od nich.",
+    "q6": "Kiedy inwestor zobaczy moje dane kontaktowe?",
+    "a6": "Gdy wybierze Twoją ofertę, a my połączymy obie strony.",
+    "q7": "Jak dodać do konta kolejną osobę z firmy?",
+    "a7": "Napisz do nas przez formularz poniżej (kategoria „Profil i weryfikacja”), dodamy ją.",
+    "q8": "Nie dostaję maila z linkiem do logowania.",
+    "a8": "Sprawdź spam i zakładkę „Oferty”. Link działa przez ograniczony czas, po jego wygaśnięciu poproś o nowy na stronie logowania."
+  },
+  "ClientHelpFaq": {
+    "q1": "Jak działa ModularHub?",
+    "a1": "Opisujesz inwestycję, a my wysyłamy zapytanie do dopasowanych, zweryfikowanych producentów. Zbieramy ich oferty i przygotowujemy porównanie. Gdy wybierzesz producenta, łączymy Was, a dalej współpracujecie bezpośrednio.",
+    "q2": "Ile trwa zbieranie ofert?",
+    "a2": "Producenci mają zwykle 14 dni na złożenie oferty. Gdy oferty będą gotowe, damy Ci znać mailem.",
+    "q3": "Po co weryfikacja firmy?",
+    "a3": "Dzięki niej możemy połączyć Cię z wybranym producentem. Wystarczą dane firmy i NIP.",
+    "q4": "Czy ceny w katalogu są ostateczne?",
+    "a4": "Nie. To ceny „od” i projekty poglądowe. Ostateczną cenę podaje producent w ofercie.",
+    "q5": "Czy mogę wysłać zapytanie bez konta?",
+    "a5": "Tak. Konto przyda się, żeby śledzić zapytania i oferty w jednym miejscu.",
+    "q6": "Czy ModularHub projektuje albo buduje na miejscu?",
+    "a6": "Tego nie gwarantujemy, ale na życzenie możemy pomóc.",
+    "q7": "Kto sprawdza przepisy w moim kraju?",
+    "a7": "Wstępną ocenę dostaniesz razem z ofertą podsumowującą.",
+    "q8": "Nie dostaję maila z linkiem do logowania.",
+    "a8": "Sprawdź spam i zakładkę „Oferty”. Link działa przez ograniczony czas, po jego wygaśnięciu poproś o nowy na stronie logowania."
+  },
+  "ClientHowItWorks": {
+    "heading": "Jak to działa",
+    "stepLabel": "Krok {number}",
+    "request": {
+      "title": "Opisz inwestycję",
+      "body": "Wypełniasz krótki formularz: lokalizacja, liczba domów i termin."
+    },
+    "offers": {
+      "title": "Producenci składają oferty",
+      "body": "Dopasowani i zweryfikowani producenci przygotowują oferty na Twoje zapytanie."
+    },
+    "compare": {
+      "title": "Porównanie",
+      "body": "Zbieramy oferty i przygotowujemy porównanie, żeby łatwiej było wybrać."
+    },
+    "connect": {
+      "title": "Wybór i połączenie",
+      "body": "Gdy wybierzesz producenta, łączymy Was, a dalej współpracujecie bezpośrednio."
+    }
+  },
+  "PublicHelpPage": {
+    "metaTitle": "Pomoc | ModularHub Europe",
+    "heading": "Pomoc",
+    "panelHelpLink": "Masz aktywną sesję: przejdź do Pomocy w swoim panelu",
+    "loginHeading": "Problemy z logowaniem",
+    "issues": {
+      "noEmail": {
+        "question": "Mail z linkiem nie dotarł",
+        "answer": "Sprawdź folder spam i zakładkę „Oferty”. Upewnij się, że adres był wpisany poprawnie. Jeśli mail nie dotrze w ciągu kilku minut, poproś o nowy link na stronie logowania."
+      },
+      "expired": {
+        "question": "Link wygasł",
+        "answer": "Link do logowania działa przez ograniczony czas. Poproś o nowy na stronie logowania."
+      },
+      "wrongAddress": {
+        "question": "Zły adres e mail przy rejestracji",
+        "answer": "Zarejestruj się ponownie z poprawnym adresem albo napisz do nas przez formularz poniżej."
+      }
+    },
+    "loginLink": "Przejdź do logowania",
+    "phoneHeading": "Zadzwoń do nas",
+    "responsePromise": "W pilnych sprawach zadzwoń. Na zgłoszenia odpowiadamy w ciągu 1 dnia roboczego.",
+    "reportHeading": "Napisz do nas"
+  },
+  "LoginHelpLink": {
+    "login": "Problem z logowaniem? Zobacz pomoc",
+    "inbox": "Mail nie dotarł? Zobacz pomoc"
+  },
+  "SupportHelpLink": {
+    "label": "Napisz do nas przez Pomoc"
+  },
+  "PanelErrorPage": {
+    "heading": "Coś poszło nie tak",
+    "body": "Nie udało się wczytać tego ekranu. Spróbuj ponownie. Jeśli problem wraca, zgłoś go, a szczegóły techniczne dołączymy sami.",
+    "retry": "Spróbuj ponownie",
+    "report": "Zgłoś problem"
+  },
+  "SupportTicketConfirmationEmail": {
+    "subject": "Otrzymaliśmy Twoje zgłoszenie {reference}",
+    "heading": "Dziękujemy za zgłoszenie",
+    "intro": "Twoje zgłoszenie ma numer {reference}.",
+    "descriptionLabel": "Twój opis",
+    "promise": "Odezwiemy się w ciągu 1 dnia roboczego. W pilnych sprawach: {phone}.",
+    "cta": "Przejdź do Pomocy"
+  },
+  "SupportTicketTeamEmail": {
+    "subject": "Nowe zgłoszenie {reference}: {category}",
+    "roleLabel": "Rola",
+    "emailLabel": "E-mail",
+    "categoryLabel": "Kategoria",
+    "pageLabel": "Strona",
+    "errorLabel": "Identyfikator błędu",
+    "localeLabel": "Język",
+    "browserLabel": "Przeglądarka",
+    "descriptionLabel": "Opis",
+    "cta": "Otwórz zgłoszenie"
+  },
+  "PanelMenu": {
+    "accountMenuLabel": "Menu konta: {name}",
+    "settingsProducer": "Ustawienia firmy",
+    "settingsClient": "Ustawienia konta",
+    "language": "Język",
+    "languageNoteProducer": "Maile do firmy też będą w tym języku",
+    "languageError": "Nie udało się zmienić języka. Spróbuj ponownie.",
+    "signOut": "Wyloguj",
+    "adminCaption": "Admin",
+    "helpMenuLabel": "Pomoc",
+    "helpAndFaq": "Pomoc i FAQ",
+    "reportProblem": "Zgłoś problem",
+    "callAriaLabel": "Zadzwoń: {name}, {phone}",
+    "openMenu": "Otwórz menu",
+    "openMenuWithNews": "Otwórz menu, są nowości",
+    "closeMenu": "Zamknij menu",
+    "menu": "Menu",
+    "darkTheme": "Ciemny motyw"
+  },
+  "ClientSettingsPage": {
+    "heading": "Ustawienia konta",
+    "sectionYou": "Ty",
+    "sectionCompany": "Firma"
+  },
+  "EntryDoors": {
+    "project": {
+      "title": "Mam projekt",
+      "description": "Masz rysunki albo opis? Producenci przygotują oferty."
+    },
+    "idea": {
+      "title": "Szukam pomysłu",
+      "description": "Przejrzyj domy, sauny i kuchnie ogrodowe."
+    }
+  },
+  "InspirationTeaser": {
+    "heading": "Inspiracje",
+    "subheading": "Modele zweryfikowanych producentów. Wskaż je w zapytaniu jako punkt wyjścia.",
+    "viewAll": "Zobacz wszystkie inspiracje"
+  },
+  "ModularProjectsSteps": {
+    "heading": "Jak działa ModularProjects",
+    "subheading": "Jedna droga dla każdej inwestycji, od jednej willi po osiedle.",
+    "actorYou": "Ty",
+    "actorProducers": "Producenci",
+    "actorUs": "ModularHub",
+    "step1Title": "Opisujesz inwestycję",
+    "step1Description": "Liczba domów, lokalizacja, termin i to, co już masz: rysunki, opis albo inspiracje z katalogu.",
+    "step2Title": "Producenci składają oferty",
+    "step2Description": "Zweryfikowani producenci modułowi wyceniają Twój projekt, każdy osobno.",
+    "step3Title": "Dostajesz podsumowanie",
+    "step3Description": "Zbieramy oferty w jednym miejscu, żebyś porównał zakres, terminy i ceny.",
+    "step4Title": "Łączymy Cię z producentem",
+    "step4Description": "Wybierasz ofertę, a my kontaktujemy Cię z tym producentem."
+  },
+  "MarketStats": {
+    "heading": "Producenci modułowi, z którymi pracujemy",
+    "producersLabel": "{count, plural, one {zweryfikowany producent} few {zweryfikowanych producentów} many {zweryfikowanych producentów} other {zweryfikowanego producenta}}",
+    "modelsLabel": "{count, plural, one {opublikowany model} few {opublikowane modele} many {opublikowanych modeli} other {opublikowanego modelu}}",
+    "countriesLabel": "{count, plural, one {kraj, w którym przyjmujemy inwestycje} few {kraje, w których przyjmujemy inwestycje} many {krajów, w których przyjmujemy inwestycje} other {kraju, w którym przyjmujemy inwestycje}}"
+  },
+  "ClosingDoors": {
+    "heading": "Od czego zaczynasz?",
+    "body": "Z gotowym projektem przejdź od razu do zapytania. Bez projektu zacznij od inspiracji."
+  },
+  "FloatingRequestButton": {
+    "label": "Zgłoś projekt"
+  },
+  "HelpTutorials": {
+    "sectionHeading": "Poradniki krok po kroku",
+    "stepsCount": "{count, plural, one {# krok} few {# kroki} many {# kroków} other {# kroku}}",
+    "minutes": "ok. {minutes} min",
+    "backToHelp": "Wróć do Pomocy",
+    "fallbackNote": "Ten poradnik jest na razie dostępny tylko po polsku.",
+    "stepsListHeading": "Kroki",
+    "stepLabel": "Krok {n}",
+    "nextHeading": "Co dalej",
+    "reportLink": "Coś się nie zgadza? Zgłoś problem",
+    "zoom": "Powiększ zrzut ekranu: {title}",
+    "closeZoom": "Zamknij",
+    "zoomDialogLabel": "Zrzut ekranu: {title}",
+    "searchLabel": "Szukaj w Pomocy",
+    "searchPlaceholder": "Wpisz słowo, np. oferta",
+    "searchClear": "Wyczyść",
+    "searchResults": "{count, plural, =0 {Brak wyników} one {# wynik} few {# wyniki} many {# wyników} other {# wyniku}}",
+    "noResultsTitle": "Nic nie znaleźliśmy",
+    "noResultsHelp": "Spróbuj innego słowa albo napisz do nas.",
+    "noResultsReport": "Zgłoś problem",
+    "profileGuideLink": "Poradnik: jak uzupełnić profil",
+    "offerGuideLink": "Jak złożyć ofertę? Zobacz poradnik",
+    "metaTitle": "Poradnik"
+  },
+  "LargeOrderClientGroupReceivedEmail": {
+    "subject": "Dostaliśmy Twoje zapytanie ({count, plural, one {# pozycja} few {# pozycje} many {# pozycji} other {# pozycji}})",
+    "greeting": "Dzień dobry {name},",
+    "intro": "Dziękujemy, Twoje zapytanie ModularProjects dotarło do ModularHub. Każdą pozycję wyceniają osobno producenci do niej dopasowani, a my przygotujemy dla Ciebie porównanie ofert przy każdej z nich.",
+    "countryLabel": "Kraj",
+    "deadlineLabel": "Termin składania ofert",
+    "unitsDetail": "Liczba sztuk: {count}",
+    "ownProject": "Własny projekt ({family})",
+    "families": {
+      "dom": "dom",
+      "spa-modulowe": "spa modułowe",
+      "kontenery-modulowe": "kontener modułowy",
+      "outdoor-tv": "telewizor zewnętrzny",
+      "outdoor-kitchen": "kuchnia ogrodowa"
+    },
+    "loginHint": "Aby śledzić zapytanie i oferty, zaloguj się adresem {email}. Wyślemy Ci jednorazowy link, hasło nie jest potrzebne.",
+    "cta": "Zaloguj się i zobacz zapytanie",
+    "subjectPending": "Przyjęliśmy Twoje zapytanie i je sprawdzamy ({count, plural, one {# pozycja} few {# pozycje} many {# pozycji} other {# pozycji}})",
+    "introPending": "Dziękujemy, Twoje zapytanie ModularProjects dotarło do ModularHub. Zanim trafi do producentów, sprawdzamy je. Producenci zobaczą je po zatwierdzeniu, a wtedy damy Ci znać mailem i podamy termin składania ofert."
+  },
+  "LargeOrderClientGroupApprovedEmail": {
+    "subject": "Twoje zapytanie jest opublikowane ({count, plural, one {# pozycja} few {# pozycje} many {# pozycji} other {# pozycji}})",
+    "greeting": "Dzień dobry {name},",
+    "intro": "Sprawdziliśmy Twoje zapytanie ModularProjects i przekazaliśmy je dopasowanym producentom. Oferty przyjmujemy do {deadline}. Przygotujemy dla Ciebie porównanie ofert przy każdej pozycji.",
+    "cta": "Zaloguj się i zobacz zapytanie",
+    "unitsDetail": "Liczba sztuk: {count}",
+    "ownProject": "Własny projekt ({family})",
+    "families": {
+      "dom": "dom",
+      "spa-modulowe": "spa modułowe",
+      "kontenery-modulowe": "kontener modułowy",
+      "outdoor-tv": "telewizor zewnętrzny",
+      "outdoor-kitchen": "kuchnia ogrodowa"
+    }
+  },
+  "LargeOrderClientGroupRejectedEmail": {
+    "subject": "Nie możemy przekazać Twojego zapytania producentom",
+    "greeting": "Dzień dobry {name},",
+    "intro": "Sprawdziliśmy Twoje zapytanie ModularProjects i na tym etapie nie przekazujemy go producentom. Zapytanie zostało zamknięte.",
+    "noteLabel": "Uwagi zespołu",
+    "outro": "Możesz wysłać nowe zapytanie, uwzględniając powyższe uwagi. W razie pytań odpowiedz na ten mail.",
+    "cta": "Wyślij nowe zapytanie",
+    "unitsDetail": "Liczba sztuk: {count}",
+    "ownProject": "Własny projekt ({family})",
+    "families": {
+      "dom": "dom",
+      "spa-modulowe": "spa modułowe",
+      "kontenery-modulowe": "kontener modułowy",
+      "outdoor-tv": "telewizor zewnętrzny",
+      "outdoor-kitchen": "kuchnia ogrodowa"
+    }
+  },
+  "LargeOrderTeamNewGroupEmail": {
+    "subject": "Nowa inwestycja ModularProjects ({count, plural, one {# pozycja} few {# pozycje} many {# pozycji} other {# pozycji}}, {country})",
+    "subjectNoMatch": "Brak dopasowanych producentów: inwestycja ModularProjects ({count, plural, one {# pozycja} few {# pozycje} many {# pozycji} other {# pozycji}}, {country})",
+    "noMatchWarning": "{count, plural, one {Jednej pozycji} other {# pozycji}} nie widzi żaden producent. Dodaj producenta wyjątkiem albo sprawdź profile producentów, inaczej te zapytania zostaną bez ofert.",
+    "intro": "Klient wysłał kreator ModularProjects. Każda pozycja jest osobnym zapytaniem, szczegóły i dane kontaktowe są w panelu administratora.",
+    "countryLabel": "Kraj",
+    "deadlineLabel": "Termin składania ofert",
+    "languageLabel": "Język klienta",
+    "unitsDetail": "Liczba sztuk: {count}",
+    "matchedDetail": "dopasowani producenci: {count}",
+    "ownProject": "Własny projekt ({family})",
+    "families": {
+      "dom": "dom",
+      "spa-modulowe": "spa modułowe",
+      "kontenery-modulowe": "kontener modułowy",
+      "outdoor-tv": "telewizor zewnętrzny",
+      "outdoor-kitchen": "kuchnia ogrodowa"
+    },
+    "cta": "Otwórz duże zamówienia w panelu",
+    "subjectPending": "Wymaga zatwierdzenia: nowa inwestycja ModularProjects ({count, plural, one {# pozycja} few {# pozycje} many {# pozycji} other {# pozycji}}, {country})",
+    "introPending": "Klient bez zatwierdzonej weryfikacji B2B wysłał kreator ModularProjects. Zapytania czekają na zatwierdzenie i nie są widoczne dla producentów. Termin ofert ruszy po zatwierdzeniu.",
+    "ctaPending": "Otwórz zapytanie do zatwierdzenia"
+  },
+  "LargeOrderProducerNewGroupEmail": {
+    "subject": "{count, plural, one {Nowe zapytanie} other {Nowe zapytania}} ModularProjects ({country})",
+    "intro": "W ModularProjects {count, plural, one {pojawiło się zapytanie dopasowane} other {pojawiły się zapytania dopasowane}} do Twojego profilu. Każde wyceniasz osobno. Dane kontaktowe klienta poznasz dopiero po wyborze Twojej oferty.",
+    "countryLabel": "Kraj dostawy",
+    "deadlineLabel": "Termin składania ofert",
+    "unitsDetail": "Liczba sztuk: {count}",
+    "ownProject": "Własny projekt klienta ({family})",
+    "families": {
+      "dom": "dom",
+      "spa-modulowe": "spa modułowe",
+      "kontenery-modulowe": "kontener modułowy",
+      "outdoor-tv": "telewizor zewnętrzny",
+      "outdoor-kitchen": "kuchnia ogrodowa"
+    },
+    "cta": "Otwórz zapytania"
+  },
+  "InvestmentGroupCard": {
+    "title": "Inwestycja",
+    "submittedLabel": "złożona",
+    "positionsCount": "{count, plural, one {# pozycja} few {# pozycje} many {# pozycji} other {# pozycji}}",
+    "units": "{count, plural, one {# sztuka} few {# sztuki} many {# sztuk} other {# sztuki}}",
+    "quotesCount": "{count, plural, =0 {bez ofert} one {# oferta} few {# oferty} many {# ofert} other {# oferty}}",
+    "ownProject": "Własny projekt ({family})",
+    "families": {
+      "dom": "dom",
+      "spa-modulowe": "spa modułowe",
+      "kontenery-modulowe": "kontener modułowy",
+      "outdoor-tv": "telewizor zewnętrzny",
+      "outdoor-kitchen": "kuchnia ogrodowa"
+    },
+    "positionsHeading": "Pozycje inwestycji",
+    "positionHint": "Każda pozycja to osobne zapytanie z własnymi ofertami. Rozwiń pozycję, żeby zobaczyć oferty i pliki."
+  },
+  "CancelGroupDialog": {
+    "trigger": "Anuluj całą inwestycję",
+    "title": "Anulować całą inwestycję?",
+    "description": "Zamkniemy wszystkie pozycje, które jeszcze zbierają oferty. Producenci z ofertą dostaną informację, że zapytanie jest zamknięte. Pozycje już zamknięte albo połączone z producentem zostaną bez zmian.",
+    "keep": "Nie anuluj",
+    "confirm": "Anuluj inwestycję",
+    "closing": "Zamykanie…",
+    "result": "Zamknięto: {closed}, pominięto: {skipped}.",
+    "done": "Zamknij",
+    "genericError": "Nie udało się anulować inwestycji. Spróbuj ponownie."
+  },
+  "LargeOrderTeamClientCancelledGroupEmail": {
+    "subject": "Klient anulował inwestycję ModularProjects ({count, plural, one {# pozycja} few {# pozycje} many {# pozycji} other {# pozycji}}, {country})",
+    "intro": "Klient sam anulował całą inwestycję. Zamknięte pozycje mają status zamkniętego z powodem rezygnacji klienta, pozycje już rozstrzygnięte zostały bez zmian.",
+    "unitsDetail": "Liczba sztuk: {count}",
+    "publishedNote": "podsumowanie było opublikowane",
+    "pendingSelectionNote": "wybór czekał na zatwierdzenie danych firmy",
+    "ownProject": "Własny projekt",
+    "cta": "Otwórz duże zamówienia w panelu"
+  },
+  "RequestCart": {
+    "addShort": "Dodaj",
+    "addLong": "Dodaj do zapytania",
+    "inRequest": "W zapytaniu",
+    "inRequestRemovable": "W zapytaniu (usuń)",
+    "addAria": "Dodaj {name} do zapytania",
+    "removeAria": "Usuń {name} z zapytania",
+    "barRegion": "Twoje zapytanie",
+    "barInspirations": "Twoje zapytanie: {count, plural, one {# inspiracja} few {# inspiracje} other {# inspiracji}}",
+    "barPositions": "Twoje zapytanie: {count, plural, one {# pozycja} few {# pozycje} other {# pozycji}}",
+    "next": "Dalej",
+    "nextLong": "Dalej: opisz inwestycję",
+    "fullNotice": "Zapytanie mieści {max} pozycji. Przejdź dalej albo usuń którąś, żeby dodać tę.",
+    "fullNoticeLink": "Otwórz zapytanie",
+    "closeNotice": "Zamknij komunikat",
+    "plannedTabsLabel": "Wybrane rodziny",
+    "showAllFamilies": "Pokaż wszystkie rodziny",
+    "commercialDisplaysName": "Ekrany komercyjne",
+    "addPositionToGroup": "Dodaj pozycję",
+    "barInspirationsShort": "{count, plural, one {# inspiracja} few {# inspiracje} other {# inspiracji}}",
+    "barPositionsShort": "{count, plural, one {# pozycja} few {# pozycje} other {# pozycji}}"
+  },
+  "RequestWizard": {
+    "loading": "Wczytujemy zapytanie",
+    "kicker": "Zapytanie ModularProjects",
+    "kickerGroup": "Nowe pozycje w inwestycji",
+    "stepperLabel": "Postęp zapytania",
+    "stepGeneral": "Informacje ogólne",
+    "stepPositions": "Pozycje",
+    "stepContact": "Kontakt i wysyłka",
+    "stepSendGroup": "Wysyłka",
+    "stepAnnouncement": "Krok {current} z {total}: {label}",
+    "optional": "opcjonalnie",
+    "back": "Wstecz",
+    "savedLocally": "Zapisane w tej przeglądarce",
+    "contactSessionOnly": "Dane kontaktowe tylko do zamknięcia karty",
+    "planHeading": "Co planujesz?",
+    "planLead": "Wybierz jedno albo kilka. Pokażemy inspiracje tylko z tych rodzin, a z wybranych modeli złożysz jedno zapytanie.",
+    "planGroupLabel": "Rodzaje obiektów",
+    "planShow": "Pokaż inspiracje",
+    "planSelected": "Wybrano: {count}",
+    "planSelectHint": "Wybierz co najmniej jedno",
+    "planHaveProject": "Mam już projekt i rysunki",
+    "planFamilyHint": {
+      "dom": "Domki wypoczynkowe, domy całoroczne, wille",
+      "spa-modulowe": "Sauny ogrodowe, beczki, strefy spa",
+      "kontenery-modulowe": "Biura, zaplecze, zakwaterowanie pracowników",
+      "outdoor-kitchen": "Kuchnie zewnętrzne, pergole, strefy grilla",
+      "outdoor-tv": "Ekrany zewnętrzne"
+    },
+    "generalHeading": "Informacje ogólne",
+    "generalLead": "Podajesz je raz. Każda pozycja przejmie je automatycznie, a w następnym kroku zmienisz to, co ma być inne.",
+    "sectionWhere": "Gdzie i co",
+    "infoAria": "Więcej informacji: {topic}",
+    "whereInfo": "Kraj i miejsce decydują, którzy producenci obsłużą inwestycję: transport modułów, montaż na miejscu i lokalne przepisy budowlane. Rodzaj inwestycji pozwala dobrać producentów z doświadczeniem w podobnych realizacjach. Wystarczy region albo najbliższa miejscowość, dokładny adres nie jest potrzebny.",
+    "startInfo": "Kiedy chcesz zacząć prace na działce, czyli przygotowanie terenu i fundamenty. Producenci zaplanują pod ten termin produkcję. Jeśli start zależy jeszcze od pozwolenia na budowę, zaznacz szacunkowy zakres.",
+    "deliveryInfo": "Kiedy moduły mają przyjechać na działkę i zostać zmontowane. Zwykle to kilka tygodni lub miesięcy po starcie budowy, gdy fundamenty są gotowe. Na tej podstawie producent sprawdzi, czy zdąży z produkcją.",
+    "useInfo": "Jak długo w roku obiekt działa. Producenci dobiorą do tego izolację, ogrzewanie i zabezpieczenie na zimę.",
+    "notesInfo": "Wszystko, co pomoże wycenić inwestycję: plan terenu, warunki zabudowy, rysunki, wymagania operatora. Każdy dopasowany producent zobaczy uwagi i pliki przy swojej pozycji, więc wyceni dokładniej i zada mniej pytań.",
+    "countryLabel": "Kraj budowy",
+    "countryPlaceholder": "Wybierz kraj",
+    "projectTypeLabel": "Rodzaj inwestycji",
+    "projectTypePlaceholder": "Wybierz rodzaj",
+    "placeLabel": "Miejsce",
+    "placePlaceholder": "Region albo najbliższe miasto",
+    "placeVisibility": "Widzą to dopasowani producenci. Nie wpisuj nazwy firmy ani adresu działki.",
+    "sectionWhen": "Kiedy i jak",
+    "startLabel": "Start budowy",
+    "deliveryLabel": "Dostawa",
+    "quarterValue": "{roman} kw. {year}",
+    "quarterColumn": "{roman}",
+    "quarterUnknown": "Jeszcze nie wiem",
+    "quarterPickEnd": "kliknij drugi kwartał, żeby podać zakres",
+    "rangeValue": "{from} do {to}",
+    "useLabel": "Użytkowanie",
+    "useYearRound": "Cały rok",
+    "useSeasonal": "Sezonowo",
+    "useMonthsAria": "Ile miesięcy w roku",
+    "useMonthsPlaceholder": "miesięcy w roku",
+    "areaLabel": "Metraż jednej jednostki",
+    "areaMinAria": "Metraż od",
+    "areaMaxAria": "Metraż do",
+    "areaMinPlaceholder": "od",
+    "areaMaxPlaceholder": "do",
+    "areaRangeSwitch": "Widełki",
+    "areaExactAria": "Metraż",
+    "areaExactPlaceholder": "np. 35",
+    "areaExactValue": "{value} m²",
+    "standardLabel": "Standard wykończenia",
+    "standard": {
+      "surowy-zamkniety": {
+        "name": "Stan surowy zamknięty",
+        "description": "Konstrukcja, dach, okna i drzwi zewnętrzne. Bez instalacji i wykończenia wnętrz."
+      },
+      "deweloperski": {
+        "name": "Deweloperski",
+        "description": "Instalacje gotowe, ściany do malowania. Bez podłóg, armatury i kuchni."
+      },
+      "pod-klucz": {
+        "name": "Pod klucz",
+        "description": "Gotowe do użytku: podłogi, łazienka, kuchnia, oświetlenie. Bez mebli."
+      }
+    },
+    "sectionNotes": "Uwagi i pliki wspólne",
+    "noteLabel": "Uwagi ogólne",
+    "noteVisibility": "Widzą to dopasowani producenci. Nie wpisuj danych, które Cię identyfikują.",
+    "backToInspirations": "Wróć do inspiracji",
+    "nextPositions": "Dalej: pozycje",
+    "positionsHeading": "Pozycje",
+    "positionsLead": "Każda pozycja to osobne zapytanie z własnymi ofertami. Podaj liczbę sztuk. Resztę zmieniaj tylko tam, gdzie ma być inaczej niż w informacjach ogólnych.",
+    "positionsLeadGroup": "Każda nowa pozycja to osobne zapytanie w tej inwestycji, z własnym terminem 14 dni. Kraj, miejsce, terminy i kontakt zostają jak w inwestycji.",
+    "positionsCount": "{count} z {max} pozycji",
+    "positionsEmpty": "Nie ma jeszcze żadnej pozycji. Dodaj inspirację ze ściany albo opisz własny projekt.",
+    "positionsErrorSummary": "{count, plural, one {Jedna pozycja wymaga uzupełnienia} few {# pozycje wymagają uzupełnienia} other {# pozycji wymaga uzupełnienia}}. Zaznaczyliśmy je na czerwono.",
+    "positionsFull": "Jedno zapytanie mieści 10 pozycji. Kolejne dodasz później w panelu.",
+    "positionIndex": "Pozycja {index}",
+    "ownProject": "Własny projekt",
+    "ownProjectMeta": "Twoje rysunki albo opis",
+    "ownProjectFamilyMissing": "rodzina do wyboru",
+    "unpublishedNote": "Ten model nie jest już w katalogu. Wyślemy go jako inspirację.",
+    "ownFamilyLabel": "Rodzina",
+    "unitsLabel": "Liczba sztuk",
+    "unitsDecrease": "Zmniejsz liczbę sztuk",
+    "unitsIncrease": "Zwiększ liczbę sztuk",
+    "unitsPlaceholder": "np. 20",
+    "sizeRowLabel": "Metraż i standard",
+    "windowsRowLabel": "Terminy",
+    "inheritedFrom": "jak w informacjach ogólnych",
+    "inheritedFromGroup": "jak w inwestycji",
+    "backToGeneral": "Wróć do ogólnych",
+    "ownSettingsTag": "Własne dla tej pozycji",
+    "factArea": "Metraż",
+    "factStandard": "Standard",
+    "factStart": "Start",
+    "factDelivery": "Dostawa",
+    "factNote": "Uwagi",
+    "factFiles": "Pliki",
+    "factFilesValue": "{count, plural, one {# plik} few {# pliki} other {# plików}}",
+    "editForPositionHint": "Zmiana dotyczy tylko tej pozycji.",
+    "areaRangeValue": "{min} do {max} m²",
+    "notGiven": "nie podano",
+    "siteScopeLabel": "Zakres i teren",
+    "siteOfferLabel": "Co ma być w ofercie",
+    "siteAccessLabel": "Dojazd",
+    "siteUtilitiesLabel": "Media na terenie",
+    "siteNoPreference": "bez preferencji",
+    "siteMultiHint": "Możesz wybrać kilka.",
+    "siteUnknown": "Nie wiem",
+    "siteOffer": {
+      "transport": "Transport",
+      "assembly": "Montaż na miejscu",
+      "foundations": "Fundamenty",
+      "utilities-connection": "Podłączenie mediów"
+    },
+    "siteAccess": {
+      "crane-ok": "Ciężarówka z dźwigiem dojedzie",
+      "difficult": "Dojazd utrudniony",
+      "unknown": "Nie wiem"
+    },
+    "siteUtility": {
+      "electricity": "Prąd",
+      "water": "Woda",
+      "sewage": "Kanalizacja"
+    },
+    "notesLabel": "Uwagi i obrazy",
+    "notesPlaceholder": "Co ma być inne niż na wizualizacji, np. taka bryła, inne wnętrze.",
+    "ownNotesLabel": "Opis i pliki",
+    "ownNotesPlaceholder": "Co budujemy: liczba kondygnacji, układ, materiały. Dołącz rysunki.",
+    "duplicate": "Powiel",
+    "removePosition": "Usuń pozycję",
+    "addInspiration": "Dodaj inspirację",
+    "addInspirationHint": "Wrócisz na ścianę, wpisane dane zostaną.",
+    "addOwnProject": "Dodaj własny projekt",
+    "addOwnProjectHint": "Twoje rysunki albo opis zamiast modelu z katalogu.",
+    "backToPanel": "Wróć do panelu",
+    "nextContact": "Dalej: kontakt",
+    "nextSendGroup": "Dalej: wysyłka",
+    "filesAdd": "Dodaj pliki",
+    "filesFull": "Dodano 10 plików",
+    "filesHint": "PDF, JPG, PNG, WEBP do 20 MB każdy. {count} z {max} plików.",
+    "filesReaddHint": "Dodaj ponownie: {names}. Po odświeżeniu strony pliki nie są zapamiętywane.",
+    "filesReaddDismiss": "Ukryj",
+    "fileLabelNone": "Bez etykiety",
+    "fileLabelAria": "Etykieta pliku {name}",
+    "fileCaptionAria": "Dopisek do pliku {name}",
+    "fileCaptionPlaceholder": "Dopisek, np. taka elewacja, inny kolor",
+    "fileRemoveAria": "Usuń plik {name}",
+    "contactHeading": "Kontakt i wysyłka",
+    "contactLead": "Ostatni krok. Na ten adres wyślemy potwierdzenie i link do panelu, w którym zobaczysz oferty.",
+    "sectionContact": "Dane kontaktowe",
+    "nameLabel": "Imię i nazwisko",
+    "emailLabel": "E mail",
+    "phoneLabel": "Telefon",
+    "contactVisibility": "Producenci nie widzą Twoich danych. Pokażemy je tylko temu, którego ofertę wybierzesz.",
+    "sendGroupHeading": "Wysyłka",
+    "sendGroupLead": "Nowe pozycje trafią do inwestycji. Potwierdzenie przyjdzie na adres inwestycji.",
+    "sectionGroupContact": "Kontakt inwestycji",
+    "groupContactHint": "Dane kontaktowe są takie jak w inwestycji. Zmienisz je przez kontakt z ModularHub.",
+    "whatNextHeading": "Co stanie się po wysłaniu",
+    "whatNext1Title": "Dopasujemy producentów",
+    "whatNext1Body": "{count, plural, one {Pozycja trafi} other {Każda z # pozycji trafi}} tylko do zweryfikowanych producentów, którzy robią taki obiekt i dowożą do kraju budowy.",
+    "whatNext2Title": "Producenci mają 14 dni na wycenę",
+    "whatNext2Body": "Jeśli Twoja firma nie jest jeszcze u nas zweryfikowana, najpierw sprawdzimy zapytanie, a 14 dni ruszy po zatwierdzeniu. Oferty sprawdzamy, zanim je zobaczysz.",
+    "whatNext3Title": "Dostajesz porównanie ofert",
+    "whatNext3Body": "W panelu i mailem. Wybierasz producenta, a my łączymy Was ze sobą.",
+    "send": "Wyślij zapytanie ({count, plural, one {# pozycja} few {# pozycje} other {# pozycji}})",
+    "sending": "Wysyłanie",
+    "sendNoObligation": "Wysłanie niczego nie zamawia i do niczego nie zobowiązuje. Zapytanie możesz anulować w panelu.",
+    "errorCountry": "Wybierz kraj budowy.",
+    "errorProjectType": "Wybierz rodzaj inwestycji.",
+    "errorAreaNumber": "Wpisz metraż jako liczbę.",
+    "errorAreaOrder": "Metraż „do” musi być równy albo większy niż „od”.",
+    "errorWindowOrder": "Kwartał „do” nie może być wcześniejszy niż „od”.",
+    "errorMonths": "Podaj liczbę miesięcy od 1 do 11.",
+    "errorUnits": "Podaj liczbę sztuk dla tej pozycji.",
+    "errorOwnFamily": "Wybierz rodzinę.",
+    "errorName": "Podaj imię i nazwisko.",
+    "errorEmail": "Podaj prawidłowy adres e mail.",
+    "errorFilesConsent": "Potwierdź, że pliki nie zawierają danych kontaktowych.",
+    "errorNotSent": "Nie wysłaliśmy zapytania.",
+    "errorEmailLimit": "Możesz teraz wysłać jeszcze {remaining, plural, one {# pozycję} few {# pozycje} other {# pozycji}}. Usuń nadmiarowe albo zamknij starsze zapytania w panelu.",
+    "errorDataKept": "Twoje dane zostały w formularzu.",
+    "errorAddedSoFar": "{count, plural, one {Jedna pozycja już weszła} few {# pozycje już weszły} other {# pozycji już weszło}} do inwestycji, pozostałe zostały w formularzu.",
+    "errorGroupFull": "Inwestycja ma już 10 pozycji. Dodano teraz: {count}.",
+    "errorGroupNotFound": "Nie znaleźliśmy tej inwestycji na Twoim koncie. Zaloguj się na konto, na które przyszło potwierdzenie.",
+    "errorValidation": "Sprawdź dane formularza i spróbuj ponownie.",
+    "errorGeneric": "Nie udało się wysłać zapytania. Spróbuj ponownie za chwilę.",
+    "openPanel": "Otwórz panel",
+    "backToPositions": "Wróć do pozycji",
+    "inspirationNote": "Inspiracja: {name} ({url})",
+    "summaryHeading": "Twoje zapytanie",
+    "summaryLabel": "Podsumowanie zapytania",
+    "summaryMobile": "Twoje zapytanie · {count, plural, one {# pozycja} few {# pozycje} other {# pozycji}}",
+    "summaryTotal": "Razem",
+    "summaryTotalValue": "{units} szt. w {positions, plural, one {# pozycji} other {# pozycjach}}",
+    "summaryCountry": "Kraj",
+    "summaryPlace": "Miejsce",
+    "summaryType": "Rodzaj",
+    "summaryStart": "Start",
+    "summaryDelivery": "Dostawa",
+    "summaryFiles": "Pliki wspólne",
+    "summaryFilesValue": "{count, plural, one {# plik} few {# pliki} other {# plików}}",
+    "summaryEmpty": "nie podano",
+    "summaryUnitsMissing": "podaj liczbę",
+    "summaryFoot": "Każda pozycja trafia osobno do producentów, którzy ją robią, i dostaje własne oferty.",
+    "uploadWhereShared": "pliki wspólne",
+    "uploadWherePosition": "pozycja {index}",
+    "sendingHeading": "Wysyłamy zapytanie",
+    "sendingLead": "Nie zamykaj tej karty, dopóki pliki się nie wgrają.",
+    "sendingSaved": "Zapytanie zapisane: {count, plural, one {# pozycja} few {# pozycje} other {# pozycji}}",
+    "sendingFiles": "Pliki: {done} z {total}",
+    "fileDone": "wgrany",
+    "fileFailed": "nie wszedł",
+    "fileWaiting": "czeka",
+    "doneHeading": "Zapytanie wysłane",
+    "doneLead": "{count, plural, one {Pozycja trafiła} few {# pozycje trafiły} other {# pozycji trafiło}} do dopasowanych producentów. Oferty zbieramy do {date}, potem dostaniesz ich porównanie.",
+    "doneFailedFiles": "Nie weszły pliki: {names}. Zapytanie jest wysłane. Dodaj te pliki w panelu, producenci zobaczą je od razu.",
+    "donePositionMeta": "Pozycja {index} · oferty do {date}",
+    "doneEmail": "Potwierdzenie wysłaliśmy na <b>{email}</b>. Link w mailu otwiera panel z całą inwestycją.",
+    "doneEmailGroup": "Potwierdzenie przyjdzie na <b>{email}</b>. Nowe pozycje widać już w panelu.",
+    "donePanel": "Przejdź do panelu",
+    "doneBackToInspirations": "Wróć do inspiracji",
+    "leaveGroupMode": "Zamiast tego złóż nowe zapytanie",
+    "subcategoryLabel": "Rodzaj obiektu",
+    "errorSubcategory": "Wybierz rodzaj obiektu.",
+    "errorSpecValue": "Sprawdź wartość w tym wierszu.",
+    "copyRow": "Kopiuj",
+    "copyRowTo": "Kopiuj „{row}” do:",
+    "copyPosition": "Kopiuj całą pozycję do…",
+    "copyPositionTo": "Kopiuj całą pozycję do:",
+    "copyApply": "Kopiuj",
+    "copyCancel": "Anuluj",
+    "copyTarget": "Pozycja {index}: {name}",
+    "copyOtherKind": "inna rodzina",
+    "copyOtherKindWindows": "inna rodzina, skopiujemy tylko terminy",
+    "copyDone": "Skopiowano do {count, plural, one {# pozycji} few {# pozycji} many {# pozycji} other {# pozycji}}.",
+    "modelChangedNote": "Ten model zmienił się w katalogu. Sprawdź wartości tej pozycji.",
+    "errorPositionModelChanged": "Model w pozycji {index} zmienił się w katalogu. Sprawdź tę pozycję i wyślij ponownie.",
+    "errorPositionSubcategory": "Pozycja {index}: wybierz rodzaj obiektu.",
+    "errorPositionField": "Pozycja {index}: sprawdź wiersz „{row}”.",
+    "errorPositionValue": "Pozycja {index}: sprawdź wartości pozycji.",
+    "rowNoValue": "bez preferencji",
+    "donePendingLead": "Przyjęliśmy zapytanie ({count, plural, one {# pozycja} few {# pozycje} other {# pozycji}}) i je sprawdzamy. Producenci zobaczą je po zatwierdzeniu, a termin ofert ruszy od tej chwili.",
+    "donePendingPositionMeta": "Pozycja {index} · czeka na zatwierdzenie",
+    "whatNext2BodyGroup": "Jeśli inwestycja czeka jeszcze na zatwierdzenie, nowe pozycje poczekają razem z nią, a 14 dni ruszy po zatwierdzeniu. Oferty sprawdzamy, zanim je zobaczysz."
+  },
+  "PositionSpecs": {
+    "rows": {
+      "area": "Metraż",
+      "standard": "Standard wykończenia",
+      "rooms": "Sypialnie i łazienki",
+      "houseTech": "Wymagania techniczne",
+      "seats": "Liczba miejsc",
+      "saunaHeating": "Ogrzewanie",
+      "antechamber": "Przedsionek",
+      "waterHeating": "Ogrzewanie wody",
+      "placement": "Ustawienie",
+      "sleepingPlaces": "Miejsca do spania",
+      "inModule": "W module",
+      "kitchenScope": "Rodzaj kuchni",
+      "connections": "Przyłącza w module",
+      "purpose": "Przeznaczenie",
+      "climate": "Klimatyzacja i ogrzewanie",
+      "kitchenType": "Typ",
+      "equipment": "Wyposażenie",
+      "lengthM": "Długość zabudowy",
+      "windows": "Terminy"
+    },
+    "fields": {
+      "bedrooms": "Sypialnie",
+      "bathrooms": "Łazienki",
+      "heatSource": "Źródło ciepła",
+      "ventilation": "Wentylacja",
+      "energyClassMin": "Klasa energetyczna co najmniej",
+      "heater": "Piec",
+      "infraredPanels": "Panele podczerwieni",
+      "lengthM": "Długość w metrach",
+      "seats": "Liczba miejsc",
+      "sleepingPlaces": "Miejsca do spania"
+    },
+    "values": {
+      "heatSource": {
+        "pompa-ciepla-powietrze-woda": "pompa ciepła powietrze woda",
+        "pompa-ciepla-grunt-woda": "pompa ciepła grunt woda",
+        "gazowe": "gazowe",
+        "elektryczne": "elektryczne",
+        "biomasa-pellet": "biomasa, pellet"
+      },
+      "ventilation": {
+        "grawitacyjna": "grawitacyjna",
+        "rekuperacja": "rekuperacja"
+      },
+      "heater": {
+        "electric": "elektryczny",
+        "wood": "na drewno"
+      },
+      "yesNo": {
+        "yes": "tak",
+        "no": "nie"
+      },
+      "waterHeating": {
+        "electric": "elektryczne",
+        "heat-pump": "pompa ciepła",
+        "wood-fired": "na drewno"
+      },
+      "placement": {
+        "freestanding": "wolnostojące",
+        "inground": "wpuszczane w grunt"
+      },
+      "inModule": {
+        "bathroom": "łazienka",
+        "wc": "WC",
+        "kitchenette": "aneks kuchenny"
+      },
+      "kitchenScope": {
+        "full": "pełna kuchnia",
+        "light": "lekka (podgrzewanie, napoje)",
+        "none": "bez kuchni"
+      },
+      "connections": {
+        "water": "woda",
+        "sewage": "kanalizacja",
+        "three-phase-power": "prąd trójfazowy",
+        "gas": "gaz"
+      },
+      "purpose": {
+        "office": "biuro",
+        "reception": "recepcja",
+        "shop": "sklep",
+        "sanitary": "sanitariaty",
+        "other": "inne"
+      },
+      "climate": {
+        "air-conditioning": "klimatyzacja",
+        "heating": "ogrzewanie"
+      },
+      "kitchenType": {
+        "box": "zamykana w obudowie",
+        "modular": "otwarty zestaw szafek"
+      },
+      "equipment": {
+        "grill": "grill",
+        "sink": "zlew",
+        "fridge": "lodówka",
+        "cabinets": "szafki",
+        "lighting": "oświetlenie"
+      }
+    },
+    "subcategory": {
+      "sauna": "Sauna",
+      "jacuzzi": "Jacuzzi",
+      "mieszkalne": "Mieszkalny",
+      "gastronomiczne": "Gastronomiczny",
+      "uslugowe": "Usługowy"
+    },
+    "infraredOn": "Tak, z panelami podczerwieni",
+    "lengthValue": "{value} m",
+    "originModel": "z modelu",
+    "originChanged": "zmienione przez Ciebie",
+    "noPreference": "bez preferencji"
+  },
+  "RequestBrief": {
+    "matchFits": "pasuje do profilu",
+    "title": "{units} · {projectType} · {country}",
+    "noun": {
+      "dom": "{count, plural, one {# dom} few {# domy} many {# domów} other {# domu}}",
+      "sauna": "{count, plural, one {# sauna} few {# sauny} many {# saun} other {# sauny}}",
+      "jacuzzi": "{count, plural, one {# jacuzzi} few {# jacuzzi} many {# jacuzzi} other {# jacuzzi}}",
+      "kontener-mieszkalny": "{count, plural, one {# kontener mieszkalny} few {# kontenery mieszkalne} many {# kontenerów mieszkalnych} other {# kontenera mieszkalnego}}",
+      "kontener-gastronomiczny": "{count, plural, one {# kontener gastronomiczny} few {# kontenery gastronomiczne} many {# kontenerów gastronomicznych} other {# kontenera gastronomicznego}}",
+      "kontener-uslugowy": "{count, plural, one {# kontener usługowy} few {# kontenery usługowe} many {# kontenerów usługowych} other {# kontenera usługowego}}",
+      "kuchnia": "{count, plural, one {# kuchnia ogrodowa} few {# kuchnie ogrodowe} many {# kuchni ogrodowych} other {# kuchni ogrodowej}}",
+      "spa-modulowe": "{count, plural, one {# moduł spa} few {# moduły spa} many {# modułów spa} other {# modułu spa}}",
+      "wellness-combo": "{count, plural, one {# zestaw wellness} few {# zestawy wellness} many {# zestawów wellness} other {# zestawu wellness}}",
+      "kontenery-modulowe": "{count, plural, one {# kontener} few {# kontenery} many {# kontenerów} other {# kontenera}}",
+      "outdoor-tv": "{count, plural, one {# ekran zewnętrzny} few {# ekrany zewnętrzne} many {# ekranów zewnętrznych} other {# ekranu zewnętrznego}}",
+      "outdoor-kitchen": "{count, plural, one {# kuchnia ogrodowa} few {# kuchnie ogrodowe} many {# kuchni ogrodowych} other {# kuchni ogrodowej}}",
+      "mixed": "{count, plural, one {# obiekt} few {# obiekty} many {# obiektów} other {# obiektu}}"
+    },
+    "statsLabel": "Najważniejsze dane",
+    "statUnits": "Ilość",
+    "statDelivery": "Okno dostawy",
+    "statPlace": "Miejsce",
+    "statDeadline": "Termin ofert",
+    "daysLeft": "{days, plural, one {został # dzień} few {zostały # dni} many {zostało # dni} other {zostało # dnia}}",
+    "deadlinePassed": "termin minął",
+    "notGiven": "nie podano",
+    "windowRange": "{from} – {to}",
+    "quoteHeading": "Co wycenić",
+    "ownProject": "Własny projekt inwestora",
+    "ownProjectIntro": "Inwestor nie wskazał modelu z katalogu. Wszystkie parametry to jego wymagania.",
+    "inspirationIntro": "Model z katalogu, który inwestor wskazał jako wzór.",
+    "inspirationLink": "Zobacz w katalogu",
+    "inspirationUnavailable": "Tego modelu nie ma już w katalogu.",
+    "colParam": "Parametr",
+    "colModel": "W modelu",
+    "colInvestor": "Inwestor",
+    "markChange": "zmiana",
+    "markRequirement": "wymaganie",
+    "cellEmpty": "brak",
+    "areaRange": "od {min} do {max} m²",
+    "areaExact": "{value} m²",
+    "siteHeading": "Zakres i warunki na miejscu",
+    "siteOffer": "Co ma być w ofercie",
+    "siteAccess": "Dojazd",
+    "siteUtilities": "Media na terenie",
+    "noPreference": "bez preferencji",
+    "yes": "tak",
+    "no": "nie",
+    "unknown": "nie wiem",
+    "notesHeading": "Uwagi",
+    "positionNote": "Uwagi do tej pozycji",
+    "generalNote": "Uwagi do całej inwestycji",
+    "contextHeading": "Kontekst",
+    "projectType": "Rodzaj inwestycji",
+    "intendedUse": "Użytkowanie",
+    "startWindow": "Okno startu",
+    "deliveryWindow": "Okno dostawy",
+    "filesHeading": "Pliki",
+    "answerHeading": "Na co odpowiedzieć w ofercie",
+    "answer": {
+      "change": "{param}: inwestor chce {investor} zamiast {model}. Podaj cenę tej zmiany.",
+      "requirement": "{param}: inwestor wymaga {investor}. Potwierdź, że to spełniasz, i podaj cenę.",
+      "transport": "Podaj cenę transportu do miejsca inwestycji.",
+      "assembly": "Podaj cenę montażu na miejscu.",
+      "foundations": "Podaj cenę fundamentów albo napisz, jakich fundamentów potrzebuje obiekt.",
+      "utilities-connection": "Podaj cenę podłączenia mediów.",
+      "accessDifficult": "Dojazd jest utrudniony. Napisz, jak dostarczysz i ustawisz moduły.",
+      "accessUnknown": "Inwestor nie wie, czy dojedzie ciężarówka z dźwigiem. Napisz, czego potrzebujesz do dostawy.",
+      "utilitiesUnknown": "Inwestor nie wie, jakie media są na terenie. Napisz, czego obiekt potrzebuje."
+    },
+    "boardFamily": "{family} · {subcategory}",
+    "familyShort": {
+      "spa-modulowe": "Spa",
+      "kontenery-modulowe": "Kontener"
+    },
+    "subcategoryShort": {
+      "sauna": "sauna",
+      "jacuzzi": "jacuzzi",
+      "wellness-combo": "wellness",
+      "mieszkalne": "mieszkalny",
+      "gastronomiczne": "gastronomiczny",
+      "uslugowe": "usługowy"
+    }
+  },
+  "QuoteWizard": {
+    "eyebrow": "Wycena",
+    "eyebrowVariant": "Poprawka wariantu: {variant}",
+    "untitledRequest": "Zapytanie: {count} szt., {country}",
+    "backToRequest": "Wróć do zapytania",
+    "stepsLabel": "Kroki wyceny",
+    "steps": {
+      "1": "Cena",
+      "2": "Zakres",
+      "3": "Logistyka",
+      "4": "Warunki",
+      "5": "Podsumowanie i wysyłka"
+    },
+    "missingCount": "brakuje {count}",
+    "missingInStep": "W tym kroku brakuje:",
+    "missingBeforeSubmit": "Przed wysłaniem uzupełnij:",
+    "pdfNotInDraft": "Plik nie jest zapisywany w szkicu, wybierz go tuż przed wysłaniem.",
+    "saveLater": "Zapisz i dokończ później",
+    "back": "Wstecz",
+    "next": "Dalej",
+    "submit": "Wyślij wycenę",
+    "saving": "Zapisywanie…",
+    "savedAt": "Zapisano {time}",
+    "saveFailed": "Nie zapisano, ponawiam",
+    "stoppedClosed": "To zapytanie nie przyjmuje już ofert.",
+    "stoppedLocked": "Twoja oferta jest już opublikowana klientowi. Nową wersję złożysz, gdy ModularHub cofnie jej publikację.",
+    "stoppedNoAccess": "Nie masz już dostępu do tego zapytania.",
+    "stoppedConflict": "Szkic zmieniono w innym oknie.",
+    "stoppedGone": "Ten szkic został wysłany albo odrzucony.",
+    "stoppedInvalid": "Szkicu nie udało się zapisać, bo jest za duży albo uszkodzony.",
+    "reloadLatest": "Wczytaj najnowszy",
+    "refresh": "Odśwież stronę",
+    "submittedHeading": "Wycena wysłana",
+    "submittedBody": "ModularHub przejrzy ofertę przed pokazaniem jej inwestorowi.",
+    "stepReady": "gotowe",
+    "stepCurrent": "bieżący krok",
+    "readyToSend": "gotowe do wysłania",
+    "stepOfTitle": "Krok {current} z {total} · {title}",
+    "requiredCounter": "Wymagane: {done} z {total}",
+    "notProvided": "Nie podano",
+    "weeksValue": "{count, plural, one {# tydzień} few {# tygodnie} many {# tygodni} other {# tygodnia}}",
+    "windowValue": "od {from} do {to}",
+    "windowFromValue": "od {from}",
+    "windowToValue": "do {to}",
+    "rangeValue": "od {min} do {max}",
+    "deliveryWindowLabel": "Okno dostawy",
+    "edit": "Edytuj",
+    "editStep": "Edytuj: {step}",
+    "summaryHeading": "Zapytanie",
+    "summaryPositions": "Pozycje",
+    "showRequest": "Pokaż zapytanie",
+    "hideRequest": "Ukryj zapytanie",
+    "fullRequest": "Pełne zapytanie",
+    "opensNewTab": "(otwiera nową kartę)",
+    "baseChanged": "Od rozpoczęcia szkicu oferta się zmieniła.",
+    "baseChangedHint": "Jeśli będziesz kontynuować szkic, wysłanie zastąpi aktualną wersję oferty.",
+    "continueDraft": "Kontynuuj szkic",
+    "restartDraft": "Zacznij od aktualnej oferty",
+    "baseWithdrawn": "Oferta, od której zaczął się ten szkic, nie jest już aktywna. Szkic można tylko przejrzeć albo odrzucić.",
+    "rebaseFailed": "Nie udało się zaktualizować szkicu. Spróbuj ponownie.",
+    "discard": "Odrzuć szkic",
+    "discardHeading": "Odrzucić szkic?",
+    "discardBody": "Wpisane dane znikną. Złożona oferta, jeśli była, zostaje bez zmian.",
+    "discardCancel": "Zostaw szkic",
+    "discarding": "Odrzucanie…",
+    "discardFailed": "Nie udało się odrzucić szkicu. Spróbuj ponownie.",
+    "leaveConfirm": "Masz niezapisane zmiany. Opuścić stronę?",
+    "submitNotSaved": "Nie udało się zapisać szkicu przed wysłaniem. Spróbuj ponownie.",
+    "unitsCount": "{count} szt.",
+    "discardShort": "Odrzuć",
+    "discardNamed": "Odrzuć szkic: {title}",
+    "choiceHeading": "Jak chcesz złożyć ofertę?",
+    "choicePdfTitle": "Wyślij sam PDF (najszybciej)",
+    "choicePdfBody": "Masz gotową ofertę w PDF. Wgraj plik, a my ją przejrzymy.",
+    "choiceFormTitle": "Wypełnij formularz krok po kroku",
+    "choiceFormBody": "Pięć krótkich kroków. Szkic zapisuje się sam, a inwestor łatwiej porówna ofertę.",
+    "pdfHeading": "Oferta w PDF",
+    "pdfFileLabel": "Plik oferty",
+    "pdfNotesLabel": "Notatka (opcjonalnie)",
+    "pdfDraftWarning": "Wysłanie oferty PDF usunie szkic formularza.",
+    "pdfSend": "Wyślij ofertę PDF",
+    "pdfSending": "Wysyłanie… {percent}%",
+    "pdfUploadFailed": "Nie udało się wgrać pliku. Spróbuj ponownie.",
+    "pdfBack": "Wróć do wyboru",
+    "preferPdf": "Wolę wysłać sam PDF",
+    "variantRequired": "Podaj nazwę wariantu (1 do 60 znaków).",
+    "variantLimit": "Masz już pięć aktywnych wariantów w tym projekcie. Wycofaj jeden, żeby dodać kolejny.",
+    "currentPdfKept": "Plik z obecnej oferty przejdzie do nowej wersji.",
+    "removeFile": "Usuń plik",
+    "restoreFile": "Przywróć poprzedni plik"
+  },
+  "InfoTip": {
+    "label": "Więcej informacji: {field}"
+  },
+  "QuoteTips": {
+    "variant": "Wariant to osobna oferta w tym samym projekcie, np. stan surowy i pod klucz. Możesz złożyć do pięciu wariantów.",
+    "priceTaxMode": "Zaznacz, czy podane kwoty zawierają VAT. Nic nie przeliczamy za Ciebie, inwestor zobaczy cenę z tą informacją.",
+    "price": "Cena całkowita obejmuje całe zapytanie, wszystkie sztuki razem. Cenę za sztukę podaj, jeśli każda sztuka kosztuje tyle samo.",
+    "vat": "Stawka VAT dla tej oferty. Przy sprzedaży firmie z innego kraju UE stawka może wynosić 0%, sprawdź to ze swoją księgowością.",
+    "scopeIncluded": "Wypisz konkretnie, np. moduły w stanie deweloperskim, instalacja elektryczna i wodna, okna trzyszybowe. Im dokładniej, tym łatwiej porównać oferty.",
+    "logistics": "Kwota: znasz koszt. Widełki: znasz przedział. Do późniejszej wyceny: koszt nieznany, inwestor zobaczy, że nie jest wliczony, nigdy jako zero.",
+    "validUntil": "Do tego dnia obowiązuje podana cena. Ustaw datę, której możesz dotrzymać przy obecnych cenach materiałów.",
+    "leadTime": "Czas realizacji to liczba tygodni od podpisania umowy. Okno dostawy to konkretne daty, w których możesz dostarczyć, jeśli już je znasz.",
+    "pdf": "Twój dokument oferty, np. z rysunkami. Inwestor zobaczy go dopiero po opublikowaniu oferty przez ModularHub. Szkic nie przechowuje pliku."
   }
 }

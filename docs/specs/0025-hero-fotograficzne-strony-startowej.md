@@ -1,7 +1,7 @@
 # 0025. Hero strony startowej z pełnoekranowym zdjęciem i przezroczystym nagłówkiem
 
 **Date**: 2026-09-04
-**Status**: In Progress
+**Status**: In Progress (Partially superseded by [0090](0090-przebieg-strony-inwestora/index.md) 2026-11-23: treść hero (dwoje drzwi zamiast karty wyszukiwania); zdjęcie tła i przezroczysty nagłówek w mocy)
 
 ## Summary
 

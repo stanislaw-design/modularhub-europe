@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { PRODUCT_FAMILIES } from "@/lib/product-technical-specs";
-import { getPgErrorCode } from "@/lib/db/pg-error";
+import { getPgErrorCode, getPgErrorMessage } from "@/lib/db/pg-error";
 
 // Duże zamówienia B2B (spec 0037). families jest jsonb na project_request
 // (AC-1, AC-12), walidowane tu na granicy aplikacji, ten sam wzorzec co
@@ -55,13 +55,13 @@ export function computeTrustSignal(contactEmail: string, contactPhone: string | 
   return !isDisposableDomain && hasPhone ? "complete" : "new";
 }
 
-// Limit nierozstrzygniętych dużych zamówień na e mail (spec 0037 AC-10, 0070 AC-38).
-// Prawdziwą granicą jest wyzwalacz w bazie (drizzle/0014, 0056), ta stała służy tylko
-// licznikowi i tekstom w interfejsie.
-export const BULK_REQUEST_EMAIL_LIMIT = 3;
+// Limit nierozstrzygniętych dużych zamówień na e mail (spec 0037 AC-10, 0070 AC-38,
+// od spec 0092 AC-16 piętnaście). Prawdziwą granicą jest wyzwalacz w bazie (drizzle/0014,
+// 0056, 0079), ta stała służy licznikowi, tekstom w interfejsie i liczeniu `remaining`.
+export const BULK_REQUEST_EMAIL_LIMIT = 15;
 
 export const BULK_REQUEST_EMAIL_LIMIT_ERROR =
-  "Masz już 3 nierozstrzygnięte zgłoszenia na ten adres e mail. Poczekaj na odpowiedź albo zamknij jedno z nich, zanim wyślesz kolejne.";
+  "Masz już 15 nierozstrzygniętych zgłoszeń na ten adres e mail. Poczekaj na odpowiedź albo zamknij jedno z nich, zanim wyślesz kolejne.";
 
 // SQLSTATE P0001 to trigger enforce_bulk_request_email_limit()
 // (drizzle/0014_bulk_request_limit_and_audit.sql), zawsze z tym jednym
@@ -70,6 +70,16 @@ export const BULK_REQUEST_EMAIL_LIMIT_ERROR =
 // spod DrizzleQueryError.cause — bez tego ta funkcja nigdy nie dopasowywała
 // (/debug, /check verify spec 0037: czwarte zgłoszenie było poprawnie
 // blokowane w bazie, ale użytkownik widział ogólny błąd zamiast tego komunikatu).
+//
+// Spec 0092: wyzwalacz numeru pozycji grupy też rzuca P0001 (`project_request_group_full`),
+// więc przy znanym komunikacie rozstrzyga jego treść. Bez komunikatu (dubel testowy) zostaje
+// samo SQLSTATE, jak dotąd.
 export function isBulkRequestEmailLimitError(error: unknown): boolean {
-  return getPgErrorCode(error) === "P0001";
+  if (getPgErrorCode(error) !== "P0001") return false;
+  const message = getPgErrorMessage(error);
+  return message === undefined || message.includes("bulk_request_email_limit_exceeded");
+}
+
+export function isProjectRequestGroupFullError(error: unknown): boolean {
+  return getPgErrorCode(error) === "P0001" && (getPgErrorMessage(error) ?? "").includes("project_request_group_full");
 }

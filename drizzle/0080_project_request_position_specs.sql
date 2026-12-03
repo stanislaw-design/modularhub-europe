@@ -1,0 +1,6 @@
+ALTER TABLE "project_request" ADD COLUMN "spa_subcategory" "spa_subcategory";--> statement-breakpoint
+ALTER TABLE "project_request" ADD COLUMN "container_subcategory" "container_subcategory";--> statement-breakpoint
+ALTER TABLE "project_request" ADD COLUMN "position_specs" jsonb;--> statement-breakpoint
+ALTER TABLE "project_request" ADD CONSTRAINT "project_request_spa_subcategory_family" CHECK ("project_request"."spa_subcategory" IS NULL OR "project_request"."families" = '["spa-modulowe"]'::jsonb);--> statement-breakpoint
+ALTER TABLE "project_request" ADD CONSTRAINT "project_request_container_subcategory_family" CHECK ("project_request"."container_subcategory" IS NULL OR "project_request"."families" = '["kontenery-modulowe"]'::jsonb);--> statement-breakpoint
+ALTER TABLE "project_request" ADD CONSTRAINT "project_request_position_specs_shape" CHECK ("project_request"."position_specs" IS NULL OR (jsonb_typeof("project_request"."position_specs") = 'object' AND "project_request"."position_specs"->>'v' = '1'));

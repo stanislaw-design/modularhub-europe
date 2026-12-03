@@ -16,7 +16,7 @@ const redirectMock = vi.hoisted(() =>
 );
 vi.mock("next/navigation", async (importOriginal) => {
   const actual = await importOriginal<typeof import("next/navigation")>();
-  return { ...actual, redirect: (url: string) => redirectMock(url) };
+  return { ...actual, redirect: (url: string) => redirectMock(url), useRouter: () => ({ push: vi.fn() }) };
 });
 
 const getLargeOrdersForAdminMock = vi.hoisted(() => vi.fn());
@@ -48,6 +48,7 @@ const item = {
   createdAt: new Date("2026-10-09T10:00:00Z"),
   investorName: "Bau GmbH",
   investorEmail: "kontakt@bau.example.test",
+  groupPositionCount: null,
 };
 
 beforeEach(() => {
@@ -102,6 +103,17 @@ describe("InternalLargeOrdersPage", () => {
     const button = screen.getByRole("link", { name: "Szczegóły: Bau GmbH" });
     expect(button.getAttribute("href")).toBe(`/pl/internal/large-orders/${item.id}?kind=request`);
     expect(cells[7]).toBe("Szczegóły");
+  });
+
+  // Spec 0092 AC-23.
+  it("marks a request that belongs to an investment with its position count", async () => {
+    authMock.mockResolvedValue({ user: { id: "a1", role: "admin" } } as never);
+    getLargeOrdersForAdminMock.mockResolvedValue({ items: [{ ...item, groupPositionCount: 3 }], totalCount: 1 });
+
+    await renderPage();
+
+    const row = screen.getByRole("link", { name: "Bau GmbH" }).closest("tr") as HTMLElement;
+    expect(row.querySelectorAll("td")[1].textContent).toBe("Zapytanie wolneInwestycja: 3 pozycje");
   });
 
   it("shows only the email once when it is also the investor name", async () => {

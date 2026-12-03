@@ -60,7 +60,7 @@ export default async function ZapytaniaPanelPage({
       {!isVerified && (
         <Text surface="v5" tone="muted">
           {t("verifyHint")}{" "}
-          <Link href={`/${locale}/panel/verification`} className="focus-ring rounded-data font-medium text-brand-v5-amber-strong underline">
+          <Link href={`/${locale}/panel/settings#firma`} className="focus-ring rounded-data font-medium text-brand-v5-amber-strong underline">
             {t("verifyLink")}
           </Link>
         </Text>

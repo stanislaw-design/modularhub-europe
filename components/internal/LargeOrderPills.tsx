@@ -1,4 +1,4 @@
-import { Building2, CircleCheck, CircleDashed, Inbox, Link2, Megaphone, Package, XCircle, type LucideIcon } from "lucide-react";
+import { Building2, Layers, CircleCheck, CircleDashed, Hourglass, Inbox, Link2, Megaphone, Package, XCircle, type LucideIcon } from "lucide-react";
 import type { LargeOrderKind, LargeOrderStatus } from "@/lib/db/queries";
 
 // Każda plakietka ma własny kolor (pełne nazwy klas, żeby Tailwind je widział);
@@ -43,6 +43,7 @@ export function LargeOrderKindPill({ kind }: { kind: LargeOrderKind }) {
 }
 
 const STATUS: Record<LargeOrderStatus, { label: string; tone: Tone; icon: LucideIcon }> = {
+  pending_review: { label: "Czeka na zatwierdzenie", tone: "amber", icon: Hourglass },
   open: { label: "Zbieramy oferty", tone: "sky", icon: CircleDashed },
   quoted: { label: "Są oferty", tone: "indigo", icon: Inbox },
   published: { label: "Opublikowane", tone: "amber", icon: Megaphone },
@@ -51,6 +52,7 @@ const STATUS: Record<LargeOrderStatus, { label: string; tone: Tone; icon: Lucide
 };
 
 export const LARGE_ORDER_STATUS_LABEL: Record<LargeOrderStatus, string> = {
+  pending_review: STATUS.pending_review.label,
   open: STATUS.open.label,
   quoted: STATUS.quoted.label,
   published: STATUS.published.label,
@@ -96,6 +98,23 @@ export function LargeOrderStatusPill({ status }: { status: LargeOrderStatus }) {
   return (
     <Pill tone={entry.tone} icon={entry.icon}>
       {entry.label}
+    </Pill>
+  );
+}
+
+// Spec 0092 AC-23: zapytanie należy do inwestycji z kreatora (N pozycji, każda osobnym zapytaniem).
+export function polishPositionCount(count: number): string {
+  const lastTwo = count % 100;
+  const last = count % 10;
+  if (count === 1) return "1 pozycja";
+  if (last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14)) return `${count} pozycje`;
+  return `${count} pozycji`;
+}
+
+export function LargeOrderInvestmentPill({ positionCount }: { positionCount: number }) {
+  return (
+    <Pill tone="indigo" icon={Layers}>
+      {`Inwestycja: ${polishPositionCount(positionCount)}`}
     </Pill>
   );
 }

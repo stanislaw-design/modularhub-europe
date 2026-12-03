@@ -13,6 +13,7 @@ import { notifyClientOfPublishedSummary } from "@/lib/notifications/large-order-
 import { notifyProducersOfNewPlatformProject } from "@/lib/notifications/large-order-producer";
 import { captureError, trackEvent } from "@/lib/observability";
 import { stageClientRegistration } from "@/lib/stage-client-registration";
+import { PRODUCER_VISIBLE_STATUSES, PRODUCER_VISIBLE_STATUSES_SQL_LIST } from "@/lib/project-request-statuses";
 
 interface ActionResult {
   ok: boolean;
@@ -134,7 +135,7 @@ export async function extendDeadline(
     return { ok: false, error: "Musisz być zalogowany jako administrator." };
   }
   const adminId = session.user.id;
-  const open = ["open", "quoted", "published"] as const;
+  const open = PRODUCER_VISIBLE_STATUSES;
 
   try {
     const [rows] =
@@ -202,8 +203,8 @@ export async function publishSummary(
   // Spec 0077 AC-6: projektu własnego ModularHub nie publikujemy (nie ma klienta), bramka jest w samym SQL.
   const publishable =
     parsed.data.kind === "request"
-      ? sql`r."id" = ${parsed.data.id} AND r."status" IN ('open', 'quoted', 'published') AND NOT r."is_platform_owned"`
-      : sql`r."id" = ${parsed.data.id} AND r."status" IN ('open', 'quoted', 'published')`;
+      ? sql`r."id" = ${parsed.data.id} AND r."status" IN ${sql.raw(PRODUCER_VISIBLE_STATUSES_SQL_LIST)} AND NOT r."is_platform_owned"`
+      : sql`r."id" = ${parsed.data.id} AND r."status" IN ${sql.raw(PRODUCER_VISIBLE_STATUSES_SQL_LIST)}`;
 
   try {
     const [, requestStep] = await withAdminActor(adminId, [
@@ -431,7 +432,7 @@ export async function closeRequest(
       kind: parsed.data.kind,
       id: parsed.data.id,
       reason: parsed.data.reason,
-      fromStatuses: ["open", "quoted", "published", "accepted"],
+      fromStatuses: [...PRODUCER_VISIBLE_STATUSES, "accepted"],
       adminId,
     });
     if (!closed) return { ok: false, error: "Zapytanie jest już zamknięte albo go nie ma." };

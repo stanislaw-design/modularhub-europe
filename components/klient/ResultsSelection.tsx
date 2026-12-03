@@ -1,40 +1,25 @@
 "use client";
 
-import { useState } from "react";
-import type { CountryCode, Project } from "@/lib/data/types";
-import type { CompareKind } from "@/lib/compare-rows";
+import type { Project } from "@/lib/data/types";
 import type { FamilyFilterValue } from "@/lib/product-family-groups";
-import type { SizeThreshold } from "@/lib/size-thresholds";
 import { ScrollReveal, Stack } from "@/components/ui";
-import { CompareSelectionBar } from "./CompareSelectionBar";
 import { EmptyResults } from "./EmptyResults";
 import { ResultCard } from "./ResultCard";
 import { ResultsHeader } from "./ResultsHeader";
-import { ShortlistActionBar } from "./ShortlistActionBar";
-
-const MAX_SELECTED = 3;
-const MAX_COMPARE = 3;
 
 export interface ResultItem {
   project: Project;
-  countryName: string;
 }
 
 interface ResultsSelectionProps {
   serverItems: ResultItem[];
   locale: string;
-  countryCode?: CountryCode;
-  sizeMin?: SizeThreshold;
-  sizeMax?: SizeThreshold;
   family: FamilyFilterValue;
   /** Strona kategorii (spec 0068) renderuje własny <h1>, więc pomija ResultsHeader,
    * którego <h1> by go dublował. */
   hideHeader?: boolean;
   /** Adres przycisku czyszczenia filtrów w pustym stanie (spec 0068 AC-2). */
   emptyClearHref?: string;
-  /** Rodzaj porównania (spec 0068 AC-12). Bez niego porównanie jest dostępne
-   * tylko dla family "dom", jak dotąd (spec 0044). */
-  compareKind?: CompareKind;
 }
 
 // Nagłówek i pusty stan (dawniej po stronie serwera w page.tsx) żyją teraz tutaj
@@ -43,41 +28,13 @@ interface ResultsSelectionProps {
 export function ResultsSelection({
   serverItems,
   locale,
-  countryCode,
-  sizeMin,
-  sizeMax,
   family,
   hideHeader = false,
   emptyClearHref,
-  compareKind,
 }: ResultsSelectionProps) {
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  // Zaznaczenie do porównania (spec 0044 AC-4) żyje w osobnym stanie od
-  // zaznaczenia "do zapytania" wyżej — te same karty, dwa niezależne zamiary,
-  // żadnego współdzielonego checkboxa ani etykiety.
-  const [compareIds, setCompareIds] = useState<string[]>([]);
+  // Spec 0090 AC-14, AC-22: bez zaznaczania do zapytania i bez porównania; zapytanie idzie przez
+  // /project-request.
   const items = serverItems;
-  const effectiveCompareKind = compareKind ?? (family === "dom" ? "dom" : undefined);
-  const showCompare = effectiveCompareKind !== undefined;
-
-  function toggle(id: string) {
-    setSelectedIds((prev) => {
-      if (prev.includes(id)) return prev.filter((existing) => existing !== id);
-      if (prev.length >= MAX_SELECTED) return prev;
-      return [...prev, id];
-    });
-  }
-
-  function toggleCompare(id: string) {
-    setCompareIds((prev) => {
-      if (prev.includes(id)) return prev.filter((existing) => existing !== id);
-      if (prev.length >= MAX_COMPARE) return prev;
-      return [...prev, id];
-    });
-  }
-
-  const limitReached = selectedIds.length >= MAX_SELECTED;
-  const compareLimitReached = compareIds.length >= MAX_COMPARE;
 
   if (items.length === 0) {
     return (
@@ -90,54 +47,20 @@ export function ResultsSelection({
   return (
     <Stack gap={5}>
       {!hideHeader && <ResultsHeader locale={locale} count={items.length} family={family} />}
-      {showCompare && compareIds.length > 0 && (
-        <CompareSelectionBar
-          locale={locale}
-          selectedIds={compareIds}
-          maxSelected={MAX_COMPARE}
-          countryCode={countryCode}
-          kind={effectiveCompareKind}
-          onClear={() => setCompareIds([])}
-        />
-      )}
-      {/* Clearance for ResultsFilterBar, now permanently pinned to the
-          bottom (spec less polish, see components/klient/AGENTS.md); more
-          when ShortlistActionBar stacks above it too (selection made). */}
-      <div className={selectedIds.length > 0 ? "pb-48" : "pb-24"}>
+      {/* Clearance for ResultsFilterBar, permanently pinned to the bottom
+          (spec less polish, see components/klient/AGENTS.md). */}
+      <div className="pb-24">
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))] gap-brand-4">
-          {items.map(({ project, countryName }, index) => (
+          {items.map(({ project }, index) => (
             <ScrollReveal
               key={project.id}
               className="h-full"
               style={{ transitionDelay: `${Math.min(index * 60, 480)}ms` }}
             >
-              <ResultCard
-                project={project}
-                countryName={countryName}
-                locale={locale}
-                selected={selectedIds.includes(project.id)}
-                selectionDisabled={limitReached && !selectedIds.includes(project.id)}
-                onToggleSelect={() => toggle(project.id)}
-                compareSelected={showCompare ? compareIds.includes(project.id) : undefined}
-                compareSelectionDisabled={compareLimitReached && !compareIds.includes(project.id)}
-                onToggleCompare={showCompare ? () => toggleCompare(project.id) : undefined}
-                countryCode={countryCode}
-                favorite={{}}
-              />
+              <ResultCard project={project} locale={locale} />
             </ScrollReveal>
           ))}
         </div>
-        {selectedIds.length > 0 && (
-          <ShortlistActionBar
-            locale={locale}
-            selectedCount={selectedIds.length}
-            maxSelected={MAX_SELECTED}
-            projectIds={selectedIds}
-            countryCode={countryCode}
-            sizeMin={sizeMin}
-            sizeMax={sizeMax}
-          />
-        )}
       </div>
     </Stack>
   );

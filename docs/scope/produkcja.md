@@ -10,6 +10,8 @@ Start jest pilotem na Polsce. Pozostałe kraje z mocka silnika zgodności i wers
 > ⚠️ **Reprioritized 2026-09-02** (nadal etap testowy, produkt jest przed inwestorami): strona klienta idzie teraz przed automatyzacją strony producenta. Dane producenta (konta, produkty) na start trafiają do bazy ręcznie, z pomocą Claude i Neon MCP, zamiast przez samoobsługowy formularz rejestracji/kreatora — pierwsze oferty i tak robi ręcznie zamawiający. Stąd nowy Slice 1 (funkcja 7, redefiniuje wcześniejszy „rdzeń pętli") i nowy Slice 2 (funkcje 8–10, dopracowanie klienta), przed dawną kolejnością Slice 1 (oferta, płatności, pliki, zgodność, transport, realizacja, powiadomienia, panel admina, weryfikacja firmy), która zostaje bez zmian w treści, tylko przesunięta niżej (dziś Slice 3–11).
 >
 > ⚠️ **Rozszerzenie zakresu produktowego 2026-09-02**: platforma rozszerza się z jednej rodziny produktu (dom) na trzy — domy, spa modułowe, pergole, każda z własnymi podkategoriami. To nowa funkcja 6 (Foundation, przed Slice 1), bo dotyka modelu danych, kreatora producenta i silnika zgodności naraz i musi być rozstrzygnięta raz, zanim funkcja 7 zacznie ręcznie zasiewać dane producentów.
+>
+> ⚠️ **Kierunek 2026-11-23:** strona publiczna służy inwestorom, a każda wizyta prowadzi do jednego zapytania ModularProjects ([kierunek-inwestycje.md](kierunek-inwestycje.md), dokument nadrzędny wobec tej epiki). Funkcje zakładające klienta indywidualnego, próg liczby domów, transakcje przez platformę albo oceny zgodności dla klienta mają przy sobie adnotację „⚠️ Kierunek 2026-11-23”; ich statusy zostają, dopóki nie rozstrzygnie ich `/architect`.
 
 ## At a glance
 
@@ -90,6 +92,15 @@ Start jest pilotem na Polsce. Pozostałe kraje z mocka silnika zgodności i wers
 | 74 | Przegląd danych zgodności projekt po projekcie | Slice 2 | planned |
 | 75 | Bezpośrednie wgrywanie plików do R2 (załączniki zapytań i PDF oferty) | Slice 12 | in progress |
 | 76 | Kuchnie ogrodowe: nowa rodzina produktu do prezentacji | Slice 2 | in progress |
+| 77 | Onboarding producenta i inwestora oraz Pomoc w panelach | Utwardzenie przed startem | in progress |
+| 78 | Pasek boczny paneli: menu konta, menu pomocy i liczniki nowości | Utwardzenie przed startem | in progress |
+| 79 | Pulpit producenta wokół ModularProjects: trzy najnowsze projekty i najważniejsze akcje | Utwardzenie przed startem | in progress |
+| 81 | Poradniki krok po kroku i wyszukiwarka w Pomocy | Utwardzenie przed startem | in progress |
+| 80 | Przebieg strony publicznej pod inwestora (kierunek, etap 2) | Kierunek inwestycje | in progress |
+| 82 | Kreator zapytania z inspiracji: koszyk, pozycje i grupy zapytań (kierunek, etap 3) | Kierunek inwestycje | in progress |
+| 83 | Pola rodziny w kreatorze zapytania (kierunek, etap 3) | Kierunek inwestycje | in progress |
+| 84 | Bramka akceptacji zapytań przed publikacją (kierunek, etap 3) | Kierunek inwestycje | in progress |
+| 85 | Kreator wyceny producenta ze szkicem i ścieżką „sam PDF” | Kierunek inwestycje | in progress |
 
 ## Foundations
 
@@ -239,6 +250,9 @@ Zastępuje pierwotny plan symetrycznego „rdzenia pętli" (obie strony przez sa
 ## Slice 2: dopracowanie strony klienta
 
 ### 8. Dopracowanie wyszukiwania i wyników (klient)
+
+> ⚠️ **Kierunek 2026-11-23:** filtry techniczne, filtr ceny i sortowanie po cenie wypadają; ściana inspiracji ma trzy filtry: rodzaj obiektu, wielkość, styl (spec 0026 Partially superseded).
+
 Rozszerzenie dzisiejszej strony wyników (epika Prototyp, funkcja 6 — dziś tylko kraj i widełki metrażu) o głębsze wyszukiwanie i filtrowanie na prawdziwych danych z funkcji 7, w tym filtrowanie po rodzinie produktu i podkategorii z funkcji 6: więcej kryteriów, sortowanie, ewentualnie wyszukiwanie tekstowe — konkretny zakres do ustalenia w spec.
 **Done when:** klient może zawęzić i posortować wyniki więcej niż jednym kryterium (w tym rodziną produktu) na realnych danych z bazy, a pusta lista i błędne parametry URL zachowują dzisiejszy łagodny fallback (bez błędu).
 - [x] Zaprojektuj (spec): [0026](../specs/0026-dopracowanie-wyszukiwania-i-wynikow/index.md) (enum dla heatSource/ventilation/energyClass, CategoryFilterBar i podkategorie podłączone do prawdziwych danych, filtr ceny, sortowanie, wyszukiwanie pełnotekstowe Postgres tsvector+GIN, jednorazowy backfill istniejących produktów przez Neon MCP)
@@ -273,6 +287,9 @@ Zbiera rozproszone dziś w Deferred obu epik pozycje wpływające na wiarygodno�
 - [ ] Zaprojektuj (spec): `/architect treść i luki funkcjonalne klienta`
 
 ### 24. Panel klienta (moje zapytania i ulubione)
+
+> ⚠️ **Kierunek 2026-11-23:** ulubione i porównywanie domów wypadają; lista własnych zapytań i profil zostają dla inwestora (spec 0024 Partially superseded).
+
 Miejsce dla zalogowanego klienta, żeby zobaczyć swoje wysłane zapytania i zapisywać domy do ulubionych. Dziś (funkcja 7) klient ma konto i może wysłać zapytanie, ale po wysłaniu nie ma żadnego miejsca, żeby je ponownie zobaczyć, i nie ma sposobu zapisania interesującego domu bez od razu wysyłania zapytania — a dom to zwykle duża inwestycja, więc klienci wracają do przeglądanych opcji więcej niż raz. Zakres (dane ulubionych to nowa tabela, struktura strony) do ustalenia w spec.
 **Done when:** zalogowany klient widzi w jednym miejscu listę własnych wysłanych zapytań (produkty, status), może oznaczyć dowolny dom jako ulubiony z wyników lub ze strony szczegółów i przejrzeć listę ulubionych, a każdy klient widzi wyłącznie własne dane.
 - [x] Zaprojektuj (spec): [0024](../specs/0024-panel-klienta/index.md) (trzy osobne podstrony pod wspólnym layoutem panelu, zapytania/ulubione/profil, nowa tabela `favorite`, porównanie side by side dla 2+ ulubionych, wejście z już istniejącego przycisku "Ulubione" w nagłówku)
@@ -500,6 +517,9 @@ Producent odpowiada na zapytanie prawdziwą ofertą zapisaną w bazie; klient j�
 ## Slice 3b: zarządzany przepływ doradczy
 
 ### 41. Zarządzany przepływ doradczy: klient, ModularHub i producent · full · in progress
+
+> ⚠️ **Kierunek 2026-11-23:** osobna ścieżka zapytania o pojedynczy dom jest wyłączona z nawigacji i przebiegu (spec 0048 Superseded); los kodu rozstrzyga projekt przebiegu strony.
+
 Zapytanie klienta o pojedyncze domy trafia wyłącznie do ModularHub, nie do producentów. Doradca zbiera potrzeby w komunikatorze na stronie, przygotowuje brief, który klient zatwierdza, brief idzie do producentów, oni odpowiadają we wspólnym formacie oferty, ModularHub kontroluje oferty i buduje porównanie, a klient wybiera finalistę i wchodzi z nim we wspólną rozmowę trójstronną. Zastępuje dla pojedynczych domów dzisiejszy bezpośredni przepływ z funkcji 7 i 11 (stare zapytania zostają jako `legacy_direct`). Kontrakt, utworzenie zamówienia, transport i przewoźnicy zostają poza zakresem. Funkcja dodana ze [spec 0048](../specs/0048-zarzadzany-przeplyw-doradczy/index.md).
 **Done when:** klient wysyła zapytanie z pełnym adresem działki do ModularHub, rozmawia z doradcą i zatwierdza brief, dwaj producenci dostają zaproszenia i składają oferty, doradca publikuje porównanie, klient wybiera finalistę i wchodzi do wspólnej rozmowy; producent nigdy nie widzi danych klienta ani cudzych ofert przed zgodą klienta, a stare zapytania i ścieżka B2B działają bez zmian.
 - [x] Zaprojektuj (spec): [0048](../specs/0048-zarzadzany-przeplyw-doradczy/index.md) (rozszerzone `inquiry` jako korzeń sprawy; własny komunikator w Neon z pollingiem co 5 sekund; brief, oferta i porównanie jako niezmienne wersje; prywatny bucket R2 na pliki rozmów; osłona `legacy_direct` na starych zapytaniach producenta)
@@ -514,6 +534,9 @@ Zapytanie klienta o pojedyncze domy trafia wyłącznie do ModularHub, nie do pro
 - [ ] Testuj: `/test zarządzany przepływ doradczy`
 
 ### 56. Zapytanie o ofertę bez logowania · in progress
+
+> ⚠️ **Kierunek 2026-11-23:** zapytanie gościa do sprawy doradczej odpada razem ze ścieżką 0048 (spec 0066 Superseded).
+
 Dziś niezalogowana osoba musi założyć konto, zanim wyśle zapytanie, więc część odpada na bramce i nie zostawia nawet e maila. Ta funkcja pozwala wysłać zapytanie jako gość (imię, e mail, telefon, adres działki), a założenie konta proponuje dopiero po wysłaniu (przycisk na ekranie potwierdzenia i w mailu). Sprawa gościa powstaje bez konta, doradca widzi ją ze znacznikiem „e mail niepotwierdzony", a po zalogowaniu linkiem sprawa dowiązuje się do konta po e mailu. Funkcja dodana ze [spec 0066](../specs/0066-zapytanie-bez-logowania/index.md).
 **Done when:** niezalogowany odwiedzający wysyła zapytanie bez konta i widzi ekran potwierdzenia z propozycją konta, doradca widzi sprawę gościa, a po zalogowaniu linkiem magicznym (także przy pierwszym logowaniu) sprawa jest w panelu klienta i czat działa; ten sam e mail istniejącego klienta dostaje sprawę z mailem „czy to Ty", a limity i pole pułapka chronią przed spamem.
 - [x] Zaprojektuj (spec): [0066](../specs/0066-zapytanie-bez-logowania/index.md) (sprawa gościa z `client_id` NULL i migawką kontaktu, dowiązanie po e mailu przy logowaniu, konto na jawne kliknięcie, limity w bazie bez nowej usługi)
@@ -529,6 +552,9 @@ Dziś niezalogowana osoba musi założyć konto, zanim wyśle zapytanie, więc c
 ## Slice 4: płatności
 
 ### 12. Realne płatności · needs a decision · full
+
+> ⚠️ **Kierunek 2026-11-23:** płatność za analizę działki i prowizja od przyjętej oferty nie pasują do roli „łączymy i porównujemy”; model opłat od inwestora jest otwarty.
+
 Prawdziwa integracja płatnicza za usługi jednorazowe (analiza działki, domykanie luk) i pobranie prowizji platformy od zaakceptowanej oferty, zastępująca dzisiejszą makietę „zapłać”.
 **Done when:** płatność za usługę jednorazową i prowizja od zamówienia są realnie autoryzowane i rozliczone, a status płatności jest widoczny użytkownikowi i trwale zapisany (basis: PSD2, Directive (EU) 2015/2366, wymóg silnego uwierzytelnienia płatności elektronicznych; Consumer Rights Directive 2011/83/EU dla sprzedaży na odległość na terenie UE).
 - [ ] Zaprojektuj (spec): `/architect realne płatności`
@@ -550,6 +576,9 @@ Rzuty, zdjęcia i dokumenty producenta trwale przechowywane i pobieralne, zastę
 ## Slice 6: silnik zgodności
 
 ### 14. Realny silnik zgodności (Polska, pilot) · needs a decision · full
+
+> ⚠️ **Kierunek 2026-11-23:** inwestor nie dostaje ocen zgodności (spec 0082); wstępna ocena trafia do oferty podsumowującej.
+
 Rzeczywiste, aktualizowalne wymagania prawne dla Polski zamiast trzech statycznych wierszy mocka, z widoczną ścieżką aktualizacji, gdy przepisy się zmienią. Zakres per rodzina produktu (dom / spa modułowe / pergola) ustalony w funkcji 6 — różne rodziny mogą mieć różny reżim prawny (np. pergola bez pozwolenia poniżej pewnego metrażu).
 **Done when:** status gotowości eksportowej dla Polski pochodzi z rzeczywistego źródła danych, nie z fixture'u, dla każdej rodziny produktu w zakresie funkcji 6, a zmiana źródłowych danych jest widoczna na ekranie bez zmiany kodu.
 - [ ] Zaprojektuj (spec): `/architect realny silnik zgodności`
@@ -557,6 +586,9 @@ Rzeczywiste, aktualizowalne wymagania prawne dla Polski zamiast trzech statyczny
 ## Slice 7: transport
 
 ### 15. Realna wycena transportu · needs a decision
+
+> ⚠️ **Kierunek 2026-11-23:** wycena transportu nie jest po naszej stronie: po wyborze producenta inwestor ustala transport z nim.
+
 Wycena transportu z rzeczywistego źródła (sieć przewoźników lub API cenowe) zamiast stałej stawki per kraj dostawy.
 **Done when:** widełki cenowe transportu na ofercie pochodzą z rzeczywistego źródła wyceny, a zmiana trasy lub kraju zmienia wynik bez zmiany kodu.
 - [ ] Zaprojektuj (spec): `/architect realna wycena transportu`
@@ -564,6 +596,9 @@ Wycena transportu z rzeczywistego źródła (sieć przewoźników lub API cenowe
 ## Slice 8: realizacja
 
 ### 16. Realizacja i statusy na prawdziwym zapleczu · needs a decision
+
+> ⚠️ **Kierunek 2026-11-23:** oś realizacji nie jest naszą rolą: po połączeniu stron inwestor działa z producentem sam (spec 0007 Superseded).
+
 Oś statusów (produkcja, transport, montaż, odbiór, gwarancja) czytana z bazy danych i aktualizowana przez producenta lub operatora, zamiast dzisiejszego mocka i `localStorage`.
 **Done when:** zmiana statusu zamówienia przez producenta jest trwale zapisana i natychmiast widoczna klientowi na osi statusów, a historia zmian jest zachowana.
 - [ ] Zaprojektuj (spec): `/architect realizacja i statusy na prawdziwym zapleczu`
@@ -708,6 +743,9 @@ Dziś jeden płaski wpis "Zgodność z Bbl" wygląda jak certyfikat, a jest dekl
 ## Slice 12: duże zamówienia B2B
 
 ### 32. Model danych dla dużych zamówień B2B · full · in progress
+
+> ⚠️ **Kierunek 2026-11-23:** próg dużego zamówienia (10+, później 3) znika; każde zapytanie, także pojedyncza willa, idzie tą samą ścieżką (spec 0037 Partially superseded).
+
 Fundament danych pod nową, dużą funkcję platformy: inwestorzy tacy jak Lammert (10 i więcej domów naraz, np. pod resort czy osiedle) mogą wysłać wolne zapytanie do wszystkich sprawdzonych, dużych producentów naraz albo zapytać o konkretny model w większej ilości sztuk, bez zakładania konta; producenci deklarują realną zdolność produkcyjną i odpowiadają wycenami. Sam model danych (tabele, pola, reguły) jest pierwszą z kilku zaplanowanych decyzji tej dużej inicjatywy; ekrany wejściowe, odznaka "Verified Volume Manufacturer" i inteligentne dopasowywanie producentów to osobne, przyszłe funkcje, patrz spec 0037 Follow-up.
 **Done when:** inwestor może wysłać oba typy zapytań bez logowania, zweryfikowani wolumenowo producenci zostają automatycznie powiązani z wolnym zapytaniem w swoim kraju i mogą na nie odpowiedzieć wyceną, klient widzi odpowiedzi po zalogowaniu tym samym e mailem, a zaakceptowanie wyceny wymaga zatwierdzonej weryfikacji B2B klienta.
 - [x] Zaprojektuj (spec): [0037](../specs/0037-model-danych-duzych-zamowien-b2b/index.md)
@@ -719,6 +757,9 @@ Fundament danych pod nową, dużą funkcję platformy: inwestorzy tacy jak Lamme
 - [x] Testuj: `/test model danych dla dużych zamówień B2B` (`lib/db/pg-error.test.ts`, `lib/producer-capacity-profile-specs.test.ts`, `lib/project-request-specs.test.ts`, `lib/project-request-actions.test.ts`, `lib/project-quote-actions.test.ts`, `lib/db/schema.test.ts`)
 
 ### 33. Ekrany wejściowe dla dużych zamówień B2B · full · in progress
+
+> ⚠️ **Kierunek 2026-11-23:** kafel „10+ domów” i przeglądanie według producenta na `/verified-manufacturers` są nieaktualne; formularz `/project-request` zostaje (spec 0038 Partially superseded).
+
 Pierwsze widoczne wejście do modelu danych z funkcji 32: nowa sekcja na stronie głównej z dwoma kaflami (dla inwestora "10+ domów", dla producenta "Duże moce produkcyjne", zgodnie z dostarczonym obrazem referencyjnym), oraz pełna, publiczna strona formularza wolnego zapytania pod `/project-request`, wołająca wprost już istniejącą funkcję `submitProjectRequest`. Kafel producenta prowadzi dziś do zwykłej rejestracji; prawdziwy ekran zgłaszania zdolności produkcyjnej to osobna, przyszła decyzja (patrz spec 0038 Follow-up).
 **Done when:** strona główna pokazuje sekcję z obydwoma kaflami zaraz po Hero, kafel inwestora prowadzi do `/project-request` z pełnym formularzem wysyłającym do istniejącego modelu danych, kafel producenta prowadzi do rejestracji producenta, formularz zawiera zdanie o udostępnieniu danych producentom, a oba ekrany mają prawdziwe tłumaczenia pl/en/nl i metadane SEO.
 - [x] Zaprojektuj (spec): [0038](../specs/0038-ekrany-wejsciowe-duze-zamowienia-b2b/index.md)
@@ -764,6 +805,9 @@ Producent dołącza do swojej wyceny (funkcja 49) opcjonalny plik PDF przygotowa
 - [x] Testuj: `/test opcjonalny PDF wyceny w tablicy ogłoszeń B2B` (2026-10-03, 150/150 plików testowych zielonych, nowy regresyjny test e2e na próg 10-20 MB)
 
 ### 60. Przetarg na duże zamówienia z podsumowaniem ModularHub · full · in progress
+
+> ⚠️ **Kierunek 2026-11-23:** próg „od 3 domów” znika (AC-8 spec 0070); reszta procesu przetargu bez zmian.
+
 Zmienia model dużych zamówień (od 3 domów) z otwartej tablicy (funkcja 49) na przetarg: zapytanie trafia do producentów dopasowanych regułami (kraj dostawy, rodzina, standard, moc), producenci składają oferty w jednym formacie przed terminem, ModularHub publikuje klientowi podsumowanie z porównaniem, klient wybiera, a ModularHub łączy strony i zapisuje zwycięzcę. Dodaje ekrany admina (duże zamówienia, zatwierdzenia producentów i klientów B2B), brakujące formularze (profil zdolności z krajami dostawy, NIP klienta), maile w czterech językach i przypomnienia. Rynek główny to Niemcy i Holandia, pilotaż z jednym dużym inwestorem. Strony prawne (polityka, regulamin z zasadą dostępu do przetargów, Impressum, cookies) to osobna specyfikacja po dokumencie od prawnika.
 **Done when:** inwestor składa zapytanie od 3 domów (sam albo przez doradcę), dopasowani producenci dostają mail i składają oferty we wspólnym formacie przed terminem, zespół publikuje podsumowanie, klient wybiera ofertę i dostaje połączenie z producentem po zatwierdzeniu B2B, a zespół widzi w panelu admina każde zapytanie, ofertę i wybór.
 - [x] Zaprojektuj (spec): [0070](../specs/0070-przetarg-duze-zamowienia/index.md)
@@ -954,8 +998,128 @@ Nowa rodzina `outdoor-kitchen` z 10 modelami z katalogu dla inwestora: 4 kuchnie
 - [ ] Zweryfikuj: `/check verify kuchnie ogrodowe`
 - [ ] Testuj: `/test kuchnie ogrodowe`
 
+### 77. Onboarding producenta i inwestora oraz Pomoc w panelach · full · in progress
+Nowy producent ląduje na pulpicie z przewodnikiem „Pierwsze kroki” (5 kroków, podpowiedź, nie blokada, można ukryć), nowy inwestor na stronie startowej prowadzącej do opisania inwestycji. Maile powitalne i alert dla zespołu o nowym producencie i inwestorze B2B. Strona Pomoc w obu panelach i publiczna `/help` (FAQ per rola, „Coś nie działa?”, telefon, formularz zgłoszenia z automatycznym kontekstem), zgłoszenia w `/internal/support`. Powstało z `/architect`, from spec 0087.
+**Done when:** nowy producent i inwestor po pierwszym logowaniu widzą swój ekran startowy i dostają jeden mail powitalny, zespół dostaje alert, zgłoszenie z panelu i z publicznej `/help` trafia do `/internal/support` z kontekstem i mailem, `callbackUrl` odrzuca obce adresy, a wszystkie teksty są w pl, en, de i nl.
+- [x] Zaprojektuj (spec): [0087](../specs/0087-onboarding-i-pomoc/index.md)
+- [ ] Build it: `/develop onboarding i pomoc`
+  - [x] Etap 1, fundament: migracja (`support_ticket`, załączniki, cel w `upload_intent`, kolumny w `users`), `safeInternalPath`, identyfikator błędu w `lib/observability`, satisfies AC-1, AC-6, AC-18, AC-25 (kod w `lib/safe-internal-path.ts`, `lib/observability/errors.ts`, migracje `drizzle/0074_faithful_black_tarantula.sql` i `drizzle/0075_support_ticket_audit.sql` zastosowane na dev, na produkcji jeszcze nie; domyślne `callbackUrl` producenta i klienta zmienia Etap 3)
+  - [x] Etap 2, zgłoszenia od końca do końca: formularz i Pomoc w panelu producenta, maile, ekran `/internal/support`, Pomoc inwestora, publiczna `/help`, zrzuty ekranu, linki z błędów i `error.tsx`, satisfies AC-13 do AC-23 (kod w `lib/support-ticket-actions.ts`, `lib/support-ticket-admin-actions.ts`, `lib/notifications/support-ticket.ts`, `components/support/`, `app/[locale]/internal/support/`; sprawdzone na dev 2026-11-21: zgłoszenie gościa, pułapka, limit, zgłoszenie producenta z dwoma zrzutami, ekran admina ze zmianą statusu i audytem)
+  - [ ] Etap 3, onboarding: przewodnik producenta, strona startowa inwestora, puste stany, nowe domyślne przekierowania, satisfies AC-1 do AC-9
+  - [ ] Etap 4, maile i porządki: `source` w ścieżkach `pending_registration`, mail powitalny, alert dla zespołu, blok „Co dalej” w mailu gościa, retencja w cronie, tłumaczenia, satisfies AC-10 do AC-12, AC-24, AC-25
+- [ ] Zweryfikuj: `/check verify onboarding i pomoc`
+- [ ] Testuj: `/test onboarding i pomoc`
+
+### 78. Pasek boczny paneli: menu konta, menu pomocy i liczniki nowości · full · in progress
+Dół paska w panelach producenta i inwestora to jeden rząd: przycisk konta (inicjał i nazwa, menu z ustawieniami, językiem, motywem i wylogowaniem) oraz „?” (Pomoc, zgłoszenie problemu, telefon). Nawigacja się kurczy (ustawienia, profil i weryfikacja w menu konta, bez nagłówków grup i bez zwijania), liczniki ModularProjects pokazują tylko rzeczy jeszcze nieotwarte, telefon dostaje belkę z kropką nowości zamiast dolnego paska. Admin dostaje tylko przycisk konta. Powstało z `/architect`, from spec 0088.
+**Done when:** w trzech panelach dół paska to nowy rząd, licznik ModularProjects producenta spada po otwarciu ogłoszenia (osobno dla każdego członka firmy), inwestor widzi licznik nowych wycen, `/panel/profile` i `/panel/verification` prowadzą do `/panel/settings`, migracja nie zmienia liczników w dniu wdrożenia, a wszystko działa na ekranie 320px w obu motywach.
+- [x] Zaprojektuj (spec): [0088](../specs/0088-pasek-boczny-paneli/index.md)
+- [ ] Build it: `/develop pasek boczny paneli`
+  - [x] Dane i wspólne klocki: migracja (`project_request_view`, `project_quote.client_viewed_at`, wypełnienie), `components/panel/` (menu konta, menu „?”, belka mobilna), motyw systemowy, stała telefonu, satisfies AC-2 do AC-5, AC-8, AC-31, AC-32 (kod w `components/panel/`, `lib/panel-seen-actions.ts`, `lib/client-panel-summary.ts`, `lib/support-contact.ts`; migracja `drizzle/0076_tan_red_shift.sql` zastosowana na dev, na produkcji jeszcze nie; motyw to przełącznik jasny/ciemny zamiast trzech opcji, decyzja właściciela 2026-11-21)
+  - [x] Producent od początku do końca: nowy pasek i layout, „Moce produkcyjne”, język z zapisem maili, zapis „otwarte”, licznik i etykieta „Nowe”, satisfies AC-1, AC-6, AC-7, AC-9 do AC-21
+  - [x] Inwestor: nowy pasek, `/panel/settings` z przekierowaniami, komunikat weryfikacji, zapis „obejrzane”, licznik i etykieta „Nowa”, satisfies AC-22 do AC-29
+  - [ ] Admin i testy: dolny rząd admina ze zwijaniem, przepisane testy pasków, testy akcji i liczników, poprawione E2E, satisfies AC-30 oraz scenariusze z Feature design
+- [ ] Zweryfikuj: `/check verify pasek boczny paneli`
+- [ ] Testuj: `/test pasek boczny paneli`
+
+### 79. Pulpit producenta wokół ModularProjects: trzy najnowsze projekty i najważniejsze akcje · full · in progress
+Pulpit producenta pokazuje to, co producenci dziś wyceniają: sekcję z trzema najnowszymi projektami ModularProjects do wyceny (najpierw nieotwarte przez tę osobę) i listę „Najważniejsze akcje” w stałej kolejności (wybrana oferta, termin w ciągu 3 dni, odrzucona oferta, profil zdolności), trzy widoczne, reszta pod „Pokaż więcej”. Zapytania o produkt i stare zapytania znikają z pulpitu, pierwszy kafelek to „ModularProjects do wyceny”. Powstało z `/architect`, from spec 0089.
+**Done when:** producent widzi na pulpicie trzy najnowsze projekty do wyceny z nieotwartymi na górze, wybraną albo odrzuconą ofertę jako akcję, która znika po otwarciu projektu przez kogokolwiek z firmy, migracja nie pokazuje starych decyzji w dniu wdrożenia, a wszystko działa na 320px w czterech językach.
+- [x] Zaprojektuj (spec): [0089](../specs/0089-pulpit-producenta-modularprojects/index.md)
+- [x] Build it: `/develop pulpit producenta ModularProjects`
+  - [x] Dane: migracja `project_quote.producer_decision_viewed_at` z wypełnieniem, wspólna definicja „projektu do wyceny”, satisfies AC-1, AC-11, AC-15
+  - [x] Sekcja trzech projektów: zapytanie z sortowaniem, karta, „Zobacz wszystkie (N)”, stany puste, układ, satisfies AC-2 do AC-5, AC-13, AC-14
+  - [x] Najważniejsze akcje: terminy i decyzje, kolejność grup, limit z rozwijaniem, zapis „widziane” przy otwarciu projektu, satisfies AC-6 do AC-10
+  - [x] Kafelek, teksty i testy: „ModularProjects do wyceny”, usunięte klucze, E2E, dopisek w 0074, satisfies AC-12, AC-14, AC-15
+- [ ] Zweryfikuj: `/check verify pulpit producenta ModularProjects`
+- [ ] Testuj: `/test pulpit producenta ModularProjects`
+
+### 81. Poradniki krok po kroku i wyszukiwarka w Pomocy · full · in progress
+Pomoc producenta dostaje na górze wyszukiwarkę (też u inwestora), pod nią dwa poradniki krok po kroku ze zrzutami prawdziwego panelu i ponumerowanymi miejscami kliknięcia: „Jak zacząć: uzupełnij profil firmy” i „Jak złożyć pierwszą ofertę” (wariant w projekcie ModularHub), a dopiero niżej FAQ i reszta. Zrzuty robi skrypt `npm run help:screenshots` na bazie dev, w ciemnym motywie. Powstało z `/architect`, from spec 0091.
+**Done when:** producent znajduje w Pomocy oba poradniki i przechodzi je krok po kroku ze zrzutami zgodnymi z panelem, wyszukiwarka filtruje poradniki i FAQ bez polskich znaków, skrypt odświeża wszystkie zrzuty jednym poleceniem i sprząta swoje dane, a do poradników prowadzą linki ze strony projektu ModularHub, pulpitu i maila powitalnego.
+- [x] Zaprojektuj (spec): [0091](../specs/0091-poradniki-pomocy-producenta/index.md)
+- [x] Build it: `/develop poradniki w Pomocy` (code in `lib/help/`, `components/support/`, `scripts/help-screenshots.ts`, `public/help/`)
+  - [x] Poradnik oferty od końca do końca: model treści, skrypt zrzutów z seedem i znacznikami, podstrona z powiększaniem, satisfies AC-6 do AC-13, AC-15, AC-16
+  - [x] Nowy układ Pomocy i wyszukiwarka w obu rolach, satisfies AC-1 do AC-5
+  - [x] Poradnik profilu z zrzutami, satisfies AC-14, AC-16
+  - [x] Wejścia, analityka, tłumaczenia napisów i testy, satisfies AC-9, AC-17 do AC-20
+- [ ] Zweryfikuj: `/check verify poradniki w Pomocy`
+- [x] Testuj: `/test poradniki w Pomocy`
+
+## Kierunek inwestycje
+
+### 80. Przebieg strony publicznej pod inwestora (kierunek, etap 2) · full · in progress
+Każda wizyta prowadzi do jednego zapytania ModularProjects: dwoje drzwi na stronie głównej, ściana inspiracji bez cen i producenta, strony produktu jako szczegół inspiracji, bez progu liczby domów; stara ścieżka klienta indywidualnego wyłączona przekierowaniami, kod usuwany osobnym krokiem po etapie 3 ([kierunek-inwestycje.md](kierunek-inwestycje.md)).
+**Done when:** inwestor z jedną willą albo dużym projektem dochodzi do zapytania z każdej strony publicznej, strona nie pokazuje kwot z danych producenta, a żaden link nie prowadzi do adresów starej ścieżki.
+- [x] Zaprojektuj (spec): [0090](../specs/0090-przebieg-strony-inwestora/index.md)
+- [ ] Zbuduj: `/develop przebieg strony pod inwestora`
+  - [x] Kawałek 1, jedna ścieżka: próg od 1 domu, parametr `inspiration`, przyciski „Zapytaj w ModularProjects”, przekierowanie `/inquiry`, satisfies AC-5, AC-6, AC-8, AC-13, AC-14, AC-16, AC-17
+  - [x] Kawałek 2, ceny, ulubione i porównanie znikają wszędzie, satisfies AC-7, AC-8, AC-9, AC-14, AC-18, AC-19, AC-22
+  - [x] Kawałek 3, ściana inspiracji i kategorie, satisfies AC-10, AC-11, AC-12
+  - [x] Kawałek 4, strona główna, menu, stopka, analityka, satisfies AC-1, AC-2, AC-3, AC-14, AC-15, AC-18, AC-20
+  - [ ] Kawałek 5, panel, teksty i SEO, regresja, satisfies AC-4, AC-14, AC-17, AC-19, AC-21
+- [ ] Zweryfikuj: `/check verify przebieg strony pod inwestora`
+- [ ] Testuj: `/test przebieg strony pod inwestora`
+
+### 82. Kreator zapytania z inspiracji: koszyk, pozycje i grupy zapytań (kierunek, etap 3) · full · in progress
+Ściana inspiracji staje się początkiem kreatora: „Dodaj do zapytania” jednym kliknięciem, stały pasek „Twoje zapytanie: N inspiracji”, kreator z informacjami ogólnymi, kartami pozycji (nadpisania, pliki z etykietą) i kontaktem na końcu. Każda pozycja to osobne zapytanie 0070, spięte grupą (inwestycją) z plikami wspólnymi i zbiorczymi mailami; limit 15 aktywnych zapytań na e mail. Powstało z `/architect`, from spec 0092.
+**Done when:** inwestor dodaje kilka inspiracji z różnych rodzin, wysyła je jednym przejściem kreatora i dostaje jeden mail, każdy dopasowany producent dostaje jeden mail i wycenia tylko swoje zapytanie, a panel inwestora i admin pokazują inwestycję jako całość z pozycjami.
+- [x] Zaprojektuj (spec): [0092](../specs/0092-kreator-zapytania-z-inspiracji/index.md)
+- [x] Zbuduj: `/develop kreator zapytania z inspiracji`
+  - [x] Kawałek 1, baza i serwer grupy: migracja i wyzwalacze, `submitProjectRequestGroup` w jednym `db.batch`, token `group`, maile zbiorcze, satisfies AC-10, AC-13 do AC-21, AC-26, AC-27
+  - [x] Kawałek 2, koszyk i kreator: `useRequestCart`, przycisk i wspólny dolny pasek, kreator z „Co planujesz?”, pozycjami i plikami, zdarzenia, e2e, satisfies AC-1 do AC-13, AC-15, AC-17, AC-27, AC-28 (code in `lib/request-cart.ts`, `components/klient/request-wizard/`)
+  - [x] Kawałek 3, producent i admin: zdjęcie inspiracji, pliki wspólne, znacznik inwestycji, satisfies AC-18, AC-22, AC-23
+  - [x] Kawałek 4, panel inwestora: karta inwestycji, anulowanie całości, plik wspólny, nowa pozycja, regresja, satisfies AC-24 do AC-26, AC-28 (akcja `addPositionToGroup` gotowa; przycisk „Dodaj pozycję” na karcie inwestycji wchodzi z kawałkiem 2, bo prowadzi na ścianę z koszykiem `targetGroupId`)
+- [ ] Zweryfikuj: `/check verify kreator zapytania z inspiracji`
+- [ ] Testuj: `/test kreator zapytania z inspiracji`
+
+### 83. Pola rodziny w kreatorze zapytania (kierunek, etap 3) · full · in progress
+Kreator przestaje pytać każdą rodzinę jak o dom: znika domyślny metraż i standard, każda pozycja ma pola swojej rodziny i podkategorii (dom, sauna, jacuzzi, trzy kontenery, kuchnia ogrodowa) startujące od wartości modelu, z kopiowaniem wierszy i całej pozycji. Dochodzi „Zakres i teren”, podkategoria w dopasowaniu i nowy widok producenta z tabelą „W modelu / Inwestor” i listą „Na co odpowiedzieć”. Powstało z `/architect`, from spec 0093.
+**Done when:** inwestycja z domami „pod klucz” i sauną dopasowuje producentów saun bez względu na ich standard, inwestor wypełnia pola swojej rodziny od wartości modelu, a producent i admin widzą tabelę różnic wobec modelu, zakres i teren oraz listę rzeczy do wyceny.
+- [x] Zaprojektuj (spec): [0093](../specs/0093-pola-rodziny-w-kreatorze/index.md)
+- [x] Zbuduj: `/develop pola rodziny w kreatorze zapytania`
+  - [x] Kawałek 1, szybka poprawka (osobne wdrożenie): bez domyślnego metrażu i standardu, standard tylko dla domu, nowy opis użytkowania, przeniesienie szkiców, SQL czyszczący prod, satisfies AC-1 do AC-6, AC-28 (code in `lib/project-request-group-specs.ts`, `lib/request-cart.ts`, `components/klient/request-wizard/`; SQL `drizzle/_fix_group_family_standard_preview.sql` i `drizzle/_fix_group_family_standard.sql` czeka na uruchomienie na prodzie przed wdrożeniem)
+  - [x] Kawałek 2, podkategoria i pola rodzin: migracja 0080, schematy Zod i `readModelSpecs` (piec, standard z wariantów), podkategoria w dopasowaniu, wiersze, start z modelu, kopiowanie, satisfies AC-7 do AC-15, AC-27 (code in `lib/project-request-position-specs.ts`, `lib/project-request-model-specs.ts`, `lib/db/project-request-matching.ts`, `components/klient/request-wizard/FamilyRows.tsx`; migracja 0080 na dev, prod czeka na wdrożenie kawałków 2 do 4)
+  - [x] Kawałek 3, zakres i teren: migracja 0081, wiersz w informacjach ogólnych, kopia w każdym zapytaniu, satisfies AC-16, AC-17, AC-27 (code in `lib/project-request-site-scope.ts`, `components/klient/request-wizard/SiteScopeRow.tsx`; migracja 0081 na dev, prod czeka na wdrożenie kawałków 2 do 4)
+  - [x] Kawałek 4, widok producenta i admina: `RequestBrief`, tabela i lista „Na co odpowiedzieć”, admin, podkategoria na tablicy, e2e, jedno verify i wdrożenie kawałków 2 do 4, satisfies AC-18 do AC-26, AC-28 (code in `components/producent/RequestBrief.tsx`, `components/producent/AnswerChecklist.tsx`, `lib/request-brief.ts`, `lib/request-brief-server.ts`; `/check verify`, migracje 0080 i 0081 na prodzie i wdrożenie kawałków 2 do 4 jeszcze przed nami)
+- [ ] Zweryfikuj: `/check verify pola rodziny w kreatorze zapytania`
+- [ ] Testuj: `/test pola rodziny w kreatorze zapytania`
+
+### 84. Bramka akceptacji zapytań przed publikacją (kierunek, etap 3) · full · in progress
+Zapytanie inwestora bez zatwierdzonej weryfikacji B2B czeka na admina (`pending_review`), niewidoczne dla producentów, aż admin zatwierdzi albo odrzuci całą inwestycję. Zatwierdzenie publikuje zapytanie, wysyła maile do dopasowanych producentów i startuje termin ofert (14 dni). Zweryfikowani inwestorzy i ścieżki admina działają jak dziś. Powstało z `/architect`, from spec 0094.
+**Done when:** gość wysyła inwestycję, producent jej nie widzi i nie dostaje maila, admin w `/internal` zatwierdza po sprawdzeniu dopasowań, a wtedy producent widzi zapytanie z terminem, a inwestor dostaje potwierdzenie; odrzucenie z notatką zamyka zapytanie i informuje inwestora.
+- [x] Zaprojektuj (spec): [0094](../specs/0094-bramka-akceptacji-zapytan/index.md)
+- [x] Zbuduj: `/develop bramka akceptacji zapytań` (code in `lib/project-request-review-actions.ts`, `lib/project-request-review-gate.ts`, `lib/project-request-statuses.ts`, `components/internal/ReviewGateSection.tsx`; migracje 0082 i 0083 na prod czekają na wdrożenie)
+  - [x] Kawałek 1, baza i bramka: migracje 0082 i 0083, stałe statusów i test strukturalny, `reviewStateFor`, dziedziczenie stanu pozycji, blokady inwestora, maile przy wysyłce, satisfies AC-1 do AC-5, AC-12, AC-13
+  - [x] Kawałek 2, admin: `approveGroup` i `rejectGroup`, maile po decyzji, lista, licznik i blok "Zatwierdzenie", satisfies AC-6 do AC-10
+  - [x] Kawałek 3, widok inwestora i zdarzenia: ekran "wysłane", panel, teksty w czterech językach, e2e, jedno verify i wdrożenie (migracje na prod przed wdrożeniem), satisfies AC-11, AC-14, AC-15
+- [ ] Zweryfikuj: `/check verify bramka akceptacji zapytań`
+- [ ] Testuj: `/test bramka akceptacji zapytań`
+
+### 85. Kreator wyceny producenta ze szkicem i ścieżką „sam PDF” · full · in progress
+Formularz wyceny w modalu zamienia się w osobną stronę z kreatorem w pięciu krokach. Pasek postępu cały czas pokazuje braki, a z boku widać podsumowanie zapytania. Szkic zapisuje się sam na serwerze, więc producent może dokończyć później, a przy kluczowych polach są dymki ⓘ. Na starcie kreatora jest szybka ścieżka „Wyślij sam PDF” dla producentów, którzy dziś wysyłają oferty mailem. Powstało z `/architect`, from spec 0095.
+**Done when:** producent zaczyna wycenę, przerywa ją i kończy na innym urządzeniu, w każdej chwili widząc, czego brakuje. Wysłana oferta jest taka sama jak z dzisiejszego formularza. Szkic nigdy nie trafia do inwestora i znika przy zamknięciu zapytania. Producent z gotowym PDF wysyła ofertę jednym kliknięciem, a inwestor po publikacji widzi ją jako „Szczegóły w PDF”.
+- [x] Zaprojektuj (spec): [0095](../specs/0095-kreator-wyceny-producenta/index.md)
+- [x] Zbuduj: `/develop kreator wyceny producenta`
+  - [x] Baza i cienki wątek na tablicy: migracja 0084, autozapis szkicu, pięć kroków, wysyłka usuwająca szkic, satisfies AC-1, AC-2, AC-7 do AC-9, AC-12, AC-14, AC-18, AC-29
+  - [x] Postęp, układ i odporność: pasek kroków, stopka, podsumowanie, kolumna zapytania, poprawki, konflikty kart, zamknięcie w trakcie, satisfies AC-3 do AC-6, AC-10, AC-11, AC-13, AC-15, AC-20, AC-21
+  - [x] Druga ścieżka, warianty, dymki i listy: zapytania o produkt, warianty 0077, `InfoTip`, „Moje wyceny”, blok w adminie, cron, satisfies AC-16, AC-17, AC-19
+  - [x] Ścieżka „sam PDF”: oferta `pdf_only` w każdym widoku, wysyłka jednym kliknięciem, poprawka PDF na formularz, analityka, usunięcie modala i e2e, satisfies AC-22 do AC-28
+  - code in `app/[locale]/producer/panel/`, `components/producent/quote-wizard/`, `components/ui/InfoTip.tsx`, `lib/quote-draft*.ts`
+- [ ] Zweryfikuj: `/check verify kreator wyceny producenta`
+- [ ] Testuj: `/test kreator wyceny producenta`
+
 ## Deferred
 Poza zakresem tej epiki, świadomie odłożone.
+- **Dopasowanie jako filtr**: przełącznik „Dopasowane / Wszystkie” na tablicy, oferta spoza profilu, znacznik z powodem; otwarte pliki dla niedopasowanych, maile, `exclude`, `submitProjectQuote`, widok admina; zmienia 0070 AC-10 (from spec 0093) · needs a decision
+- **Usunięcie zapytań „w imieniu klienta” z admina**: albo projekt własny ModularHub, albo inwestor sam; co ze starymi zapytaniami i `staff_consent_note` (from spec 0093) · needs a decision
+- **Klasy cenowe, szacunek budżetu per pozycja, pole budżetu i pole stylu**: następny spec etapu 3, kreator ma na nie miejsce (from spec 0092) · needs a decision
+- **„Co planujesz?” na rodzajach obiektu zamiast rodzin**: gdy powstanie pole rodzaju obiektu (from spec 0092) · needs a decision
+- **„Zapytania” w menu producenta po przejściu na ModularProjects**: pozycja i jej licznik dalej liczą stare zapytania i zapytania o produkt; czy zapytania o produkt dołączyć do ModularProjects, a „Zapytania” schować (from spec 0089) · needs a decision
+- **Linijka „Dopasowanie według … · aktualne na DD.MM · Zmień” na stronie ModularProjects producenta**: przypomina o aktualizacji mocy produkcyjnych w chwili, gdy widać ich skutek (from spec 0088) · needs a decision
+- **Dolny pasek nawigacji w panelach na telefonie**: wrócić, gdy PostHog pokaże ponad 50% wizyt z telefonu i przechodzenie między działami (from spec 0088) · needs a decision
+- **„Zobacz swoją stronę publiczną” w menu konta producenta**: gdy producent będzie miał własną stronę publiczną (from spec 0088) · needs a decision
+- **Język maili producenta na osobę zamiast na firmę**: gdy członkowie jednej firmy będą mówić różnymi językami (from spec 0088) · needs a decision
 - **Dane strukturalne `Product` na stronach produktów**: ceny "od" i "na zapytanie" wymagają decyzji o schemacie `Offer` (from spec 0073) · needs a decision
 - **Filtr i sortowanie po cenie dla Outdoor TV**: wrócą, gdy produkty dostaną ceny, razem z regułą dla "cena na zapytanie" (from spec 0071) · needs a decision
 - **Filtr kraju dla Outdoor TV w widoku grupowym "Wszystko"**: dziś ukrywa produkty bez wierszy `product_country_eligibility`, do rozstrzygnięcia przy dodawaniu dostawy (from spec 0071) · needs a decision

@@ -75,13 +75,18 @@ test.describe("spec 0074: redesign panelu producenta", () => {
     test.setTimeout(240_000);
     await context.addCookies([{ name: "authjs.session-token", value: token, url: "http://localhost:3000", httpOnly: true, sameSite: "Lax" }]);
 
-    // Pulpit: blok reakcji z zapytaniem czekającym na ofertę (AC-3) i menu z pięcioma pozycjami (AC-1).
+    // Pulpit: spec 0089 zastąpiła blok reakcji (0074 AC-3) listą „Najważniejsze akcje” i sekcją
+    // ModularProjects; zapytanie o produkt nie trafia na pulpit (0089 AC-1, AC-6). Menu (AC-1) bez zmian.
     await page.goto("/pl/producer/panel");
     await expect(page.getByRole("heading", { name: "Pulpit" })).toBeVisible({ timeout: 90_000 });
-    await expect(page.getByText("Wymaga Twojej reakcji")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Najważniejsze akcje" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "ModularProjects", exact: true })).toBeVisible();
+    await expect(page.getByText("ModularProjects do wyceny")).toBeVisible();
+    await expect(page.getByText(/czeka(ją)? na ofertę/)).toHaveCount(0);
     const nav = page.getByRole("navigation").first();
     await expect(nav.getByRole("link", { name: /Zapytania/ })).toBeVisible();
-    await expect(nav.getByRole("link", { name: /Ustawienia firmy/ })).toBeVisible();
+    // Spec 0088 AC-11: Ustawienia firmy przeszły do menu konta, w nawigacji są Moce produkcyjne.
+    await expect(nav.getByRole("link", { name: /Moce produkcyjne/ })).toBeVisible();
 
     // Zapytania: wspólna lista, stara lista przekierowuje (AC-7, AC-8), brak kontaktu klienta.
     await page.goto("/pl/producer/panel/product-inquiries");

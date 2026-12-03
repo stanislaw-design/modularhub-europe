@@ -4,7 +4,6 @@ import { auth } from "@/auth";
 import { CreateRequestOnBehalfForm } from "@/components/internal/CreateRequestOnBehalfForm";
 import { Heading, Stack, Text } from "@/components/ui";
 import { getCountries } from "@/lib/data/countries";
-import { getPublishedProductOptionsForAdmin } from "@/lib/db/queries";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
 // Remove this opt-out after verifying the segment passes validation without it.
@@ -25,7 +24,7 @@ export default async function InternalNewLargeOrderPage({ params }: { params: Pr
     redirect(`/${locale}`);
   }
 
-  const [countries, products] = await Promise.all([getCountries(), getPublishedProductOptionsForAdmin()]);
+  const countries = await getCountries();
 
   return (
     <Stack gap={5}>
@@ -49,7 +48,6 @@ export default async function InternalNewLargeOrderPage({ params }: { params: Pr
       <CreateRequestOnBehalfForm
         locale={locale}
         countries={countries.map((country) => ({ code: country.code, name: country.name }))}
-        products={products}
       />
     </Stack>
   );

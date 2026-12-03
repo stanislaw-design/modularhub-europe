@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button, Text } from "@/components/ui";
 import { selectProjectQuote, type SelectProjectQuoteErrorCode } from "@/lib/project-quote-actions";
+import { SupportHelpLink } from "@/components/support/SupportHelpLink";
 
 interface SelectQuoteButtonProps {
   quoteId: string;
@@ -29,6 +30,7 @@ export function SelectQuoteButton({ quoteId, isSelected, hasOtherSelection }: Se
   const t = useTranslations("SelectQuoteButton");
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
+  const [needsHelp, setNeedsHelp] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   function handleSelect() {
@@ -36,6 +38,7 @@ export function SelectQuoteButton({ quoteId, isSelected, hasOtherSelection }: Se
     startTransition(async () => {
       const result = await selectProjectQuote(quoteId);
       if (!result.ok) {
+        setNeedsHelp(result.errorCode === "already_connected");
         setError(t(ERROR_KEY[result.errorCode ?? "generic"]));
         return;
       }
@@ -57,6 +60,7 @@ export function SelectQuoteButton({ quoteId, isSelected, hasOtherSelection }: Se
           {error}
         </p>
       )}
+      {error && needsHelp && <SupportHelpLink role="client" className="text-body text-brand-v5-ink" />}
     </div>
   );
 }

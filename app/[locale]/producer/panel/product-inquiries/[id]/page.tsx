@@ -4,9 +4,8 @@ import { ArrowLeft } from "lucide-react";
 import { notFound } from "next/navigation";
 import { InquiryAttachmentsPanel } from "@/components/inquiry-attachments/InquiryAttachmentsPanel";
 import { getInquiryAttachmentLabels } from "@/components/inquiry-attachments/getInquiryAttachmentLabels";
-import { QuoteFormModal } from "@/components/producent/QuoteFormModal";
-import { Heading, Stack, StatusPill, Text } from "@/components/ui";
-import { getProducerIdForUser, getProductInquiryForProducerDetail } from "@/lib/db/queries";
+import { Button, Heading, Stack, StatusPill, Text } from "@/components/ui";
+import { getProducerIdForUser, getProductInquiryForProducerDetail, getQuoteDraft } from "@/lib/db/queries";
 import { listInquiryAttachments } from "@/lib/inquiry-attachment-actions";
 import { requirePanelProducerSession } from "@/lib/panel-session";
 
@@ -18,19 +17,22 @@ export const instant = false;
 const dateFormatter = new Intl.DateTimeFormat("pl-PL", { dateStyle: "medium" });
 
 // Szczegóły zapytania o produkt producenta (spec 0070 AC-21): pełne dane do wyceny bez
-// kontaktu inwestora (AC-22), termin ofert, stan własnej oferty i ten sam formularz
-// oferty co na tablicy. Cudze i nieistniejące zapytanie dają 404.
+// kontaktu inwestora (AC-22), termin ofert, stan własnej oferty i link do tego samego
+// kreatora wyceny co na tablicy (spec 0095). Cudze i nieistniejące zapytanie dają 404.
 export default async function ProducerProductInquiryDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string; id: string }>;
+  searchParams: Promise<{ draft?: string }>;
 }) {
-  const { locale, id } = await params;
+  const [{ locale, id }, query] = await Promise.all([params, searchParams]);
   const selfHref = `/${locale}/producer/panel/product-inquiries/${id}`;
-  const [session, t, tBoard, tIntendedUse] = await Promise.all([
+  const [session, t, tBoard, tForm, tIntendedUse] = await Promise.all([
     requirePanelProducerSession(locale, selfHref),
     getTranslations("ProducerProductInquiryDetailPage"),
     getTranslations("ProducerBoardDetailPage"),
+    getTranslations("QuoteForm"),
     getTranslations("IntendedUse"),
   ]);
 
@@ -63,6 +65,8 @@ export default async function ProducerProductInquiryDetailPage({
 
   const isLocked = detail.ownQuoteStatus === "accepted";
   const showQuoteForm = !isLocked && detail.acceptingQuotes && !detail.ownQuotePublished;
+  // Spec 0095 AC-1, AC-16: oferta składana w kreatorze na osobnej stronie, szkic ma pierwszeństwo.
+  const draft = showQuoteForm && producerId ? await getQuoteDraft(producerId, { bulkProductInquiryId: id }, "") : null;
   const formatDay = (value: string | null) => (value ? dateFormatter.format(new Date(`${value}T00:00:00`)) : "—");
   const hasStart = detail.startWindowFrom || detail.startWindowTo;
   const hasDelivery = detail.deliveryWindowFrom || detail.deliveryWindowTo;
@@ -103,8 +107,22 @@ export default async function ProducerProductInquiryDetailPage({
             {!showQuoteForm && !isLocked && !detail.ownQuotePublished && (
               <Text tone="muted">{tBoard("quotesClosedNote")}</Text>
             )}
+            {detail.acceptingQuotes && (query?.draft === "saved" || query?.draft === "discarded") && (
+              <p role="status" className="font-sans text-body text-status-approved">
+                {query.draft === "saved" ? tBoard("draftSavedNotice") : tBoard("draftDiscardedNotice")}
+              </p>
+            )}
             {showQuoteForm && (
-              <QuoteFormModal bulkProductInquiryId={detail.id} isRevision={detail.ownQuoteStatus !== null} />
+              <Stack gap={1} className="w-full sm:items-end">
+                <Button as="a" href={`${selfHref}/quote`} className="w-full">
+                  {draft ? tBoard("continueDraft") : detail.ownQuoteStatus !== null ? tForm("openRevision") : tForm("open")}
+                </Button>
+                {draft && (
+                  <Text variant="label" tone="muted">
+                    {tBoard("draftSavedAt", { date: dateFormatter.format(draft.updatedAt) })}
+                  </Text>
+                )}
+              </Stack>
             )}
             </div>
           </div>

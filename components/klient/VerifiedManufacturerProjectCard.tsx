@@ -1,13 +1,12 @@
 import { getTranslations } from "next-intl/server";
 import Image from "next/image";
 import Link from "next/link";
-import { DataText, Heading, StatusPill, Text } from "@/components/ui";
+import { Heading, StatusPill, Text } from "@/components/ui";
 import type { CountryCode, Project } from "@/lib/data/types";
 import { COUNTRY_FLAGS } from "@/lib/countries";
 import { getProductAltSubject } from "@/lib/product-alt";
 
 const countryFlag = COUNTRY_FLAGS;
-const priceFormatter = new Intl.NumberFormat("pl-PL", { maximumFractionDigits: 0 });
 
 interface VerifiedManufacturerProjectCardProps {
   project: Project;
@@ -77,11 +76,6 @@ export async function VerifiedManufacturerProjectCard({
               })}{" "}
           · {countryFlag[project.countryOfProduction]} {countryName}
         </Text>
-        <DataText as="p" className="text-body-l font-semibold">
-          {project.priceOnRequest
-            ? tCard("priceOnRequest")
-            : tCard("priceFrom", { price: priceFormatter.format(project.priceMin) })}
-        </DataText>
         <div className="mt-auto flex flex-wrap gap-brand-3 border-t border-brand-v5-line pt-brand-2">
           {unitsPerMonth !== null && (
             <Text tone="muted" surface="v5" className="text-data">

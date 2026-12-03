@@ -17,8 +17,15 @@ function sign(kind: InquiryKind, inquiryId: string, expiresAtMs: number): string
   return createHmac("sha256", deriveKey()).update(`${kind}:${inquiryId}:${expiresAtMs}`).digest("hex");
 }
 
-export function createUploadToken(kind: InquiryKind, inquiryId: string, now: Date = new Date()): string {
-  const expiresAtMs = now.getTime() + UPLOAD_TOKEN_TTL_MS;
+// `ttlMs` pozwala wysyłce grupy (spec 0092) wydać token na co najmniej 60 minut. Rodzaj jest
+// częścią podpisu, więc token grupy nie otworzy zapytania o tym samym id i odwrotnie.
+export function createUploadToken(
+  kind: InquiryKind,
+  inquiryId: string,
+  now: Date = new Date(),
+  ttlMs: number = UPLOAD_TOKEN_TTL_MS,
+): string {
+  const expiresAtMs = now.getTime() + ttlMs;
   return `${expiresAtMs}.${sign(kind, inquiryId, expiresAtMs)}`;
 }
 

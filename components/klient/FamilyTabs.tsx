@@ -1,14 +1,13 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
-import type { CountryCode } from "@/lib/data/types";
 import { OUTDOOR_TV_PATH, resolveFamilyGroup, type FamilyFilterValue, type ProductFamilyGroup } from "@/lib/product-family-groups";
 import type { SizeThreshold } from "@/lib/size-thresholds";
 import { FamilyRefineSelect } from "./FamilyRefineSelect";
+import { PlannedFamilyTabs } from "./PlannedFamilyTabs";
 
 interface FamilyTabsProps {
   locale: string;
   family: FamilyFilterValue;
-  countryCode?: CountryCode;
   sizeMin?: SizeThreshold;
   sizeMax?: SizeThreshold;
 }
@@ -18,9 +17,9 @@ interface FamilyTabsProps {
 // dom, ten sam podział co CategoryShowcase na stronie głównej); w obrębie
 // grupy "Więcej niż dom" drugi poziom pozwala doprecyzować do jednej
 // konkretnej podkategorii (Spa modułowe/Kontenery modułowe, spec 0039) albo
-// wrócić do widoku łączonego ("Wszystko", AC-3). Zachowuje kraj/metraż przy
-// przełączeniu, żeby nie gubić reszty filtra.
-export async function FamilyTabs({ locale, family, countryCode, sizeMin, sizeMax }: FamilyTabsProps) {
+// wrócić do widoku łączonego ("Wszystko", AC-3). Zachowuje metraż przy
+// przełączeniu (kraj od spec 0090 AC-11 nie jest filtrem /results).
+export async function FamilyTabs({ locale, family, sizeMin, sizeMax }: FamilyTabsProps) {
   const t = await getTranslations("FamilyTabs");
   const activeGroup = resolveFamilyGroup(family);
 
@@ -46,14 +45,22 @@ export async function FamilyTabs({ locale, family, countryCode, sizeMin, sizeMax
     if (value === "outdoor-kitchen") return `/${locale}/outdoor-kitchen`;
     const params = new URLSearchParams();
     if (value !== "dom") params.set("family", value);
-    if (countryCode) params.set("country", countryCode);
     if (sizeMin !== undefined) params.set("sizeMin", String(sizeMin));
     if (sizeMax !== undefined) params.set("sizeMax", String(sizeMax));
     const query = params.toString();
     return `/${locale}/results${query ? `?${query}` : ""}`;
   }
 
+  // Spec 0092 AC-1: rodziny z „Co planujesz?” (te same co kafelki kreatora).
+  const plannedOptions = [
+    { family: "dom" as const, label: t("home") },
+    { family: "spa-modulowe" as const, label: t("spa") },
+    { family: "kontenery-modulowe" as const, label: t("containers") },
+    { family: "outdoor-kitchen" as const, label: t("outdoorKitchen") },
+  ].map((option) => ({ ...option, href: hrefFor(option.family) }));
+
   return (
+    <PlannedFamilyTabs options={plannedOptions} active={family}>
     <div className="flex flex-col gap-brand-1">
       <nav aria-label={t("navAriaLabel")} className="flex gap-brand-2 border-b border-brand-v5-line">
         {groupTabs.map((tab) => {
@@ -83,5 +90,6 @@ export async function FamilyTabs({ locale, family, countryCode, sizeMin, sizeMax
         />
       )}
     </div>
+    </PlannedFamilyTabs>
   );
 }

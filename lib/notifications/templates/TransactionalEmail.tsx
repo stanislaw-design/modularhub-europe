@@ -1,5 +1,5 @@
-import { Body, Button, Container, Head, Heading, Hr, Html, Link, Preview, Section, Text } from "@react-email/components";
-import { COMPANY_ADDRESS_LINES, SUPPORT_EMAIL, SUPPORT_PHONE } from "./contact";
+import { Body, Button, Column, Container, Head, Heading, Hr, Html, Img, Link, Preview, Row, Section, Text } from "@react-email/components";
+import { COMPANY_ADDRESS_LINES, helpPageUrl, SUPPORT_EMAIL, SUPPORT_PHONE } from "./contact";
 import type { TransactionalEmailProps } from "./types";
 
 // Wspólny wizualny szkielet wszystkich pięciu szablonów e mail transakcyjnych
@@ -31,7 +31,7 @@ function BrandLogoMark() {
   );
 }
 
-export function TransactionalEmail({ preview, heading, body, ctaLabel, ctaHref, badge, reference }: TransactionalEmailProps) {
+export function TransactionalEmail({ preview, heading, body, ctaLabel, ctaHref, badge, reference, items }: TransactionalEmailProps) {
   return (
     <Html>
       <Head />
@@ -75,6 +75,34 @@ export function TransactionalEmail({ preview, heading, body, ctaLabel, ctaHref, 
             {body}
           </Text>
 
+          {items && items.length > 0 && (
+            <Section style={{ marginBottom: 32 }}>
+              {items.map((item, index) => (
+                <Row key={`${index}-${item.title}`} style={{ borderTop: `1px solid ${COLORS.background}`, padding: "10px 0" }}>
+                  <Column style={{ width: 72, verticalAlign: "middle" }}>
+                    {item.imageUrl ? (
+                      <Img src={item.imageUrl} alt="" width="64" height="48" style={{ borderRadius: 4, objectFit: "cover" }} />
+                    ) : (
+                      <div style={{ width: 64, height: 48, borderRadius: 4, backgroundColor: COLORS.background }} />
+                    )}
+                  </Column>
+                  <Column style={{ verticalAlign: "middle" }}>
+                    <Text style={{ color: COLORS.heading, fontSize: 14, fontWeight: 600, margin: 0 }}>
+                      {item.href ? (
+                        <Link href={item.href} style={{ color: COLORS.heading }}>
+                          {item.title}
+                        </Link>
+                      ) : (
+                        item.title
+                      )}
+                    </Text>
+                    {item.detail && <Text style={{ color: COLORS.body, fontSize: 13, margin: 0 }}>{item.detail}</Text>}
+                  </Column>
+                </Row>
+              ))}
+            </Section>
+          )}
+
           <Section style={{ textAlign: "center", marginBottom: 40 }}>
             <Button
               href={ctaHref}
@@ -99,7 +127,10 @@ export function TransactionalEmail({ preview, heading, body, ctaLabel, ctaHref, 
             <Link href={`mailto:${SUPPORT_EMAIL}`} style={{ color: COLORS.accent }}>
               {SUPPORT_EMAIL}
             </Link>{" "}
-            albo zadzwoń: {SUPPORT_PHONE}.
+            albo zadzwoń: {SUPPORT_PHONE}.{" "}
+            <Link href={helpPageUrl()} style={{ color: COLORS.accent }}>
+              Pomoc
+            </Link>
           </Text>
           {reference && (
             <Text style={{ color: COLORS.body, fontSize: 11, margin: "0 0 12px", textAlign: "center" }}>Nr referencyjny: {reference}</Text>

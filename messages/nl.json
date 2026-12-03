@@ -5,37 +5,32 @@
   "SiteHeader": {
     "nav": {
       "groups": {
-        "catalog": "Catalogus",
-        "orders": "Bestellingen",
+        "inspirations": "Inspiratie",
+        "modularProjects": "ModularProjects",
         "platform": "Platform",
-        "clientPanel": "Klantpaneel",
-        "producers": "Voor producenten",
+        "clientPanel": "Mijn account",
         "producerPanel": "Producentenpaneel"
       },
-      "catalog": {
-        "houses": "Modulaire huizen",
+      "inspirations": {
+        "houses": "Woningen",
         "saunas": "Sauna's",
-        "outdoorTv": "Outdoor TV",
-        "containers": "Modulaire containers",
-        "outdoorKitchen": "Buitenkeukens"
+        "outdoorKitchen": "Buitenkeukens",
+        "displays": "Schermen"
       },
-      "orders": {
-        "largeOrder": "ModularProjects-aanvraag (vanaf 3 huizen)",
-        "modularProjects": "ModularProjects referenties",
-        "verifiedManufacturers": "Geverifieerde fabrikanten"
-      },
-      "platform": {
-        "howItWorks": "Hoe het werkt",
-        "faq": "Veelgestelde vragen",
+      "main": {
+        "request": "Project indienen",
+        "realizations": "Projecten",
+        "producers": "Voor producenten",
         "contact": "Contact"
       },
       "clientPanel": {
-        "inquiries": "Mijn aanvragen",
-        "favorites": "Favorieten",
-        "verification": "Bedrijfsverificatie"
+        "quotes": "Mijn aanvragen",
+        "settings": "Instellingen"
       },
-      "producers": {
-        "join": "Word producent"
+      "footer": {
+        "howItWorks": "Hoe het werkt",
+        "faq": "Veelgestelde vragen",
+        "help": "Hulp"
       },
       "producerPanel": {
         "home": "Producentenpaneel",
@@ -43,7 +38,6 @@
         "inquiries": "Aanvragen"
       }
     },
-    "favorites": "Favorieten",
     "adminPanel": "Beheerderspaneel",
     "myProfile": "Mijn profiel",
     "producerPanel": "Producentenpaneel",
@@ -225,7 +219,17 @@
     "floorPlanLinkLabel": "Bekijk de plattegrond van {name}",
     "selectForCompare": "Vergelijk {name} met andere woningen",
     "selectForCompareSauna": "Vergelijk {name} met andere sauna's",
-    "compareLabel": "Vergelijk"
+    "compareLabel": "Vergelijk",
+    "familyLabel": {
+      "dom": "Woning",
+      "sauna": "Sauna",
+      "spa-modulowe": "Modulaire spa",
+      "kontenery-modulowe": "Modulaire container",
+      "outdoor-tv": "Outdoor TV",
+      "outdoor-kitchen": "Buitenkeuken"
+    },
+    "areaShort": "{area} m²",
+    "seatingValue": "{count, plural, one {# plaats} other {# plaatsen}}"
   },
   "ProductFamilyNoun": {
     "dom": {
@@ -265,8 +269,12 @@
     "modelCount": "{count, plural, one {# model} other {# modellen}}"
   },
   "ResultsHeader": {
-    "hint": "Verfijn de lijst op oppervlakte, prijs en andere criteria.",
+    "hint": "Inspiratie voor uw investering. Verfijn de lijst op soort en oppervlakte en neem het gekozen model op in een ModularProjects aanvraag.",
     "hintOutdoorTv": "Beperk de lijst op montagewijze en gebruik."
+  },
+  "ResultsPage": {
+    "metaTitle": "Inspiratie: modulaire woningen en objecten | ModularHub Europe",
+    "metaDescription": "Modellen van woningen, sauna's en buitenkeukens van geverifieerde producenten als inspiratie voor uw investering. Kies een richting en beschrijf uw project in één ModularProjects aanvraag."
   },
   "EmptyResults": {
     "heading": "Geen {familyMany} voldoen aan de gekozen criteria",
@@ -969,7 +977,12 @@
     "activeCounter": "Actieve aanvragen: {count} van {max}",
     "limitHint": "Sluit één aanvraag om een nieuwe toe te voegen.",
     "noQuotesYet": "We wachten op offertes van fabrikanten, deadline {date}.",
-    "closedGroupHeading": "Gesloten aanvragen"
+    "closedGroupHeading": "Gesloten aanvragen",
+    "verifyNotSubmitted": "Bevestig uw bedrijf om ModularProjects te gebruiken.",
+    "verifyPending": "We controleren uw bedrijf. We laten het u per e-mail weten.",
+    "verifyRejected": "We konden uw bedrijf niet verifiëren. Pas de bedrijfsgegevens aan.",
+    "verifyLink": "Naar bedrijfsgegevens",
+    "noQuotesPendingReview": "We beoordelen uw aanvraag. De offertetermijn start na goedkeuring."
   },
   "QuoteComparisonTable": {
     "caption": "Vergelijking van de offertes van fabrikanten",
@@ -1010,7 +1023,11 @@
     "attachmentsHeading": "Bijlagen",
     "attachmentLabel": "Offerte van {producer} (PDF)",
     "pendingNote": "We wachten op de bevestiging van uw bedrijfsgegevens. De fabrikant ontvangt uw contactgegevens direct daarna. Tot die tijd kunt u uw keuze wijzigen.",
-    "connectedNote": "De partijen zijn nu verbonden. De fabrikant en ModularHub nemen contact met u op. Bevestig prijs, omvang en planning in het systeem."
+    "connectedNote": "De partijen zijn nu verbonden. De fabrikant en ModularHub nemen contact met u op. Bevestig prijs, omvang en planning in het systeem.",
+    "newLabel": "Nieuw",
+    "inPdf": "in de pdf",
+    "detailsInPdf": "Details in de pdf",
+    "pdfUnavailable": "Bestand niet beschikbaar, neem contact op met ModularHub"
   },
   "DownloadQuotePdfButton": {
     "download": "PDF downloaden",
@@ -1026,6 +1043,7 @@
     "heading": "Profiel"
   },
   "KlientProjektPage": {
+    "backToInspirations": "Terug naar de inspiraties",
     "price": "Prijs",
     "priceOnRequest": "Prijs op aanvraag",
     "priceOnRequestHint": "De prijs wordt rechtstreeks met de producent afgesproken na uw aanvraag.",
@@ -1083,7 +1101,7 @@
     "addToShortlist": "Toevoegen aan shortlist",
     "checkPlot": "Controleer uw perceel voor dit project",
     "from": "vanaf",
-    "priceAndScopeHeading": "Prijs en omvang",
+    "priceAndScopeHeading": "Omvang per standaard",
     "variantPickerAriaLabel": "Afwerkingsniveau",
     "priceForStandard": "Prijs · {standard}",
     "netVat": "netto",
@@ -1106,7 +1124,7 @@
     "sectionNavScrollRight": "Sectiebalk naar rechts scrollen",
     "sectionNav": {
       "uklad": "Indeling van de woning",
-      "cena": "Prijs en omvang",
+      "cena": "Omvang",
       "opcje": "Extra opties",
       "dzialka": "Perceel en levering",
       "harmonogram": "Planning",
@@ -1142,7 +1160,9 @@
     "collaborationHeading": "Zo werken we samen",
     "commercialUsesHeading": "Commercieel gebruik",
     "optionsShowMore": "Meer opties tonen ({count})",
-    "optionsShowLess": "Minder opties tonen"
+    "optionsShowLess": "Minder opties tonen",
+    "askInModularProjects": "Vraag aan via ModularProjects",
+    "requestNote": "Dit model gaat als inspiratie mee in uw aanvraag. Daar beschrijft u de hele investering."
   },
   "OutdoorTvPage": {
     "price": "Prijs",
@@ -1168,7 +1188,8 @@
       "wPraktyce": "In de praktijk",
       "partner": "Partner",
       "faq": "Documenten en vragen"
-    }
+    },
+    "askInModularProjects": "Vraag aan via ModularProjects"
   },
   "ProjectVideoSection": {
     "realUseHeading": "Zo ziet het eruit in de praktijk",
@@ -1182,23 +1203,23 @@
     "heading": "Veelgestelde vragen",
     "subheading": "Geen antwoord gevonden? Neem contact met ons op via het contactformulier.",
     "howQuestion": "Hoe werkt ModularHub precies?",
-    "howAnswer": "U zoekt woningen, vergelijkt tot drie projecten en stuurt daarna één aanvraag naar geselecteerde producenten in plaats van ieder apart te schrijven. Een voorlopige conformiteitsbeoordeling ontvangt u in uw samenvattende offerte.",
-    "costQuestion": "Is het gebruik van het platform betaald?",
-    "costAnswer": "Aanbiedingen bekijken, vergelijken en aanvragen versturen zijn gratis. Alleen het optionele perceelanalyserapport voor een specifiek project is betaald.",
-    "priceQuestion": "Waarom is de prijs een bandbreedte en geen vast bedrag?",
-    "priceAnswer": "De uiteindelijke prijs hangt af van het afwerkingsniveau, het transport naar uw locatie en de omvang van de montage. De bandbreedte toont de werkelijke marge voordat u een bindend aanbod van de producent ontvangt.",
-    "complianceQuestion": "Wanneer ontvang ik de conformiteitsbeoordeling van een project?",
-    "complianceAnswer": "Een voorlopige beoordeling van het project aan de hand van de regels van uw bouwland ontvangt u in uw samenvattende offerte, na een gesprek met ons team. Ze is indicatief en geen juridisch advies.",
+    "howAnswer": "U beschrijft uw investering in één aanvraag. Geverifieerde producenten dienen offertes in, u ontvangt een overzicht ervan en wij brengen u in contact met de producent van uw keuze.",
+    "costQuestion": "Wat kost het gebruik van het platform?",
+    "costAnswer": "Een aanvraag verplicht u tot niets. De voorwaarden van de samenwerking noemen we voordat we u met de gekozen producent in contact brengen.",
+    "priceQuestion": "Waarom staan er geen prijzen op de site?",
+    "priceAnswer": "De prijs hangt af van de afwerkingsstandaard, het transport naar uw locatie en de omvang van de montage. Daarom noemen producenten hem in hun offertes op uw aanvraag, en wij zetten ze in het overzicht naast elkaar.",
     "producersQuestion": "Hoe weet u dat de producenten gecontroleerd zijn?",
-    "producersAnswer": "Elke producent op het platform doorloopt de ModularHub-verificatie, zichtbaar als badge op hun kaart, voordat hun projecten in de zoekresultaten verschijnen.",
-    "timeQuestion": "Hoe lang duurt het voordat u aanbiedingen ontvangt?",
-    "timeAnswer": "Meestal tot 48 uur na het versturen van de aanvraag — producenten reageren rechtstreeks op het adres dat u in het contactformulier heeft opgegeven."
+    "producersAnswer": "Elke producent doorloopt de verificatie van ModularHub voordat zijn modellen op de site verschijnen en voordat hij uw aanvraag ontvangt.",
+    "timeQuestion": "Wanneer ontvang ik offertes?",
+    "timeAnswer": "Elke aanvraag heeft een deadline voor offertes. U ziet die in uw paneel, samen met de offertes die al binnen zijn.",
+    "projectQuestion": "Kan ik een aanvraag doen voor een project dat ik al heb?",
+    "projectAnswer": "Ja. Kies „Ik heb een project”, beschrijf uw investering en voeg uw tekeningen toe. Zoekt u nog ideeën, begin dan met de inspiratie en geef het model aan dat u bevalt."
   },
   "ProjectCostComparisonTable": {
     "onlyDifferences": "Alleen verschillen tonen",
     "showMore": "Toon meer ({count})",
     "showFewer": "Toon minder",
-    "tableCaption": "Kostenvergelijking tussen afwerkingsniveaus",
+    "tableCaption": "Omvang van elk afwerkingsniveau",
     "lineItemColumn": "Post",
     "priceFrom": "vanaf {price} €",
     "priceOnRequest": "Prijs op aanvraag",
@@ -1466,14 +1487,15 @@
       "dokumenty": "Documenten en vragen"
     },
     "optionsShowMore": "Meer opties tonen ({count})",
-    "optionsShowLess": "Minder opties tonen"
+    "optionsShowLess": "Minder opties tonen",
+    "askInModularProjects": "Vraag aan via ModularProjects"
   },
   "SaunaCategoryPage": {
     "metaTitle": "Sauna's | ModularHub Europe",
-    "metaDescription": "Modulaire sauna's van geselecteerde producenten. Vergelijk zitplaatsen, hout, isolatie en prijs, filter op producent en stuur een aanvraag.",
+    "metaDescription": "Modulaire sauna's van geverifieerde producenten als inspiratie voor uw investering: hotel, vakantiepark, wellnessruimte. Beschrijf uw project in één ModularProjects aanvraag.",
     "heading": "Sauna's",
     "modelCount": "Modellen: {count}",
-    "intro": "Kant en klare modulaire sauna's van producenten op ons platform. Beperk de lijst op zitplaatsen, prijs of producent en zet maximaal drie modellen naast elkaar.",
+    "intro": "Sauna's voor vakantieparken, hotels en woonprojecten. Gebruik ze als inspiratie: kies het model dat de richting toont, en wij verzamelen offertes van producenten voor uw aantal stuks.",
     "breadcrumbAriaLabel": "Kruimelpad",
     "breadcrumbHome": "Home",
     "breadcrumbCurrent": "Sauna's",
@@ -1550,95 +1572,6 @@
     "keywordPlaceholder": "Naam of beschrijving",
     "searchAriaLabel": "Zoeken",
     "clearFilters": "Filters wissen"
-  },
-  "SearchCard": {
-    "budgetAny": "Elk budget",
-    "budgetUpTo50k": "tot €50K",
-    "budget50to100k": "€50K–100K",
-    "budget100to150k": "€100K–150K",
-    "budget150to250k": "€150K–250K",
-    "budgetOver250k": "boven €250K",
-    "categoryHome": "Woningen",
-    "categoryMore": "Meer dan een woning",
-    "categoryAriaLabel": "Productcategorie",
-    "whereLabel": "Waar bouwt u?",
-    "wherePlaceholder": "Elk land",
-    "whereAriaLabel": "Doelland",
-    "budgetLabel": "Budget",
-    "budgetAriaLabel": "Budget",
-    "areaLabel": "Oppervlakte",
-    "areaPlaceholder": "Elke",
-    "searchButton": "Woningen zoeken",
-    "categoryLinksAriaLabel": "Categorieën binnen Meer dan een woning",
-    "categoryLinkSpa": "Sauna's",
-    "categoryLinkContainers": "Modulaire containers",
-    "categoryLinkOutdoorTv": "Outdoor TV",
-    "categoryLinkOutdoorKitchen": "Buitenkeukens"
-  },
-  "FloatingSearchButton": {
-    "prompt": "Waar bent u vandaag naar op zoek?",
-    "buttonAriaLabel": "Ga naar de zoekresultaten"
-  },
-  "Testimonials": {
-    "heading": "Wat onze klanten zeggen",
-    "subheading": "Illustratieve reviews, in afwachting van onze eerste echte klanten.",
-    "countryPl": "Polen",
-    "countryDe": "Duitsland",
-    "countryNl": "Nederland",
-    "quote1": "Ik stuurde in één avond een aanvraag naar drie producenten, in plaats van elk apart te schrijven. De antwoorden kwamen binnen twee dagen.",
-    "quote2": "Eén aanvraag naar meerdere producenten in plaats van elk apart schrijven bespaarde me weken aan correspondentie.",
-    "quote3": "Ik vond het fijn dat ik meteen de uitgesplitste prijs zag — woning, transport, montage — in plaats van één mysterieus totaalbedrag.",
-    "quote4": "Door drie projecten naast elkaar te vergelijken zag ik dat ik te veel betaalde voor vierkante meters die ik niet nodig had.",
-    "quote5": "Het platform is onafhankelijk van de producenten, dus ik voelde dat het me adviseerde in plaats van iets verkocht."
-  },
-  "ClosingCta": {
-    "eyebrow": "Weet u niet waar te beginnen?",
-    "heading": "Ontvang binnen 48 uur 3 passende aanbiedingen",
-    "body": "Vertel ons wat u nodig heeft en wij bekijken voor u gepersonaliseerde aanbiedingen van de beste producenten.",
-    "cta": "Ontvang gratis aanbiedingen",
-    "step1Title": "Vertel ons wat u nodig heeft",
-    "step1Description": "Beantwoord een paar vragen over uw droomwoning.",
-    "step2Title": "Wij selecteren de beste producenten",
-    "step2Description": "Wij kiezen gecontroleerde producenten die bij uw project passen.",
-    "step3Title": "U ontvangt aanbiedingen",
-    "step3Description": "U ontvangt aanbiedingen en kiest de beste optie voor uzelf."
-  },
-  "HowItWorksExplainer": {
-    "heading": "Zo werkt ModularHub",
-    "subheading": "Vijf stappen van uw eerste zoekopdracht tot de sleuteloverdracht.",
-    "stage1Title": "Zoeken",
-    "stage1Description": "Kies een oppervlakte in de zoekfunctie en bekijk de passende woningen. Het bouwland geeft u op in de aanvraag.",
-    "stage2Title": "Vergelijken",
-    "stage2Description": "Zet tot drie projecten naast elkaar: prijs, oppervlakte, niveau.",
-    "stage3Title": "Conformiteit ontdekken",
-    "stage3Description": "Een voorlopige conformiteitsbeoordeling van het project ontvangt u in uw samenvattende offerte.",
-    "stage4Title": "Aanbiedingen aanvragen",
-    "stage4Description": "Stuur in één keer een aanvraag naar de gekozen producenten.",
-    "stage5Title": "Woning ontvangen",
-    "stage5Description": "Volg productie, transport en montage tot aan de sleuteloverdracht.",
-    "actorYou": "U doet",
-    "actorUs": "Wij doen",
-    "actorProducer": "Producent doet",
-    "cta": "Begin met zoeken"
-  },
-  "CategoryShowcase": {
-    "headingUnderline": "Meer",
-    "headingRest": "dan een woning",
-    "spaName": "Sauna's",
-    "spaDescription": "Modulaire sauna's voor uw tuin",
-    "containersName": "Modulaire containers",
-    "containersDescription": "Horeca, dienstverlening en wonen, kant-en-klaar te plaatsen",
-    "imageAlt": "Voorbeeldproject uit de categorie {category}",
-    "viewOffers": "Bekijk aanbiedingen",
-    "viewOffersShort": "Bekijk",
-    "productCount": {
-      "one": "1 product",
-      "few": "{count} producten",
-      "many": "{count} producten"
-    },
-    "priceFrom": "vanaf €{price}",
-    "nextCategory": "Volgende categorie",
-    "dotLabel": "Ga naar {category}"
   },
   "FamilyTabs": {
     "navAriaLabel": "Productfamilie",
@@ -1739,13 +1672,19 @@
     "genericError": "De beslissing kon niet worden opgeslagen. Probeer het opnieuw."
   },
   "Hero": {
+    "eyebrowService": "ModularProjects",
+    "eyebrowTagline": "modulaire investeringen in Europa",
     "trustVerified": "Geverifieerde producenten",
-    "trustPricing": "Transparante prijzen",
     "headingLine1": "Uw",
-    "headingUnderline1": "woning.",
-    "headingLine2": "Verstandig",
-    "headingUnderline2": "gekozen.",
-    "subheading": "Vergelijk gecontroleerde modulaire woningen uit heel Europa."
+    "headingUnderline1": "project.",
+    "headingLine2": "Onze",
+    "headingUnderline2": "producenten.",
+    "subheading": "Beschrijf uw investering één keer. Geverifieerde modulaire producenten dienen offertes in, en wij bundelen ze in één overzicht.",
+    "trustOneRequest": "Eén aanvraag, offertes van meerdere producenten",
+    "trustSummary": "Alle offertes op één plek samengevat",
+    "statProducers": "{count, plural, one {producent} other {producenten}}",
+    "statModels": "{count, plural, one {model in de catalogus} other {modellen in de catalogus}}",
+    "statCountries": "{count, plural, one {land in Europa} other {landen in Europa}}"
   },
   "ComplianceEngineShowcase": {
     "headingBefore": "Een voorlopige",
@@ -1760,25 +1699,6 @@
     "step2Text": "We stemmen het bouwland en de eisen met u af.",
     "step3Title": "U ontvangt een samenvattende offerte",
     "step3Text": "Deze bevat een voorlopige conformiteitsbeoordeling van het project."
-  },
-  "CompareHomesTeaser": {
-    "heading": "Vergelijk woningen naast elkaar",
-    "subheading": "Zet tot drie projecten naast elkaar en bekijk de verschillen in prijs, oppervlakte en kamers op één scherm.",
-    "compareButton": "Woningen vergelijken",
-    "captionCompare": "Voorbeeldvergelijking van {count} woningen: prijs, oppervlakte en aantal kamers",
-    "featureColumnSr": "Kenmerk",
-    "priceFromRow": "Prijs vanaf",
-    "floorAreaRow": "Oppervlakte",
-    "roomsRow": "Kamers",
-    "pricePerM2Row": "Prijs per m²",
-    "bedroomsRow": "Slaapkamers",
-    "warrantyRow": "Garantie op de constructie",
-    "perSquareMeter": "{price} / m²",
-    "warrantyYears": "{count, plural, one {# jaar} other {# jaar}}",
-    "bestLowest": "Laagste",
-    "bestLargest": "Grootste",
-    "bestMost": "Meeste",
-    "bestLongest": "Langste"
   },
   "ProducerShowcase": {
     "heading": "Geverifieerde producenten",
@@ -1807,11 +1727,6 @@
     "deliveryTo": "Levering: {countries}",
     "modelsHeading": "Modellen van deze producent",
     "noModels": "Deze producent heeft momenteel geen gepubliceerde modellen."
-  },
-  "PopularHomes": {
-    "heading": "Populaire woningen",
-    "subheading": "Geselecteerde projecten van geverifieerde producenten, met prijs en afwerkingsniveau.",
-    "viewAll": "Alle woningen bekijken"
   },
   "PanelTabs": {
     "navAriaLabel": "Klantenpaneel",
@@ -1858,7 +1773,7 @@
     "sectionContactHeading": "Uw gegevens",
     "sectionInvestorHeading": "Investeerdersstatus",
     "investorLabel": "Ik ben een investeerder",
-    "investorDescription": "U plant een bestelling van 3 of meer woningen.",
+    "investorDescription": "U plant een investering in modulaire woningen, van één villa tot een heel park.",
     "nameLabel": "Volledige naam",
     "phoneLabel": "Telefoon",
     "companyNameLabel": "Bedrijfsnaam",
@@ -1910,21 +1825,35 @@
     "greeting": "Welkom, {company}",
     "noProfile": "Er zijn geen bedrijfsgegevens gevonden voor dit account.",
     "addProduct": "Product toevoegen",
-    "reactionHeading": "Vraagt uw reactie",
+    "reactionHeading": "Belangrijkste acties",
     "reactionEmpty": "Er wacht niets op uw reactie",
-    "reactionCta": "Openen",
-    "needsOfferTitle": "{count, plural, one {# aanvraag wacht op een offerte} other {# aanvragen wachten op een offerte}}",
-    "oldestToday": "De oudste kwam vandaag binnen",
-    "oldestDays": "De oudste wacht al {days} d.",
-    "decisionTitle": "Een klant heeft over uw offerte beslist",
-    "decisionDetail": "Bekijk de beslissing en de vervolgstappen",
-    "boardTitle": "{count, plural, one {# ModularProjects-aanvraag wacht op uw offerte} other {# ModularProjects-aanvragen wachten op uw offerte}}",
-    "boardDetail": "Dien uw offerte in voor de deadline",
-    "capacityNotSubmitted": "Vul uw capaciteitsprofiel aan om ModularProjects te zien",
-    "capacityPending": "Uw capaciteitsprofiel wacht op verificatie",
-    "capacityRejected": "Uw capaciteitsprofiel is afgewezen, pas het aan",
-    "tileInquiries": "Open aanvragen",
-    "tileInquiriesDetail": "Verzonden offertes: {count}",
+    "reactionCtaWin": "Details bekijken",
+    "reactionCtaQuote": "Offreren",
+    "reactionCtaResult": "Resultaat bekijken",
+    "reactionCtaCapacity": "Aanvullen",
+    "reactionShowMore": "Meer tonen ({count})",
+    "decisionAcceptedTitle": "De klant heeft uw offerte gekozen",
+    "decisionAcceptedPlatformTitle": "ModularHub heeft uw offerte gekozen",
+    "decisionRejectedTitle": "De klant heeft een andere producent gekozen",
+    "decisionRejectedPlatformTitle": "ModularHub heeft een andere offerte gekozen",
+    "deadlineDaysTitle": "{days, plural, one {De offertetermijn verloopt over # dag} other {De offertetermijn verloopt over # dagen}}",
+    "deadlineTodayTitle": "De offertetermijn verloopt vandaag",
+    "projectUnits": "{count, plural, one {# woning} other {# woningen}}",
+    "projectsHeading": "ModularProjects",
+    "projectsSeeAll": "Alles bekijken ({count})",
+    "projectsNew": "Nieuw",
+    "projectsDeadline": "Offertes tot {date}",
+    "projectsDeadlineDays": "{days, plural, one {over # dag} other {over # dagen}}",
+    "projectsDeadlineToday": "vandaag",
+    "projectsEmpty": "Er zijn geen nieuwe projecten om te offreren",
+    "projectsEmptyLink": "Naar ModularProjects",
+    "projectsLocked": "Zodra uw productiecapaciteit is goedgekeurd, ziet u hier projecten van investeerders.",
+    "projectsLockedLink": "Naar productiecapaciteit",
+    "tileBoard": "ModularProjects om te offreren",
+    "tileBoardNew": "{count} nieuw",
+    "capacityNotSubmitted": "Vul uw productiecapaciteit in om ModularProjects te zien",
+    "capacityPending": "Uw productiecapaciteit wacht op verificatie",
+    "capacityRejected": "Uw productiecapaciteit is afgewezen, pas deze aan",
     "tileQuotes": "Mijn offertes",
     "tileQuotesDetail": "Wachten op de klant",
     "tileProducts": "Actieve producten",
@@ -1932,7 +1861,7 @@
     "checklistHeading": "Rond uw profiel af",
     "checklistProgress": "{done} van {total}",
     "taskCompany": "Bedrijfsgegevens aanvullen",
-    "taskCapacity": "Capaciteitsprofiel laten goedkeuren",
+    "taskCapacity": "Productiecapaciteit laten goedkeuren",
     "taskCertificate": "Certificaat toevoegen",
     "taskProducts": "Producten aanvullen"
   },
@@ -2010,29 +1939,35 @@
     "filterClear": "Filters wissen",
     "emptyFiltered": "Geen aanvragen komen overeen met de gekozen filters.",
     "heading": "ModularProjects",
-    "intro": "ModularProjects aanvragen die passen bij uw profiel: productfamilies en capaciteit. Dien een offerte in voor elke aanvraag.",
+    "intro": "Aanvragen van investeerders die passen bij uw producten en productiecapaciteit.",
     "notApprovedHeading": "ModularProjects is alleen beschikbaar voor volumegeverifieerde producenten",
-    "notApprovedDescription": "Vul je productiecapaciteitsprofiel in zodat een beheerder je kan verifiëren.",
-    "completeProfileLink": "Vul je capaciteitsprofiel aan",
+    "notApprovedDescription": "Vul uw productiecapaciteit in zodat een beheerder u kan verifiëren.",
+    "completeProfileLink": "Vul uw productiecapaciteit in",
     "emptyMessage": "Geen aanvragen komen overeen met uw profiel.",
-    "columnCountry": "Land",
-    "columnProjectType": "Projecttype",
-    "columnUnits": "Eenheden",
-    "trustSignalNew": "Nieuw",
-    "trustSignalComplete": "Gegevens compleet",
+    "trustSignalNew": "Contactgegevens onvolledig",
     "previousPage": "Vorige",
     "nextPage": "Volgende",
     "pageLabel": "Pagina {current} van {total}",
     "paginationAriaLabel": "Pagina's van ModularProjects",
-    "columnFamilies": "Families",
-    "columnFloorArea": "Vloeroppervlak (m²)",
     "columnDeadline": "Uiterste datum voor offertes",
     "columnOwnQuote": "Uw offerte",
     "ownQuoteNone": "Niet ingediend",
-    "notDeliveringNote": "Dit land staat niet op uw leverlijst",
-    "notDeliveringLink": "Voeg een land toe in uw capaciteitsprofiel",
+    "notDeliveringNote": "Buiten uw leverlanden",
+    "notDeliveringLink": "Voeg een land toe in uw productiecapaciteit",
     "onlyMyCountries": "Alleen mijn leverlanden",
-    "hiddenByDelivery": "{count, plural, one {# aanvraag} other {# aanvragen}} buiten uw leverlanden verborgen."
+    "hiddenByDelivery": "{count, plural, one {# aanvraag} other {# aanvragen}} buiten uw leverlanden verborgen.",
+    "newLabel": "Nieuw",
+    "columnRequest": "Aanvraag",
+    "outsideDelivery": "{count, plural, one {# aanvraag komt} other {# aanvragen komen}} uit landen buiten uw leverlijst.",
+    "columnCountry": "Land",
+    "columnProjectType": "Projecttype",
+    "columnFamilies": "Families",
+    "sortLabel": "Sorteren",
+    "sortNewest": "Nieuwste",
+    "sortOldest": "Oudste",
+    "sortDeadlineSoon": "Dichtstbijzijnde offertetermijn",
+    "sortDeadlineLate": "Verste offertetermijn",
+    "sortByDeadline": "Sorteren op offertetermijn"
   },
   "ProducerBoardDetailPage": {
     "platformBuyerLabel": "Opdrachtgever",
@@ -2061,7 +1996,7 @@
     "locationDetailLabel": "Locatie",
     "extrasNoteLabel": "Extra opmerkingen",
     "trustSignalLabel": "Contactgegevens investeerder",
-    "trustSignalNew": "Nieuw",
+    "trustSignalNew": "Contactgegevens onvolledig",
     "trustSignalComplete": "Gegevens compleet",
     "ownQuoteStatusLabel": "Jouw offerte",
     "ownQuoteStatusActive": "Actief",
@@ -2069,7 +2004,16 @@
     "ownQuoteStatusRejected": "Afgewezen",
     "ownQuoteStatusSuperseded": "Vervangen",
     "notDeliveringNote": "Dit land staat niet op uw leverlijst",
-    "notDeliveringLink": "Voeg een land toe in uw capaciteitsprofiel"
+    "notDeliveringLink": "Voeg een land toe in uw productiecapaciteit",
+    "inspirationHeading": "Inspiratie van de investeerder",
+    "inspirationIntro": "Het catalogusmodel dat de investeerder als voorbeeld heeft gekozen.",
+    "inspirationLink": "Bekijk in de catalogus",
+    "inspirationUnavailable": "Dit model staat niet meer in de catalogus.",
+    "positionNoteLabel": "Opmerkingen bij deze positie",
+    "draftSavedNotice": "Concept opgeslagen. U kunt het afmaken wanneer u wilt, vóór de offertedeadline.",
+    "draftDiscardedNotice": "Concept verwijderd.",
+    "continueDraft": "Concept afmaken",
+    "draftSavedAt": "Opgeslagen {date}"
   },
   "ProducerPlatformVariants": {
     "heading": "Uw offertevarianten",
@@ -2077,19 +2021,21 @@
     "columnVariant": "Variant",
     "columnPrice": "Totaalprijs",
     "columnSubmitted": "Ingediend",
-    "edit": "Aanpassen",
+    "edit": "Bewerken",
     "withdraw": "Intrekken",
     "withdrawing": "Intrekken…",
     "withdrawError": "De variant kon niet worden ingetrokken. Probeer het opnieuw.",
     "addVariant": "Variant toevoegen",
     "editTitle": "Variant aanpassen",
-    "limitNote": "U heeft vijf varianten. Trek er een in om een nieuwe toe te voegen."
+    "limitNote": "U heeft vijf varianten. Trek er een in om een nieuwe toe te voegen.",
+    "priceInPdf": "Prijs in pdf",
+    "continueRevision": "Wijziging afronden",
+    "continueNewVariant": "Nieuwe variant afronden",
+    "pdfUnavailable": "Bestand niet beschikbaar, neem contact op met ModularHub"
   },
   "QuoteForm": {
     "variantLabel": "Naam van de variant",
     "variantHint": "Bijvoorbeeld \"Ruwbouw\" of \"Sleutelklaar\". U kunt maximaal vijf varianten per project indienen.",
-    "heading": "Uw offerte",
-    "intro": "Dien je offerte in voor deze aanvraag.",
     "revisionIntro": "Je past een eerder ingediende offerte aan — de nieuwe versie vervangt de vorige.",
     "priceSection": "Prijs",
     "priceTaxModeLabel": "Prijs opgegeven als",
@@ -2126,11 +2072,9 @@
     "submitQuote": "Offerte verzenden",
     "submitRevision": "Aangepaste offerte verzenden",
     "submitting": "Verzenden…",
-    "submittedMessage": "Offerte verzonden.",
     "genericError": "De offerte kon niet worden opgeslagen. Probeer het opnieuw.",
     "open": "Offerte indienen",
     "openRevision": "Offerte aanpassen",
-    "close": "Sluiten",
     "priceHint": "Vul alle bedragen in euro (EUR) in, alleen cijfers, bijv. 1 202 900. Geen woorden als „vanaf”, „tot” of een valuta in het veld.",
     "totalPricePlaceholder": "bijv. 1 202 900",
     "amountReadAs": "Gelezen als: {amount} EUR",
@@ -2179,7 +2123,13 @@
     "statusAccepted": "Geaccepteerd",
     "statusRejected": "Andere producent gekozen",
     "statusSuperseded": "Vervangen",
-    "contactRevealedLabel": "Contact investeerder"
+    "contactRevealedLabel": "Contact investeerder",
+    "priceInPdf": "Prijs in pdf",
+    "statusDraft": "Concept",
+    "statusDraftRevision": "Concept wijziging",
+    "draftContinue": "Afronden",
+    "draftContinueNamed": "Concept afronden: {title}",
+    "pdfUnavailable": "Bestand niet beschikbaar, neem contact op met ModularHub"
   },
   "ProducerInquiryDetailPage": {
     "heading": "Aanvraagdetails",
@@ -2220,12 +2170,12 @@
     "moreProjectsLabel": "Andere ModularProjects-projecten"
   },
   "ProjectRequestPage": {
-    "metaTitle": "ModularProjects: dien een groot project in (vanaf 3 woningen) | ModularHub Europe",
-    "metaDescription": "Stuur één ModularProjects-aanvraag voor een groot investeringsproject (3 of meer modulaire woningen) naar geverifieerde producenten in heel Europa, geen account nodig."
+    "metaTitle": "ModularProjects: dien een investeringsproject in | ModularHub Europe",
+    "metaDescription": "Stuur één ModularProjects-aanvraag voor een investeringsproject met modulaire woningen, van één woning tot een heel park, naar geverifieerde producenten in heel Europa, geen account nodig."
   },
   "ProjectRequestFlow": {
     "heading": "Dien een groot project in bij ModularProjects",
-    "intro": "ModularProjects is één aanvraag voor een project met 3 of meer modulaire woningen. Ze gaat naar geverifieerde producenten die volume aankunnen.",
+    "intro": "ModularProjects is één aanvraag voor uw investeringsproject, van één woning tot een heel park. Ze gaat naar geverifieerde producenten.",
     "sentHeading": "Aanvraag verzonden",
     "backToHome": "Terug naar de startpagina",
     "sectionAboutHeading": "Over het project",
@@ -2235,9 +2185,7 @@
     "locationDetailLabel": "Locatie (optioneel)",
     "sectionDetailsHeading": "Details",
     "unitCountLabel": "Aantal woningen",
-    "unitCountHint": "Geef één exact aantal op, vanaf 3 woningen. Nog niet bekend? Vul het aantal voor de eerste fase in en beschrijf de rest in de opmerkingen.",
-    "unitCountSmallHint": "Bij 1 of 2 woningen gebruikt u de gewone aanvraagroute:",
-    "unitCountSmallHintLink": "kies een project in de catalogus en vraag de producent.",
+    "unitCountHint": "Geef één exact aantal woningen op. Nog niet bekend? Vul het aantal voor de eerste fase in en beschrijf de rest in de opmerkingen.",
     "floorAreaMinLabel": "Woonoppervlak vanaf (m², optioneel)",
     "floorAreaMaxLabel": "Woonoppervlak tot (m², optioneel)",
     "completionStandardLabel": "Afbouwniveau (optioneel)",
@@ -2274,7 +2222,8 @@
     "stepperLabel": "Voortgang formulier",
     "stepAnnouncement": "Stap {current} van {total}: {label}",
     "locationDetailVisibilityHint": "Deze informatie is zichtbaar voor elke volumegeverifieerde producent in ModularProjects — vul hier geen gegevens in die jou persoonlijk identificeren.",
-    "extrasNoteVisibilityHint": "Deze notitie is zichtbaar voor elke volumegeverifieerde producent in ModularProjects — vul hier geen gegevens in die jou persoonlijk identificeren."
+    "extrasNoteVisibilityHint": "Deze notitie is zichtbaar voor elke volumegeverifieerde producent in ModularProjects — vul hier geen gegevens in die jou persoonlijk identificeren.",
+    "inspirationLine": "Inspiratie: {url}"
   },
   "ProjectRequestConfirmationCard": {
     "statusLabel": "Verzonden",
@@ -2312,7 +2261,7 @@
     "nameLabel": "Volledige naam",
     "phoneLabel": "Telefoon (optioneel)",
     "unitCountLabel": "Aantal woningen",
-    "unitCountHint": "Geef één exact aantal op, vanaf 3 woningen. Nog niet bekend? Vul het aantal voor de eerste fase in en beschrijf de rest in de opmerkingen.",
+    "unitCountHint": "Geef één exact aantal woningen op. Nog niet bekend? Vul het aantal voor de eerste fase in en beschrijf de rest in de opmerkingen.",
     "unitCountSmallHint": "Bij 1 of 2 woningen gebruikt u de gewone aanvraagroute:",
     "unitCountSmallHintLink": "kies een project in de catalogus en vraag de producent.",
     "deliveryCountryLabel": "Land van levering",
@@ -2327,40 +2276,26 @@
   },
   "ProducerPanelSidebar": {
     "navAriaLabel": "Fabrikantenpaneel",
-    "home": "Startpagina",
-    "signOut": "Uitloggen",
-    "openMenu": "Menu openen",
-    "closeMenu": "Menu sluiten",
-    "menu": "Menu",
-    "collapseSidebar": "Menu inklappen",
-    "expandSidebar": "Menu uitklappen",
     "dashboard": "Overzicht",
-    "groupOrders": "Opdrachten",
-    "groupOffer": "Aanbod",
-    "groupCompany": "Bedrijf",
     "inquiries": "Aanvragen",
     "board": "ModularProjects",
     "products": "Producten",
-    "capacity": "Capaciteitsprofiel",
-    "settings": "Bedrijfsinstellingen",
+    "capacity": "Productiecapaciteit",
     "inquiriesBadgeLabel": "Aanvragen die uw reactie nodig hebben: {count}",
-    "boardBadgeLabel": "ModularProjects-aanvragen die op uw offerte wachten: {count}"
+    "boardBadgeLabel": "Nieuwe ModularProjects-aanvragen, nog niet geopend: {count}",
+    "capacityNotSubmittedLabel": "Vul uw productiecapaciteit in",
+    "capacityRejectedLabel": "Productiecapaciteit afgewezen, pas deze aan"
   },
   "ClientPanelSidebar": {
     "navAriaLabel": "Klantenpaneel",
     "zapytania": "Aanvragen",
     "ulubione": "Favorieten",
-    "profil": "Profiel",
-    "unreadBadgeLabel": "Nieuwe offerte",
-    "home": "Startpagina",
-    "signOut": "Uitloggen",
-    "openMenu": "Menu openen",
-    "closeMenu": "Menu sluiten",
-    "menu": "Menu",
-    "collapseSidebar": "Menu inklappen",
-    "expandSidebar": "Menu uitklappen",
     "quotes": "ModularProjects",
-    "weryfikacja": "Account verifiëren"
+    "catalog": "Catalogus bekijken",
+    "quotesBadgeLabel": "Nieuwe ModularProjects-offertes: {count}",
+    "inquiriesBadgeLabel": "Aanvragen met een nieuwe offerte: {count}",
+    "verificationNotSubmittedLabel": "Bevestig uw bedrijf om ModularProjects te gebruiken",
+    "verificationRejectedLabel": "Bedrijfsgegevens afgewezen, pas ze aan"
   },
   "CaseChat": {
     "heading": "Gesprek met de adviseur",
@@ -2742,11 +2677,11 @@
     "producerText": "Wilt u uw producten aan de catalogus toevoegen? Begin met de registratie en stuur vragen naar het adres hierboven.",
     "producerLink": "Word producent",
     "largeOrderHeading": "Ik heb een ModularProjects-project",
-    "largeOrderText": "Wilt u veel eenheden tegelijk bestellen (vanaf 3 huizen)? Beschrijf het project in een ModularProjects-aanvraag.",
+    "largeOrderText": "Plant u een investering, van één woning tot veel eenheden? Beschrijf het project in een ModularProjects-aanvraag.",
     "largeOrderLink": "ModularProjects-aanvraag"
   },
   "ProducerPanelCapacityPage": {
-    "heading": "Productiecapaciteitsprofiel",
+    "heading": "Productiecapaciteit",
     "intro": "Vul uw profiel aan zodat de beheerder u kan verifiëren. Geverifieerde producenten zien de ModularProjects aanvragen die passen bij hun productfamilies en capaciteit. Leverlanden zijn een informatieve opgave.",
     "noProducer": "Geen producentenaccount gevonden.",
     "status": {
@@ -2838,7 +2773,11 @@
       "no_offers": "geen offertes",
       "expired": "deadline verstreken",
       "staff_closed": "gesloten door ModularHub"
-    }
+    },
+    "statusPendingReview": "Wacht op goedkeuring",
+    "deadlineAfterApproval": "De offertetermijn start na goedkeuring",
+    "rejectedByTeam": "afgewezen door ons team",
+    "reviewNoteLabel": "Opmerkingen van ons team"
   },
   "CancelRequestDialog": {
     "trigger": "Aanvraag sluiten",
@@ -2849,7 +2788,8 @@
     "keep": "Open laten",
     "notFound": "Aanvraag niet gevonden. Vernieuw de pagina.",
     "notCancellable": "Deze aanvraag kan hier niet meer worden gesloten. Neem contact op met ModularHub.",
-    "genericError": "De aanvraag kon niet worden gesloten. Probeer het opnieuw."
+    "genericError": "De aanvraag kon niet worden gesloten. Probeer het opnieuw.",
+    "descriptionPendingReview": "Producenten zien deze aanvraag nog niet. Na het sluiten kan ze niet worden heropend, maar u kunt een nieuwe sturen."
   },
   "BulkRequestLimitMessage": {
     "text": "U heeft al {count} van {max} actieve ModularProjects-aanvragen met dit e-mailadres. Sluit er één in uw lijst met aanvragen om een nieuwe toe te voegen.",
@@ -2899,7 +2839,7 @@
   "ReopenRequestButton": {
     "trigger": "Aanvraag heropenen",
     "reopening": "Bezig met heropenen…",
-    "emailLimit": "U heeft al 3 van 3 actieve ModularProjects-aanvragen voor dit e-mailadres. Sluit er een in uw aanvraaglijst om deze te heropenen.",
+    "emailLimit": "U heeft al 15 van 15 actieve ModularProjects-aanvragen voor dit e-mailadres. Sluit er een in uw aanvraaglijst om deze te heropenen.",
     "notReopenable": "Deze aanvraag kan niet meer worden heropend. Dien een nieuwe aanvraag in of neem contact op met ModularHub.",
     "notFound": "Aanvraag niet gevonden. Ververs de pagina.",
     "genericError": "De aanvraag kon niet worden heropend. Probeer het opnieuw."
@@ -3026,6 +2966,17 @@
       "not_found": "Bestand niet gevonden.",
       "reason_required": "Geef een reden op voor het verbergen van het bestand.",
       "generic": "Het bestand kon niet worden opgeslagen. Probeer het opnieuw."
+    },
+    "sharedFilesHeading": "Gedeelde bestanden van de investering",
+    "sharedFilesIntro": "Bestanden die de investeerder aan de hele investering heeft toegevoegd, bijvoorbeeld een terreinplan. Ze gelden ook voor deze aanvraag.",
+    "sharedFilesClientIntro": "Bestanden voor alle posities van de investering, bijvoorbeeld een terreinplan. De producenten van elke positie zien ze bij hun aanvraag.",
+    "fileLabel": {
+      "interior": "Interieur",
+      "facade": "Gevel",
+      "layout": "Indeling",
+      "materials": "Materialen",
+      "site": "Terrein",
+      "other": "Overig"
     }
   },
   "LargeOrderProducerNewRequestEmail": {
@@ -3059,7 +3010,8 @@
     "intro": "Een producent heeft een offerte ingediend. De klant ziet die pas nadat u de samenvatting publiceert.",
     "producerLabel": "Fabrikant",
     "totalLabel": "Totaalprijs (EUR)",
-    "cta": "Offerte bekijken in het paneel"
+    "cta": "Offerte bekijken in het paneel",
+    "pdfOnly": "Offerte als pdf"
   },
   "LargeOrderClientSummaryPublishedEmail": {
     "subject": "De offertevergelijking voor uw aanvraag is klaar",
@@ -3098,7 +3050,7 @@
   },
   "HomePage": {
     "metaTitle": "ModularHub Europe | Modulaire woningen van geverifieerde fabrikanten",
-    "metaDescription": "Vergelijk beproefde modulaire woningen uit heel Europa: geverifieerde producenten, transparante prijzen en één aanvraag naar veel producenten."
+    "metaDescription": "Modulaire woningen, vakantiehuizen en sauna's van geverifieerde producenten uit heel Europa. Beschrijf uw investering in één aanvraag en producenten dienen offertes in."
   },
   "ErrorPage": {
     "heading": "Er is iets misgegaan",
@@ -3139,9 +3091,6 @@
     "save": "Wijzigingen opslaan",
     "saved": "Opgeslagen.",
     "saveError": "De bedrijfsgegevens konden niet worden opgeslagen.",
-    "communicationHeading": "Communicatietaal",
-    "communicationLocaleLabel": "Taal van e-mails over aanvragen en offertes",
-    "communicationHint": "In deze taal sturen we e-mails over grote bestellingen, herinneringen en de uitkomst van de keuze. De taal van het paneel verandert hierdoor niet.",
     "emailTrackingHeading": "Openingen en klikken in e-mails meten",
     "emailTrackingStatusOn": "Toestemming is gegeven.",
     "emailTrackingStatusOff": "Toestemming is niet gegeven.",
@@ -3242,7 +3191,7 @@
   },
   "ModularProjectsPage": {
     "metaTitle": "ModularProjects referenties | ModularHub Europe",
-    "metaDescription": "Grote projecten van ModularHub Europe: visualisaties, constructieontwerp en bouwfoto's. Zie hoe projecten vanaf 3 huizen tot stand komen.",
+    "metaDescription": "Projecten van ModularHub Europe: visualisaties, constructieontwerp en bouwfoto's. Zie hoe investeringsprojecten met modulaire woningen tot stand komen.",
     "heading": "ModularProjects referenties",
     "intro": "Zo zien de grote projecten eruit die ModularHub Europe realiseert. Bekijk visualisaties, het constructieontwerp en foto's van de bouw.",
     "empty": "De eerste projecten verschijnen hier binnenkort.",
@@ -3299,7 +3248,7 @@
       "stepsLabel": "Zo dient u een offerte in",
       "step1Title": "Registreer uw bedrijf",
       "step1Text": "Een paar minuten, kosteloos.",
-      "step2Title": "Vul uw capaciteitsprofiel in",
+      "step2Title": "Vul uw productiecapaciteit in",
       "step2Text": "Productiecapaciteit, technologie en leverlanden.",
       "step3Title": "Offreer op het aanvragenbord",
       "step3Text": "Een prijsbandbreedte is ruim voldoende.",
@@ -3472,7 +3421,8 @@
       "partner": "Partner",
       "dokumenty": "Documenten en vragen"
     },
-    "onRequestOptionsNote": "De gekozen extra's prijzen we in de offerte, de prijs hierboven is zonder deze extra's."
+    "onRequestOptionsNote": "De gekozen extra's prijzen we in de offerte, de prijs hierboven is zonder deze extra's.",
+    "askInModularProjects": "Vraag aan via ModularProjects"
   },
   "OutdoorKitchenSpecs": {
     "heading": "Afmetingen en uitrusting",
@@ -3504,9 +3454,9 @@
   },
   "OutdoorKitchenCategoryPage": {
     "metaTitle": "Buitenkeukens | ModularHub Europe",
-    "metaDescription": "Buitenkeukens in een afsluitbare behuizing en modulaire sets met apparatuur. Vergelijk afmetingen, uitrusting en prijs en stuur een aanvraag.",
+    "metaDescription": "Buitenkeukens in een behuizing en modulaire sets als inspiratie voor uw investering: tuinen van vakantiewoningen, hotelterrassen, gemeenschappelijke ruimtes. Beschrijf uw project in één ModularProjects aanvraag.",
     "heading": "Buitenkeukens",
-    "intro": "Kant en klare keukens voor terras en tuin. Kies een afsluitbare keuken in een behuizing of een open modulaire set met apparatuur inbegrepen.",
+    "intro": "Keukens voor terrassen van vakantiewoningen, hotels en gemeenschappelijke ruimtes. Gebruik ze als inspiratie: kies het model dat de richting toont, en wij verzamelen offertes van producenten voor uw aantal stuks.",
     "sections": {
       "box": {
         "heading": "Keukens in een behuizing",
@@ -3541,5 +3491,989 @@
     "heading": "Uw fabriek. Onze opdrachten.",
     "body": "Bouwt u modulaire woningen, sauna’s of buitenkeukens? Investeerders zoeken producenten.",
     "cta": "Voor producenten"
+  },
+  "SupportCategories": {
+    "login": "Inloggen",
+    "products": "Producten",
+    "orders_offers": "Opdrachten en offertes",
+    "profile_verification": "Profiel en verificatie",
+    "inquiries": "Aanvragen",
+    "offers_comparison": "Offertes en vergelijking",
+    "company_verification": "Bedrijfsverificatie",
+    "files": "Bestanden",
+    "other": "Overig"
+  },
+  "SupportTicketForm": {
+    "contextNote": "Het paginaadres en technische browsergegevens voegen we zelf toe. We antwoorden binnen 1 werkdag.",
+    "emailLabel": "E-mailadres voor ons antwoord",
+    "categoryLabel": "Waar gaat het probleem over?",
+    "categoryPlaceholder": "Kies een categorie",
+    "descriptionLabel": "Beschrijving van het probleem",
+    "descriptionHint": "Wat wilt u doen en wat gebeurt er in plaats daarvan? 10 tot 4000 tekens.",
+    "screenshotsLabel": "Schermafbeeldingen (optioneel)",
+    "screenshotsHint": "Tot {max} afbeeldingen in JPEG, PNG of WebP, elk tot 5 MB.",
+    "addScreenshot": "Schermafbeelding toevoegen",
+    "removeScreenshot": "{name} verwijderen",
+    "submit": "Melding versturen",
+    "submitting": "Versturen…",
+    "errors": {
+      "categoryRequired": "Kies een categorie.",
+      "descriptionRequired": "Beschrijf het probleem.",
+      "descriptionTooShort": "De beschrijving moet minstens {min} tekens hebben.",
+      "descriptionTooLong": "De beschrijving mag hoogstens {max} tekens hebben.",
+      "emailRequired": "Vul een e-mailadres in.",
+      "emailInvalid": "Vul een geldig e-mailadres in.",
+      "tooManyScreenshots": "U kunt hoogstens {max} schermafbeeldingen toevoegen.",
+      "screenshotType": "Alleen afbeeldingen in JPEG, PNG of WebP zijn toegestaan.",
+      "screenshotTooLarge": "Een schermafbeelding mag hoogstens 5 MB zijn.",
+      "rateLimited": "Er zijn in korte tijd veel meldingen verstuurd. Probeer het over een uur opnieuw of bel ons: {phone}.",
+      "generic": "De melding kon niet worden verstuurd. Probeer het opnieuw of bel ons: {phone}."
+    },
+    "success": {
+      "heading": "Melding verstuurd. Nummer: {reference}",
+      "body": "We nemen binnen 1 werkdag contact op, een bevestiging komt ook per e-mail. Voor dringende zaken belt u: {phone}.",
+      "uploading": "Schermafbeeldingen worden toegevoegd…",
+      "screenshotFailed": "Melding verstuurd, maar de schermafbeelding is niet toegevoegd.",
+      "retryUpload": "Opnieuw toevoegen"
+    }
+  },
+  "HelpPage": {
+    "heading": "Hulp",
+    "introProducer": "Antwoorden op de meest gestelde vragen van producenten en een snelle weg naar ons team.",
+    "introClient": "Antwoorden op de meest gestelde vragen van investeerders en een snelle weg naar ons team.",
+    "faqHeading": "Veelgestelde vragen",
+    "troubleshootHeading": "Werkt er iets niet?",
+    "troubleshoot": {
+      "refresh": "Vernieuw de pagina.",
+      "relogin": "Log uit en log opnieuw in met een nieuwe link uit de e-mail.",
+      "otherBrowser": "Probeer een andere browser of een privévenster.",
+      "fileFormat": "Bestand wordt niet geüpload? Controleer het formaat (PDF, JPEG, PNG, WebP) en de grootte (tot 20 MB).",
+      "stillBroken": "Werkt het nog steeds niet? Stuur hieronder een melding of bel ons:"
+    },
+    "phoneUrgent": "(voor dringende zaken)",
+    "responsePromise": "We antwoorden binnen 1 werkdag.",
+    "reportHeading": "Probleem melden"
+  },
+  "ProducerHelpFaq": {
+    "q1": "Waar begin ik?",
+    "a1": "Op uw dashboard staat de gids „Eerste stappen”. Het is een suggestie, geen verplichting: u kunt de stappen in elke volgorde doen of de gids verbergen.",
+    "q2": "Wanneer zie ik opdrachten van investeerders?",
+    "a2": "Zodra u uw productiecapaciteit invult (leveringslanden, huizen per maand) en ons team deze goedkeurt. Dan toont het menu-item „ModularProjects” de aanvragen die bij uw bedrijf passen.",
+    "q3": "Hoe verloopt de verificatie?",
+    "a3": "We controleren uw profiel handmatig. De stand ziet u op uw dashboard. Moet er iets worden aangepast, dan ziet u de reden en een link naar uw profiel.",
+    "q4": "Heb ik exportervaring nodig?",
+    "a4": "Nee. Het is welkom, maar bij exportzaken helpen wij.",
+    "q5": "Moet ik producten toevoegen om offertes te sturen?",
+    "a5": "Nee. Producten in de catalogus helpen investeerders u te leren kennen, maar offertes op opdrachten stuurt u los daarvan.",
+    "q6": "Wanneer ziet een investeerder mijn contactgegevens?",
+    "a6": "Als hij uw offerte kiest en wij beide partijen met elkaar verbinden.",
+    "q7": "Hoe voeg ik nog iemand van mijn bedrijf toe?",
+    "a7": "Schrijf ons via het formulier hieronder (categorie „Profiel en verificatie”), dan voegen wij die persoon toe.",
+    "q8": "Ik krijg geen e-mail met de inloglink.",
+    "a8": "Controleer uw spammap en het tabblad „Reclame”. De link werkt beperkte tijd; vraag daarna op de inlogpagina een nieuwe aan."
+  },
+  "ClientHelpFaq": {
+    "q1": "Hoe werkt ModularHub?",
+    "a1": "U beschrijft uw investering en wij sturen de aanvraag naar passende, geverifieerde producenten. We verzamelen hun offertes en maken een vergelijking. Als u een producent kiest, brengen we u met elkaar in contact en werkt u daarna rechtstreeks samen.",
+    "q2": "Hoe lang duurt het verzamelen van offertes?",
+    "a2": "Producenten hebben meestal 14 dagen voor een offerte. Zodra de offertes klaar zijn, laten we het u per e-mail weten.",
+    "q3": "Waarom bedrijfsverificatie?",
+    "a3": "Zo kunnen we u in contact brengen met de gekozen producent. Bedrijfsgegevens en btw-nummer zijn genoeg.",
+    "q4": "Zijn de catalogusprijzen definitief?",
+    "a4": "Nee. Het zijn „vanaf” prijzen en voorbeeldontwerpen. De definitieve prijs staat in de offerte van de producent.",
+    "q5": "Kan ik een aanvraag sturen zonder account?",
+    "a5": "Ja. Met een account volgt u aanvragen en offertes op één plek.",
+    "q6": "Ontwerpt of bouwt ModularHub op locatie?",
+    "a6": "Dat garanderen we niet, maar op verzoek kunnen we helpen.",
+    "q7": "Wie controleert de regels in mijn land?",
+    "a7": "Een eerste beoordeling krijgt u samen met de samenvattende offerte.",
+    "q8": "Ik krijg geen e-mail met de inloglink.",
+    "a8": "Controleer uw spammap en het tabblad „Reclame”. De link werkt beperkte tijd; vraag daarna op de inlogpagina een nieuwe aan."
+  },
+  "ClientHowItWorks": {
+    "heading": "Hoe het werkt",
+    "stepLabel": "Stap {number}",
+    "request": {
+      "title": "Beschrijf uw investering",
+      "body": "U vult een kort formulier in: locatie, aantal woningen en planning."
+    },
+    "offers": {
+      "title": "Producenten sturen offertes",
+      "body": "Passende en geverifieerde producenten maken offertes voor uw aanvraag."
+    },
+    "compare": {
+      "title": "Vergelijking",
+      "body": "We verzamelen de offertes en maken een vergelijking, zodat kiezen makkelijker wordt."
+    },
+    "connect": {
+      "title": "Keuze en contact",
+      "body": "Als u een producent kiest, brengen we u met elkaar in contact en werkt u daarna rechtstreeks samen."
+    }
+  },
+  "PublicHelpPage": {
+    "metaTitle": "Hulp | ModularHub Europe",
+    "heading": "Hulp",
+    "panelHelpLink": "U bent ingelogd: ga naar Hulp in uw omgeving",
+    "loginHeading": "Problemen met inloggen",
+    "issues": {
+      "noEmail": {
+        "question": "De e-mail met de link is niet aangekomen",
+        "answer": "Controleer uw spammap en het tabblad „Reclame”. Controleer of het adres goed is ingevuld. Komt de e-mail niet binnen een paar minuten, vraag dan op de inlogpagina een nieuwe link aan."
+      },
+      "expired": {
+        "question": "De link is verlopen",
+        "answer": "De inloglink werkt beperkte tijd. Vraag op de inlogpagina een nieuwe aan."
+      },
+      "wrongAddress": {
+        "question": "Verkeerd e-mailadres bij registratie",
+        "answer": "Registreer opnieuw met het juiste adres of schrijf ons via het formulier hieronder."
+      }
+    },
+    "loginLink": "Naar inloggen",
+    "phoneHeading": "Bel ons",
+    "responsePromise": "Bel ons voor dringende zaken. Op meldingen antwoorden we binnen 1 werkdag.",
+    "reportHeading": "Schrijf ons"
+  },
+  "LoginHelpLink": {
+    "login": "Problemen met inloggen? Bekijk hulp",
+    "inbox": "E-mail niet ontvangen? Bekijk hulp"
+  },
+  "SupportHelpLink": {
+    "label": "Schrijf ons via Hulp"
+  },
+  "PanelErrorPage": {
+    "heading": "Er ging iets mis",
+    "body": "Dit scherm kon niet worden geladen. Probeer het opnieuw. Komt het probleem terug, meld het dan; de technische details voegen we zelf toe.",
+    "retry": "Opnieuw proberen",
+    "report": "Probleem melden"
+  },
+  "SupportTicketConfirmationEmail": {
+    "subject": "We hebben uw melding {reference} ontvangen",
+    "heading": "Bedankt voor uw melding",
+    "intro": "Uw melding heeft nummer {reference}.",
+    "descriptionLabel": "Uw beschrijving",
+    "promise": "We nemen binnen 1 werkdag contact op. Voor dringende zaken: {phone}.",
+    "cta": "Naar Hulp"
+  },
+  "SupportTicketTeamEmail": {
+    "subject": "Nowe zgłoszenie {reference}: {category}",
+    "roleLabel": "Rola",
+    "emailLabel": "E-mail",
+    "categoryLabel": "Kategoria",
+    "pageLabel": "Strona",
+    "errorLabel": "Identyfikator błędu",
+    "localeLabel": "Język",
+    "browserLabel": "Przeglądarka",
+    "descriptionLabel": "Opis",
+    "cta": "Otwórz zgłoszenie"
+  },
+  "PanelMenu": {
+    "accountMenuLabel": "Accountmenu: {name}",
+    "settingsProducer": "Bedrijfsinstellingen",
+    "settingsClient": "Accountinstellingen",
+    "language": "Taal",
+    "languageNoteProducer": "E-mails aan uw bedrijf komen dan ook in deze taal",
+    "languageError": "De taal kon niet worden gewijzigd. Probeer het opnieuw.",
+    "signOut": "Uitloggen",
+    "adminCaption": "Admin",
+    "helpMenuLabel": "Hulp",
+    "helpAndFaq": "Hulp en FAQ",
+    "reportProblem": "Probleem melden",
+    "callAriaLabel": "Bellen: {name}, {phone}",
+    "openMenu": "Menu openen",
+    "openMenuWithNews": "Menu openen, er is iets nieuws",
+    "closeMenu": "Menu sluiten",
+    "menu": "Menu",
+    "darkTheme": "Donker thema"
+  },
+  "ClientSettingsPage": {
+    "heading": "Accountinstellingen",
+    "sectionYou": "U",
+    "sectionCompany": "Bedrijf"
+  },
+  "EntryDoors": {
+    "project": {
+      "title": "Ik heb een project",
+      "description": "Tekeningen of een omschrijving? Producenten maken offertes."
+    },
+    "idea": {
+      "title": "Ik zoek ideeën",
+      "description": "Bekijk woningen, sauna's en buitenkeukens."
+    }
+  },
+  "InspirationTeaser": {
+    "heading": "Inspiratie",
+    "subheading": "Modellen van geverifieerde producenten. Noem ze in uw aanvraag als vertrekpunt.",
+    "viewAll": "Bekijk alle inspiratie"
+  },
+  "ModularProjectsSteps": {
+    "heading": "Zo werkt ModularProjects",
+    "subheading": "Eén route voor elke investering, van één villa tot een heel park.",
+    "actorYou": "U",
+    "actorProducers": "Producenten",
+    "actorUs": "ModularHub",
+    "step1Title": "U beschrijft de investering",
+    "step1Description": "Aantal woningen, locatie, planning en wat u al hebt: tekeningen, een beschrijving of ideeën uit de catalogus.",
+    "step2Title": "Producenten dienen offertes in",
+    "step2Description": "Geverifieerde modulaire producenten prijzen uw project, elk afzonderlijk.",
+    "step3Title": "U krijgt een overzicht",
+    "step3Description": "Wij verzamelen de offertes op één plek, zodat u omvang, planning en prijzen vergelijkt.",
+    "step4Title": "Wij brengen u in contact met de producent",
+    "step4Description": "U kiest een offerte en wij brengen u in contact met die producent."
+  },
+  "MarketStats": {
+    "heading": "De modulaire producenten waarmee we werken",
+    "producersLabel": "{count, plural, one {geverifieerde producent} other {geverifieerde producenten}}",
+    "modelsLabel": "{count, plural, one {gepubliceerd model} other {gepubliceerde modellen}}",
+    "countriesLabel": "{count, plural, one {land waar we investeringen aannemen} other {landen waar we investeringen aannemen}}"
+  },
+  "ClosingDoors": {
+    "heading": "Waar begint u?",
+    "body": "Met een klaar project gaat u meteen naar de aanvraag. Zonder project begint u met inspiratie."
+  },
+  "FloatingRequestButton": {
+    "label": "Project indienen"
+  },
+  "HelpTutorials": {
+    "sectionHeading": "Handleidingen stap voor stap",
+    "stepsCount": "{count, plural, one {# stap} other {# stappen}}",
+    "minutes": "ca. {minutes} min",
+    "backToHelp": "Terug naar Help",
+    "fallbackNote": "Deze handleiding is voorlopig alleen in het Pools beschikbaar.",
+    "stepsListHeading": "Stappen",
+    "stepLabel": "Stap {n}",
+    "nextHeading": "Hoe nu verder",
+    "reportLink": "Klopt er iets niet? Meld een probleem",
+    "zoom": "Screenshot vergroten: {title}",
+    "closeZoom": "Sluiten",
+    "zoomDialogLabel": "Screenshot: {title}",
+    "searchLabel": "Zoeken in Help",
+    "searchPlaceholder": "Typ een woord, bijv. offerte",
+    "searchClear": "Wissen",
+    "searchResults": "{count, plural, =0 {Geen resultaten} one {# resultaat} other {# resultaten}}",
+    "noResultsTitle": "We hebben niets gevonden",
+    "noResultsHelp": "Probeer een ander woord of schrijf ons.",
+    "noResultsReport": "Meld een probleem",
+    "profileGuideLink": "Handleiding: zo vul je je profiel aan",
+    "offerGuideLink": "Hoe dien ik een offerte in? Bekijk de handleiding",
+    "metaTitle": "Handleiding"
+  },
+  "LargeOrderClientGroupReceivedEmail": {
+    "subject": "We hebben uw aanvraag ontvangen ({count, plural, one {# positie} other {# posities}})",
+    "greeting": "Goedendag {name},",
+    "intro": "Hartelijk dank, uw ModularProjects-aanvraag is bij ModularHub binnengekomen. Elke positie wordt apart geprijsd door de fabrikanten die erbij passen, en wij stellen per positie een vergelijking van de offertes op.",
+    "countryLabel": "Land",
+    "deadlineLabel": "Uiterste datum voor offertes",
+    "unitsDetail": "Aantal: {count}",
+    "ownProject": "Eigen project ({family})",
+    "families": {
+      "dom": "woning",
+      "spa-modulowe": "modulaire spa",
+      "kontenery-modulowe": "modulaire container",
+      "outdoor-tv": "buiten-tv",
+      "outdoor-kitchen": "buitenkeuken"
+    },
+    "loginHint": "Om de aanvraag en de offertes te volgen, logt u in met {email}. U ontvangt een eenmalige link, een wachtwoord is niet nodig.",
+    "cta": "Inloggen en aanvraag bekijken",
+    "subjectPending": "We hebben uw aanvraag ontvangen en beoordelen deze ({count, plural, one {# positie} other {# posities}})",
+    "introPending": "Hartelijk dank, uw ModularProjects-aanvraag is bij ModularHub binnengekomen. We beoordelen deze voordat ze naar de fabrikanten gaat. Zij zien haar na goedkeuring, en dan laten we u per e-mail weten wat de deadline voor offertes is."
+  },
+  "LargeOrderClientGroupApprovedEmail": {
+    "subject": "Uw aanvraag is gepubliceerd ({count, plural, one {# positie} other {# posities}})",
+    "greeting": "Goedendag {name},",
+    "intro": "We hebben uw ModularProjects aanvraag beoordeeld en doorgegeven aan de passende producenten. Offertes nemen we aan tot {deadline}. Per positie maken we voor u een vergelijking van de offertes.",
+    "cta": "Inloggen en aanvraag bekijken",
+    "unitsDetail": "Aantal: {count}",
+    "ownProject": "Eigen project ({family})",
+    "families": {
+      "dom": "woning",
+      "spa-modulowe": "modulaire spa",
+      "kontenery-modulowe": "modulaire container",
+      "outdoor-tv": "buiten-tv",
+      "outdoor-kitchen": "buitenkeuken"
+    }
+  },
+  "LargeOrderClientGroupRejectedEmail": {
+    "subject": "We kunnen uw aanvraag niet aan producenten doorgeven",
+    "greeting": "Goedendag {name},",
+    "intro": "We hebben uw ModularProjects aanvraag beoordeeld en geven die in dit stadium niet door aan producenten. De aanvraag is gesloten.",
+    "noteLabel": "Opmerkingen van ons team",
+    "outro": "U kunt een nieuwe aanvraag sturen die rekening houdt met deze opmerkingen. Heeft u vragen, antwoord dan op deze e-mail.",
+    "cta": "Nieuwe aanvraag sturen",
+    "unitsDetail": "Aantal: {count}",
+    "ownProject": "Eigen project ({family})",
+    "families": {
+      "dom": "woning",
+      "spa-modulowe": "modulaire spa",
+      "kontenery-modulowe": "modulaire container",
+      "outdoor-tv": "buiten-tv",
+      "outdoor-kitchen": "buitenkeuken"
+    }
+  },
+  "LargeOrderTeamNewGroupEmail": {
+    "subject": "Nieuwe ModularProjects-investering ({count, plural, one {# positie} other {# posities}}, {country})",
+    "subjectNoMatch": "Geen passende producenten: ModularProjects-investering ({count, plural, one {# positie} other {# posities}}, {country})",
+    "noMatchWarning": "{count, plural, one {Eén positie is} other {# posities zijn}} voor geen enkele producent zichtbaar. Voeg een producent toe als uitzondering of controleer de producentprofielen, anders blijven deze aanvragen zonder offertes.",
+    "intro": "Een klant heeft de ModularProjects-wizard verstuurd. Elke positie is een aparte aanvraag, details en contactgegevens staan in het beheerpaneel.",
+    "countryLabel": "Land",
+    "deadlineLabel": "Uiterste datum voor offertes",
+    "languageLabel": "Taal van de klant",
+    "unitsDetail": "Aantal: {count}",
+    "matchedDetail": "passende producenten: {count}",
+    "ownProject": "Eigen project ({family})",
+    "families": {
+      "dom": "woning",
+      "spa-modulowe": "modulaire spa",
+      "kontenery-modulowe": "modulaire container",
+      "outdoor-tv": "buiten-tv",
+      "outdoor-kitchen": "buitenkeuken"
+    },
+    "cta": "Grote orders openen in het paneel",
+    "subjectPending": "Goedkeuring nodig: nieuwe ModularProjects-investering ({count, plural, one {# positie} other {# posities}}, {country})",
+    "introPending": "Een klant zonder goedgekeurde B2B-verificatie heeft de ModularProjects-wizard verstuurd. De aanvragen wachten op goedkeuring en zijn niet zichtbaar voor fabrikanten. De deadline voor offertes start na goedkeuring.",
+    "ctaPending": "Open de aanvraag ter goedkeuring"
+  },
+  "LargeOrderProducerNewGroupEmail": {
+    "subject": "{count, plural, one {Nieuwe ModularProjects-aanvraag} other {Nieuwe ModularProjects-aanvragen}} ({country})",
+    "intro": "In ModularProjects {count, plural, one {staat een aanvraag die} other {staan aanvragen die}} bij uw profiel {count, plural, one {past} other {passen}}. U prijst elke aanvraag apart. De contactgegevens van de klant ziet u pas nadat uw offerte is gekozen.",
+    "countryLabel": "Leveringsland",
+    "deadlineLabel": "Uiterste datum voor offertes",
+    "unitsDetail": "Aantal: {count}",
+    "ownProject": "Eigen project van de klant ({family})",
+    "families": {
+      "dom": "woning",
+      "spa-modulowe": "modulaire spa",
+      "kontenery-modulowe": "modulaire container",
+      "outdoor-tv": "buiten-tv",
+      "outdoor-kitchen": "buitenkeuken"
+    },
+    "cta": "Aanvragen openen"
+  },
+  "InvestmentGroupCard": {
+    "title": "Investering",
+    "submittedLabel": "ingediend",
+    "positionsCount": "{count, plural, one {# positie} other {# posities}}",
+    "units": "{count, plural, one {# stuk} other {# stuks}}",
+    "quotesCount": "{count, plural, =0 {geen offertes} one {# offerte} other {# offertes}}",
+    "ownProject": "Eigen project ({family})",
+    "families": {
+      "dom": "woning",
+      "spa-modulowe": "modulaire spa",
+      "kontenery-modulowe": "modulaire container",
+      "outdoor-tv": "buiten-tv",
+      "outdoor-kitchen": "buitenkeuken"
+    },
+    "positionsHeading": "Posities van de investering",
+    "positionHint": "Elke positie is een aparte aanvraag met eigen offertes. Klap een positie open om de offertes en bestanden te zien."
+  },
+  "CancelGroupDialog": {
+    "trigger": "Hele investering annuleren",
+    "title": "Hele investering annuleren?",
+    "description": "We sluiten alle posities die nog offertes verzamelen. Fabrikanten met een offerte horen dat de aanvraag is gesloten. Posities die al gesloten zijn of al met een fabrikant verbonden zijn, blijven ongewijzigd.",
+    "keep": "Niet annuleren",
+    "confirm": "Investering annuleren",
+    "closing": "Bezig met sluiten…",
+    "result": "Gesloten: {closed}, overgeslagen: {skipped}.",
+    "done": "Sluiten",
+    "genericError": "De investering kon niet worden geannuleerd. Probeer het opnieuw."
+  },
+  "LargeOrderTeamClientCancelledGroupEmail": {
+    "subject": "Klant heeft een ModularProjects-investering geannuleerd ({count, plural, one {# positie} other {# posities}}, {country})",
+    "intro": "De klant heeft de hele investering geannuleerd. Gesloten posities hebben de status gesloten met als reden geannuleerd door de klant, posities die al beslist waren, bleven ongewijzigd.",
+    "unitsDetail": "Aantal: {count}",
+    "publishedNote": "de samenvatting was gepubliceerd",
+    "pendingSelectionNote": "de keuze wachtte op goedkeuring van de bedrijfsgegevens",
+    "ownProject": "Eigen project",
+    "cta": "Grote orders openen in het panel"
+  },
+  "RequestCart": {
+    "addShort": "Toevoegen",
+    "addLong": "Toevoegen aan aanvraag",
+    "inRequest": "In aanvraag",
+    "inRequestRemovable": "In aanvraag (verwijderen)",
+    "addAria": "{name} toevoegen aan de aanvraag",
+    "removeAria": "{name} uit de aanvraag verwijderen",
+    "barRegion": "Uw aanvraag",
+    "barInspirations": "Uw aanvraag: {count, plural, one {# inspiratie} other {# inspiraties}}",
+    "barPositions": "Uw aanvraag: {count, plural, one {# positie} other {# posities}}",
+    "next": "Verder",
+    "nextLong": "Verder: beschrijf het project",
+    "fullNotice": "Een aanvraag bevat maximaal {max} posities. Ga verder of verwijder er een om deze toe te voegen.",
+    "fullNoticeLink": "Aanvraag openen",
+    "closeNotice": "Melding sluiten",
+    "plannedTabsLabel": "Gekozen categorieën",
+    "showAllFamilies": "Alle categorieën tonen",
+    "commercialDisplaysName": "Commerciële schermen",
+    "addPositionToGroup": "Positie toevoegen",
+    "barInspirationsShort": "{count, plural, one {# inspiratie} other {# inspiraties}}",
+    "barPositionsShort": "{count, plural, one {# positie} other {# posities}}"
+  },
+  "RequestWizard": {
+    "loading": "Aanvraag wordt geladen",
+    "kicker": "ModularProjects aanvraag",
+    "kickerGroup": "Nieuwe posities in uw project",
+    "stepperLabel": "Voortgang van de aanvraag",
+    "stepGeneral": "Algemene informatie",
+    "stepPositions": "Posities",
+    "stepContact": "Contact en verzenden",
+    "stepSendGroup": "Verzenden",
+    "stepAnnouncement": "Stap {current} van {total}: {label}",
+    "optional": "optioneel",
+    "back": "Terug",
+    "savedLocally": "Opgeslagen in deze browser",
+    "contactSessionOnly": "Contactgegevens alleen tot u het tabblad sluit",
+    "planHeading": "Wat bent u van plan?",
+    "planLead": "Kies er een of meer. We tonen alleen inspiraties uit deze categorieën, en voor de gekozen modellen doet u één aanvraag.",
+    "planGroupLabel": "Soorten gebouwen",
+    "planShow": "Inspiraties tonen",
+    "planSelected": "Gekozen: {count}",
+    "planSelectHint": "Kies er minstens een",
+    "planHaveProject": "Ik heb al een ontwerp en tekeningen",
+    "planFamilyHint": {
+      "dom": "Vakantiehuisjes, woningen voor het hele jaar, villa's",
+      "spa-modulowe": "Tuinsauna's, tonsauna's, spa zones",
+      "kontenery-modulowe": "Kantoren, bijgebouwen, huisvesting voor personeel",
+      "outdoor-kitchen": "Buitenkeukens, pergola's, grillplekken",
+      "outdoor-tv": "Buitenschermen"
+    },
+    "generalHeading": "Algemene informatie",
+    "generalLead": "U vult het één keer in. Elke positie neemt het over, en in de volgende stap wijzigt u alleen wat anders moet.",
+    "sectionWhere": "Waar en wat",
+    "infoAria": "Meer informatie: {topic}",
+    "whereInfo": "Land en plaats bepalen welke fabrikanten de investering kunnen uitvoeren: transport van modules, montage ter plaatse en lokale bouwregels. Het type investering helpt fabrikanten te vinden met ervaring in vergelijkbare projecten. Een regio of de dichtstbijzijnde plaats is genoeg, een exact adres is niet nodig.",
+    "startInfo": "Wanneer de werkzaamheden op het terrein moeten beginnen, dus terreinvoorbereiding en fundering. Fabrikanten plannen hun productie op deze datum. Hangt de start nog af van een bouwvergunning, geef dan een geschatte periode aan.",
+    "deliveryInfo": "Wanneer de modules op het terrein moeten aankomen en gemonteerd worden. Meestal enkele weken of maanden na de start van de bouw, als de fundering klaar is. Zo controleert de fabrikant of hij de productie op tijd rond krijgt.",
+    "useInfo": "Hoe lang per jaar het object in gebruik is. Fabrikanten stemmen isolatie, verwarming en winterbescherming hierop af.",
+    "notesInfo": "Alles wat helpt de investering te prijzen: situatietekening, bouwvoorwaarden, tekeningen, eisen van de exploitant. Elke gekoppelde fabrikant ziet opmerkingen en bestanden bij zijn positie, prijst nauwkeuriger en stelt minder vragen.",
+    "countryLabel": "Land van bouw",
+    "countryPlaceholder": "Kies een land",
+    "projectTypeLabel": "Soort project",
+    "projectTypePlaceholder": "Kies een soort",
+    "placeLabel": "Locatie",
+    "placePlaceholder": "Regio of dichtstbijzijnde plaats",
+    "placeVisibility": "Gekoppelde fabrikanten zien dit. Vul geen bedrijfsnaam of adres van het perceel in.",
+    "sectionWhen": "Wanneer en hoe",
+    "startLabel": "Start bouw",
+    "deliveryLabel": "Levering",
+    "quarterValue": "Q{n} {year}",
+    "quarterColumn": "K{n}",
+    "quarterUnknown": "Weet ik nog niet",
+    "quarterPickEnd": "klik op een tweede kwartaal om een periode te kiezen",
+    "rangeValue": "{from} tot {to}",
+    "useLabel": "Gebruik",
+    "useYearRound": "Hele jaar",
+    "useSeasonal": "Seizoensgebonden",
+    "useMonthsAria": "Maanden per jaar",
+    "useMonthsPlaceholder": "maanden per jaar",
+    "areaLabel": "Oppervlakte van één eenheid",
+    "areaMinAria": "Oppervlakte vanaf",
+    "areaMaxAria": "Oppervlakte tot",
+    "areaMinPlaceholder": "vanaf",
+    "areaMaxPlaceholder": "tot",
+    "areaRangeSwitch": "Bereik",
+    "areaExactAria": "Oppervlakte",
+    "areaExactPlaceholder": "bijv. 35",
+    "areaExactValue": "{value} m²",
+    "standardLabel": "Afwerkingsniveau",
+    "standard": {
+      "surowy-zamkniety": {
+        "name": "Gesloten casco",
+        "description": "Constructie, dak, ramen en buitendeuren. Zonder installaties en afwerking binnen."
+      },
+      "deweloperski": {
+        "name": "Ontwikkelaarsstandaard",
+        "description": "Installaties aanwezig, wanden klaar om te schilderen. Zonder vloeren, kranen en keuken."
+      },
+      "pod-klucz": {
+        "name": "Sleutelklaar",
+        "description": "Klaar voor gebruik: vloeren, badkamer, keuken, verlichting. Zonder meubels."
+      }
+    },
+    "sectionNotes": "Opmerkingen en gedeelde bestanden",
+    "noteLabel": "Algemene opmerkingen",
+    "noteVisibility": "Gekoppelde fabrikanten zien dit. Vul geen gegevens in die u identificeren.",
+    "backToInspirations": "Terug naar inspiraties",
+    "nextPositions": "Verder: posities",
+    "positionsHeading": "Posities",
+    "positionsLead": "Elke positie is een aparte aanvraag met eigen offertes. Vul het aantal stuks in. Wijzig de rest alleen waar het afwijkt van de algemene informatie.",
+    "positionsLeadGroup": "Elke nieuwe positie is een aparte aanvraag in dit project, met een eigen termijn van 14 dagen. Land, locatie, data en contact blijven zoals in het project.",
+    "positionsCount": "{count} van {max} posities",
+    "positionsEmpty": "Er zijn nog geen posities. Voeg een inspiratie toe of beschrijf uw eigen ontwerp.",
+    "positionsErrorSummary": "{count, plural, one {Eén positie moet worden aangevuld} other {# posities moeten worden aangevuld}}. We hebben ze rood gemarkeerd.",
+    "positionsFull": "Eén aanvraag bevat 10 posities. Meer voegt u later toe in uw account.",
+    "positionIndex": "Positie {index}",
+    "ownProject": "Eigen ontwerp",
+    "ownProjectMeta": "Uw tekeningen of beschrijving",
+    "ownProjectFamilyMissing": "categorie kiezen",
+    "unpublishedNote": "Dit model staat niet meer in de catalogus. We sturen het als inspiratie.",
+    "ownFamilyLabel": "Categorie",
+    "unitsLabel": "Aantal stuks",
+    "unitsDecrease": "Aantal verlagen",
+    "unitsIncrease": "Aantal verhogen",
+    "unitsPlaceholder": "bijv. 20",
+    "sizeRowLabel": "Oppervlakte en standaard",
+    "windowsRowLabel": "Data",
+    "inheritedFrom": "zoals in de algemene informatie",
+    "inheritedFromGroup": "zoals in het project",
+    "backToGeneral": "Terug naar algemeen",
+    "ownSettingsTag": "Eigen waarden voor deze positie",
+    "factArea": "Oppervlakte",
+    "factStandard": "Standaard",
+    "factStart": "Start",
+    "factDelivery": "Levering",
+    "factNote": "Opmerkingen",
+    "factFiles": "Bestanden",
+    "factFilesValue": "{count, plural, one {# bestand} other {# bestanden}}",
+    "editForPositionHint": "De wijziging geldt alleen voor deze positie.",
+    "areaRangeValue": "{min} tot {max} m²",
+    "notGiven": "niet opgegeven",
+    "siteScopeLabel": "Omvang en terrein",
+    "siteOfferLabel": "Wat de offerte moet bevatten",
+    "siteAccessLabel": "Bereikbaarheid",
+    "siteUtilitiesLabel": "Nutsvoorzieningen op het terrein",
+    "siteNoPreference": "geen voorkeur",
+    "siteMultiHint": "U kunt er meerdere kiezen.",
+    "siteUnknown": "Weet ik niet",
+    "siteOffer": {
+      "transport": "Transport",
+      "assembly": "Montage ter plaatse",
+      "foundations": "Funderingen",
+      "utilities-connection": "Aansluiting op nutsvoorzieningen"
+    },
+    "siteAccess": {
+      "crane-ok": "Een vrachtwagen met kraan kan erbij",
+      "difficult": "Moeilijk bereikbaar",
+      "unknown": "Weet ik niet"
+    },
+    "siteUtility": {
+      "electricity": "Stroom",
+      "water": "Water",
+      "sewage": "Riolering"
+    },
+    "notesLabel": "Opmerkingen en beelden",
+    "notesPlaceholder": "Wat anders moet dan op de visualisatie, bijv. deze vorm, een ander interieur.",
+    "ownNotesLabel": "Beschrijving en bestanden",
+    "ownNotesPlaceholder": "Wat we bouwen: verdiepingen, indeling, materialen. Voeg tekeningen toe.",
+    "duplicate": "Dupliceren",
+    "removePosition": "Positie verwijderen",
+    "addInspiration": "Inspiratie toevoegen",
+    "addInspirationHint": "U gaat terug naar de inspiraties, uw invoer blijft bewaard.",
+    "addOwnProject": "Eigen ontwerp toevoegen",
+    "addOwnProjectHint": "Uw tekeningen of beschrijving in plaats van een catalogusmodel.",
+    "backToPanel": "Terug naar account",
+    "nextContact": "Verder: contact",
+    "nextSendGroup": "Verder: verzenden",
+    "filesAdd": "Bestanden toevoegen",
+    "filesFull": "10 bestanden toegevoegd",
+    "filesHint": "PDF, JPG, PNG, WEBP tot 20 MB per bestand. {count} van {max} bestanden.",
+    "filesReaddHint": "Voeg opnieuw toe: {names}. Na het vernieuwen van de pagina worden bestanden niet bewaard.",
+    "filesReaddDismiss": "Verbergen",
+    "fileLabelNone": "Geen label",
+    "fileLabelAria": "Label voor bestand {name}",
+    "fileCaptionAria": "Opmerking bij bestand {name}",
+    "fileCaptionPlaceholder": "Opmerking, bijv. deze gevel, andere kleur",
+    "fileRemoveAria": "Bestand {name} verwijderen",
+    "contactHeading": "Contact en verzenden",
+    "contactLead": "Laatste stap. Naar dit adres sturen we de bevestiging en een link naar uw account, waar u de offertes ziet.",
+    "sectionContact": "Contactgegevens",
+    "nameLabel": "Voor en achternaam",
+    "emailLabel": "E mail",
+    "phoneLabel": "Telefoon",
+    "contactVisibility": "Fabrikanten zien uw gegevens niet. We tonen ze alleen aan degene wiens offerte u kiest.",
+    "sendGroupHeading": "Verzenden",
+    "sendGroupLead": "De nieuwe posities komen in het project. De bevestiging gaat naar het adres van het project.",
+    "sectionGroupContact": "Contact van het project",
+    "groupContactHint": "De contactgegevens zijn zoals in het project. Wijzigen kan via ModularHub.",
+    "whatNextHeading": "Wat er na het verzenden gebeurt",
+    "whatNext1Title": "We koppelen fabrikanten",
+    "whatNext1Body": "{count, plural, one {De positie gaat} other {Elk van de # posities gaat}} alleen naar geverifieerde fabrikanten die zo'n object bouwen en naar het land van bouw leveren.",
+    "whatNext2Title": "Producenten hebben 14 dagen om te offreren",
+    "whatNext2Body": "Is uw bedrijf nog niet bij ons geverifieerd, dan beoordelen we eerst de aanvraag en starten de 14 dagen na goedkeuring. We controleren de offertes voordat u ze ziet.",
+    "whatNext3Title": "U krijgt een vergelijking van offertes",
+    "whatNext3Body": "In uw account en per e mail. U kiest een fabrikant en wij brengen u in contact.",
+    "send": "Aanvraag verzenden ({count, plural, one {# positie} other {# posities}})",
+    "sending": "Bezig met verzenden",
+    "sendNoObligation": "Met verzenden bestelt u niets en verplicht u zich tot niets. U kunt de aanvraag in uw account annuleren.",
+    "errorCountry": "Kies het land van bouw.",
+    "errorProjectType": "Kies het soort project.",
+    "errorAreaNumber": "Vul de oppervlakte in als getal.",
+    "errorAreaOrder": "De oppervlakte 'tot' moet gelijk aan of groter dan 'vanaf' zijn.",
+    "errorWindowOrder": "Het kwartaal 'tot' mag niet vóór 'vanaf' liggen.",
+    "errorMonths": "Vul 1 tot 11 maanden in.",
+    "errorUnits": "Vul het aantal stuks in voor deze positie.",
+    "errorOwnFamily": "Kies een categorie.",
+    "errorName": "Vul uw naam in.",
+    "errorEmail": "Vul een geldig e mailadres in.",
+    "errorFilesConsent": "Bevestig dat de bestanden geen contactgegevens bevatten.",
+    "errorNotSent": "We hebben de aanvraag niet verzonden.",
+    "errorEmailLimit": "U kunt nu nog {remaining, plural, one {# positie} other {# posities}} verzenden. Verwijder de rest of sluit oudere aanvragen in uw account.",
+    "errorDataKept": "Uw gegevens staan nog in het formulier.",
+    "errorAddedSoFar": "{count, plural, one {Eén positie is} other {# posities zijn}} al aan het project toegevoegd, de rest staat nog in het formulier.",
+    "errorGroupFull": "Het project heeft al 10 posities. Nu toegevoegd: {count}.",
+    "errorGroupNotFound": "We hebben dit project niet in uw account gevonden. Log in met het account dat de bevestiging kreeg.",
+    "errorValidation": "Controleer het formulier en probeer het opnieuw.",
+    "errorGeneric": "De aanvraag kon niet worden verzonden. Probeer het zo opnieuw.",
+    "openPanel": "Account openen",
+    "backToPositions": "Terug naar posities",
+    "inspirationNote": "Inspiratie: {name} ({url})",
+    "summaryHeading": "Uw aanvraag",
+    "summaryLabel": "Samenvatting van de aanvraag",
+    "summaryMobile": "Uw aanvraag · {count, plural, one {# positie} other {# posities}}",
+    "summaryTotal": "Totaal",
+    "summaryTotalValue": "{units} stuks in {positions, plural, one {# positie} other {# posities}}",
+    "summaryCountry": "Land",
+    "summaryPlace": "Locatie",
+    "summaryType": "Soort",
+    "summaryStart": "Start",
+    "summaryDelivery": "Levering",
+    "summaryFiles": "Gedeelde bestanden",
+    "summaryFilesValue": "{count, plural, one {# bestand} other {# bestanden}}",
+    "summaryEmpty": "niet opgegeven",
+    "summaryUnitsMissing": "aantal ontbreekt",
+    "summaryFoot": "Elke positie gaat apart naar de fabrikanten die haar bouwen en krijgt eigen offertes.",
+    "uploadWhereShared": "gedeelde bestanden",
+    "uploadWherePosition": "positie {index}",
+    "sendingHeading": "Aanvraag wordt verzonden",
+    "sendingLead": "Sluit dit tabblad niet tot de bestanden zijn geüpload.",
+    "sendingSaved": "Aanvraag opgeslagen: {count, plural, one {# positie} other {# posities}}",
+    "sendingFiles": "Bestanden: {done} van {total}",
+    "fileDone": "geüpload",
+    "fileFailed": "mislukt",
+    "fileWaiting": "wacht",
+    "doneHeading": "Aanvraag verzonden",
+    "doneLead": "{count, plural, one {De positie ging} other {# posities gingen}} naar gekoppelde fabrikanten. We verzamelen offertes tot {date}, daarna krijgt u een vergelijking.",
+    "doneFailedFiles": "Deze bestanden zijn niet geüpload: {names}. De aanvraag is verzonden. Voeg de bestanden toe in uw account, fabrikanten zien ze meteen.",
+    "donePositionMeta": "Positie {index} · offertes tot {date}",
+    "doneEmail": "We hebben een bevestiging gestuurd naar <b>{email}</b>. De link in de e mail opent uw account met het hele project.",
+    "doneEmailGroup": "De bevestiging gaat naar <b>{email}</b>. De nieuwe posities staan al in uw account.",
+    "donePanel": "Naar account",
+    "doneBackToInspirations": "Terug naar inspiraties",
+    "leaveGroupMode": "In plaats daarvan nieuwe aanvraag doen",
+    "subcategoryLabel": "Soort object",
+    "errorSubcategory": "Kies het soort object.",
+    "errorSpecValue": "Controleer de waarde in deze rij.",
+    "copyRow": "Kopiëren",
+    "copyRowTo": "„{row}” kopiëren naar:",
+    "copyPosition": "Hele positie kopiëren naar…",
+    "copyPositionTo": "Hele positie kopiëren naar:",
+    "copyApply": "Kopiëren",
+    "copyCancel": "Annuleren",
+    "copyTarget": "Positie {index}: {name}",
+    "copyOtherKind": "andere productfamilie",
+    "copyOtherKindWindows": "andere productfamilie, alleen de termijnen worden gekopieerd",
+    "copyDone": "Gekopieerd naar {count, plural, one {# positie} other {# posities}}.",
+    "modelChangedNote": "Dit model is in de catalogus gewijzigd. Controleer de waarden van deze positie.",
+    "errorPositionModelChanged": "Het model in positie {index} is in de catalogus gewijzigd. Controleer deze positie en verstuur opnieuw.",
+    "errorPositionSubcategory": "Positie {index}: kies het soort object.",
+    "errorPositionField": "Positie {index}: controleer de rij „{row}”.",
+    "errorPositionValue": "Positie {index}: controleer de waarden van de positie.",
+    "rowNoValue": "geen voorkeur",
+    "donePendingLead": "We hebben uw aanvraag ontvangen ({count, plural, one {# positie} other {# posities}}) en beoordelen die. Producenten zien haar na goedkeuring, en dan start ook de offertetermijn.",
+    "donePendingPositionMeta": "Positie {index} · wacht op goedkeuring",
+    "whatNext2BodyGroup": "Wacht de investering nog op goedkeuring, dan wachten de nieuwe posities mee en starten de 14 dagen na goedkeuring. We controleren de offertes voordat u ze ziet."
+  },
+  "PositionSpecs": {
+    "rows": {
+      "area": "Oppervlakte",
+      "standard": "Afwerkingsniveau",
+      "rooms": "Slaapkamers en badkamers",
+      "houseTech": "Technische eisen",
+      "seats": "Zitplaatsen",
+      "saunaHeating": "Verwarming",
+      "antechamber": "Voorruimte",
+      "waterHeating": "Waterverwarming",
+      "placement": "Plaatsing",
+      "sleepingPlaces": "Slaapplaatsen",
+      "inModule": "In de module",
+      "kitchenScope": "Soort keuken",
+      "connections": "Aansluitingen in de module",
+      "purpose": "Bestemming",
+      "climate": "Airco en verwarming",
+      "kitchenType": "Type",
+      "equipment": "Uitrusting",
+      "lengthM": "Lengte van de opstelling",
+      "windows": "Termijnen"
+    },
+    "fields": {
+      "bedrooms": "Slaapkamers",
+      "bathrooms": "Badkamers",
+      "heatSource": "Warmtebron",
+      "ventilation": "Ventilatie",
+      "energyClassMin": "Energieklasse minstens",
+      "heater": "Kachel",
+      "infraredPanels": "Infraroodpanelen",
+      "lengthM": "Lengte in meters",
+      "seats": "Zitplaatsen",
+      "sleepingPlaces": "Slaapplaatsen"
+    },
+    "values": {
+      "heatSource": {
+        "pompa-ciepla-powietrze-woda": "lucht-water warmtepomp",
+        "pompa-ciepla-grunt-woda": "bodem-water warmtepomp",
+        "gazowe": "gas",
+        "elektryczne": "elektrisch",
+        "biomasa-pellet": "biomassa, pellets"
+      },
+      "ventilation": {
+        "grawitacyjna": "natuurlijk",
+        "rekuperacja": "warmteterugwinning"
+      },
+      "heater": {
+        "electric": "elektrisch",
+        "wood": "houtgestookt"
+      },
+      "yesNo": {
+        "yes": "ja",
+        "no": "nee"
+      },
+      "waterHeating": {
+        "electric": "elektrisch",
+        "heat-pump": "warmtepomp",
+        "wood-fired": "houtgestookt"
+      },
+      "placement": {
+        "freestanding": "vrijstaand",
+        "inground": "ingegraven"
+      },
+      "inModule": {
+        "bathroom": "badkamer",
+        "wc": "toilet",
+        "kitchenette": "kitchenette"
+      },
+      "kitchenScope": {
+        "full": "volledige keuken",
+        "light": "licht (opwarmen, drankjes)",
+        "none": "geen keuken"
+      },
+      "connections": {
+        "water": "water",
+        "sewage": "riolering",
+        "three-phase-power": "krachtstroom",
+        "gas": "gas"
+      },
+      "purpose": {
+        "office": "kantoor",
+        "reception": "receptie",
+        "shop": "winkel",
+        "sanitary": "sanitair",
+        "other": "anders"
+      },
+      "climate": {
+        "air-conditioning": "airco",
+        "heating": "verwarming"
+      },
+      "kitchenType": {
+        "box": "afsluitbare kast",
+        "modular": "open kastenset"
+      },
+      "equipment": {
+        "grill": "grill",
+        "sink": "spoelbak",
+        "fridge": "koelkast",
+        "cabinets": "kasten",
+        "lighting": "verlichting"
+      }
+    },
+    "subcategory": {
+      "sauna": "Sauna",
+      "jacuzzi": "Jacuzzi",
+      "mieszkalne": "Wonen",
+      "gastronomiczne": "Horeca",
+      "uslugowe": "Dienstverlening"
+    },
+    "infraredOn": "Ja, met infraroodpanelen",
+    "lengthValue": "{value} m",
+    "originModel": "uit het model",
+    "originChanged": "door u gewijzigd",
+    "noPreference": "geen voorkeur"
+  },
+  "RequestBrief": {
+    "matchFits": "past bij uw profiel",
+    "title": "{units} · {projectType} · {country}",
+    "noun": {
+      "dom": "{count, plural, one {# woning} other {# woningen}}",
+      "sauna": "{count, plural, one {# sauna} other {# sauna's}}",
+      "jacuzzi": "{count, plural, one {# jacuzzi} other {# jacuzzi's}}",
+      "kontener-mieszkalny": "{count, plural, one {# wooncontainer} other {# wooncontainers}}",
+      "kontener-gastronomiczny": "{count, plural, one {# horecacontainer} other {# horecacontainers}}",
+      "kontener-uslugowy": "{count, plural, one {# bedrijfscontainer} other {# bedrijfscontainers}}",
+      "kuchnia": "{count, plural, one {# buitenkeuken} other {# buitenkeukens}}",
+      "spa-modulowe": "{count, plural, one {# spamodule} other {# spamodules}}",
+      "wellness-combo": "{count, plural, one {# wellnessset} other {# wellnesssets}}",
+      "kontenery-modulowe": "{count, plural, one {# container} other {# containers}}",
+      "outdoor-tv": "{count, plural, one {# buitenscherm} other {# buitenschermen}}",
+      "outdoor-kitchen": "{count, plural, one {# buitenkeuken} other {# buitenkeukens}}",
+      "mixed": "{count, plural, one {# eenheid} other {# eenheden}}"
+    },
+    "statsLabel": "Belangrijkste gegevens",
+    "statUnits": "Aantal",
+    "statDelivery": "Leveringsperiode",
+    "statPlace": "Locatie",
+    "statDeadline": "Termijn voor offertes",
+    "daysLeft": "{days, plural, one {nog # dag} other {nog # dagen}}",
+    "deadlinePassed": "termijn verstreken",
+    "notGiven": "niet opgegeven",
+    "windowRange": "{from} – {to}",
+    "quoteHeading": "Wat te offreren",
+    "ownProject": "Eigen project van de investeerder",
+    "ownProjectIntro": "De investeerder koos geen model uit de catalogus. Elke parameter is een eis.",
+    "inspirationIntro": "Het catalogusmodel dat de investeerder als voorbeeld koos.",
+    "inspirationLink": "Bekijk in de catalogus",
+    "inspirationUnavailable": "Dit model staat niet meer in de catalogus.",
+    "colParam": "Parameter",
+    "colModel": "In het model",
+    "colInvestor": "Investeerder",
+    "markChange": "wijziging",
+    "markRequirement": "eis",
+    "cellEmpty": "geen",
+    "areaRange": "van {min} tot {max} m²",
+    "areaExact": "{value} m²",
+    "siteHeading": "Omvang en omstandigheden ter plaatse",
+    "siteOffer": "Wat de offerte moet bevatten",
+    "siteAccess": "Bereikbaarheid",
+    "siteUtilities": "Nutsvoorzieningen op het terrein",
+    "noPreference": "geen voorkeur",
+    "yes": "ja",
+    "no": "nee",
+    "unknown": "weet ik niet",
+    "notesHeading": "Opmerkingen",
+    "positionNote": "Opmerkingen bij deze positie",
+    "generalNote": "Opmerkingen bij de hele investering",
+    "contextHeading": "Context",
+    "projectType": "Soort investering",
+    "intendedUse": "Gebruik",
+    "startWindow": "Startperiode",
+    "deliveryWindow": "Leveringsperiode",
+    "filesHeading": "Bestanden",
+    "answerHeading": "Waar uw offerte antwoord op moet geven",
+    "answer": {
+      "change": "{param}: de investeerder wil {investor} in plaats van {model}. Geef de prijs van deze wijziging.",
+      "requirement": "{param}: de investeerder eist {investor}. Bevestig dat u hieraan voldoet en geef de prijs.",
+      "transport": "Geef de prijs van het transport naar de locatie.",
+      "assembly": "Geef de prijs van de montage ter plaatse.",
+      "foundations": "Geef de prijs van de fundering of beschrijf welke fundering het object nodig heeft.",
+      "utilities-connection": "Geef de prijs van het aansluiten van de nutsvoorzieningen.",
+      "accessDifficult": "De bereikbaarheid is moeilijk. Beschrijf hoe u de modules levert en plaatst.",
+      "accessUnknown": "De investeerder weet niet of een vrachtwagen met kraan erbij kan. Beschrijf wat u voor de levering nodig hebt.",
+      "utilitiesUnknown": "De investeerder weet niet welke nutsvoorzieningen er op het terrein zijn. Beschrijf wat het object nodig heeft."
+    },
+    "boardFamily": "{family} · {subcategory}",
+    "familyShort": {
+      "spa-modulowe": "Spa",
+      "kontenery-modulowe": "Container"
+    },
+    "subcategoryShort": {
+      "sauna": "sauna",
+      "jacuzzi": "jacuzzi",
+      "wellness-combo": "wellness",
+      "mieszkalne": "wonen",
+      "gastronomiczne": "horeca",
+      "uslugowe": "bedrijf"
+    }
+  },
+  "QuoteWizard": {
+    "eyebrow": "Offerte",
+    "eyebrowVariant": "Variant aanpassen: {variant}",
+    "untitledRequest": "Aanvraag: {count} stuks, {country}",
+    "backToRequest": "Terug naar de aanvraag",
+    "stepsLabel": "Stappen van de offerte",
+    "steps": {
+      "1": "Prijs",
+      "2": "Omvang",
+      "3": "Logistiek",
+      "4": "Voorwaarden",
+      "5": "Controleren en verzenden"
+    },
+    "missingCount": "{count} ontbreken",
+    "missingInStep": "In deze stap ontbreekt:",
+    "missingBeforeSubmit": "Vul aan voor verzending:",
+    "pdfNotInDraft": "Het bestand wordt niet in het concept bewaard, kies het vlak voor verzending.",
+    "saveLater": "Opslaan en later afmaken",
+    "back": "Terug",
+    "next": "Volgende",
+    "submit": "Offerte verzenden",
+    "saving": "Opslaan…",
+    "savedAt": "Opgeslagen {time}",
+    "saveFailed": "Niet opgeslagen, opnieuw proberen",
+    "stoppedClosed": "Deze aanvraag neemt geen offertes meer aan.",
+    "stoppedLocked": "Uw offerte is al aan de klant gepubliceerd. U kunt een nieuwe versie indienen zodra ModularHub de publicatie intrekt.",
+    "stoppedNoAccess": "U hebt geen toegang meer tot deze aanvraag.",
+    "stoppedConflict": "Het concept is in een ander venster gewijzigd.",
+    "stoppedGone": "Dit concept is verzonden of verwijderd.",
+    "stoppedInvalid": "Het concept kon niet worden opgeslagen omdat het te groot of beschadigd is.",
+    "reloadLatest": "Nieuwste laden",
+    "refresh": "Pagina vernieuwen",
+    "submittedHeading": "Offerte verzonden",
+    "submittedBody": "ModularHub bekijkt de offerte voordat de investeerder die ziet.",
+    "stepReady": "klaar",
+    "stepCurrent": "huidige stap",
+    "readyToSend": "klaar om te verzenden",
+    "stepOfTitle": "Stap {current} van {total} · {title}",
+    "requiredCounter": "Verplicht: {done} van {total}",
+    "notProvided": "Niet opgegeven",
+    "weeksValue": "{count, plural, one {# week} other {# weken}}",
+    "windowValue": "van {from} tot {to}",
+    "windowFromValue": "vanaf {from}",
+    "windowToValue": "tot {to}",
+    "rangeValue": "van {min} tot {max}",
+    "deliveryWindowLabel": "Leveringsvenster",
+    "edit": "Bewerken",
+    "editStep": "Bewerken: {step}",
+    "summaryHeading": "Aanvraag",
+    "summaryPositions": "Posities",
+    "showRequest": "Aanvraag tonen",
+    "hideRequest": "Aanvraag verbergen",
+    "fullRequest": "Volledige aanvraag",
+    "opensNewTab": "(opent in een nieuw tabblad)",
+    "baseChanged": "De offerte is gewijzigd sinds u dit concept begon.",
+    "baseChangedHint": "Als u verdergaat met het concept, vervangt verzenden de huidige versie van de offerte.",
+    "continueDraft": "Doorgaan met concept",
+    "restartDraft": "Beginnen met de huidige offerte",
+    "baseWithdrawn": "De offerte waarmee dit concept begon, is niet meer actief. U kunt het concept alleen bekijken of verwijderen.",
+    "rebaseFailed": "Het concept kon niet worden bijgewerkt. Probeer het opnieuw.",
+    "discard": "Concept verwijderen",
+    "discardHeading": "Concept verwijderen?",
+    "discardBody": "De ingevulde gegevens worden verwijderd. Een ingediende offerte, als die er is, blijft ongewijzigd.",
+    "discardCancel": "Concept bewaren",
+    "discarding": "Verwijderen…",
+    "discardFailed": "Het concept kon niet worden verwijderd. Probeer het opnieuw.",
+    "leaveConfirm": "U heeft niet opgeslagen wijzigingen. Pagina verlaten?",
+    "submitNotSaved": "Het concept kon niet worden opgeslagen vóór verzending. Probeer het opnieuw.",
+    "unitsCount": "{count, plural, one {# eenheid} other {# eenheden}}",
+    "discardShort": "Verwijderen",
+    "discardNamed": "Concept verwijderen: {title}",
+    "choiceHeading": "Hoe wilt u uw offerte indienen?",
+    "choicePdfTitle": "Alleen een pdf sturen (het snelst)",
+    "choicePdfBody": "U heeft uw offerte al als pdf. Upload het bestand en wij bekijken het.",
+    "choiceFormTitle": "Formulier stap voor stap invullen",
+    "choiceFormBody": "Vijf korte stappen. Het concept wordt automatisch opgeslagen en de investeerder kan uw offerte makkelijker vergelijken.",
+    "pdfHeading": "Offerte als pdf",
+    "pdfFileLabel": "Offertebestand",
+    "pdfNotesLabel": "Notitie (optioneel)",
+    "pdfDraftWarning": "Als u de pdf-offerte verstuurt, wordt uw formulierconcept verwijderd.",
+    "pdfSend": "Pdf-offerte versturen",
+    "pdfSending": "Versturen… {percent}%",
+    "pdfUploadFailed": "Het bestand kon niet worden geüpload. Probeer het opnieuw.",
+    "pdfBack": "Terug naar de keuze",
+    "preferPdf": "Ik stuur liever alleen een pdf",
+    "variantRequired": "Vul een variantnaam in (1 tot 60 tekens).",
+    "variantLimit": "U heeft in dit project al vijf actieve varianten. Trek er een in om een nieuwe toe te voegen.",
+    "currentPdfKept": "Het bestand van uw huidige offerte gaat mee naar de nieuwe versie.",
+    "removeFile": "Bestand verwijderen",
+    "restoreFile": "Vorig bestand terugzetten"
+  },
+  "InfoTip": {
+    "label": "Meer informatie: {field}"
+  },
+  "QuoteTips": {
+    "variant": "Een variant is een aparte offerte binnen hetzelfde project, bijvoorbeeld casco en sleutelklaar. U kunt maximaal vijf varianten indienen.",
+    "priceTaxMode": "Geef aan of uw bedragen inclusief btw zijn. Wij rekenen niets voor u om, de investeerder ziet de prijs met deze vermelding.",
+    "price": "De totaalprijs geldt voor de hele aanvraag, alle eenheden samen. Vul een prijs per eenheid in als elke eenheid evenveel kost.",
+    "vat": "Het btw-tarief voor deze offerte. Bij verkoop aan een bedrijf in een ander EU land kan het tarief 0% zijn, controleer dit bij uw boekhouder.",
+    "scopeIncluded": "Wees concreet, bijvoorbeeld modules in casco plus afwerking, elektrische en waterinstallatie, ramen met driedubbel glas. Hoe preciezer, hoe makkelijker offertes te vergelijken zijn.",
+    "logistics": "Bedrag: u kent de kosten. Bandbreedte: u kent de marge. Later te offreren: de kosten zijn onbekend, de investeerder ziet dat ze niet zijn inbegrepen, nooit als nul.",
+    "validUntil": "Tot en met deze dag geldt de genoemde prijs. Kies een datum die u bij de huidige materiaalprijzen kunt waarmaken.",
+    "leadTime": "De levertijd is het aantal weken vanaf het tekenen van het contract. Het leveringsvenster zijn de concrete data waarop u kunt leveren, als u die al weet.",
+    "pdf": "Uw offertedocument, bijvoorbeeld met tekeningen. De investeerder ziet het pas nadat ModularHub de offerte heeft gepubliceerd. Het concept bewaart het bestand niet."
   }
 }

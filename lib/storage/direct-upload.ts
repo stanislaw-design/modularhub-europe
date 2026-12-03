@@ -15,13 +15,18 @@ export const INTENT_TTL_MS = 60 * 60 * 1000;
 export const PENDING_WINDOW_MINUTES = 15;
 export const TEMP_KEY_PREFIX = "uploads/";
 
-export type IntentPurpose = "inquiry_attachment" | "project_quote_pdf";
+// "project_quote_pdf_only" (spec 0095): PDF oferty bez formularza, przypięty do zapytania.
+export type IntentPurpose = "inquiry_attachment" | "project_quote_pdf" | "support_attachment" | "project_quote_pdf_only";
 export type IntentActorKind = "staff" | "client" | "guest" | "producer";
 
 export interface IntentTarget {
   projectRequestId?: string;
   bulkProductInquiryId?: string;
+  // Spec 0092: plik wspólny grupy zapytań.
+  projectRequestGroupId?: string;
   projectQuoteId?: string;
+  // Spec 0087: zrzuty ekranu zgłoszenia problemu.
+  supportTicketId?: string;
 }
 
 export interface UploadIntentRow {
@@ -29,7 +34,9 @@ export interface UploadIntentRow {
   purpose: IntentPurpose;
   projectRequestId: string | null;
   bulkProductInquiryId: string | null;
+  projectRequestGroupId: string | null;
   projectQuoteId: string | null;
+  supportTicketId: string | null;
   actorKind: IntentActorKind;
   actorUserId: string | null;
   r2Key: string;
@@ -46,15 +53,19 @@ export interface UploadIntentRow {
 function targetMatch(target: IntentTarget) {
   if (target.projectRequestId) return sql`"project_request_id" = ${target.projectRequestId}`;
   if (target.bulkProductInquiryId) return sql`"bulk_product_inquiry_id" = ${target.bulkProductInquiryId}`;
+  if (target.projectRequestGroupId) return sql`"project_request_group_id" = ${target.projectRequestGroupId}`;
+  if (target.supportTicketId) return sql`"support_ticket_id" = ${target.supportTicketId}`;
   return sql`"project_quote_id" = ${target.projectQuoteId ?? null}`;
 }
 
-// Rozpoczęte i jeszcze niezużyte wgrania celu z ostatnich 15 minut (AC-3).
+// Rozpoczęte i jeszcze niezużyte wgrania celu z ostatnich 15 minut (AC-3). Wgranie oferty "sam PDF"
+// (spec 0095) jest przypięte do zapytania, ale nie zajmuje limitu jego plików.
 export async function pendingForTarget(target: IntentTarget): Promise<{ count: number; bytes: number }> {
   const result = await db.execute<{ count: string; bytes: string }>(sql`
     SELECT count(*)::text AS count, COALESCE(sum("declared_size_bytes"), 0)::text AS bytes
     FROM "upload_intent"
     WHERE ${targetMatch(target)} AND "consumed_at" IS NULL AND "purged_at" IS NULL
+      AND "purpose" <> 'project_quote_pdf_only'
       AND "created_at" > now() - make_interval(mins => ${PENDING_WINDOW_MINUTES})
   `);
   return { count: Number(result.rows[0]?.count ?? 0), bytes: Number(result.rows[0]?.bytes ?? 0) };
@@ -112,12 +123,12 @@ export async function createIntent(input: CreateIntentInput): Promise<{ id: stri
   const expiresAt = new Date(Date.now() + INTENT_TTL_MS);
   await db.execute(sql`
     INSERT INTO "upload_intent" (
-      "id", "purpose", "project_request_id", "bulk_product_inquiry_id", "project_quote_id",
+      "id", "purpose", "project_request_id", "bulk_product_inquiry_id", "project_request_group_id", "project_quote_id", "support_ticket_id",
       "actor_kind", "actor_user_id", "r2_key", "mime_type", "declared_size_bytes", "filename",
       "consent_confirmed", "expires_at"
     ) VALUES (
       ${id}, ${input.purpose}, ${input.target.projectRequestId ?? null}, ${input.target.bulkProductInquiryId ?? null},
-      ${input.target.projectQuoteId ?? null}, ${input.actorKind}, ${input.actorUserId}, ${r2Key}, ${input.mimeType},
+      ${input.target.projectRequestGroupId ?? null}, ${input.target.projectQuoteId ?? null}, ${input.target.supportTicketId ?? null}, ${input.actorKind}, ${input.actorUserId}, ${r2Key}, ${input.mimeType},
       ${input.declaredSizeBytes}, ${input.filename}, ${input.consentConfirmed}, ${expiresAt.toISOString()}
     )
   `);
@@ -130,7 +141,9 @@ export async function loadIntent(intentId: string): Promise<UploadIntentRow | nu
     purpose: IntentPurpose;
     project_request_id: string | null;
     bulk_product_inquiry_id: string | null;
+    project_request_group_id: string | null;
     project_quote_id: string | null;
+    support_ticket_id: string | null;
     actor_kind: IntentActorKind;
     actor_user_id: string | null;
     r2_key: string;
@@ -150,7 +163,9 @@ export async function loadIntent(intentId: string): Promise<UploadIntentRow | nu
     purpose: row.purpose,
     projectRequestId: row.project_request_id,
     bulkProductInquiryId: row.bulk_product_inquiry_id,
+    projectRequestGroupId: row.project_request_group_id ?? null,
     projectQuoteId: row.project_quote_id,
+    supportTicketId: row.support_ticket_id ?? null,
     actorKind: row.actor_kind,
     actorUserId: row.actor_user_id,
     r2Key: row.r2_key,

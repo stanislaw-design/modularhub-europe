@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { clickSubmitQuote, expectQuoteSent, fillQuoteRequired, openQuoteWizard } from "./quote-wizard-helper";
 import { eq, inArray } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { assertDevOrStagingDatabase } from "@/lib/db/dev-database-guard";
@@ -86,13 +87,10 @@ test.describe("spec 0070: bramka publikacji", () => {
 
     // Producent składa ofertę.
     await as(producerToken);
-    await page.goto(`/pl/producer/panel/board/${requestId}`);
-    await expect(page.locator("#quote-total-price")).toBeVisible({ timeout: 60_000 });
-    await page.locator("#quote-total-price").fill("900000");
-    await page.locator("#quote-scope-included").fill("Dom w stanie deweloperskim");
-    await page.locator("#quote-valid-until").fill("2099-12-31");
-    await page.getByRole("button", { name: "Wyślij wycenę" }).click();
-    await expect(page.getByText("Wycena wysłana.")).toBeVisible({ timeout: 15_000 });
+    await openQuoteWizard(page, `/pl/producer/panel/board/${requestId}/quote`);
+    await fillQuoteRequired(page, { price: "900000", scope: "Dom w stanie deweloperskim", validUntil: "2099-12-31" });
+    await clickSubmitQuote(page);
+    await expectQuoteSent(page);
     const [quote] = await db.select().from(projectQuote).where(eq(projectQuote.producerId, producerId));
     expect(quote.publishedToClientAt).toBeNull();
 
@@ -136,8 +134,7 @@ test.describe("spec 0070: bramka publikacji", () => {
     expect(withdrawn.publishedToClientAt).toBeNull();
 
     await as(producerToken);
-    await page.goto(`/pl/producer/panel/board/${requestId}`);
-    await expect(page.locator("#quote-total-price")).toBeVisible({ timeout: 60_000 });
+    await openQuoteWizard(page, `/pl/producer/panel/board/${requestId}/quote`);
     await as(clientToken);
     await page.goto("/pl/panel/quotes");
     await expect(page.getByText(producerName)).toHaveCount(0, { timeout: 60_000 });

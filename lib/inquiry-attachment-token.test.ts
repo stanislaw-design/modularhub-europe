@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createUploadToken, verifyUploadToken } from "./inquiry-attachment-token";
-import { UPLOAD_TOKEN_TTL_MS } from "./inquiry-attachment-specs";
+import { GROUP_UPLOAD_TOKEN_TTL_MS, UPLOAD_TOKEN_TTL_MS } from "./inquiry-attachment-specs";
 
 const ID = "6f9c3d2e-0b6a-4a52-9d57-0c6b6f1d2a10";
 const OTHER_ID = "0e1c9a40-2b0f-4f6c-8f55-6a34b3a1c9d2";
@@ -58,5 +58,20 @@ describe("upload token (spec 0070 AC-29)", () => {
     const token = createUploadToken("request", ID);
     delete process.env.AUTH_SECRET;
     expect(verifyUploadToken(token, "request", ID)).toBe(false);
+  });
+
+  // Spec 0092: token pliku wspólnego grupy jest osobnym rodzajem, ważnym co najmniej 60 minut.
+  it("signs the group kind separately from a request with the same id", () => {
+    const token = createUploadToken("group", ID);
+    expect(verifyUploadToken(token, "group", ID)).toBe(true);
+    expect(verifyUploadToken(token, "request", ID)).toBe(false);
+    expect(verifyUploadToken(createUploadToken("request", ID), "group", ID)).toBe(false);
+  });
+
+  it("honours a custom lifetime and keeps group upload tokens alive for at least an hour", () => {
+    expect(GROUP_UPLOAD_TOKEN_TTL_MS).toBeGreaterThanOrEqual(60 * 60 * 1000);
+    const issuedAt = new Date(Date.now() - 10 * 60 * 1000);
+    expect(verifyUploadToken(createUploadToken("group", ID, issuedAt, 5 * 60 * 1000), "group", ID)).toBe(false);
+    expect(verifyUploadToken(createUploadToken("group", ID, issuedAt, GROUP_UPLOAD_TOKEN_TTL_MS), "group", ID)).toBe(true);
   });
 });

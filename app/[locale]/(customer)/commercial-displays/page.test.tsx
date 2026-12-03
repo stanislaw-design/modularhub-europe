@@ -1,15 +1,7 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { resolveAsyncTree } from "@/test/resolve-async-tree";
 
-// Strona nie dotyka bazy ani poczty: kraje i akcja zapisu są podstawione na granicy.
-vi.mock("@/lib/data/countries", () => ({
-  getCountries: vi.fn().mockResolvedValue([
-    { code: "PL", name: "Polska" },
-    { code: "DE", name: "Niemcy" },
-  ]),
-}));
-vi.mock("@/lib/commercial-display-inquiry-actions", () => ({ submitCommercialDisplayInquiry: vi.fn() }));
 
 import CommercialDisplaysPage, { generateMetadata } from "./page";
 
@@ -79,13 +71,15 @@ describe("CommercialDisplaysPage", () => {
     }
   });
 
-  it("points the quote buttons at the inquiry form on the same page", async () => {
+  it("adds this page to the request instead of linking to the form (spec 0092 AC-2)", async () => {
     await renderPage();
 
-    expect(screen.getByRole("link", { name: /Zapytaj o wycenę/ })).toHaveAttribute("href", "#zapytanie");
+    const buttons = screen.getAllByRole("button", { name: "Dodaj Ekrany komercyjne do zapytania" });
+    expect(buttons.length).toBeGreaterThan(0);
+    expect(document.querySelector('a[href*="/project-request?inspiration="]')).toBeNull();
     const section = document.getElementById("zapytanie");
     expect(section).not.toBeNull();
-    expect(section?.querySelector("form")).not.toBeNull();
+    expect(section?.querySelector("form")).toBeNull();
     expect(screen.getByRole("heading", { level: 2, name: "Powiedz nam, gdzie ma stanąć ekran" })).toBeInTheDocument();
   });
 

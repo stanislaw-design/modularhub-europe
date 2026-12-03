@@ -24,17 +24,13 @@ vi.mock("@/components/inquiry-attachments/InquiryAttachmentsPanel", () => ({
   ),
 }));
 
-vi.mock("@/components/producent/QuoteFormModal", () => ({
-  QuoteFormModal: (props: { bulkProductInquiryId?: string; projectRequestId?: string; isRevision: boolean }) => (
-    <div data-testid="quote-form" data-inquiry={props.bulkProductInquiryId} data-request={props.projectRequestId ?? ""} data-revision={String(props.isRevision)} />
-  ),
-}));
-
 const getProducerIdForUserMock = vi.hoisted(() => vi.fn());
 const getDetailMock = vi.hoisted(() => vi.fn());
+const getDraftMock = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/db/queries", () => ({
   getProducerIdForUser: (...args: unknown[]) => getProducerIdForUserMock(...args),
   getProductInquiryForProducerDetail: (...args: unknown[]) => getDetailMock(...args),
+  getQuoteDraft: (...args: unknown[]) => getDraftMock(...args),
 }));
 
 import ProducerProductInquiryDetailPage from "./page";
@@ -62,7 +58,10 @@ const detail = {
 };
 
 async function renderPage() {
-  const element = await ProducerProductInquiryDetailPage({ params: Promise.resolve({ locale: "pl", id }) });
+  const element = await ProducerProductInquiryDetailPage({
+    params: Promise.resolve({ locale: "pl", id }),
+    searchParams: Promise.resolve({}),
+  });
   render(await resolveAsyncTree(element));
 }
 
@@ -70,7 +69,11 @@ beforeEach(() => {
   getProducerIdForUserMock.mockReset().mockResolvedValue("producer-1");
   getDetailMock.mockReset().mockResolvedValue(detail);
   listAttachmentsMock.mockReset().mockResolvedValue([]);
+  getDraftMock.mockReset().mockResolvedValue(null);
 });
+
+const quoteHref = `/pl/producer/panel/product-inquiries/${id}/quote`;
+const quoteLink = () => document.querySelector(`a[href="${quoteHref}"]`);
 
 // Spec 0070 AC-12, AC-14, AC-21, AC-22.
 describe("ProducerProductInquiryDetailPage", () => {
@@ -86,32 +89,36 @@ describe("ProducerProductInquiryDetailPage", () => {
     expect(getDetailMock).not.toHaveBeenCalled();
   });
 
-  it("shows the quote form wired to the product inquiry while quotes are accepted", async () => {
+  it("links to the quote wizard while quotes are accepted", async () => {
     await renderPage();
     expect(screen.getByRole("heading", { name: "Dom Test 120" })).toBeInTheDocument();
-    const form = screen.getByTestId("quote-form");
-    expect(form.dataset.inquiry).toBe(id);
-    expect(form.dataset.request).toBe("");
-    expect(form.dataset.revision).toBe("false");
+    expect(quoteLink()).toHaveTextContent("Złóż ofertę");
+    expect(getDraftMock).toHaveBeenCalledWith("producer-1", { bulkProductInquiryId: id }, "");
   });
 
-  it("marks the form as a revision when the producer already quoted", async () => {
+  it("offers a revision when the producer already quoted", async () => {
     getDetailMock.mockResolvedValue({ ...detail, ownQuoteStatus: "active" });
     await renderPage();
-    expect(screen.getByTestId("quote-form").dataset.revision).toBe("true");
+    expect(quoteLink()).toHaveTextContent("Popraw ofertę");
+  });
+
+  it("offers to finish a saved draft", async () => {
+    getDraftMock.mockResolvedValue({ updatedAt: new Date("2026-10-10T10:00:00Z") });
+    await renderPage();
+    expect(quoteLink()).toHaveTextContent("Dokończ szkic");
   });
 
   it("hides the form and explains why after the deadline or a client choice", async () => {
     getDetailMock.mockResolvedValue({ ...detail, acceptingQuotes: false });
     await renderPage();
-    expect(screen.queryByTestId("quote-form")).not.toBeInTheDocument();
+    expect(quoteLink()).toBeNull();
     expect(screen.getByText(/Termin składania ofert minął/)).toBeInTheDocument();
   });
 
   it("hides the form while the producer's own quote is published to the client", async () => {
     getDetailMock.mockResolvedValue({ ...detail, ownQuoteStatus: "active", ownQuotePublished: true });
     await renderPage();
-    expect(screen.queryByTestId("quote-form")).not.toBeInTheDocument();
+    expect(quoteLink()).toBeNull();
     expect(screen.getByText(/Twoja oferta jest już opublikowana klientowi/)).toBeInTheDocument();
   });
 
@@ -138,7 +145,7 @@ describe("ProducerProductInquiryDetailPage", () => {
   it("hides the form once the producer's quote is accepted", async () => {
     getDetailMock.mockResolvedValue({ ...detail, ownQuoteStatus: "accepted", acceptingQuotes: false });
     await renderPage();
-    expect(screen.queryByTestId("quote-form")).not.toBeInTheDocument();
+    expect(quoteLink()).toBeNull();
     expect(screen.getByText("Zaakceptowana")).toBeInTheDocument();
   });
 });

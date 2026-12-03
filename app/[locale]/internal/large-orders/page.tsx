@@ -1,8 +1,13 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
-import { LARGE_ORDER_STATUS_LABEL, LargeOrderKindPill, LargeOrderStatusPill } from "@/components/internal/LargeOrderPills";
-import { FilterGroup, FilterLink } from "@/components/internal/FilterChips";
+import {
+  LARGE_ORDER_STATUS_LABEL,
+  LargeOrderInvestmentPill,
+  LargeOrderKindPill,
+  LargeOrderStatusPill,
+} from "@/components/internal/LargeOrderPills";
+import { FilterSelect } from "@/components/internal/FilterSelect";
 import { describeDeadline } from "@/components/internal/largeOrderDeadline";
 import { Heading, Stack, Text } from "@/components/ui";
 import {
@@ -91,23 +96,33 @@ export default async function InternalLargeOrdersPage({
           </Link>
         </div>
       </div>
-      <div className="flex flex-wrap gap-x-brand-5 gap-y-brand-3">
-        <FilterGroup label="Status">
-          <FilterLink href={hrefWith({ status: null })} active={!status} label="Wszystkie" />
-          {LARGE_ORDER_STATUSES.map((value) => (
-            <FilterLink key={value} href={hrefWith({ status: value })} active={status === value} label={LARGE_ORDER_STATUS_LABEL[value]} />
-          ))}
-        </FilterGroup>
-        <FilterGroup label="Pochodzenie">
-          <FilterLink href={hrefWith({ origin: null })} active={!origin} label="Wszystkie" />
-          <FilterLink href={hrefWith({ origin: "own" })} active={origin === "own"} label="Własne" />
-          <FilterLink href={hrefWith({ origin: "client" })} active={origin === "client"} label="Klientów" />
-        </FilterGroup>
-        <FilterGroup label="Rodzaj">
-          <FilterLink href={hrefWith({ kind: null })} active={!kind} label="Wszystkie" />
-          <FilterLink href={hrefWith({ kind: "request" })} active={kind === "request"} label={kindLabel.request} />
-          <FilterLink href={hrefWith({ kind: "product" })} active={kind === "product"} label={kindLabel.product} />
-        </FilterGroup>
+      <div className="flex flex-wrap items-center gap-x-brand-5 gap-y-brand-3">
+        <FilterSelect
+          label="Status"
+          value={hrefWith({ status: status ?? null })}
+          options={[
+            { href: hrefWith({ status: null }), label: "Wszystkie" },
+            ...LARGE_ORDER_STATUSES.map((value) => ({ href: hrefWith({ status: value }), label: LARGE_ORDER_STATUS_LABEL[value] })),
+          ]}
+        />
+        <FilterSelect
+          label="Pochodzenie"
+          value={hrefWith({ origin: origin ?? null })}
+          options={[
+            { href: hrefWith({ origin: null }), label: "Wszystkie" },
+            { href: hrefWith({ origin: "own" }), label: "Własne" },
+            { href: hrefWith({ origin: "client" }), label: "Klientów" },
+          ]}
+        />
+        <FilterSelect
+          label="Rodzaj"
+          value={hrefWith({ kind: kind ?? null })}
+          options={[
+            { href: hrefWith({ kind: null }), label: "Wszystkie" },
+            { href: hrefWith({ kind: "request" }), label: kindLabel.request },
+            { href: hrefWith({ kind: "product" }), label: kindLabel.product },
+          ]}
+        />
       </div>
       {items.length === 0 ? (
         <Text tone="muted">Brak zapytań{status || kind || origin ? " dla wybranych filtrów" : ""}.</Text>
@@ -148,14 +163,17 @@ export default async function InternalLargeOrdersPage({
                       )}
                     </td>
                     <td className="p-brand-2">
-                      <LargeOrderKindPill kind={item.kind} />
+                      <span className="flex flex-col items-start gap-1">
+                        <LargeOrderKindPill kind={item.kind} />
+                        {item.groupPositionCount != null && <LargeOrderInvestmentPill positionCount={item.groupPositionCount} />}
+                      </span>
                     </td>
                     <td className="p-brand-2">
                       <LargeOrderStatusPill status={item.status} />
                     </td>
                     <td className="p-brand-2 text-right tabular-nums">{item.unitCount}</td>
                     <td className="p-brand-2 whitespace-nowrap">
-                      <span className="block">{dateFormatter.format(item.deadlineAt)}</span>
+                      {item.status !== "pending_review" && <span className="block">{dateFormatter.format(item.deadlineAt)}</span>}
                       {deadline && (
                         <span className={`block text-label ${deadline.urgent ? "font-medium text-status-conditional" : "text-brand-technical-graphite"}`}>
                           {deadline.text}

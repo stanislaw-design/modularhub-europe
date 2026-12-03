@@ -21,7 +21,7 @@ interface FieldHintProps {
 function FieldHint({ id, buttonLabel, hint }: FieldHintProps) {
   const tooltipId = `${id}-hint`;
   return (
-    <span className="group/hint relative inline-flex">
+    <span className="group/hint relative inline-flex max-sm:static">
       <button
         type="button"
         aria-label={buttonLabel}
@@ -33,7 +33,7 @@ function FieldHint({ id, buttonLabel, hint }: FieldHintProps) {
       <span
         id={tooltipId}
         role="tooltip"
-        className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 w-56 -translate-x-1/2 rounded-data border border-brand-v5-line bg-brand-v5-night px-brand-3 py-2 text-label leading-snug text-brand-v5-paper opacity-0 shadow-lg transition-opacity duration-150 group-hover/hint:opacity-100 group-focus-within/hint:opacity-100"
+        className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 w-56 -translate-x-1/2 max-sm:left-0 max-sm:max-w-full max-sm:translate-x-0 rounded-data border border-brand-v5-line bg-brand-v5-night px-brand-3 py-2 text-label leading-snug text-brand-v5-paper opacity-0 shadow-lg transition-opacity duration-150 group-hover/hint:opacity-100 group-focus-within/hint:opacity-100"
       >
         {hint}
       </span>
@@ -87,7 +87,7 @@ export async function ProjectLogistics({ project }: ProjectLogisticsProps) {
                   <Icon className="size-6 text-brand-v5-amber-strong" aria-hidden="true" />
                 </span>
                 <div className="flex min-w-0 flex-col gap-1.5">
-                  <div className="flex items-center gap-1.5">
+                  <div className="relative flex items-center gap-1.5">
                     <Text variant="label" tone="muted" surface="v5" className="font-semibold">
                       {t(label)}
                     </Text>

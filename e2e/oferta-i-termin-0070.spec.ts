@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { clickSubmitQuote, expectQuoteSent, fillQuoteRequired, goToStep, openQuoteWizard } from "./quote-wizard-helper";
 import { eq, inArray } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { assertDevOrStagingDatabase } from "@/lib/db/dev-database-guard";
@@ -69,28 +70,28 @@ test.describe("spec 0070: format oferty i termin", () => {
     test.setTimeout(150_000);
     const cookie = (value: string) => ({ name: "authjs.session-token", value, url: "http://localhost:3000", httpOnly: true, sameSite: "Lax" as const });
     await context.addCookies([cookie(producerToken)]);
-    await page.goto(`/pl/producer/panel/board/${requestId}`);
-    await expect(page.locator("#quote-total-price")).toBeVisible({ timeout: 60_000 });
+    await openQuoteWizard(page, `/pl/producer/panel/board/${requestId}/quote`);
 
-    // AC-11: data ważności z przeszłości jest odrzucona przez serwer.
-    await page.locator("#quote-total-price").fill("900000");
-    await page.locator("#quote-scope-included").fill("Dom w stanie deweloperskim");
-    await page.locator("#quote-valid-until").fill("2020-01-01");
-    await page.getByRole("button", { name: "Wyślij wycenę" }).click();
-    await expect(page.getByText("Ważność oferty musi być datą w przyszłości.")).toBeVisible({ timeout: 15_000 });
+    // AC-11: data ważności z przeszłości jest odrzucona już w kreatorze (ta sama walidacja co na serwerze): wysyłka jest nieaktywna.
+    await fillQuoteRequired(page, { price: "900000", scope: "Dom w stanie deweloperskim", validUntil: "2020-01-01" });
+    await goToStep(page, 5, "Podsumowanie i wysyłka");
+    await expect(page.getByRole("button", { name: "Wyślij wycenę" })).toBeDisabled();
 
-    // AC-11: pełny format.
+    // AC-11: pełny format, krok po kroku (cena, logistyka, warunki).
+    await goToStep(page, 1, "Cena");
     await page.getByLabel("Brutto").check();
     await page.locator("#quote-vat-rate").fill("23");
+    await goToStep(page, 3, "Logistyka");
     await page.getByLabel("Transport: Kwota").check();
     await page.locator("#quote-logistics-transport-amount").fill("15000");
     await page.getByLabel("Montaż: Widełki").check();
     await page.locator("#quote-logistics-assembly-amount").fill("20000");
     await page.locator("#quote-logistics-assembly-max").fill("30000");
+    await goToStep(page, 4, "Warunki");
     await page.locator("#quote-valid-until").fill("2099-12-31");
     await page.locator("#quote-payment-plan").fill("30/60/10");
-    await page.getByRole("button", { name: "Wyślij wycenę" }).click();
-    await expect(page.getByText("Wycena wysłana.")).toBeVisible({ timeout: 15_000 });
+    await clickSubmitQuote(page);
+    await expectQuoteSent(page);
 
     const [quote] = await db.select().from(projectQuote).where(eq(projectQuote.producerId, producerId));
     expect(quote).toMatchObject({ priceTaxMode: "gross", paymentPlan: "30/60/10", validUntil: "2099-12-31", status: "active" });
@@ -124,12 +125,10 @@ test.describe("spec 0070: format oferty i termin", () => {
     // AC-12: po przedłużeniu producent składa poprawioną ofertę, poprzednia jest zastąpiona.
     await context.clearCookies();
     await context.addCookies([cookie(producerToken)]);
-    await page.goto(`/pl/producer/panel/board/${requestId}`);
-    await page.locator("#quote-total-price").fill("880000");
-    await page.locator("#quote-scope-included").fill("Dom w stanie deweloperskim v2");
-    await page.locator("#quote-valid-until").fill("2099-12-31");
-    await page.getByRole("button", { name: "Wyślij poprawioną wycenę" }).click();
-    await expect(page.getByText("Wycena wysłana.")).toBeVisible({ timeout: 15_000 });
+    await openQuoteWizard(page, `/pl/producer/panel/board/${requestId}/quote`);
+    await fillQuoteRequired(page, { price: "880000", scope: "Dom w stanie deweloperskim v2", validUntil: "2099-12-31" });
+    await clickSubmitQuote(page);
+    await expectQuoteSent(page);
     const rows = await db.select({ s: projectQuote.status }).from(projectQuote).where(eq(projectQuote.producerId, producerId));
     expect(rows.map((row) => row.s).sort()).toEqual(["active", "superseded"]);
   });

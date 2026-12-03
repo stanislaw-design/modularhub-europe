@@ -6,6 +6,8 @@ import { SkipLink } from "@/components/SkipLink";
 import { AnalyticsTracker } from "@/components/analytics/AnalyticsTracker";
 import { ConsentBanner } from "@/components/analytics/ConsentBanner";
 import { AccountProvider } from "@/components/klient/AccountProvider";
+import { BottomBarSlotProvider } from "@/components/klient/BottomBarSlot";
+import { RequestCartBar } from "@/components/klient/RequestCartBar";
 import { SiteFooter } from "@/components/klient/SiteFooter";
 import { SiteHeader } from "@/components/klient/SiteHeader";
 import { ThemeProvider } from "@/components/ui";
@@ -31,7 +33,11 @@ export default async function KlientLayout({
         <Suspense fallback={<div className="h-[73px]" aria-hidden="true" />}>
           <SiteHeader locale={locale} />
         </Suspense>
-        <RouteShell>{children}</RouteShell>
+        {/* Spec 0092 AC-5: jeden przypięty pasek na dole (koszyk zapytania plus przycisk strony). */}
+        <BottomBarSlotProvider>
+          <RouteShell>{children}</RouteShell>
+          <RequestCartBar />
+        </BottomBarSlotProvider>
         {/* Spec 0079: pomiar ruchu tylko po zgodzie, wyłącznie po stronie klienta. */}
         <Suspense fallback={null}>
           <AnalyticsTracker />

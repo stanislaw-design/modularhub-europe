@@ -7,9 +7,10 @@ import { db } from "@/lib/db/client";
 import { bulkProductInquiry, pendingRegistration, projectRequest } from "@/lib/db/schema";
 import { captureError } from "@/lib/observability";
 import { normalizeContactEmail } from "@/lib/project-request-specs";
+import { OWNER_ACTIVE_STATUSES } from "@/lib/project-request-statuses";
 
 const LOCALES = ["pl", "en", "de", "nl"] as const;
-const ACTIVE_STATUSES = ["open", "quoted", "published"] as const;
+const ACTIVE_STATUSES = OWNER_ACTIVE_STATUSES;
 
 // Spec 0070 AC-39: gość u limitu trzech zapytań nie ma konta, więc nie wejdzie do panelu,
 // żeby zamknąć jedno z nich. Ta akcja wysyła link logujący na adres, który ma co najmniej

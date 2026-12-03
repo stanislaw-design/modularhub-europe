@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui";
 import { reopenRequest } from "@/lib/project-request-actions";
+import { SupportHelpLink } from "@/components/support/SupportHelpLink";
 
 interface ReopenRequestButtonProps {
   id: string;
@@ -18,6 +19,7 @@ export function ReopenRequestButton({ id, kind }: ReopenRequestButtonProps) {
   const t = useTranslations("ReopenRequestButton");
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
+  const [needsHelp, setNeedsHelp] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   function handleReopen() {
@@ -25,6 +27,7 @@ export function ReopenRequestButton({ id, kind }: ReopenRequestButtonProps) {
     startTransition(async () => {
       const result = await reopenRequest(id, kind);
       if (!result.ok) {
+        setNeedsHelp(result.errorCode === "not_reopenable");
         setError(
           result.errorCode === "email_limit"
             ? t("emailLimit")
@@ -50,6 +53,7 @@ export function ReopenRequestButton({ id, kind }: ReopenRequestButtonProps) {
           {error}
         </p>
       )}
+      {error && needsHelp && <SupportHelpLink role="client" className="text-body text-brand-v5-ink" />}
     </div>
   );
 }

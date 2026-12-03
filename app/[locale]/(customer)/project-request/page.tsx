@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { ProjectRequestFlow } from "@/components/klient/ProjectRequestFlow";
+import { RequestWizard } from "@/components/klient/request-wizard/RequestWizard";
 import { getCountries } from "@/lib/data/countries";
 import { routing } from "@/lib/i18n/routing";
+import type { Locale } from "@/lib/i18n/routing";
 
 type PageParams = { locale: string };
 
@@ -42,8 +43,8 @@ export default async function ProjectRequestPage({
   params: Promise<PageParams>;
 }) {
   const { locale } = await params;
-  const countries = await getCountries();
-  // Spec 0078: zalogowany klient nie podaje danych kontaktowych drugi raz, ale
-  // jego dane przychodzą z przeglądarki (AccountProvider), nie z sesji serwera.
-  return <ProjectRequestFlow locale={locale} countries={countries} />;
+  const countries = await getCountries(locale as Locale);
+  // Spec 0092 kawałek 2: kreator z koszyka zamiast ProjectRequestFlow (ten zostaje w kodzie do kroku
+  // porządkowego). Strona jest statyczna; koszyk, ?door= i ?inspiration= czyta przeglądarka.
+  return <RequestWizard countries={countries} />;
 }

@@ -2,9 +2,10 @@ import { Suspense } from "react";
 import { PageviewAttribution } from "@/components/analytics/PageviewAttribution";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { AddToRequestButton } from "@/components/klient/AddToRequestButton";
+import type { CartItem } from "@/lib/request-cart";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
-import { Button, Card, DataText, Heading, Text } from "@/components/ui";
-import { FavoriteButton } from "@/components/klient/FavoriteButton";
+import { Card, Heading, Text } from "@/components/ui";
 import { GalleryLightboxProvider } from "@/components/klient/ProjectGalleryLightbox";
 import { ProjectGalleryCarousel, ProjectGalleryCover, ProjectGalleryThumbnails } from "@/components/klient/ProjectGallery";
 import { ProjectDocumentsAndFaq } from "@/components/klient/ProjectDocumentsAndFaq";
@@ -30,8 +31,6 @@ import { resolveProductHref } from "@/lib/product-family-groups";
 // więc nie jest w pełni statyczna. Dane są z "use cache", sesja nie jest czytana na serwerze.
 // Pełna statyka wymaga przeniesienia wyboru wariantu do wysp klienckich (osobna decyzja).
 export const instant = false;
-
-const priceFormatter = new Intl.NumberFormat("pl-PL", { maximumFractionDigits: 0 });
 
 function firstParam(value: string | string[] | undefined): string | undefined {
   return typeof value === "string" ? value : undefined;
@@ -59,17 +58,11 @@ export async function generateMetadata({
   params: Promise<PageParams>;
 }): Promise<Metadata> {
   const { locale, slug } = await params;
-  const [project, t] = await Promise.all([
-    getProjectBySlugOrIdCached(slug, locale as Locale),
-    getTranslations({ locale, namespace: "OutdoorTvPage" }),
-  ]);
+  const project = await getProjectBySlugOrIdCached(slug, locale as Locale);
   if (!project || project.family !== "outdoor-tv") return {};
 
-  const priceLabel = project.priceOnRequest
-    ? t("priceOnRequest").toLowerCase()
-    : `${t("from")} ${priceFormatter.format(project.priceMin)} €`;
   const altSubject = await getProductAltSubject(project, locale);
-  const description = `${altSubject}, ${priceLabel}.`;
+  const description = `${altSubject}.`;  // Spec 0090 AC-7: bez ceny.
   const canonicalSegment = project.slug ?? project.id;
   const canonicalPath = `/${locale}/outdoor-tv/${canonicalSegment}`;
 
@@ -129,8 +122,6 @@ export default async function OutdoorTvPage({
     getProducerPhotoUrlCached(project.producerId),
   ]);
 
-  // Spec 0078: serce ulubionych dostaje stan konta z przeglądarki (AccountProvider).
-
   const altSubject = await getProductAltSubject(project);
   const galleryExtraImages = project.galleryImageUrls?.filter((url) => url.length > 0) ?? [];
   const lightboxImages = [
@@ -166,9 +157,15 @@ export default async function OutdoorTvPage({
     katalogowy: t("variantFallbackLabel"),
   };
 
-  const zapytanieHref = `/${locale}/inquiry?projects=${project.id}${
-    selectedVariant ? `&wariant=${selectedVariant.completionStandard}` : ""
-  }`;
+  // Spec 0092 AC-2: model trafia do koszyka zapytania (bez zmiany strony).
+  const requestItem: CartItem = {
+    key: project.id,
+    productId: project.id,
+    path: `/${locale}/outdoor-tv/${project.slug ?? project.id}`,
+    family: project.family,
+    name: project.name,
+    imageUrl: project.coverImageUrl || undefined,
+  };
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -177,16 +174,7 @@ export default async function OutdoorTvPage({
     description: project.description || undefined,
     image: [project.coverImageUrl],
     brand: { "@type": "Organization", name: project.producerName },
-    ...(project.priceOnRequest
-      ? {}
-      : {
-          offers: {
-            "@type": "Offer",
-            priceCurrency: "EUR",
-            price: project.priceMin,
-            availability: "https://schema.org/InStock",
-          },
-        }),
+    // Spec 0090 AC-7: bez Offer i ceny.
   };
 
   const hasFeaturesSection = (project.features?.length ?? 0) > 0;
@@ -231,12 +219,6 @@ export default async function OutdoorTvPage({
                       {project.producerName}
                     </Text>
                   </div>
-                  <FavoriteButton
-                    productId={project.id}
-                    productName={project.name}
-                    locale={locale}
-                    surface="v5"
-                  />
                 </div>
 
                 <ProjectVariantPicker
@@ -248,50 +230,7 @@ export default async function OutdoorTvPage({
                 />
 
                 <Card padding="lg" surface="v5" className="flex flex-col gap-brand-3 border-brand-v5-amber-strong/30">
-                  {project.priceOnRequest || selectedVariant?.priceOnRequest ? (
-                    <>
-                      <Text variant="label" tone="muted" surface="v5">
-                        {t("price")}
-                      </Text>
-                      <DataText as="p" surface="v5" className="text-h2 font-semibold">
-                        {t("priceOnRequest")}
-                      </DataText>
-                    </>
-                  ) : selectedVariant?.priceMin !== undefined ? (
-                    <>
-                      <Text variant="label" tone="muted" surface="v5">
-                        {selectedVariant.variantLabel ?? t("price")}
-                      </Text>
-                      <DataText as="p" surface="v5" className="text-h2 font-semibold">
-                        {priceFormatter.format(selectedVariant.priceMin)} €{" "}
-                        <Text as="span" tone="muted" surface="v5" className="text-body-l font-normal">
-                          {t("netVat")}
-                        </Text>
-                      </DataText>
-                      {project.priceNote && (
-                        <Text tone="muted" surface="v5" className="text-data">
-                          {project.priceNote}
-                        </Text>
-                      )}
-                    </>
-                  ) : (
-                    <>
-                      <Text variant="label" tone="muted" surface="v5">
-                        {t("estimatedPackage")}
-                      </Text>
-                      <DataText as="p" surface="v5" className="text-h2 font-semibold">
-                        {t("from")} {priceFormatter.format(project.priceMin)} €
-                      </DataText>
-                      {project.priceNote && (
-                        <Text tone="muted" surface="v5" className="text-data">
-                          {project.priceNote}
-                        </Text>
-                      )}
-                    </>
-                  )}
-                  <Button as="a" href={zapytanieHref} size="lg" surface="v5" className="mt-brand-1 w-full sm:w-fit">
-                    {t("sendInquiry")}
-                  </Button>
+                  <AddToRequestButton item={requestItem} variant="product" source="product" className="w-full sm:w-fit" />
                 </Card>
               </div>
             </div>

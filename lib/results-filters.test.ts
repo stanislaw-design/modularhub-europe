@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import { createMockProject } from "@/test/fixtures/project";
 import {
   buildResultsHref,
+  familyHasSizeFilter,
+  hasSearchFilterParams,
+  parseInspirationSearchParams,
   parseResultsSearchParams,
   resolveHeatSourceValues,
   sortResults,
@@ -350,5 +353,42 @@ describe("sortResults", () => {
   it("keeps priceOnRequest projects last even in the default featured-then-price order (AC-37)", () => {
     const result = sortResults([onRequest, mid, cheap], undefined);
     expect(result.map((p) => p.id)).toEqual(["cheap", "mid", "on-request"]);
+  });
+});
+
+// Spec 0090 AC-10, AC-11: ściana inspiracji filtruje tylko po rodzinie i metrażu.
+describe("parseInspirationSearchParams (spec 0090 AC-11)", () => {
+  it("keeps family and size, drops every other old param without error", () => {
+    expect(
+      parseInspirationSearchParams({
+        family: "kontenery-modulowe",
+        sizeMin: "50",
+        sizeMax: "100",
+        country: "DE",
+        priceMin: "100000",
+        heatSource: "pompa-ciepla",
+        storeys: "parterowy",
+        containerSubcategory: "mieszkalne",
+        sort: "price-asc",
+        producer: "x",
+        q: "Baltyk",
+      }),
+    ).toEqual({ family: "kontenery-modulowe", sizeMin: 50, sizeMax: 100 });
+  });
+
+  it("defaults to dom and drops size for families without floor area", () => {
+    expect(parseInspirationSearchParams({})).toEqual({ family: "dom", sizeMin: undefined, sizeMax: undefined });
+    expect(parseInspirationSearchParams({ family: "outdoor-kitchen", sizeMin: "50" })).toEqual({ family: "outdoor-kitchen" });
+    expect(familyHasSizeFilter("spa-modulowe")).toBe(false);
+    expect(familyHasSizeFilter("wiecej-niz-dom")).toBe(true);
+  });
+});
+
+describe("hasSearchFilterParams (spec 0090 AC-10)", () => {
+  it("is false only for a view without params or with campaign params alone", () => {
+    expect(hasSearchFilterParams({})).toBe(false);
+    expect(hasSearchFilterParams({ utm_source: "x", gclid: "y", fbclid: "z" })).toBe(false);
+    expect(hasSearchFilterParams({ family: "dom" })).toBe(true);
+    expect(hasSearchFilterParams({ priceMax: "100000" })).toBe(true);
   });
 });

@@ -1,7 +1,7 @@
 # 0083. Strona /commercial-displays i formularz zapytania o ekrany komercyjne
 
 **Date**: 2026-11-10
-**Status**: Accepted
+**Status**: Accepted (Partially superseded by [0090](../0090-przebieg-strony-inwestora/index.md) 2026-11-23: własny formularz zapytania (zastąpiony zapytaniem ModularProjects); strona /commercial-displays w mocy)
 
 ## Summary
 

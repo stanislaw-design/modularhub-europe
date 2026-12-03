@@ -1,7 +1,7 @@
 # 0068. Strona kategorii Sauny z filtrami i porównaniem
 
 **Date**: 2026-10-06
-**Status**: Accepted
+**Status**: Accepted (Partially superseded by [kierunek inwestycje](../../scope/kierunek-inwestycje.md) 2026-11-23: nieaktualne porównanie do trzech saun oraz filtry producenta i ceny; w mocy: strona kategorii i lista)
 
 ## Summary
 

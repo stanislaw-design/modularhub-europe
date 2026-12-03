@@ -56,6 +56,7 @@ Stored in `docs/specs/`. Each is a directory `docs/specs/NNNN-title/` with `inde
 
 ## Rules
 
+- **Product direction (2026-11-23, overrides older specs and scope text):** the public site targets investors, not individual buyers. Every visit leads to one ModularProjects request (spec 0070 process), with no separate single-house purchase path and no "3+ units" threshold; the catalog serves as investment inspiration, not as a shop. Read [docs/scope/kierunek-inwestycje.md](docs/scope/kierunek-inwestycje.md) before designing or building anything customer-facing; when a spec or comment assumes an individual buyer, that document wins.
 - Tailwind CSS v4 is configured through `@theme` in `app/globals.css`, not a `tailwind.config.js`; brand tokens live in `assets/tokens/brand-v3-tokens.css` and are imported there.
 - Customer and producer routes are separate folders under `app/[locale]/`, each with its own layout, so they never collide on the same address: today that's the route group `app/[locale]/(customer)/` (customer flow: `results/`, `project/`, `plot/`, `inquiry/`, `fulfillment/`, `registration/`, `login/`, `verified-manufacturers/`, `project-request/`, `contact/`), `app/[locale]/panel/` (customer management panel with its own sidebar layout), `app/[locale]/producer/` (English, not `producent/`), and `app/[locale]/internal/` (admin panel, session gated to role `admin`, spec 0055, see its own [AGENTS.md](app/[locale]/internal/AGENTS.md)). Older docs/specs referring to `klient/`/`producent/` folders predate this naming.
 - The locale segment `app/[locale]/` is already in place with only `pl` active; `proxy.ts` redirects unprefixed paths to `/pl` (Next.js 16 renamed `middleware.ts` to `proxy.ts`, use the new convention).
@@ -101,14 +102,14 @@ MCP servers: playwright (connected), Neon (connected), Sentry (connected)
 
 <!-- Nested AGENTS.md files are listed here as they are created -->
 
-- [components/klient/AGENTS.md](components/klient/AGENTS.md): feature specific components for the customer buying journey (results, shortlist, plot analysis, offer, realizacja)
+- [components/klient/AGENTS.md](components/klient/AGENTS.md): feature specific customer-facing components (home, results, project pages, inquiry forms); shortlist, plot analysis, binding offer and realizacja belong to the individual purchase path retired by the 2026-11-23 direction
 - [components/producent/AGENTS.md](components/producent/AGENTS.md): feature specific components for the producer side (registration, project wizard, export readiness, gap closure, inquiries/offers, fulfillment, product catalog)
 - [components/ui/AGENTS.md](components/ui/AGENTS.md): generic design system primitives (Button, Card, StageTimeline, …) both journeys compose
 - [lib/data/AGENTS.md](lib/data/AGENTS.md): the mock/fixture data access layer for the Facade epic
 - [lib/db/AGENTS.md](lib/db/AGENTS.md): the real (production) database client, Neon Postgres and Drizzle ORM
 - [lib/observability/AGENTS.md](lib/observability/AGENTS.md): the one sanctioned path to error tracking (Sentry) and business event analytics (PostHog)
 - [lib/storage/AGENTS.md](lib/storage/AGENTS.md): the Cloudflare R2 file storage layer (client, upload validation), spec 0031
-- [lib/cases/AGENTS.md](lib/cases/AGENTS.md): the managed advisory case flow (access control, messaging, email throttling), spec 0048
+- [lib/cases/AGENTS.md](lib/cases/AGENTS.md): the managed advisory case flow (access control, messaging, email throttling), spec 0048; this is the individual inquiry path the 2026-11-23 direction excludes, code kept until the site flow design decides
 - [lib/notifications/AGENTS.md](lib/notifications/AGENTS.md): the shared transactional email sender plus one function per triggering event, spec 0051
 - [app/[locale]/internal/AGENTS.md](app/[locale]/internal/AGENTS.md): the admin panel (dashboard, cases, monitoring, notifications, producers, products, large orders and volume/B2B approvals), spec 0055 and 0070
 - [app/[locale]/internal/products/AGENTS.md](app/[locale]/internal/products/AGENTS.md): admin screen for managing product photos, spec 0031

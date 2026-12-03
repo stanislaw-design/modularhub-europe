@@ -6,9 +6,12 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
-import { buildResultsHref, SORT_OPTIONS, type ResultsFilter, type SortOption } from "@/lib/results-filters";
+import { buildResultsHref, type ResultsFilter } from "@/lib/results-filters";
 import { SIZE_THRESHOLDS, type SizeThreshold } from "@/lib/size-thresholds";
+import { usedPositions } from "@/lib/request-cart";
+import { useBottomBarLeading } from "./BottomBarSlot";
 import { SearchSegment, type SegmentOption } from "./SearchSegment";
+import { useHydrated, useRequestCart } from "./useRequestCart";
 
 interface ResultsFilterBarProps {
   locale: string;
@@ -20,6 +23,8 @@ interface ResultsFilterBarProps {
   /** Same nodes again, shown only from `lg` up above the search fields in the
    * left sidebar (below `lg` page.tsx keeps them in the content column). */
   sidebarFilters?: ReactNode;
+  /** Spec 0090 AC-11: metraż tylko dla rodzin, które go mają (bez saun, kuchni, ekranów). */
+  showSizeFields?: boolean;
 }
 
 const sizeOptions: SegmentOption[] = SIZE_THRESHOLDS.map((threshold) => ({
@@ -27,17 +32,14 @@ const sizeOptions: SegmentOption[] = SIZE_THRESHOLDS.map((threshold) => ({
   label: `${threshold} m²`,
 }));
 
-// Pole wyszukiwania i sortowanie (spec 0026 AC-5, AC-9) dzielą wzorzec nawigacji z
-// country/metraż poniżej: lokalny stan, nawigacja dopiero po kliknięciu "Szukaj"
-// (albo Enter w polu tekstowym), nigdy filtr atrybutów/podkategorii/ceny —
-// te przychodzą przez `filter` i zostają nietknięte (chipy je ustawiają osobno).
-export function ResultsFilterBar({ locale, filter, mobileFilters, sidebarFilters }: ResultsFilterBarProps) {
+// Ściana inspiracji (spec 0090 AC-11): jedyne pola to metraż od/do. Lokalny stan,
+// nawigacja dopiero po kliknięciu "Szukaj"; rodzina przychodzi przez `filter`
+// (FamilyTabs ją ustawia osobno). Bez sortowania i wyszukiwania po słowie.
+export function ResultsFilterBar({ locale, filter, mobileFilters, sidebarFilters, showSizeFields = true }: ResultsFilterBarProps) {
   const t = useTranslations("ResultsFilterBar");
   const router = useRouter();
   const [min, setMin] = useState<number | null>(filter.sizeMin ?? null);
   const [max, setMax] = useState<number | null>(filter.sizeMax ?? null);
-  const [sort, setSort] = useState<SortOption | null>(filter.sort ?? null);
-  const [q, setQ] = useState(filter.q ?? "");
   const [mobileOpen, setMobileOpen] = useState(false);
   const inlineBarRef = useRef<HTMLDivElement>(null);
   // Starts false (Filtruj shown) so it's already there for the SSR-rendered
@@ -56,15 +58,15 @@ export function ResultsFilterBar({ locale, filter, mobileFilters, sidebarFilters
     return () => observer.disconnect();
   }, []);
 
-  const sortLabels: Record<SortOption, string> = {
-    "price-asc": t("sortPriceAsc"),
-    "price-desc": t("sortPriceDesc"),
-    "size-asc": t("sortSizeAsc"),
-    "size-desc": t("sortSizeDesc"),
-  };
-  const sortOptions: SegmentOption[] = SORT_OPTIONS.map((value) => ({ value, label: sortLabels[value] }));
+  // Spec 0092 AC-5: przy niepustym koszyku przycisk filtrów idzie do jednego paska z koszykiem
+  // (RequestCartBar), zamiast rysować drugi pasek nad nim.
+  const cart = useRequestCart();
+  const hydrated = useHydrated();
+  const cartActive = hydrated && usedPositions(cart) > 0;
+  const pillVisibleOnWide = showSizeFields && !inlineBarVisible;
+
   const sizeMaxOptions = sizeOptions.filter((option) => min === null || Number(option.value) >= min);
-  const activeFilterCount = [min, max, sort, q.trim() || null].filter((value) => value !== null).length;
+  const activeFilterCount = [min, max].filter((value) => value !== null).length;
 
   function handleMinChange(value: string) {
     const next = Number(value);
@@ -73,107 +75,100 @@ export function ResultsFilterBar({ locale, filter, mobileFilters, sidebarFilters
   }
 
   function handleSearch() {
-    const trimmedQ = q.trim();
     const merged: ResultsFilter = {
-      ...filter,
+      family: filter.family,
       sizeMin: min === null ? undefined : (min as SizeThreshold),
       sizeMax: max === null ? undefined : (max as SizeThreshold),
-      sort: sort ?? undefined,
-      q: trimmedQ.length > 0 ? trimmedQ : undefined,
     };
     router.push(buildResultsHref(locale, merged));
   }
 
+
+  const sizeMinField = (
+    <SearchSegment
+      label={t("sizeMinLabel")}
+      value={min === null ? null : String(min)}
+      onChange={handleMinChange}
+      options={sizeOptions}
+      placeholder={t("anyPlaceholder")}
+      ariaLabel={t("sizeMinLabel")}
+      surface="v5"
+    />
+  );
+  const sizeMaxField = (
+    <SearchSegment
+      label={t("sizeMaxLabel")}
+      value={max === null ? null : String(max)}
+      onChange={(value) => setMax(Number(value))}
+      options={sizeMaxOptions}
+      placeholder={t("anyPlaceholder")}
+      ariaLabel={t("sizeMaxLabel")}
+      surface="v5"
+    />
+  );
+
+  useBottomBarLeading(
+    <button
+      type="button"
+      onClick={() => setMobileOpen(true)}
+      className={`focus-ring inline-flex h-12 items-center gap-2 rounded-v5-pill border border-brand-v5-line bg-brand-v5-surface px-brand-3 text-body font-semibold text-brand-v5-ink hover:bg-brand-v5-line/40 ${
+        pillVisibleOnWide ? "" : "sm:hidden"
+      }`}
+    >
+      <Filter className="size-4" aria-hidden="true" />
+      {t("filterTrigger")}
+      {activeFilterCount > 0 && (
+        <span className="flex size-5 items-center justify-center rounded-full bg-brand-v5-ink/10 text-label font-semibold">
+          {activeFilterCount}
+        </span>
+      )}
+    </button>,
+    cartActive,
+    [pillVisibleOnWide, activeFilterCount, t],
+  );
+
   return (
     <>
-      {/* Desktop/tablet (`sm` up) only: the fields inline, at the top of the
-          page above the grid, on the first frame — no scrolling or opening
-          anything needed to search right away. Below `sm` this row is 5 full
-          width stacked fields, well over half a phone screen tall, so it
-          only lives in the bottom sheet there (see the Dialog below). Shares
-          this component's own `min`/`max`/`sort`/`q` state with
-          that sheet, so the two never drift out of sync. */}
+      {/* Od `sm`: pola metrażu w rzędzie nad siatką (od `lg` w lewym,
+          przyklejonym panelu razem z rodziną). Poniżej `sm` żyją tylko w
+          arkuszu na dole ekranu (Dialog niżej), dzielą z nim stan `min`/`max`. */}
       <div className="hidden sm:block lg:sticky lg:top-24 lg:col-start-1 lg:row-start-1 lg:flex lg:flex-col lg:gap-brand-4">
-      {sidebarFilters && <div className="hidden flex-col gap-brand-3 lg:flex">{sidebarFilters}</div>}
-      <div
-        ref={inlineBarRef}
-        className="hidden w-full flex-col divide-y divide-brand-v5-line rounded-[2.5rem] border border-brand-v5-line bg-brand-v5-surface shadow-sm sm:flex sm:flex-row sm:items-stretch sm:divide-x sm:divide-y-0 lg:flex-col lg:divide-x-0 lg:divide-y lg:rounded-v5-card"
-      >
-        <SearchSegment
-          label={t("sizeMinLabel")}
-          value={min === null ? null : String(min)}
-          onChange={handleMinChange}
-          options={sizeOptions}
-          placeholder={t("anyPlaceholder")}
-          ariaLabel={t("sizeMinLabel")}
-          surface="v5"
-        />
-        <SearchSegment
-          label={t("sizeMaxLabel")}
-          value={max === null ? null : String(max)}
-          onChange={(value) => setMax(Number(value))}
-          options={sizeMaxOptions}
-          placeholder={t("anyPlaceholder")}
-          ariaLabel={t("sizeMaxLabel")}
-          surface="v5"
-        />
-        <SearchSegment
-          label={t("sortLabel")}
-          value={sort}
-          onChange={(value) => setSort(value as SortOption)}
-          options={sortOptions}
-          placeholder={t("sortPlaceholder")}
-          ariaLabel={t("sortAriaLabel")}
-          surface="v5"
-        />
-        <div className="flex flex-1 flex-col justify-center gap-0.5 px-brand-3 py-brand-2">
-          <label htmlFor="results-search-q" className="text-label font-semibold text-brand-v5-ink">
-            {t("keywordLabel")}
-          </label>
-          <input
-            id="results-search-q"
-            type="text"
-            value={q}
-            onChange={(event) => setQ(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") handleSearch();
-            }}
-            placeholder={t("keywordPlaceholder")}
-            className="focus-ring w-full rounded-data bg-transparent text-body text-brand-v5-ink placeholder:text-brand-v5-muted/70"
-          />
-        </div>
-        <div className="flex items-center justify-center p-brand-2 lg:p-brand-3">
-          <button
-            type="button"
-            onClick={handleSearch}
-            aria-label={t("searchAriaLabel")}
-            className="focus-ring flex size-12 shrink-0 items-center justify-center gap-2 rounded-full bg-brand-v5-amber text-brand-v5-amber-foreground transition-colors hover:bg-brand-v5-amber-strong lg:h-12 lg:w-full lg:rounded-v5-pill lg:text-body lg:font-semibold"
+        {sidebarFilters && <div className="hidden flex-col gap-brand-3 lg:flex">{sidebarFilters}</div>}
+        {showSizeFields && (
+          <div
+            ref={inlineBarRef}
+            className="hidden w-full flex-col divide-y divide-brand-v5-line rounded-[2.5rem] border border-brand-v5-line bg-brand-v5-surface shadow-sm sm:flex sm:flex-row sm:items-stretch sm:divide-x sm:divide-y-0 lg:flex-col lg:divide-x-0 lg:divide-y lg:rounded-v5-card"
           >
-            <Search className="size-5" aria-hidden="true" />
-            <span className="hidden lg:inline" aria-hidden="true">
-              {t("searchAriaLabel")}
-            </span>
-          </button>
-        </div>
-      </div>
+            {sizeMinField}
+            {sizeMaxField}
+            <div className="flex items-center justify-center p-brand-2 lg:p-brand-3">
+              <button
+                type="button"
+                onClick={handleSearch}
+                aria-label={t("searchAriaLabel")}
+                className="focus-ring flex size-12 shrink-0 items-center justify-center gap-2 rounded-full bg-brand-v5-amber text-brand-v5-amber-foreground transition-colors hover:bg-brand-v5-amber-strong lg:h-12 lg:w-full lg:rounded-v5-pill lg:text-body lg:font-semibold"
+              >
+                <Search className="size-5" aria-hidden="true" />
+                <span className="hidden lg:inline" aria-hidden="true">
+                  {t("searchAriaLabel")}
+                </span>
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* Every width: a compact pill stays pinned to the bottom of the
-          viewport and opens a bottom sheet with every field. Below `sm`
-          (inline row is `display:none`, never intersects) it's just always
-          there — mobile's only way in. From `sm` up it only appears once
-          the inline row above has scrolled fully out of view (an
-          IntersectionObserver on that row drives `inlineBarVisible`), so
-          the two are never both on screen fighting for attention. The
-          `.results-filter-bar` marker plus `.results-shell:has(...)` rule in
-          globals.css shifts it up above ShortlistActionBar when that's also
-          on screen (selection made) — CSS only, so neither component needs
-          to know about the other's state. */}
+      {/* Pigułka "Filtruj" przypięta do dołu ekranu otwiera arkusz z rodziną i
+          metrażem. Poniżej `sm` jest zawsze (jedyna droga do filtrów); od `sm`
+          pojawia się dopiero, gdy rząd pól wyżej zniknie z ekranu. Bez pól
+          metrażu (rodzina bez metrażu) wyżej jest tylko rodzina, więc pigułka
+          zostaje wyłącznie na telefonie. */}
+      {!cartActive && (
       <div
         aria-hidden={inlineBarVisible}
         className={`results-filter-bar fixed inset-x-0 bottom-0 z-30 flex justify-center border-t border-brand-v5-line bg-brand-v5-surface/95 p-brand-2 backdrop-blur transition-all duration-300 ease-out ${
-          inlineBarVisible ? "pointer-events-none translate-y-full opacity-0" : "translate-y-0 opacity-100"
-        }`}
+          showSizeFields ? "" : "sm:hidden"
+        } ${inlineBarVisible ? "pointer-events-none translate-y-full opacity-0" : "translate-y-0 opacity-100"}`}
       >
         <button
           type="button"
@@ -189,6 +184,7 @@ export function ResultsFilterBar({ locale, filter, mobileFilters, sidebarFilters
           )}
         </button>
       </div>
+      )}
 
       <Dialog open={mobileOpen} onClose={setMobileOpen} className="relative z-50">
         <DialogBackdrop
@@ -212,65 +208,25 @@ export function ResultsFilterBar({ locale, filter, mobileFilters, sidebarFilters
               </button>
             </div>
             <div className="flex flex-col gap-brand-3">{mobileFilters}</div>
-            <div className="flex flex-col divide-y divide-brand-v5-line rounded-v5-card border border-brand-v5-line">
-              <SearchSegment
-                label={t("sizeMinLabel")}
-                value={min === null ? null : String(min)}
-                onChange={handleMinChange}
-                options={sizeOptions}
-                placeholder={t("anyPlaceholder")}
-                ariaLabel={t("sizeMinLabel")}
-                surface="v5"
-              />
-              <SearchSegment
-                label={t("sizeMaxLabel")}
-                value={max === null ? null : String(max)}
-                onChange={(value) => setMax(Number(value))}
-                options={sizeMaxOptions}
-                placeholder={t("anyPlaceholder")}
-                ariaLabel={t("sizeMaxLabel")}
-                surface="v5"
-              />
-              <SearchSegment
-                label={t("sortLabel")}
-                value={sort}
-                onChange={(value) => setSort(value as SortOption)}
-                options={sortOptions}
-                placeholder={t("sortPlaceholder")}
-                ariaLabel={t("sortAriaLabel")}
-                surface="v5"
-              />
-              <div className="flex flex-col gap-0.5 px-brand-3 py-brand-2">
-                <label htmlFor="results-search-q-sheet" className="text-label font-semibold text-brand-v5-ink">
-                  {t("keywordLabel")}
-                </label>
-                <input
-                  id="results-search-q-sheet"
-                  type="text"
-                  value={q}
-                  onChange={(event) => setQ(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter") {
-                      handleSearch();
-                      setMobileOpen(false);
-                    }
+            {showSizeFields && (
+              <>
+                <div className="flex flex-col divide-y divide-brand-v5-line rounded-v5-card border border-brand-v5-line">
+                  {sizeMinField}
+                  {sizeMaxField}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleSearch();
+                    setMobileOpen(false);
                   }}
-                  placeholder={t("keywordPlaceholder")}
-                  className="focus-ring w-full rounded-data bg-transparent text-body text-brand-v5-ink placeholder:text-brand-v5-muted/70"
-                />
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                handleSearch();
-                setMobileOpen(false);
-              }}
-              className="focus-ring flex items-center justify-center gap-2 rounded-v5-pill bg-brand-v5-amber px-brand-4 py-brand-3 text-body font-semibold text-brand-v5-amber-foreground hover:bg-brand-v5-amber-strong"
-            >
-              <Search className="size-4" aria-hidden="true" />
-              {t("applyFilters")}
-            </button>
+                  className="focus-ring flex items-center justify-center gap-2 rounded-v5-pill bg-brand-v5-amber px-brand-4 py-brand-3 text-body font-semibold text-brand-v5-amber-foreground hover:bg-brand-v5-amber-strong"
+                >
+                  <Search className="size-4" aria-hidden="true" />
+                  {t("applyFilters")}
+                </button>
+              </>
+            )}
           </DialogPanel>
         </div>
       </Dialog>

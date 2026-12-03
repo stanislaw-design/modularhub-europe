@@ -68,17 +68,17 @@ describe("FamilyTabs", () => {
     );
   });
 
-  it("preserves country and size filters on the group link and when picking a refine option (AC-3)", async () => {
+  it("preserves size filters on the group link and when picking a refine option (AC-3)", async () => {
     const user = userEvent.setup();
     render(
       await resolveAsyncTree(
-        <FamilyTabs locale="pl" family="kontenery-modulowe" countryCode="DE" sizeMin={50} sizeMax={100} />
+        <FamilyTabs locale="pl" family="kontenery-modulowe" sizeMin={50} sizeMax={100} />
       )
     );
 
     expect(screen.getByRole("link", { name: "Domy" })).toHaveAttribute(
       "href",
-      "/pl/results?country=DE&sizeMin=50&sizeMax=100"
+      "/pl/results?sizeMin=50&sizeMax=100"
     );
     await user.click(screen.getByRole("button", { name: "Doprecyzuj w grupie Więcej niż dom" }));
     await user.click(screen.getByRole("option", { name: "Sauny" }));

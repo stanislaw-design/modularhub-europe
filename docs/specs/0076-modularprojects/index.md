@@ -1,7 +1,7 @@
 # 0076. ModularProjects: nazwa przetargu i publiczna strona realizacji
 
 **Date**: 2026-10-24
-**Status**: In Progress
+**Status**: In Progress (Partially superseded by [kierunek inwestycje](../../scope/kierunek-inwestycje.md) 2026-11-23: nieaktualne tylko zdanie, że próg „od 3 domów” zostaje w tekstach; w mocy: nazwa i strona `/modularprojects`)
 
 ## Summary
 

@@ -1,7 +1,7 @@
 # 0081. Letniskowo: katalog 17 modeli, opcje płatne, stylistyki wnętrz i sekcje klienta
 
 **Date**: 2026-11-04
-**Status**: Accepted
+**Status**: Accepted (Partially superseded by [0090](../0090-przebieg-strony-inwestora/index.md) 2026-11-23: ceny opcji na stronie i przycisk zapytania hurtowego w sekcji zastosowań; stylistyki i sekcje treści w mocy)
 
 ## Summary
 

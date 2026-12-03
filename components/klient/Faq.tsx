@@ -9,7 +9,7 @@ export async function Faq() {
     { id: "faq-jak-dziala", question: t("howQuestion"), answer: t("howAnswer") },
     { id: "faq-koszt", question: t("costQuestion"), answer: t("costAnswer") },
     { id: "faq-ceny", question: t("priceQuestion"), answer: t("priceAnswer") },
-    { id: "faq-zgodnosc", question: t("complianceQuestion"), answer: t("complianceAnswer") },
+    { id: "faq-projekt", question: t("projectQuestion"), answer: t("projectAnswer") },
     { id: "faq-producenci", question: t("producersQuestion"), answer: t("producersAnswer") },
     { id: "faq-czas", question: t("timeQuestion"), answer: t("timeAnswer") },
   ];

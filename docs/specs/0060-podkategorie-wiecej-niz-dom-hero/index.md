@@ -1,7 +1,7 @@
 # 0060. Podkategorie "Więcej niż dom" bezpośrednio w hero
 
 **Date**: 2026-10-01
-**Status**: In Progress
+**Status**: Superseded by [0090](../0090-przebieg-strony-inwestora/index.md) (2026-11-23, wcześniej: In Progress). Karta wyszukiwania z podkategoriami znika z hero, zastępują ją dwoje drzwi.
 
 ## Summary
 

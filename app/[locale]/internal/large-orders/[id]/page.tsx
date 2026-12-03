@@ -6,7 +6,9 @@ import { auth } from "@/auth";
 import { InquiryAttachmentsPanel } from "@/components/inquiry-attachments/InquiryAttachmentsPanel";
 import { getInquiryAttachmentLabels } from "@/components/inquiry-attachments/getInquiryAttachmentLabels";
 import { DownloadQuotePdfButton } from "@/components/klient/DownloadQuotePdfButton";
+import { InspirationThumbnail } from "@/components/klient/InspirationThumbnail";
 import {
+  LargeOrderInvestmentPill,
   LargeOrderKindPill,
   LargeOrderQuoteStatusPill,
   LargeOrderStatusPill,
@@ -18,13 +20,23 @@ import { ConnectSelectionControl } from "@/components/internal/ConnectSelectionC
 import { ExtendDeadlineControl } from "@/components/internal/ExtendDeadlineControl";
 import { PublishSummaryControl } from "@/components/internal/PublishSummaryControl";
 import { QuotePublicationControls } from "@/components/internal/QuotePublicationControls";
+import { ReviewGateSection } from "@/components/internal/ReviewGateSection";
+import { getMatchedProducersForRequest } from "@/lib/db/project-request-matching";
 import { ProducerOverridesAdminSection } from "@/components/internal/ProducerOverridesAdminSection";
 import { PlatformQuoteComparison } from "@/components/internal/PlatformQuoteComparison";
 import { FinishPlatformSelectionControl } from "@/components/internal/PlatformSelectionControls";
+import { RequestBrief } from "@/components/producent/RequestBrief";
 import { Heading, Stack, Text } from "@/components/ui";
 import { getProducerMatchesForAdmin } from "@/lib/db/project-request-matching";
-import { getLargeOrderForAdmin, type LargeOrderKind, type LargeOrderQuoteForAdmin } from "@/lib/db/queries";
+import {
+  getLargeOrderForAdmin,
+  getQuoteDraftActivityForRequest,
+  type LargeOrderKind,
+  type LargeOrderQuoteForAdmin,
+} from "@/lib/db/queries";
 import { listInquiryAttachments } from "@/lib/inquiry-attachment-actions";
+import { resolveProductHref } from "@/lib/product-family-groups";
+import { readRequestBrief } from "@/lib/request-brief-server";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
 // Remove this opt-out after verifying the segment passes validation without it.
@@ -83,14 +95,46 @@ export default async function InternalLargeOrderDetailPage({
   const kind: LargeOrderKind = kindParam === "product" ? "product" : "request";
   const order = await getLargeOrderForAdmin(kind, id);
   if (!order) notFound();
+  const quoteDrafts = await getQuoteDraftActivityForRequest(kind, id);
   // Dopasowanie dotyczy tylko zapytania wolnego; zapytanie o produkt idzie do producenta produktu.
   const producerMatches = kind === "request" ? await getProducerMatchesForAdmin(id) : null;
+  // Spec 0094 AC-7: blok "Zatwierdzenie" dla inwestycji czekającej na decyzję, z liczbą dopasowanych
+  // producentów przy każdej pozycji.
+  const isPendingReview = order.status === "pending_review" && Boolean(order.groupId);
+  const reviewPositions = isPendingReview
+    ? await Promise.all(
+        order.groupPositions.map(async (position) => ({
+          id: position.id,
+          positionIndex: position.positionIndex,
+          label: position.name ?? `Własny projekt (${position.family})`,
+          unitCount: position.unitCount,
+          pending: position.status === "pending_review",
+          matchedCount: position.status === "pending_review" ? (await getMatchedProducersForRequest(position.id)).length : 0,
+        })),
+      )
+    : [];
   // Pliki inwestora (spec 0070 AC-31, AC-32): admin widzi wszystkie, także ukryte i usunięte.
   // Panel admina jest po polsku niezależnie od języka adresu.
-  const [attachments, attachmentLabels] = await Promise.all([
+  // Spec 0092 AC-18: pliki wspólne inwestycji. Admin widzi je po id grupy (także ukryte i usunięte),
+  // ukrywa i przywraca tymi samymi akcjami co pliki zapytania; zmiana dotyczy całej grupy.
+  const [attachments, sharedAttachments, attachmentLabels] = await Promise.all([
     listInquiryAttachments(kind, id),
+    order.groupId ? listInquiryAttachments("group", order.groupId) : Promise.resolve([]),
     getInquiryAttachmentLabels("pl"),
   ]);
+  const inspirationHref = order.inspiration?.product
+    ? resolveProductHref(
+        order.inspiration.product.family,
+        order.inspiration.product.id,
+        "pl",
+        order.inspiration.product.slug,
+        order.inspiration.product.spaSubcategory,
+      )
+    : null;
+  // Spec 0093 AC-24: zapytanie wolne pokazuje te same bloki co producent (RequestBrief, bez listy
+  // „Na co odpowiedzieć”), a pod nimi dzisiejsze sekcje admina. Zapytanie o produkt bez zmian.
+  const brief = order.brief ? readRequestBrief(id, order.brief, { path: selfHref, viewer: "admin" }) : null;
+  const requestTitle = order.inspiration?.name ?? (order.groupId ? `Własny projekt (${order.families.join(", ")})` : "Zapytanie wolne");
 
   const contactRevealedAt = order.quotes.find((quote) => quote.contactRevealedAt)?.contactRevealedAt ?? null;
   const deadline = describeDeadline(order.deadlineAt, order.status, getNow());
@@ -146,9 +190,11 @@ export default async function InternalLargeOrderDetailPage({
           </Link>
         </div>
         <div className="flex flex-wrap items-start justify-between gap-x-brand-5 gap-y-brand-3">
-          <Heading level="h1" className="min-w-0">
-            {order.kind === "product" ? order.productName : isPlatform ? (order.title ?? "Projekt własny") : "Zapytanie wolne"}
-          </Heading>
+          {!brief && (
+            <Heading level="h1" className="min-w-0">
+              {order.kind === "product" ? order.productName : isPlatform ? (order.title ?? "Projekt własny") : requestTitle}
+            </Heading>
+          )}
           <section aria-labelledby="order-timeline-heading" className="ml-auto">
             <h2 id="order-timeline-heading" className="sr-only">
               Oś czasu
@@ -181,24 +227,111 @@ export default async function InternalLargeOrderDetailPage({
         </div>
       </header>
 
-      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-card border border-brand-steel bg-brand-steel sm:grid-cols-4">
+      {order.groupPositions.length > 0 && (
+        <nav aria-label="Pozycje inwestycji" className="flex flex-col gap-brand-2 rounded-card border border-brand-steel p-brand-3">
+          <div className="flex flex-wrap items-center gap-brand-2">
+            <LargeOrderInvestmentPill positionCount={order.groupPositions.length} />
+            <Text as="span" tone="muted">
+              Każda pozycja jest osobnym zapytaniem z własnymi ofertami i terminem.
+            </Text>
+          </div>
+          <ol className="flex flex-col gap-brand-1">
+            {order.groupPositions.map((position) => {
+              const current = position.id === order.id;
+              const label = `${position.positionIndex}. ${position.name ?? `Własny projekt (${position.family})`}, ${position.unitCount} szt.`;
+              return (
+                <li key={position.id} className="flex flex-wrap items-center gap-brand-2">
+                  {current ? (
+                    <span aria-current="page" className="font-semibold">
+                      {label} (ta pozycja)
+                    </span>
+                  ) : (
+                    <Link
+                      href={`/${locale}/internal/large-orders/${position.id}?kind=request`}
+                      className="focus-ring rounded-data text-brand-passage-blue underline"
+                    >
+                      {label}
+                    </Link>
+                  )}
+                  <LargeOrderStatusPill status={position.status} />
+                </li>
+              );
+            })}
+          </ol>
+        </nav>
+      )}
+
+      {isPendingReview && order.groupId && (
+        <ReviewGateSection
+          groupId={order.groupId}
+          currentId={order.id}
+          positions={reviewPositions}
+          listHref={`/${locale}/internal/large-orders`}
+        />
+      )}
+
+      {brief && (
+        <RequestBrief
+          brief={brief}
+          now={getNow()}
+          inspirationHref={inspirationHref}
+          files={
+            <>
+              <InquiryAttachmentsPanel
+                kind={kind}
+                inquiryId={order.id}
+                items={attachments}
+                viewer="admin"
+                labels={attachmentLabels}
+                locale="pl"
+                surface="v3"
+                canChange
+              />
+              {order.groupId && (
+                <InquiryAttachmentsPanel
+                  kind="group"
+                  inquiryId={order.groupId}
+                  items={sharedAttachments}
+                  viewer="admin"
+                  labels={attachmentLabels}
+                  locale="pl"
+                  surface="v3"
+                  canChange
+                  shared
+                />
+              )}
+            </>
+          }
+        />
+      )}
+
+      <dl
+        className={`grid grid-cols-2 gap-px overflow-hidden rounded-card border border-brand-steel bg-brand-steel ${brief ? "" : "sm:grid-cols-4"}`}
+      >
         <Fact label="Termin ofert">
-          <span className="block font-semibold">{dateTimeFormatter.format(order.deadlineAt)}</span>
+          {order.status !== "pending_review" && <span className="block font-semibold">{dateTimeFormatter.format(order.deadlineAt)}</span>}
           {deadline && (
             <span className={`block text-data font-medium ${deadline.urgent ? "text-status-conditional" : "text-brand-technical-graphite"}`}>
               {deadline.text}
             </span>
           )}
-          {order.status !== "accepted" && order.status !== "closed" && <ExtendDeadlineControl id={id} kind={kind} />}
+          {order.status !== "accepted" && order.status !== "closed" && order.status !== "pending_review" && (
+            <ExtendDeadlineControl id={id} kind={kind} />
+          )}
         </Fact>
-        <Fact label={isPlatform ? "Liczba sztuk" : "Liczba domów"}>
-          <span className="block font-semibold tabular-nums">{units}</span>
-        </Fact>
-        <Fact label="Kraj">
-          <span className="block font-semibold">
-            {order.countryName} ({order.countryCode})
-          </span>
-        </Fact>
+        {/* Ilość i kraj pokazuje już pasek RequestBrief. */}
+        {!brief && (
+          <Fact label={isPlatform ? "Liczba sztuk" : "Liczba domów"}>
+            <span className="block font-semibold tabular-nums">{units}</span>
+          </Fact>
+        )}
+        {!brief && (
+          <Fact label="Kraj">
+            <span className="block font-semibold">
+              {order.countryName} ({order.countryCode})
+            </span>
+          </Fact>
+        )}
         <Fact label="Oferty">
           <span className={`block font-semibold tabular-nums ${order.quotes.length === 0 ? "text-brand-technical-graphite" : ""}`}>
             {isPlatform ? activeQuoteCount : order.quotes.length}
@@ -215,7 +348,7 @@ export default async function InternalLargeOrderDetailPage({
             <h2 id="order-quotes-heading" className="text-h3 font-semibold">
               Oferty producentów
             </h2>
-            {order.status !== "closed" && <CloseRequestControl id={id} kind={kind} />}
+            {order.status !== "closed" && order.status !== "pending_review" && <CloseRequestControl id={id} kind={kind} />}
             {!isPlatform && pendingPublication > 0 && order.status !== "accepted" && order.status !== "closed" && (
               <PublishSummaryControl
                 id={id}
@@ -260,8 +393,29 @@ export default async function InternalLargeOrderDetailPage({
             )}
           </section>
 
+          {/* Spec 0095 AC-17: tylko kto i kiedy, bez treści szkicu. */}
+          {quoteDrafts.length > 0 && (
+            <section aria-labelledby="order-drafts-heading" className="flex flex-col gap-brand-2">
+              <h2 id="order-drafts-heading" className="text-h3 font-semibold">
+                W trakcie wyceny
+              </h2>
+              <ul className="flex flex-col divide-y divide-brand-steel/50 rounded-card border border-brand-steel">
+                {quoteDrafts.map((draft) => (
+                  <li key={draft.id} className="flex flex-wrap items-center justify-between gap-brand-2 p-brand-3">
+                    <span className="font-medium">{draft.producerName}</span>
+                    <span className="text-data text-brand-technical-graphite">
+                      Ostatnia zmiana {dateTimeFormatter.format(draft.updatedAt)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
           {producerMatches && <ProducerOverridesAdminSection projectRequestId={order.id} producers={producerMatches} />}
 
+          {!brief && (
+            <>
           <InquiryAttachmentsPanel
             kind={kind}
             inquiryId={order.id}
@@ -273,6 +427,20 @@ export default async function InternalLargeOrderDetailPage({
             canChange
           />
 
+          {order.groupId && (
+            <InquiryAttachmentsPanel
+              kind="group"
+              inquiryId={order.groupId}
+              items={sharedAttachments}
+              viewer="admin"
+              labels={attachmentLabels}
+              locale="pl"
+              surface="v3"
+              canChange
+              shared
+            />
+          )}
+
           <section aria-labelledby="order-scope-heading" className="flex flex-col gap-brand-2">
             <h2 id="order-scope-heading" className="text-h3 font-semibold">
               {isPlatform ? "Zakres projektu" : "Czego chce klient"}
@@ -281,8 +449,30 @@ export default async function InternalLargeOrderDetailPage({
               {order.projectType && <Row label="Rodzaj projektu" value={order.projectType} />}
               {order.families.length > 0 && <Row label="Rodziny" value={order.families.join(", ")} />}
             </dl>
+            {order.inspiration && (
+              <div className="flex items-start gap-brand-3">
+                <InspirationThumbnail src={order.inspiration.imageUrl} className="size-20" />
+                <div className="flex min-w-0 flex-col gap-brand-1">
+                  <p className="text-label font-medium uppercase tracking-[0.08em] text-brand-technical-graphite">Inspiracja</p>
+                  <p className="font-semibold">{order.inspiration.name ?? "Bez nazwy"}</p>
+                  {inspirationHref ? (
+                    <Link href={inspirationHref} target="_blank" className="focus-ring w-fit rounded-data text-brand-passage-blue underline">
+                      Strona modelu w katalogu
+                    </Link>
+                  ) : (
+                    <p className="text-data text-brand-technical-graphite">Modelu nie ma już w katalogu.</p>
+                  )}
+                </div>
+              </div>
+            )}
+            {order.positionNote && (
+              <div className="rounded-card bg-brand-steel/10 p-brand-3">
+                <p className="text-label font-medium uppercase tracking-[0.08em] text-brand-technical-graphite">Uwagi do pozycji</p>
+                <p className="mt-brand-1 max-w-[68ch] whitespace-pre-line text-body">{order.positionNote}</p>
+              </div>
+            )}
             <div className="rounded-card bg-brand-steel/10 p-brand-3">
-              <p className="text-label font-medium uppercase tracking-[0.08em] text-brand-technical-graphite">{isPlatform ? "Uwagi" : "Uwagi klienta"}</p>
+              <p className="text-label font-medium uppercase tracking-[0.08em] text-brand-technical-graphite">{isPlatform ? "Uwagi" : order.groupId ? "Uwagi ogólne klienta" : "Uwagi klienta"}</p>
               {order.note ? (
                 <p className="mt-brand-1 max-w-[68ch] whitespace-pre-line text-body">{order.note}</p>
               ) : (
@@ -290,6 +480,8 @@ export default async function InternalLargeOrderDetailPage({
               )}
             </div>
           </section>
+            </>
+          )}
         </div>
 
         <aside className="flex min-w-0 flex-col gap-brand-5">
@@ -402,19 +594,28 @@ function QuoteCard({ quote, isSelected }: { quote: LargeOrderQuoteForAdmin; isSe
         </div>
       </header>
 
-      <div className="grid gap-brand-3 border-y border-brand-steel py-brand-3 sm:grid-cols-[1.4fr_1fr_1fr_1fr]">
-        <div>
+      {quote.kind === "pdf_only" || quote.totalPriceCents === null ? (
+        // Spec 0095 AC-26: oferta pdf_only nie ma ceny ani pól formularza, wszystko jest w pliku.
+        <div className="border-y border-brand-steel py-brand-3">
           <p className="text-label font-medium uppercase tracking-[0.08em] text-brand-technical-graphite">Cena łączna</p>
-          <p className="text-h3 font-semibold tabular-nums">{formatMoney(quote.totalPriceCents, quote.currency)}</p>
-          <p className="text-data text-brand-technical-graphite">
-            {quote.priceTaxMode === "gross" ? "brutto" : "netto"}
-            {quote.vatRatePercent ? `, VAT ${quote.vatRatePercent}%` : ""}
-          </p>
+          <p className="text-h3 font-semibold">Cena w PDF</p>
+          <p className="text-data text-brand-technical-graphite">Producent wysłał samą ofertę PDF.</p>
         </div>
-        <KeyTerm label="Cena za sztukę" value={quote.unitPriceCents ? formatMoney(quote.unitPriceCents, quote.currency) : null} />
-        <KeyTerm label="Produkcja" value={quote.proposedLeadTimeWeeks ? `${quote.proposedLeadTimeWeeks} tyg.` : null} />
-        <KeyTerm label="Ważna do" value={quote.validUntil} />
-      </div>
+      ) : (
+        <div className="grid gap-brand-3 border-y border-brand-steel py-brand-3 sm:grid-cols-[1.4fr_1fr_1fr_1fr]">
+          <div>
+            <p className="text-label font-medium uppercase tracking-[0.08em] text-brand-technical-graphite">Cena łączna</p>
+            <p className="text-h3 font-semibold tabular-nums">{formatMoney(quote.totalPriceCents, quote.currency)}</p>
+            <p className="text-data text-brand-technical-graphite">
+              {quote.priceTaxMode === "gross" ? "brutto" : "netto"}
+              {quote.vatRatePercent ? `, VAT ${quote.vatRatePercent}%` : ""}
+            </p>
+          </div>
+          <KeyTerm label="Cena za sztukę" value={quote.unitPriceCents ? formatMoney(quote.unitPriceCents, quote.currency) : null} />
+          <KeyTerm label="Produkcja" value={quote.proposedLeadTimeWeeks ? `${quote.proposedLeadTimeWeeks} tyg.` : null} />
+          <KeyTerm label="Ważna do" value={quote.validUntil} />
+        </div>
+      )}
 
       {filledDetails.length > 0 && (
         <dl className="grid grid-cols-1 gap-x-brand-4 gap-y-brand-3 sm:grid-cols-2">
@@ -434,7 +635,11 @@ function QuoteCard({ quote, isSelected }: { quote: LargeOrderQuoteForAdmin; isSe
       {hasLogistics && <Text tone="muted">Logistyka: {JSON.stringify(quote.logistics)}</Text>}
 
       <footer className="flex flex-col gap-brand-3">
-        {quote.hasPdf ? <DownloadQuotePdfButton quoteId={quote.id} /> : <Text tone="muted">Brak pliku PDF.</Text>}
+        {quote.hasPdf ? (
+          <DownloadQuotePdfButton quoteId={quote.id} />
+        ) : (
+          <Text tone="muted">{quote.kind === "pdf_only" ? "Plik niedostępny, skontaktuj się z ModularHub." : "Brak pliku PDF."}</Text>
+        )}
         {quote.status === "active" && (
           <QuotePublicationControls
             quoteId={quote.id}

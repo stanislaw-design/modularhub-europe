@@ -1,5 +1,7 @@
 import { normalizeCommunicationLocale, type CommunicationLocale } from "@/lib/producer-communication-locale";
-import { and, asc, desc, eq, ilike, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
+import type { ProductFamily, SpaSubcategory } from "@/lib/product-technical-specs";
+import { and, asc, desc, eq, ilike, inArray, isNotNull, isNull, or, sql, type SQL } from "drizzle-orm";
+import { DEFAULT_BOARD_SORT, type BoardSort } from "@/lib/board-sort";
 import { db } from "./client";
 import { producerDeliversToRequestCountrySql, producerMatchesProjectRequestSql } from "./project-request-matching";
 import { buildPublicUrl } from "@/lib/storage/r2-client";
@@ -8,6 +10,7 @@ import { resolveTranslatedText } from "@/lib/i18n/resolve-translated-text";
 import {
   producerContentItem,
   producerContentItemTranslation,
+  projectRequestGroup,
   producerInteriorStyle,
   producerInteriorStyleImage,
   producerInteriorStyleMaterial,
@@ -16,7 +19,10 @@ import {
 } from "./schema";
 import { MARKET_COUNTRY_CODES } from "@/lib/countries";
 import { storedLogisticsSchema, type StoredLogistics } from "@/lib/project-quote-specs";
+import type { RequestBriefSource } from "@/lib/request-brief";
 import { toPlatformQuoteVariant, type PlatformQuoteVariant } from "@/lib/platform-quote-variants";
+import { PRODUCER_VISIBLE_STATUSES } from "@/lib/project-request-statuses";
+import { openDraftParentSql } from "@/lib/quote-draft-sql";
 import {
   bulkProductInquiry,
   client,
@@ -49,6 +55,7 @@ import {
   productTranslation,
   productVariant,
   projectQuote,
+  projectQuoteDraft,
   projectRequest,
   users,
 } from "./schema";
@@ -1021,6 +1028,8 @@ const ACTIVITY_FEED_LIMIT = 15;
 
 export interface AdminActivityFeedItem {
   id: string;
+  // Rodzaj zdarzenia: ikona i link na dashboardzie.
+  kind: "account" | "inquiry" | "offer";
   label: string;
   detail: string;
   at: Date;
@@ -1060,18 +1069,21 @@ export async function getAdminActivityFeed(): Promise<AdminActivityFeedItem[]> {
   const items: AdminActivityFeedItem[] = [
     ...accountRows.map((row) => ({
       id: `account-${row.id}`,
+      kind: "account" as const,
       label: "Nowe konto",
       detail: `${row.name ?? row.email} (${activityRoleLabel[row.role] ?? row.role})`,
       at: row.createdAt,
     })),
     ...inquiryRows.map((row) => ({
       id: `inquiry-${row.id}`,
+      kind: "inquiry" as const,
       label: row.stage === "legacy_direct" ? "Nowe zapytanie" : "Nowa sprawa",
       detail: row.name,
       at: row.receivedAt,
     })),
     ...offerRows.map((row) => ({
       id: `offer-${row.id}`,
+      kind: "offer" as const,
       label: "Nowa oferta",
       detail: row.producerName,
       at: row.submittedAt,
@@ -1172,6 +1184,9 @@ export interface ProjectRequestBoardItem {
   countryName: string;
   projectType: (typeof projectRequest.$inferSelect)["projectType"];
   families: (typeof projectRequest.$inferSelect)["families"];
+  // Spec 0093 AC-25: podkategoria pozycji („Spa · sauna”, „Kontener · gastronomiczny”).
+  spaSubcategory: (typeof projectRequest.$inferSelect)["spaSubcategory"];
+  containerSubcategory: (typeof projectRequest.$inferSelect)["containerSubcategory"];
   unitCount: number;
   floorAreaM2Min: number | null;
   floorAreaM2Max: number | null;
@@ -1200,6 +1215,8 @@ const BOARD_COLUMNS = {
   countryName: country.name,
   projectType: projectRequest.projectType,
   families: projectRequest.families,
+  spaSubcategory: projectRequest.spaSubcategory,
+  containerSubcategory: projectRequest.containerSubcategory,
   unitCount: projectRequest.unitCount,
   floorAreaM2Min: projectRequest.floorAreaM2Min,
   floorAreaM2Max: projectRequest.floorAreaM2Max,
@@ -1218,7 +1235,7 @@ const BOARD_COLUMNS = {
 
 // Statusy, w których zapytanie jest na tablicy i można składać oferty (spec 0070:
 // `published` dochodzi, inaczej zapytanie znikałoby po publikacji podsumowania).
-const BOARD_OPEN_STATUSES = ["open", "quoted", "published"] as const;
+const BOARD_OPEN_STATUSES = PRODUCER_VISIBLE_STATUSES;
 
 // Zasila /producer/panel/board. Spec 0070 AC-10: tablica pokazuje producentowi
 // tylko zapytania, które pasują do niego regułą dopasowania
@@ -1240,17 +1257,33 @@ export interface ProjectRequestBoardListItem extends ProjectRequestBoardItem {
   deliversToCountry: boolean;
 }
 
+// Kolejność listy (parametr `sort`): najnowsze, najstarsze, najbliższy albo najdalszy termin ofert.
+// Remis rozstrzyga id, żeby stronicowanie nie gubiło ani nie powtarzało wierszy.
+const BOARD_ORDER: Record<BoardSort, SQL[]> = {
+  newest: [sql`${projectRequest.createdAt} desc`, sql`${projectRequest.id} desc`],
+  oldest: [sql`${projectRequest.createdAt} asc`, sql`${projectRequest.id} asc`],
+  "deadline-soon": [sql`${projectRequest.deadlineAt} asc`, sql`${projectRequest.id} asc`],
+  "deadline-late": [sql`${projectRequest.deadlineAt} desc`, sql`${projectRequest.id} desc`],
+};
+
 export async function getOpenProjectRequestsForBoard({
   producerId,
   page,
   filters = {},
+  sort = DEFAULT_BOARD_SORT,
 }: {
   producerId: string;
   page: number;
   filters?: ProjectRequestBoardFilters;
-}): Promise<{ items: ProjectRequestBoardListItem[]; totalCount: number; hiddenByDeliveryCount: number }> {
+  sort?: BoardSort;
+}): Promise<{ items: ProjectRequestBoardListItem[]; totalCount: number; outsideDeliveryCount: number }> {
+  // Lista pokazuje tylko zapytania, na które da się jeszcze złożyć ofertę: przed terminem i bez
+  // wybranej oferty (tak jak licznik zakładki, getBoardWithoutQuoteCount). Zapytania po terminie
+  // albo po wyborze producent z ofertą widzi w „Moje wyceny”, a szczegół dalej się otwiera.
   const baseClauses = and(
     inArray(projectRequest.status, [...BOARD_OPEN_STATUSES]),
+    isNull(projectRequest.selectedQuoteId),
+    sql`${projectRequest.deadlineAt} >= now()`,
     producerMatchesProjectRequestSql(producerId),
     filters.countryCode ? eq(projectRequest.countryCode, filters.countryCode) : undefined,
     filters.projectType ? eq(projectRequest.projectType, filters.projectType) : undefined,
@@ -1260,7 +1293,7 @@ export async function getOpenProjectRequestsForBoard({
     ? and(baseClauses, producerDeliversToRequestCountrySql(producerId))
     : baseClauses;
 
-  const [countRow, rows, hiddenRow] = await Promise.all([
+  const [countRow, rows, outsideRow] = await Promise.all([
     db.select({ count: sql<number>`count(*)::int` }).from(projectRequest).where(whereClause),
     db
       .select({
@@ -1276,26 +1309,78 @@ export async function getOpenProjectRequestsForBoard({
       .from(projectRequest)
       .innerJoin(country, eq(country.code, projectRequest.countryCode))
       .where(whereClause)
-      .orderBy(desc(projectRequest.createdAt))
+      .orderBy(...BOARD_ORDER[sort])
       .limit(PROJECT_REQUESTS_BOARD_PAGE_SIZE)
       .offset((page - 1) * PROJECT_REQUESTS_BOARD_PAGE_SIZE),
-    // Ile ogłoszeń ukrywa przełącznik krajów dostawy (tylko gdy jest włączony).
-    filters.onlyDeliveryCountries
-      ? db
-          .select({ count: sql<number>`count(*)::int` })
-          .from(projectRequest)
-          .where(and(baseClauses, sql`not ${producerDeliversToRequestCountrySql(producerId)}`))
-      : Promise.resolve([{ count: 0 }]),
+    // Ile ogłoszeń jest z krajów spoza listy dostaw producenta: przy włączonym przełączniku tyle
+    // ukrywa, bez niego tyle ma znacznik (jedna belka nad listą zamiast ostrzeżenia w każdym wierszu).
+    db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(projectRequest)
+      .where(and(baseClauses, sql`not ${producerDeliversToRequestCountrySql(producerId)}`)),
   ]);
 
   return {
     items: rows.map((row) => ({ ...row, deliversToCountry: row.deliversToCountry === true })),
     totalCount: countRow[0]?.count ?? 0,
-    hiddenByDeliveryCount: hiddenRow[0]?.count ?? 0,
+    outsideDeliveryCount: outsideRow[0]?.count ?? 0,
+  };
+}
+
+// Spec 0092 AC-15, AC-22: inspiracja pozycji z kreatora. Nazwa i zdjęcie to kopia z chwili
+// wysyłki; `product` jest ustawione tylko, gdy model jest dalej opublikowany (link do katalogu).
+// Zapisane zdjęcie może już nie działać, więc widok zawsze ma grafikę zastępczą.
+export interface RequestInspiration {
+  name: string | null;
+  imageUrl: string | null;
+  product: { id: string; family: ProductFamily; slug: string | null; spaSubcategory: SpaSubcategory | null } | null;
+}
+
+const inspirationColumns = {
+  inspirationName: projectRequest.inspirationName,
+  inspirationImageUrl: projectRequest.inspirationImageUrl,
+  inspirationProductId: projectRequest.inspirationProductId,
+  inspirationPublishedFamily: sql<ProductFamily | null>`(
+    select ip.family from product ip
+    where ip.id = ${projectRequest.inspirationProductId} and ip.status = 'published' and ip.deleted_at is null
+  )`,
+  inspirationSlug: sql<string | null>`(select ip.slug from product ip where ip.id = ${projectRequest.inspirationProductId})`,
+  inspirationSpaSubcategory: sql<SpaSubcategory | null>`(select ip.spa_subcategory from product ip where ip.id = ${projectRequest.inspirationProductId})`,
+};
+
+function toRequestInspiration(row: {
+  inspirationName: string | null;
+  inspirationImageUrl: string | null;
+  inspirationProductId: string | null;
+  inspirationPublishedFamily: ProductFamily | null;
+  inspirationSlug: string | null;
+  inspirationSpaSubcategory: SpaSubcategory | null;
+}): RequestInspiration | null {
+  if (!row.inspirationName && !row.inspirationProductId) return null;
+  return {
+    name: row.inspirationName,
+    imageUrl: row.inspirationImageUrl,
+    product:
+      row.inspirationProductId && row.inspirationPublishedFamily
+        ? {
+            id: row.inspirationProductId,
+            family: row.inspirationPublishedFamily,
+            slug: row.inspirationSlug,
+            spaSubcategory: row.inspirationSpaSubcategory,
+          }
+        : null,
   };
 }
 
 export interface ProjectRequestBoardDetail extends ProjectRequestBoardItem {
+  // Spec 0092 AC-22: inspiracja i uwagi pozycji. Producent nie dostaje id grupy ani innych pozycji;
+  // pliki wspólne czyta przez swoje zapytanie (listSharedGroupAttachments).
+  inspiration: RequestInspiration | null;
+  positionNote: string | null;
+  // Spec 0093: pola rodziny i „Zakres i teren” jako surowy jsonb; widok czyta je przez
+  // readRequestBrief (safeParse, zepsuty dokument idzie do Sentry).
+  positionSpecs: unknown;
+  siteScope: unknown;
   // Czy można jeszcze złożyć ofertę (spec 0070 AC-12): przed terminem, bez wyboru klienta
   // i w statusie open, quoted lub published. Producent nie widzi samego statusu (AC-22).
   acceptingQuotes: boolean;
@@ -1330,6 +1415,10 @@ export async function getProjectRequestForBoardDetail(
   const [row] = await db
     .select({
       item: BOARD_COLUMNS,
+      inspiration: inspirationColumns,
+      positionNote: projectRequest.positionNote,
+      positionSpecs: projectRequest.positionSpecs,
+      siteScope: projectRequest.siteScope,
       status: projectRequest.status,
       selectedQuoteId: projectRequest.selectedQuoteId,
       platformContactName: sql<string | null>`case when ${projectRequest.isPlatformOwned} then ${projectRequest.contactName} end`,
@@ -1362,34 +1451,7 @@ export async function getProjectRequestForBoardDetail(
   const acceptingQuotes = row.matches === true && isOnBoard && row.selectedQuoteId === null && row.item.deadlineAt.getTime() >= Date.now();
 
   const isPlatform = row.item.isPlatformOwned;
-  const ownVariants = isPlatform
-    ? (
-        await db
-          .select({
-            id: projectQuote.id,
-            variantLabel: projectQuote.variantLabel,
-            currency: projectQuote.currency,
-            priceTaxMode: projectQuote.priceTaxMode,
-            vatRatePercent: projectQuote.vatRatePercent,
-            totalPriceCents: projectQuote.totalPriceCents,
-            unitPriceCents: projectQuote.unitPriceCents,
-            scopeIncluded: projectQuote.scopeIncluded,
-            scopeExcluded: projectQuote.scopeExcluded,
-            logistics: projectQuote.logistics,
-            paymentPlan: projectQuote.paymentPlan,
-            validUntil: projectQuote.validUntil,
-            warrantyNote: projectQuote.warrantyNote,
-            proposedLeadTimeWeeks: projectQuote.proposedLeadTimeWeeks,
-            deliveryWindowFrom: projectQuote.deliveryWindowFrom,
-            deliveryWindowTo: projectQuote.deliveryWindowTo,
-            notes: projectQuote.notes,
-            submittedAt: projectQuote.submittedAt,
-          })
-          .from(projectQuote)
-          .where(and(eq(projectQuote.projectRequestId, id), eq(projectQuote.producerId, producerId), eq(projectQuote.status, "active")))
-          .orderBy(asc(projectQuote.submittedAt))
-      ).map(toPlatformQuoteVariant)
-    : [];
+  const ownVariants = isPlatform ? await getOwnActiveQuotesForForm(producerId, { projectRequestId: id }) : [];
   const [acceptedOwn] = isPlatform
     ? await db
         .select({ id: projectQuote.id })
@@ -1400,6 +1462,10 @@ export async function getProjectRequestForBoardDetail(
 
   return {
     ...row.item,
+    inspiration: toRequestInspiration(row.inspiration),
+    positionNote: row.positionNote,
+    positionSpecs: row.positionSpecs,
+    siteScope: row.siteScope,
     platformContact: isPlatform
       ? { name: row.platformContactName ?? "", email: row.platformContactEmail ?? "", phone: row.platformContactPhone }
       : null,
@@ -1572,7 +1638,8 @@ export interface ProjectQuoteForProducer {
   source: "project_request" | "bulk_product_inquiry";
   sourceId: string;
   status: (typeof projectQuote.$inferSelect)["status"];
-  totalPriceCents: number;
+  kind: (typeof projectQuote.$inferSelect)["kind"];
+  totalPriceCents: number | null;
   unitPriceCents: number | null;
   proposedLeadTimeWeeks: number | null;
   submittedAt: Date;
@@ -1598,6 +1665,7 @@ export async function getProjectQuotesForProducer(producerId: string): Promise<P
       projectRequestId: projectQuote.projectRequestId,
       bulkProductInquiryId: projectQuote.bulkProductInquiryId,
       status: projectQuote.status,
+      kind: projectQuote.kind,
       totalPriceCents: projectQuote.totalPriceCents,
       unitPriceCents: projectQuote.unitPriceCents,
       proposedLeadTimeWeeks: projectQuote.proposedLeadTimeWeeks,
@@ -1628,6 +1696,7 @@ export async function getProjectQuotesForProducer(producerId: string): Promise<P
     source: row.projectRequestId ? ("project_request" as const) : ("bulk_product_inquiry" as const),
     sourceId: (row.projectRequestId ?? row.bulkProductInquiryId) as string,
     status: row.status,
+    kind: row.kind,
     totalPriceCents: row.totalPriceCents,
     unitPriceCents: row.unitPriceCents,
     proposedLeadTimeWeeks: row.proposedLeadTimeWeeks,
@@ -1652,13 +1721,17 @@ export interface ClientReceivedQuote {
   producerId: string;
   producerName: string;
   status: (typeof projectQuote.$inferSelect)["status"];
-  totalPriceCents: number;
+  // Spec 0095 AC-26: dla 'pdf_only' ekran nie pokazuje pól formularza, tylko plik.
+  kind: (typeof projectQuote.$inferSelect)["kind"];
+  totalPriceCents: number | null;
   unitPriceCents: number | null;
   proposedLeadTimeWeeks: number | null;
   notes: string | null;
   submittedAt: Date;
   contactRevealedAt: Date | null;
   hasPdf: boolean;
+  // Spec 0088 AC-25: klient jeszcze tej wyceny nie obejrzał (etykieta „Nowa” przy tym wyświetleniu).
+  isNew: boolean;
   // Wspólny format oferty (spec 0070 AC-11), czytany przez tabelę porównawczą (AC-15).
   // Brak wartości zostaje null/pusty, ekran pokazuje wtedy "brak danych", nigdy zero.
   priceTaxMode: (typeof projectQuote.$inferSelect)["priceTaxMode"];
@@ -1689,6 +1762,10 @@ interface ClientRequestListFields {
   selectedQuoteId: string | null;
   // Od publikacji podsumowania klient nie zmienia już plików zapytania (spec 0070 AC-28).
   summaryPublishedAt: Date | null;
+  // Spec 0094 AC-11, AC-13: notatka odrzucenia i znak, że zapytanie z bramki nigdy nie zostało
+  // zatwierdzone (takiego nie można wznowić). Zapytanie o produkt: null i false.
+  reviewNote: string | null;
+  neverApproved: boolean;
 }
 
 export interface ClientProjectRequestWithQuotes extends ClientRequestListFields {
@@ -1701,6 +1778,19 @@ export interface ClientProjectRequestWithQuotes extends ClientRequestListFields 
   status: (typeof projectRequest.$inferSelect)["status"];
   createdAt: Date;
   quotes: ClientReceivedQuote[];
+  // Spec 0092 AC-24: pozycja inwestycji z kreatora. Grupa nie ma właściciela, panel składa ją
+  // z zapytań klienta (client_id zapytań), więc pokazuje tylko jego własne pozycje.
+  group: ClientRequestGroup | null;
+  positionIndex: number | null;
+  inspirationName: string | null;
+  inspirationImageUrl: string | null;
+}
+
+export interface ClientRequestGroup {
+  id: string;
+  countryCode: string;
+  locationDetail: string | null;
+  createdAt: Date;
 }
 
 export interface ClientBulkInquiryWithQuotes extends ClientRequestListFields {
@@ -1741,8 +1831,19 @@ export async function getProjectRequestsWithQuotesForClient(
         closedReason: projectRequest.closedReason,
         selectedQuoteId: projectRequest.selectedQuoteId,
         summaryPublishedAt: projectRequest.summaryPublishedAt,
+        reviewNote: projectRequest.reviewNote,
+        heldForReview: projectRequest.heldForReview,
+        approvedAt: projectRequest.approvedAt,
+        positionIndex: projectRequest.positionIndex,
+        inspirationName: projectRequest.inspirationName,
+        inspirationImageUrl: projectRequest.inspirationImageUrl,
+        groupId: projectRequestGroup.id,
+        groupCountryCode: projectRequestGroup.countryCode,
+        groupLocationDetail: projectRequestGroup.locationDetail,
+        groupCreatedAt: projectRequestGroup.createdAt,
       })
       .from(projectRequest)
+      .leftJoin(projectRequestGroup, eq(projectRequestGroup.id, projectRequest.groupId))
       .where(eq(projectRequest.clientId, clientId))
       .orderBy(desc(projectRequest.createdAt)),
     db
@@ -1780,6 +1881,7 @@ export async function getProjectRequestsWithQuotesForClient(
             producerId: projectQuote.producerId,
             producerName: producer.name,
             status: projectQuote.status,
+            kind: projectQuote.kind,
             totalPriceCents: projectQuote.totalPriceCents,
             unitPriceCents: projectQuote.unitPriceCents,
             proposedLeadTimeWeeks: projectQuote.proposedLeadTimeWeeks,
@@ -1797,6 +1899,7 @@ export async function getProjectRequestsWithQuotesForClient(
             deliveryWindowFrom: projectQuote.deliveryWindowFrom,
             deliveryWindowTo: projectQuote.deliveryWindowTo,
             advisorNote: projectQuote.advisorNote,
+            clientViewedAt: projectQuote.clientViewedAt,
             hasPdf: sql<boolean>`${document.id} IS NOT NULL`,
           })
           .from(projectQuote)
@@ -1859,6 +1962,7 @@ export async function getProjectRequestsWithQuotesForClient(
       producerId: row.producerId,
       producerName: row.producerName,
       status: row.status,
+      kind: row.kind,
       totalPriceCents: row.totalPriceCents,
       unitPriceCents: row.unitPriceCents,
       proposedLeadTimeWeeks: row.proposedLeadTimeWeeks,
@@ -1866,6 +1970,7 @@ export async function getProjectRequestsWithQuotesForClient(
       submittedAt: row.submittedAt,
       contactRevealedAt: row.contactRevealedAt,
       hasPdf: row.hasPdf,
+      isNew: row.clientViewedAt === null,
       priceTaxMode: row.priceTaxMode,
       vatRatePercent: row.vatRatePercent === null ? null : Number(row.vatRatePercent),
       scopeIncluded: row.scopeIncluded,
@@ -1898,7 +2003,16 @@ export async function getProjectRequestsWithQuotesForClient(
     closedReason: row.closedReason,
     selectedQuoteId: row.selectedQuoteId,
     summaryPublishedAt: row.summaryPublishedAt,
+    reviewNote: row.reviewNote,
+    neverApproved: row.heldForReview && row.approvedAt === null,
     quotes: quotesByParentId.get(row.id) ?? [],
+    group:
+      row.groupId && row.groupCountryCode && row.groupCreatedAt
+        ? { id: row.groupId, countryCode: row.groupCountryCode, locationDetail: row.groupLocationDetail, createdAt: row.groupCreatedAt }
+        : null,
+    positionIndex: row.positionIndex,
+    inspirationName: row.inspirationName,
+    inspirationImageUrl: row.inspirationImageUrl,
   }));
   const bulkInquiryItems: ClientRequestWithQuotes[] = bulkRows.map((row) => ({
     source: "bulk_product_inquiry",
@@ -1914,6 +2028,8 @@ export async function getProjectRequestsWithQuotesForClient(
     closedReason: row.closedReason,
     selectedQuoteId: row.selectedQuoteId,
     summaryPublishedAt: row.summaryPublishedAt,
+    reviewNote: null,
+    neverApproved: false,
     quotes: quotesByParentId.get(row.id) ?? [],
   }));
 
@@ -2363,7 +2479,7 @@ export const LARGE_ORDERS_PAGE_SIZE = 25;
 
 export type LargeOrderKind = "request" | "product";
 
-export const LARGE_ORDER_STATUSES = ["open", "quoted", "published", "accepted", "closed"] as const;
+export const LARGE_ORDER_STATUSES = ["pending_review", ...PRODUCER_VISIBLE_STATUSES, "accepted", "closed"] as const;
 export type LargeOrderStatus = (typeof LARGE_ORDER_STATUSES)[number];
 
 export interface LargeOrderListItem {
@@ -2382,6 +2498,8 @@ export interface LargeOrderListItem {
   investorName: string;
   investorEmail: string;
   isPlatformOwned: boolean;
+  // Spec 0092 AC-23: liczba pozycji inwestycji (wszystkie zapytania grupy, z zamkniętymi); null bez grupy.
+  groupPositionCount: number | null;
 }
 
 // Spec 0077 AC-22: filtr pochodzenia na liście (projekty własne albo zapytania klientów).
@@ -2421,7 +2539,9 @@ export async function getLargeOrdersForAdmin({
            case when pr.is_platform_owned then pr.title
                 else coalesce(nullif(trim(c.company_name), ''), nullif(trim(pr.contact_name), ''), pr.contact_email) end as investor_name,
            pr.contact_email as investor_email,
-           pr.is_platform_owned
+           pr.is_platform_owned,
+           case when pr.group_id is not null
+                then (select count(*)::int from project_request gpr where gpr.group_id = pr.group_id) end as group_position_count
       from project_request pr
       left join client c on c.id = pr.client_id
     union all
@@ -2429,7 +2549,8 @@ export async function getLargeOrdersForAdmin({
            b.status::text, b.created_at,
            coalesce(nullif(trim(c.company_name), ''), nullif(trim(b.contact_name), ''), b.contact_email),
            b.contact_email,
-           false
+           false,
+           null::int
       from bulk_product_inquiry b
       left join client c on c.id = b.client_id`;
 
@@ -2448,6 +2569,7 @@ export async function getLargeOrdersForAdmin({
       investor_name: string;
       investor_email: string;
       is_platform_owned: boolean;
+      group_position_count: number | null;
     }>(sql`
       with o as (${orders})
       select o.*,
@@ -2460,7 +2582,9 @@ export async function getLargeOrdersForAdmin({
             and ((o.kind = 'request' and q.project_request_id = o.id)
               or (o.kind = 'product' and q.bulk_product_inquiry_id = o.id))) as pending_publication_count
       from o ${where}
-      order by o.created_at desc
+      order by (o.status = 'pending_review') desc,
+               case when o.status = 'pending_review' then o.created_at end asc,
+               o.created_at desc
       limit ${LARGE_ORDERS_PAGE_SIZE} offset ${offset}`),
   ]);
 
@@ -2479,8 +2603,19 @@ export async function getLargeOrdersForAdmin({
       investorName: row.investor_name,
       investorEmail: row.investor_email,
       isPlatformOwned: row.is_platform_owned === true,
+      groupPositionCount: row.group_position_count,
     })),
   };
+}
+
+// Spec 0094 AC-6: licznik czekających inwestycji (grup) i najstarsza data złożenia, dla pulpitu admina.
+export async function getPendingReviewSummary(): Promise<{ groupCount: number; oldestAt: Date | null }> {
+  const result = await db.execute<{ group_count: number; oldest_at: string | Date | null }>(sql`
+    select count(distinct coalesce(group_id, id))::int as group_count, min(created_at) as oldest_at
+      from project_request
+     where status = 'pending_review'`);
+  const row = result.rows[0];
+  return { groupCount: row?.group_count ?? 0, oldestAt: row?.oldest_at ? new Date(row.oldest_at) : null };
 }
 
 export interface LargeOrderQuoteForAdmin {
@@ -2490,8 +2625,9 @@ export interface LargeOrderQuoteForAdmin {
   producerId: string;
   producerName: string;
   status: (typeof projectQuote.$inferSelect)["status"];
+  kind: (typeof projectQuote.$inferSelect)["kind"];
   currency: string;
-  totalPriceCents: number;
+  totalPriceCents: number | null;
   unitPriceCents: number | null;
   proposedLeadTimeWeeks: number | null;
   notes: string | null;
@@ -2544,7 +2680,25 @@ export interface LargeOrderDetail {
   platformMarkedQuoteId: string | null;
   // Producenci, którym zakolejkowano mail końcowy (project_notification_log), po nazwie.
   platformSelectionMailed: string[];
+  // Spec 0092 AC-22, AC-23: pozycja inwestycji z kreatora (tylko zapytanie wolne z grupą).
+  groupId: string | null;
+  positionIndex: number | null;
+  inspiration: RequestInspiration | null;
+  positionNote: string | null;
+  groupPositions: LargeOrderGroupPosition[];
+  // Spec 0093 AC-24: dane widoku zapytania (RequestBrief) dla zapytania wolnego; null dla
+  // zapytania o produkt (bulk_product_inquiry), które zostaje w dawnym układzie.
+  brief: RequestBriefSource | null;
   quotes: LargeOrderQuoteForAdmin[];
+}
+
+export interface LargeOrderGroupPosition {
+  id: string;
+  positionIndex: number;
+  name: string | null;
+  family: ProductFamily;
+  unitCount: number;
+  status: LargeOrderStatus;
 }
 
 export async function getLargeOrderForAdmin(kind: LargeOrderKind, id: string): Promise<LargeOrderDetail | null> {
@@ -2552,12 +2706,35 @@ export async function getLargeOrderForAdmin(kind: LargeOrderKind, id: string): P
 
   if (kind === "request") {
     const [row] = await db
-      .select({ request: projectRequest, countryName: country.name })
+      .select({ request: projectRequest, countryName: country.name, inspiration: inspirationColumns })
       .from(projectRequest)
       .innerJoin(country, eq(country.code, projectRequest.countryCode))
       .where(eq(projectRequest.id, id));
     if (row) {
       const r = row.request;
+      const groupPositions: LargeOrderGroupPosition[] = r.groupId
+        ? (
+            await db
+              .select({
+                id: projectRequest.id,
+                positionIndex: projectRequest.positionIndex,
+                name: projectRequest.inspirationName,
+                families: projectRequest.families,
+                unitCount: projectRequest.unitCount,
+                status: projectRequest.status,
+              })
+              .from(projectRequest)
+              .where(eq(projectRequest.groupId, r.groupId))
+              .orderBy(asc(projectRequest.positionIndex))
+          ).map((position) => ({
+            id: position.id,
+            positionIndex: position.positionIndex ?? 0,
+            name: position.name,
+            family: position.families[0],
+            unitCount: position.unitCount,
+            status: position.status,
+          }))
+        : [];
       base = {
         kind,
         id: r.id,
@@ -2586,6 +2763,37 @@ export async function getLargeOrderForAdmin(kind: LargeOrderKind, id: string): P
         title: r.title,
         platformMarkedQuoteId: r.platformMarkedQuoteId,
         platformSelectionMailed: [],
+        groupId: r.groupId,
+        positionIndex: r.positionIndex,
+        inspiration: toRequestInspiration(row.inspiration),
+        positionNote: r.positionNote,
+        groupPositions,
+        brief: {
+          isPlatformOwned: r.isPlatformOwned,
+          title: r.title,
+          unitCount: r.unitCount,
+          families: r.families,
+          spaSubcategory: r.spaSubcategory,
+          containerSubcategory: r.containerSubcategory,
+          projectType: r.projectType,
+          countryName: row.countryName,
+          locationDetail: r.locationDetail,
+          deadlineAt: r.deadlineAt,
+          startWindowFrom: r.startWindowFrom,
+          startWindowTo: r.startWindowTo,
+          deliveryWindowFrom: r.deliveryWindowFrom,
+          deliveryWindowTo: r.deliveryWindowTo,
+          intendedUse: r.intendedUse,
+          intendedUseMonths: r.intendedUseMonths,
+          floorAreaM2Min: r.floorAreaM2Min,
+          floorAreaM2Max: r.floorAreaM2Max,
+          completionStandard: r.completionStandard,
+          positionSpecs: r.positionSpecs,
+          siteScope: r.siteScope,
+          positionNote: r.positionNote,
+          extrasNote: r.extrasNote,
+          inspiration: toRequestInspiration(row.inspiration),
+        },
       };
     }
   } else {
@@ -2625,6 +2833,12 @@ export async function getLargeOrderForAdmin(kind: LargeOrderKind, id: string): P
         title: null,
         platformMarkedQuoteId: null,
         platformSelectionMailed: [],
+        groupId: null,
+        positionIndex: null,
+        inspiration: null,
+        positionNote: null,
+        groupPositions: [],
+        brief: null,
       };
     }
   }
@@ -2659,6 +2873,7 @@ export async function getLargeOrderForAdmin(kind: LargeOrderKind, id: string): P
       producerId: q.producerId,
       producerName,
       status: q.status,
+      kind: q.kind,
       currency: q.currency,
       totalPriceCents: q.totalPriceCents,
       unitPriceCents: q.unitPriceCents,
@@ -2860,7 +3075,7 @@ export interface ClientB2bDetails {
   status: (typeof client.$inferSelect)["b2bVerificationStatus"];
 }
 
-// Sekcja danych firmy w /panel/profile (spec 0070 AC-6).
+// Sekcja „Firma” w /panel/settings (spec 0070 AC-6, spec 0088 AC-26).
 export async function getClientB2bDetails(userId: string): Promise<ClientB2bDetails | null> {
   const [row] = await db
     .select({ nip: client.nip, companyName: client.companyName, status: client.b2bVerificationStatus })
@@ -2918,4 +3133,193 @@ export async function getProductNamesByIds(ids: string[]): Promise<Map<string, s
   if (valid.length === 0) return new Map();
   const rows = await db.select({ id: product.id, name: product.name }).from(product).where(inArray(product.id, valid));
   return new Map(rows.map((row) => [row.id, row.name ?? row.id]));
+}
+
+// ---------------------------------------------------------------------------
+// Spec 0095: szkic wyceny producenta i aktywne oferty w kształcie formularza.
+// ---------------------------------------------------------------------------
+
+export type QuoteDraftLink = { projectRequestId: string } | { bulkProductInquiryId: string };
+
+export interface QuoteDraftRow {
+  id: string;
+  variantKey: string;
+  baseQuoteId: string | null;
+  payload: unknown;
+  lastStep: number;
+  revision: number;
+  updatedAt: Date;
+}
+
+// AC-8, AC-14: szkic tego producenta dla klucza, pominięty przy zapytaniu zamkniętym albo po terminie.
+export async function getQuoteDraft(producerId: string, link: QuoteDraftLink, variantKey: string): Promise<QuoteDraftRow | null> {
+  const linkCondition =
+    "projectRequestId" in link
+      ? eq(projectQuoteDraft.projectRequestId, link.projectRequestId)
+      : eq(projectQuoteDraft.bulkProductInquiryId, link.bulkProductInquiryId);
+  const [row] = await db
+    .select({
+      id: projectQuoteDraft.id,
+      variantKey: projectQuoteDraft.variantKey,
+      baseQuoteId: projectQuoteDraft.baseQuoteId,
+      payload: projectQuoteDraft.payload,
+      lastStep: projectQuoteDraft.lastStep,
+      revision: projectQuoteDraft.revision,
+      updatedAt: projectQuoteDraft.updatedAt,
+    })
+    .from(projectQuoteDraft)
+    .where(
+      and(
+        eq(projectQuoteDraft.producerId, producerId),
+        linkCondition,
+        eq(projectQuoteDraft.variantKey, variantKey),
+        openDraftParentSql(),
+      ),
+    );
+  return row ?? null;
+}
+
+// AC-10: aktywne oferty producenta przy zapytaniu, w kształcie wartości startowych formularza
+// (dla zapytań klientów i o produkt najwyżej jedna, dla projektu własnego każdy wariant).
+export async function getOwnActiveQuotesForForm(producerId: string, link: QuoteDraftLink): Promise<PlatformQuoteVariant[]> {
+  const linkCondition =
+    "projectRequestId" in link
+      ? eq(projectQuote.projectRequestId, link.projectRequestId)
+      : eq(projectQuote.bulkProductInquiryId, link.bulkProductInquiryId);
+  const rows = await db
+    .select({
+      id: projectQuote.id,
+      variantLabel: projectQuote.variantLabel,
+      kind: projectQuote.kind,
+      pdfFilename: document.filename,
+      currency: projectQuote.currency,
+      priceTaxMode: projectQuote.priceTaxMode,
+      vatRatePercent: projectQuote.vatRatePercent,
+      totalPriceCents: projectQuote.totalPriceCents,
+      unitPriceCents: projectQuote.unitPriceCents,
+      scopeIncluded: projectQuote.scopeIncluded,
+      scopeExcluded: projectQuote.scopeExcluded,
+      logistics: projectQuote.logistics,
+      paymentPlan: projectQuote.paymentPlan,
+      validUntil: projectQuote.validUntil,
+      warrantyNote: projectQuote.warrantyNote,
+      proposedLeadTimeWeeks: projectQuote.proposedLeadTimeWeeks,
+      deliveryWindowFrom: projectQuote.deliveryWindowFrom,
+      deliveryWindowTo: projectQuote.deliveryWindowTo,
+      notes: projectQuote.notes,
+      submittedAt: projectQuote.submittedAt,
+    })
+    .from(projectQuote)
+    .leftJoin(
+      document,
+      and(eq(document.projectQuoteId, projectQuote.id), eq(document.purpose, "project_quote_pdf"), isNull(document.deletedAt)),
+    )
+    .where(and(eq(projectQuote.producerId, producerId), linkCondition, eq(projectQuote.status, "active")))
+    .orderBy(asc(projectQuote.submittedAt));
+  return rows.map(toPlatformQuoteVariant);
+}
+
+// AC-16: klucze szkiców producenta w projekcie własnym ('' to szkic nowego wariantu).
+export async function getQuoteDraftVariantKeys(producerId: string, projectRequestId: string): Promise<string[]> {
+  const rows = await db
+    .select({ variantKey: projectQuoteDraft.variantKey })
+    .from(projectQuoteDraft)
+    .where(
+      and(
+        eq(projectQuoteDraft.producerId, producerId),
+        eq(projectQuoteDraft.projectRequestId, projectRequestId),
+        openDraftParentSql(),
+      ),
+    );
+  return rows.map((row) => row.variantKey);
+}
+
+export interface ProducerQuoteDraft {
+  id: string;
+  link: QuoteDraftLink;
+  variantKey: string;
+  // Nazwa wariantu do wyświetlenia (projekt własny), null dla pozostałych zapytań.
+  variantLabel: string | null;
+  isPlatformOwned: boolean;
+  projectTitle: string | null;
+  productName: string | null;
+  unitCount: number;
+  countryName: string;
+  updatedAt: Date;
+  // Czy istnieje aktywna oferta dla klucza szkicu („Szkic poprawki”).
+  hasActiveQuote: boolean;
+}
+
+// AC-14, AC-16: szkice producenta do „Moich wycen”, od ostatnio zmienionego. Z treści szkicu
+// czytana jest tylko nazwa nowego wariantu.
+export async function getQuoteDraftsForProducer(producerId: string): Promise<ProducerQuoteDraft[]> {
+  // Oferty tego producenta dla klucza szkicu (ta sama normalizacja nazwy co indeks ofert).
+  const sameKeyQuote = sql`q."producer_id" = d."producer_id"
+    AND (q."project_request_id" = d."project_request_id" OR q."bulk_product_inquiry_id" = d."bulk_product_inquiry_id")
+    AND (d."bulk_product_inquiry_id" IS NOT NULL OR coalesce(lower(btrim(q."variant_label")), '') = d."variant_key")`;
+  const result = await db.execute<{
+    id: string;
+    project_request_id: string | null;
+    bulk_product_inquiry_id: string | null;
+    variant_key: string;
+    variant_label: string | null;
+    is_platform_owned: boolean;
+    project_title: string | null;
+    product_name: string | null;
+    unit_count: number;
+    country_name: string;
+    updated_at: string;
+    has_active_quote: boolean;
+  }>(sql`
+    SELECT d."id", d."project_request_id", d."bulk_product_inquiry_id", d."variant_key",
+      CASE
+        WHEN d."variant_key" = '' THEN nullif(btrim(d."payload"->>'variantLabel'), '')
+        ELSE coalesce(
+          (SELECT q."variant_label" FROM "project_quote" q WHERE ${sameKeyQuote} ORDER BY q."submitted_at" DESC LIMIT 1),
+          d."variant_key")
+      END AS "variant_label",
+      coalesce(r."is_platform_owned", false) AS "is_platform_owned",
+      r."title" AS "project_title",
+      p."name" AS "product_name",
+      coalesce(r."unit_count", b."unit_count") AS "unit_count",
+      c."name" AS "country_name",
+      d."updated_at",
+      EXISTS (SELECT 1 FROM "project_quote" q WHERE ${sameKeyQuote} AND q."status" = 'active') AS "has_active_quote"
+    FROM "project_quote_draft" d
+    LEFT JOIN "project_request" r ON r."id" = d."project_request_id"
+    LEFT JOIN "bulk_product_inquiry" b ON b."id" = d."bulk_product_inquiry_id"
+    LEFT JOIN "product" p ON p."id" = b."product_id"
+    JOIN "country" c ON c."code" = coalesce(r."country_code", b."delivery_country_code")
+    WHERE d."producer_id" = ${producerId} AND ${openDraftParentSql(sql.raw("d"))}
+    ORDER BY d."updated_at" DESC
+  `);
+  return result.rows.map((row) => ({
+    id: row.id,
+    link: row.project_request_id
+      ? { projectRequestId: row.project_request_id }
+      : { bulkProductInquiryId: row.bulk_product_inquiry_id as string },
+    variantKey: row.variant_key,
+    variantLabel: row.is_platform_owned ? row.variant_label : null,
+    isPlatformOwned: row.is_platform_owned,
+    projectTitle: row.project_title,
+    productName: row.product_name,
+    unitCount: Number(row.unit_count),
+    countryName: row.country_name,
+    updatedAt: new Date(row.updated_at),
+    hasActiveQuote: row.has_active_quote,
+  }));
+}
+
+// AC-17: dla admina tylko fakt istnienia szkicu (firma i data), nigdy treść.
+export async function getQuoteDraftActivityForRequest(
+  kind: "request" | "product",
+  id: string,
+): Promise<{ id: string; producerName: string; updatedAt: Date }[]> {
+  const linkColumn = kind === "request" ? projectQuoteDraft.projectRequestId : projectQuoteDraft.bulkProductInquiryId;
+  return db
+    .select({ id: projectQuoteDraft.id, producerName: producer.name, updatedAt: projectQuoteDraft.updatedAt })
+    .from(projectQuoteDraft)
+    .innerJoin(producer, eq(producer.id, projectQuoteDraft.producerId))
+    .where(and(eq(linkColumn, id), openDraftParentSql()))
+    .orderBy(desc(projectQuoteDraft.updatedAt));
 }

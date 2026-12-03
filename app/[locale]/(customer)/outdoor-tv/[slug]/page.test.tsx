@@ -164,6 +164,18 @@ describe("OutdoorTvPage (spec 0058)", () => {
     expect(redirectMock).not.toHaveBeenCalled();
     expect(screen.getByRole("heading", { level: 1, name: "Kreator W Toku" })).toBeInTheDocument();
   });
+
+  // Spec 0090 AC-7, AC-22: bez kwoty, bez Offer w JSON-LD i bez serca ulubionych.
+  it("shows no amount, no Offer in JSON-LD and no favorite heart (spec 0090 AC-7, AC-22)", async () => {
+    getProjectBySlugOrIdMock.mockResolvedValue(outdoorTvProject({ id: PUBLISHED_ID, slug: null, priceMin: 12345, priceOnRequest: false }));
+
+    await renderPage(PUBLISHED_ID);
+
+    expect(document.body.textContent).not.toMatch(/€|12\s?345/);
+    const jsonLd = JSON.parse(document.querySelector('script[type="application/ld+json"]')?.innerHTML ?? "{}");
+    expect(jsonLd).not.toHaveProperty("offers");
+    expect(screen.queryByRole("button", { name: /ulubion/i })).not.toBeInTheDocument();
+  });
 });
 
 describe("generateMetadata (spec 0058 AC-7)", () => {

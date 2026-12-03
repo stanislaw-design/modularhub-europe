@@ -1,7 +1,7 @@
 # 0026. Dopracowanie wyszukiwania i wyników
 
 **Date**: 2026-09-04
-**Status**: Accepted
+**Status**: Accepted (Partially superseded by [kierunek inwestycje](../../scope/kierunek-inwestycje.md) 2026-11-23: nieaktualne filtry techniczne (źródło ciepła, wentylacja, klasa energetyczna, kondygnacje), filtr ceny i sortowanie po cenie, bo ściana inspiracji ma trzy filtry (rodzaj, wielkość, styl); w mocy: zamknięte listy wartości w danych)
 
 ## Summary
 

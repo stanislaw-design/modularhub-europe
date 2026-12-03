@@ -8,6 +8,7 @@ export { DataText } from "./DataText";
 export { FileUpload } from "./FileUpload";
 export { Grid } from "./Grid";
 export { Heading } from "./Heading";
+export { InfoTip } from "./InfoTip";
 export { Input } from "./Input";
 export { Label } from "./Label";
 export { LanguageSwitcher } from "./LanguageSwitcher";

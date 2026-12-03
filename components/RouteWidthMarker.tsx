@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef } from "react";
 
-export type RouteWidth = "results-wide" | "project-wide" | "modularprojects-wide" | "modularproject-wide";
+export type RouteWidth = "results-wide" | "project-wide" | "modularprojects-wide" | "modularproject-wide" | "help-wide";
 
 // Znacznik, po którym globals.css (`main:has(.results-wide) > .route-container` itd.) zdejmuje
 // limit szerokości kontenera trasy. Z `cacheComponents` Next trzyma poprzednie strony w DOM

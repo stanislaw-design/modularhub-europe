@@ -3,9 +3,8 @@ import { getTranslations } from "next-intl/server";
 import Image from "next/image";
 import Link from "next/link";
 import { Heading } from "@/components/ui";
-import { getProjectPriceDisplay } from "@/lib/data/project-variants";
+import { getDefaultProjectVariant } from "@/lib/data/project-variants";
 import type { CountryCode, Project } from "@/lib/data/types";
-import { formatPriceEur } from "@/lib/format-price";
 import { getProductAltSubject } from "@/lib/product-alt";
 
 interface PopularHomeCardProps {
@@ -15,6 +14,8 @@ interface PopularHomeCardProps {
   locale: string;
   /** "lead" is the large photo-first card; "compact" the horizontal one beside it. */
   variant?: "lead" | "compact";
+  /** Inspiracje (spec 0090 AC-11): zamiast producenta i kraju pokazuje rodzinę produktu, a sauna zamiast metrażu liczbę miejsc. */
+  inspiration?: boolean;
 }
 
 type Spec = { key: string; icon: LucideIcon; label: string };
@@ -46,35 +47,34 @@ function SpecList({ specs, className }: { specs: Spec[]; className: string }) {
   );
 }
 
-export async function PopularHomeCard({ project, countryName, href, locale, variant = "compact" }: PopularHomeCardProps) {
+export async function PopularHomeCard({ project, countryName, href, locale, variant = "compact", inspiration = false }: PopularHomeCardProps) {
   const t = await getTranslations("PopularHomeCard");
+  const tResult = await getTranslations("ResultCard");
+  const isSauna = project.spaSubcategory === "sauna";
+  const seating = project.saunaTechnicalSpecs?.seatingCapacity ?? null;
   const altSubject = await getProductAltSubject(project);
 
-  // Price, standard and per m² all come from the same default variant so a
-  // price is never shown beside another variant's scope (spec 0044 AC-1).
-  const price = getProjectPriceDisplay(project);
-  const priceMin = price.priceOnRequest ? undefined : price.estimated ? price.priceMin : price.variant.priceMin;
+  // Spec 0090 AC-22: karta bez ceny i ceny za m²; zostaje standard domyślnego wariantu.
+  const defaultVariant = getDefaultProjectVariant(project);
   const standard =
-    !price.priceOnRequest && !price.estimated && price.variant.completionStandard !== "katalogowy"
-      ? t(`completionStandard.${price.variant.completionStandard}`)
+    defaultVariant && defaultVariant.completionStandard !== "katalogowy"
+      ? t(`completionStandard.${defaultVariant.completionStandard}`)
       : null;
-  const pricePerM2 =
-    priceMin !== undefined && project.floorAreaM2 !== null && project.floorAreaM2 > 0
-      ? formatPriceEur(Math.round(priceMin / project.floorAreaM2), locale)
-      : null;
-  const priceText =
-    priceMin === undefined ? t("priceOnRequest") : t("priceFrom", { price: formatPriceEur(priceMin, locale) });
 
   // Plural form picked per locale (Polish has one/few/many), the keys nest one string per form.
   const plural = new Intl.PluralRules(locale);
   const counted = (key: CountKey, count: number) => t(`${key}.${plural.select(count)}`, { count });
 
   const specs: Spec[] = [
-    {
-      key: "area",
-      icon: Ruler,
-      label: project.floorAreaM2 !== null ? `${project.floorAreaM2} m²` : t("areaUnknown"),
-    },
+    inspiration && project.floorAreaM2 === null
+      ? isSauna && seating !== null && seating > 0
+        ? { key: "seating", icon: Ruler, label: tResult("seatingValue", { count: seating }) }
+        : null
+      : {
+          key: "area",
+          icon: Ruler,
+          label: project.floorAreaM2 !== null ? `${project.floorAreaM2} m²` : t("areaUnknown"),
+        },
     project.bedrooms !== null && project.bedrooms > 0
       ? { key: "bedrooms", icon: BedDouble, label: counted("bedrooms", project.bedrooms) }
       : project.rooms !== null && project.rooms > 0
@@ -87,6 +87,14 @@ export async function PopularHomeCard({ project, countryName, href, locale, vari
       ? { key: "storeys", icon: Layers, label: counted("storeys", project.storeys) }
       : null,
   ].filter((spec): spec is Spec => spec !== null);
+
+  const producerLine = inspiration ? (
+    tResult(`familyLabel.${isSauna ? "sauna" : project.family}`)
+  ) : (
+    <>
+      {project.producerName} · <CountryTag code={project.countryOfProduction} name={countryName} />
+    </>
+  );
 
   const image = (
     <Image
@@ -111,7 +119,7 @@ export async function PopularHomeCard({ project, countryName, href, locale, vari
         {image}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-linear-to-t from-brand-v5-night via-brand-v5-night/60 to-transparent to-65%"
+          className="absolute inset-0 bg-linear-to-t from-brand-v5-night via-brand-v5-night/35 to-transparent to-55%"
         />
         {standard ? (
           <span className="absolute top-brand-3 left-brand-3 max-w-[calc(100%-3rem)] rounded-v5-pill bg-brand-v5-night/80 px-brand-2 py-1 text-data font-semibold">
@@ -120,7 +128,7 @@ export async function PopularHomeCard({ project, countryName, href, locale, vari
         ) : null}
         <div className="relative flex flex-col gap-brand-2 p-brand-3 sm:p-brand-4">
           <p className="text-data text-brand-v5-paper/75">
-            {project.producerName} · <CountryTag code={project.countryOfProduction} name={countryName} />
+            {producerLine}
           </p>
           <Heading
             level="h3"
@@ -131,14 +139,6 @@ export async function PopularHomeCard({ project, countryName, href, locale, vari
           </Heading>
           <SpecList specs={specs} className="text-brand-v5-paper/90" />
           <div className="mt-brand-1 flex flex-wrap items-end justify-between gap-brand-2 border-t border-brand-v5-paper/20 pt-brand-2">
-            <div className="flex flex-col">
-              <span className="text-[clamp(1.5rem,2vw,2.25rem)] leading-tight font-semibold tabular-nums">
-                {priceText}
-              </span>
-              {pricePerM2 ? (
-                <span className="text-data text-brand-v5-paper/75">{t("pricePerM2", { price: pricePerM2 })}</span>
-              ) : null}
-            </div>
             <span className="inline-flex shrink-0 items-center gap-1 rounded-v5-pill bg-brand-v5-amber px-brand-3 py-2 text-data font-semibold text-brand-v5-amber-foreground transition-colors group-hover:bg-brand-v5-amber-strong">
               {t("viewProject")}
               <ArrowUpRight className="size-4" aria-hidden="true" />
@@ -156,22 +156,15 @@ export async function PopularHomeCard({ project, countryName, href, locale, vari
     >
       <div className="relative aspect-[16/9] w-full shrink-0 overflow-hidden sm:aspect-auto sm:w-[38%]">{image}</div>
       <div className="flex min-w-0 flex-1 flex-col gap-brand-1 p-brand-3">
-        <p className="truncate text-data text-brand-v5-muted">
-          {project.producerName} · <CountryTag code={project.countryOfProduction} name={countryName} />
+        <p className="shrink-0 truncate text-data text-brand-v5-muted">
+          {producerLine}
         </p>
         <Heading level="h3" surface="v5" className="text-body-l font-semibold leading-tight">
           {project.name}
         </Heading>
         <SpecList specs={specs} className="text-brand-v5-muted" />
         <div className="mt-auto flex items-end justify-between gap-brand-2 pt-brand-1">
-          <div className="flex flex-col">
-            <span className="text-body-l font-semibold tabular-nums">{priceText}</span>
-            {standard || pricePerM2 ? (
-              <span className="text-data text-brand-v5-muted">
-                {[standard, pricePerM2 ? t("pricePerM2", { price: pricePerM2 }) : null].filter(Boolean).join(" · ")}
-              </span>
-            ) : null}
-          </div>
+          {standard ? <span className="text-data text-brand-v5-muted">{standard}</span> : <span />}
           <ArrowUpRight
             className="size-5 shrink-0 text-brand-v5-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand-v5-ink"
             aria-hidden="true"

@@ -1,7 +1,7 @@
 # 0014. Przebudowa strony startowej na pełny układ marketingowy
 
 **Date**: 2026-08-18
-**Status**: In Progress
+**Status**: In Progress (Partially superseded by [0090](../0090-przebieg-strony-inwestora/index.md) 2026-11-23: karta wyszukiwania w hero i układ sekcji strony głównej)
 
 ## Summary
 

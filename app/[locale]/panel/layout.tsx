@@ -5,7 +5,8 @@ import { SessionHint } from "@/components/SessionHint";
 import { SkipLink } from "@/components/SkipLink";
 import { ClientPanelSidebar } from "@/components/klient/ClientPanelSidebar";
 import { Container, Stack, ThemeProvider } from "@/components/ui";
-import { getClientIdForUser, getUnreadOfferInquiryIds } from "@/lib/db/queries";
+import { getUnseenPublishedQuotesCount } from "@/lib/client-panel-summary";
+import { getClientB2bDetails, getClientIdForUser } from "@/lib/db/queries";
 import { isTheme, THEME_COOKIE_NAME } from "@/lib/theme";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
@@ -25,11 +26,25 @@ export default async function PanelLayout({
 }) {
   const { locale } = await params;
 
-  // Zbiorczy sygnał nieprzeczytane przy "Zapytania" (spec 0033 AC-11): odczyt
-  // bez własnego przekierowania, bramka sesji żyje w każdej podstronie osobno.
+  // Licznik przy ModularProjects (spec 0088 AC-24: nowe opublikowane wyceny) oraz dane
+  // przycisku konta z kropką weryfikacji firmy (AC-27); bez licznika zapytań (spec 0090 AC-19). Odczyt bez własnego przekierowania, bramka sesji żyje w każdej podstronie.
   const session = await auth();
-  const clientId = session?.user.role === "client" ? await getClientIdForUser(session.user.id) : null;
-  const hasUnreadOffers = clientId ? (await getUnreadOfferInquiryIds(clientId)).size > 0 : false;
+  const isClient = session?.user.role === "client";
+  const clientId = isClient && session ? await getClientIdForUser(session.user.id) : null;
+  const [unseenQuotes, b2b] = await Promise.all([
+    clientId ? getUnseenPublishedQuotesCount(clientId) : Promise.resolve(0),
+    isClient && session ? getClientB2bDetails(session.user.id) : Promise.resolve(null),
+  ]);
+  const counts = { quotes: unseenQuotes };
+  const account =
+    session && isClient
+      ? {
+          companyName: b2b?.companyName ?? null,
+          personName: session.user.name ?? null,
+          email: session.user.email ?? "",
+          b2bStatus: b2b?.status ?? "not_submitted",
+        }
+      : undefined;
 
   const cookieStore = await cookies();
   const themeCookie = cookieStore.get(THEME_COOKIE_NAME)?.value;
@@ -40,7 +55,7 @@ export default async function PanelLayout({
       <SkipLink />
       <SessionHint />
       <div className="flex min-h-screen flex-col md:flex-row">
-        <ClientPanelSidebar locale={locale} hasUnreadZapytania={hasUnreadOffers} />
+        <ClientPanelSidebar locale={locale} counts={counts} account={account} />
         <main id="main-content" className="min-w-0 flex-1">
           <Container className="py-brand-6">
             <Stack gap={4}>{children}</Stack>

@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test";
+import { clickSubmitQuote, expectQuoteSent, fillQuoteRequired, startFormIfAsked } from "./quote-wizard-helper";
+import { finishRequest, startOwnProjectRequest } from "./request-wizard";
 import { eq, gte, inArray, or } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { assertDevOrStagingDatabase } from "@/lib/db/dev-database-guard";
@@ -64,11 +66,12 @@ test.describe("spec 0070: cała ścieżka przetargu", () => {
       { producerId: matchedId, family: "dom", status: "published", name: "E2E sciezka dom" },
       { producerId: strangerId, family: "dom", status: "published", name: "E2E sciezka obcy dom" },
     ]);
-    // Klient z danymi firmy czekającymi na zatwierdzenie B2B: wybór oferty ma poczekać.
+    // Klient zatwierdzony przy wysyłce (inaczej zapytanie czeka na zatwierdzenie, spec 0094); po
+    // wysłaniu test cofa B2B na "pending", żeby wybór oferty musiał poczekać.
     await db.insert(client).values({
       id: clientId,
       userId: clientUserId,
-      b2bVerificationStatus: "pending",
+      b2bVerificationStatus: "approved",
       companyName: "E2E Sciezka Sp. z o.o.",
       nip: `E2E${clientId.slice(0, 7)}`,
     });
@@ -113,25 +116,16 @@ test.describe("spec 0070: cała ścieżka przetargu", () => {
 
     // --- Klient składa zapytanie kreatorem, zalogowany tym samym adresem (zapytanie trafia na jego konto) ---
     await as(tokens.client);
-    await page.goto("/pl/project-request");
-    await page.getByLabel(/imię i nazwisko/i).fill("E2E Inwestor Sciezka");
-    await page.getByLabel(/e-mail/i).fill(clientEmail);
-    await page.getByRole("button", { name: "Dalej" }).click();
-    await page.getByRole("button", { name: "Wybierz…" }).first().click();
-    await page.getByRole("option", { name: "Polska" }).click();
-    await page.getByRole("button", { name: "Wybierz…" }).first().click();
-    await page.getByRole("option", { name: "Resort" }).click();
-    await page.getByLabel("Dom", { exact: true }).check();
-    await page.getByRole("button", { name: "Dalej" }).click();
-    await page.getByLabel(/liczba domów/i).fill("12");
-    await page.getByRole("button", { name: "Wyślij zapytanie" }).click();
-    await expect(page.getByRole("heading", { name: "Pliki do zapytania" })).toBeVisible({ timeout: 90_000 });
+    await startOwnProjectRequest(page, { name: "E2E Inwestor Sciezka", email: clientEmail, units: 12 });
+    await finishRequest(page, { name: "E2E Inwestor Sciezka", email: clientEmail });
+    await expect(page.getByRole("heading", { name: "Zapytanie wysłane" })).toBeVisible({ timeout: 90_000 });
 
     const [created] = await db.select().from(projectRequest).where(eq(projectRequest.contactEmail, clientEmail));
     requestId = created.id;
     expect(created.clientId).toBe(clientId);
     expect(created.unitCount).toBe(12);
     expect(created.status).toBe("open");
+    await db.update(client).set({ b2bVerificationStatus: "pending" }).where(eq(client.id, clientId));
     // AC-9: termin 14 dni od złożenia.
     const days = (created.deadlineAt.getTime() - created.createdAt.getTime()) / 86_400_000;
     expect(days).toBeGreaterThan(13.9);
@@ -144,12 +138,11 @@ test.describe("spec 0070: cała ścieżka przetargu", () => {
 
     await as(tokens.matched);
     await page.goto(`/pl/producer/panel/board/${requestId}`);
-    await expect(page.locator("#quote-total-price")).toBeVisible({ timeout: 60_000 });
-    await page.locator("#quote-total-price").fill("900000");
-    await page.locator("#quote-scope-included").fill("Dom w stanie deweloperskim");
-    await page.locator("#quote-valid-until").fill("2099-12-31");
-    await page.getByRole("button", { name: "Wyślij wycenę" }).click();
-    await expect(page.getByText("Wycena wysłana.")).toBeVisible({ timeout: 15_000 });
+    await page.getByRole("link", { name: "Złóż ofertę" }).click({ timeout: 60_000 });
+    await startFormIfAsked(page);
+    await fillQuoteRequired(page, { price: "900000", scope: "Dom w stanie deweloperskim", validUntil: "2099-12-31" });
+    await clickSubmitQuote(page);
+    await expectQuoteSent(page);
     const [quote] = await db.select().from(projectQuote).where(eq(projectQuote.projectRequestId, requestId));
     expect(quote.publishedToClientAt).toBeNull();
 

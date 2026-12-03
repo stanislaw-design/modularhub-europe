@@ -6,7 +6,6 @@ import {
   Building2,
   Droplets,
   Hotel,
-  ClipboardList,
   Monitor,
   MonitorSmartphone,
   ShieldCheck,
@@ -17,10 +16,9 @@ import {
   Waves,
   type LucideIcon,
 } from "lucide-react";
-import { CommercialDisplayInquiryForm } from "@/components/klient/CommercialDisplayInquiryForm";
 import { Container, Heading, Text } from "@/components/ui";
-import { getCountries } from "@/lib/data/countries";
-import type { Locale } from "@/lib/i18n/routing";
+import { AddToRequestButton } from "@/components/klient/AddToRequestButton";
+import type { CartItem } from "@/lib/request-cart";
 import { routing } from "@/lib/i18n/routing";
 
 type PageParams = { locale: string };
@@ -92,16 +90,24 @@ function IconBadge({ icon: Icon, tone = "night" }: { icon: LucideIcon; tone?: "n
 }
 
 // Na razie jedyna strona Outdoor TV (OUTDOOR_TV_PATH, lib/product-family-groups.ts).
-// Strona sprzedażowa z formularzem zapytania (spec 0083): przyciski "Zapytaj o wycenę" przewijają do
-// sekcji #zapytanie, a zgłoszenie zapisuje akcja submitCommercialDisplayInquiry.
+// Strona produktowa (spec 0083) bez własnego formularza od spec 0090 (AC-13): przyciski "Zapytaj o
+// wycenę" prowadzą do /project-request z tą stroną jako inspiracją.
 // v5-night i v5-paper zostają stałe w obu motywach (spec 0043), więc pasy ze zdjęciami wyglądają tak samo
 // w jasnym i ciemnym motywie.
 export default async function CommercialDisplaysPage({ params }: { params: Promise<PageParams> }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "CommercialDisplaysPage" });
 
-  const countries = await getCountries(locale as Locale);
-  const inquiryHref = "#zapytanie";
+  // Spec 0092 AC-2: strona ekranów komercyjnych trafia do koszyka jako jedna inspiracja (bez
+  // produktu w katalogu, więc kluczem jest ścieżka strony).
+  const tCart = await getTranslations({ locale, namespace: "RequestCart" });
+  const requestItem: CartItem = {
+    key: `/${locale}/commercial-displays`,
+    path: `/${locale}/commercial-displays`,
+    family: "outdoor-tv",
+    name: tCart("commercialDisplaysName"),
+    imageUrl: `${IMG}/hero.webp`,
+  };
 
   const stats = [
     { icon: Sun, value: t("statBrightnessValue"), label: t("statBrightnessLabel") },
@@ -212,13 +218,7 @@ export default async function CommercialDisplaysPage({ params }: { params: Promi
             </h1>
             <p className="max-w-2xl text-body-l text-brand-v5-paper/85">{t("lead")}</p>
             <div className="mt-brand-1 flex flex-wrap gap-brand-2">
-              <a
-                href={inquiryHref}
-                className="focus-ring inline-flex h-12 items-center gap-brand-1 rounded-v5-pill bg-brand-v5-amber px-brand-4 text-body-l font-semibold text-brand-v5-amber-foreground hover:bg-brand-v5-amber-strong"
-              >
-                <ClipboardList className="size-5" aria-hidden="true" />
-                {t("ctaPrimary")}
-              </a>
+              <AddToRequestButton item={requestItem} variant="product" source="product" />
               <a
                 href="#rozwiazania"
                 className="focus-ring inline-flex h-12 items-center gap-brand-1 rounded-v5-pill border border-white/40 bg-black/25 px-brand-4 text-body-l font-medium text-brand-v5-paper backdrop-blur-sm hover:bg-black/45"
@@ -452,7 +452,7 @@ export default async function CommercialDisplaysPage({ params }: { params: Promi
         </ol>
       </Container>
 
-      {/* Zapytanie: formularz na tle zdjęcia. Cel przycisków "Zapytaj o wycenę". */}
+      {/* Zapytanie na tle zdjęcia: przycisk do formularza ModularProjects (spec 0090 AC-13). */}
       <section
         id="zapytanie"
         className="full-bleed relative isolate scroll-mt-16 overflow-hidden bg-brand-v5-night py-brand-7 text-brand-v5-paper"
@@ -472,8 +472,8 @@ export default async function CommercialDisplaysPage({ params }: { params: Promi
               ))}
             </ul>
           </div>
-          <div className="lg:col-span-7">
-            <CommercialDisplayInquiryForm locale={locale} countries={countries} />
+          <div className="flex lg:col-span-7 lg:justify-end">
+            <AddToRequestButton item={requestItem} variant="product" source="product" />
           </div>
         </Container>
       </section>

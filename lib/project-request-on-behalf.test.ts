@@ -142,8 +142,8 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/project-request-actions: createR
     expect(await db.select().from(projectRequest).where(eq(projectRequest.contactEmail, email))).toHaveLength(0);
   });
 
-  it("applies the same validation as the public form (fewer than 3 homes is refused)", async () => {
-    const result = await createRequestOnBehalf({ ...requestInput(freshEmail()), unitCount: 2 });
+  it("applies the same validation as the public form (zero homes is refused, spec 0090 AC-5)", async () => {
+    const result = await createRequestOnBehalf({ ...requestInput(freshEmail()), unitCount: 0 });
     expect(result.ok).toBe(false);
   });
 
@@ -170,9 +170,20 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/project-request-actions: createR
     expect(row.clientId).toBeNull();
   });
 
-  it("is stopped by the three request limit per email with errorCode email_limit (AC-38, AC-39)", async () => {
+  it("is stopped by the request limit per email with errorCode email_limit (AC-38, AC-39, spec 0092 AC-16)", async () => {
     const email = freshEmail();
-    for (let i = 0; i < 3; i += 1) expect((await createRequestOnBehalf(requestInput(email))).ok).toBe(true);
+    // 14 wprost, piętnaste przez akcję, szesnaste odrzucone.
+    await db.insert(projectRequest).values(
+      Array.from({ length: 14 }, (_, index) => ({
+        contactName: "Seed",
+        contactEmail: email,
+        countryCode: "PL",
+        projectType: "resort" as const,
+        families: ["dom" as const],
+        unitCount: 10 + index,
+      })),
+    );
+    expect((await createRequestOnBehalf(requestInput(email))).ok).toBe(true);
 
     const fourth = await createRequestOnBehalf(requestInput(email));
     expect(fourth.ok).toBe(false);

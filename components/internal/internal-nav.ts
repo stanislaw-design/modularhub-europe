@@ -1,4 +1,4 @@
-import { Activity, BarChart3, FolderKanban, LayoutDashboard, Factory, BadgeCheck, Mail, MessagesSquare, Package, type LucideIcon } from "lucide-react";
+import { Activity, BarChart3, FolderKanban, LayoutDashboard, Factory, BadgeCheck, LifeBuoy, Mail, MessagesSquare, Package, type LucideIcon } from "lucide-react";
 
 export interface InternalNavTab {
   key: string;
@@ -30,7 +30,7 @@ export interface InternalNavSection {
 }
 
 // Jedno źródło prawdy dla menu bocznego i podzakładek panelu /internal/*:
-// dziewięć pozycji w menu, reszta ekranów to podzakładki w swojej sekcji.
+// dziesięć pozycji w menu, reszta ekranów to podzakładki w swojej sekcji.
 export const INTERNAL_NAV: InternalNavSection[] = [
   {
     key: "dashboard",
@@ -59,6 +59,13 @@ export const INTERNAL_NAV: InternalNavSection[] = [
       { key: "today", label: "Najbliższe", path: "conversations" },
       { key: "partners", label: "Firmy", path: "conversations/partners" },
     ],
+  },
+  {
+    // Spec 0087 AC-22: zgłoszenia problemów z Pomocy, z licznikiem nowych przy pozycji.
+    key: "support",
+    label: "Zgłoszenia",
+    icon: LifeBuoy,
+    tabs: [{ key: "support", label: "Zgłoszenia", paths: ["support"] }],
   },
   {
     key: "producers",

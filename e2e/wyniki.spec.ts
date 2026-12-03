@@ -10,7 +10,7 @@ test.describe("/pl/results", () => {
     page,
   }) => {
     await page.goto("/pl/results");
-    await expect(page.getByText(/zawęź listę według metrażu/i)).toBeVisible();
+    await expect(page.getByText(/inspiracje do twojej inwestycji/i)).toBeVisible();
     await expect(page.getByText(/wybierz kraj w filtrach|dopuszczone prawnie/i)).toHaveCount(0);
     expect(await page.locator("article").count()).toBeGreaterThan(0);
   });
@@ -55,49 +55,48 @@ test.describe("/pl/results", () => {
     await expect(clearLink).toHaveAttribute("href", "/pl/results");
   });
 
-  test("the filter bar has no country field and keeps the country from the URL when another filter changes (spec 0082 AC-8)", async ({
-    page,
-  }) => {
-    await page.goto("/pl/results?country=DE");
-    await expect(page.getByRole("button", { name: "Kraj docelowy" })).toHaveCount(0);
-
-    await page.getByRole("button", { name: "Szukaj" }).click();
-    await expect(page).toHaveURL(/country=DE/);
-  });
-
-  // Rebuilt as real, connected chips (spec 0026 AC-7): the "fully disabled" placeholder
-  // bar (spec 0004 AC-13) is gone, replaced by CategoryFilterBar wired to real data.
-  test("CategoryFilterBar chips are real enabled links that toggle the URL and preserve other filters (spec 0026 AC-7, AC-10)", async ({
-    page,
-  }) => {
-    await page.goto("/pl/results?sort=size-desc");
-
-    const singleStoreyChip = page.getByRole("link", { name: "Parterowy" });
-    await expect(singleStoreyChip).toBeEnabled();
-    await expect(page.getByRole("link", { name: "Filtry" })).toHaveCount(0);
-
-    await singleStoreyChip.click();
-    await expect(page).toHaveURL(/storeys=parterowy/);
-    await expect(page).toHaveURL(/sort=size-desc/);
-
-    // Clicking the now-active chip again clears just that filter (toggle), keeping sort.
-    await page.getByRole("link", { name: "Parterowy" }).click();
-    await expect(page).not.toHaveURL(/storeys/);
-    await expect(page).toHaveURL(/sort=size-desc/);
-  });
-
-  test("the keyword field and sort segment update the URL together when Szukaj is clicked (spec 0026 AC-5, AC-9)", async ({
+  // Spec 0090 AC-10, AC-11: ściana inspiracji.
+  test("has its own title and a self canonical, indexable without params and noindex with any (spec 0090 AC-10)", async ({
     page,
   }) => {
     await page.goto("/pl/results");
+    await expect(page).toHaveTitle(/Inspiracje/);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/pl\/results$/);
+    await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
 
-    await page.getByLabel("Słowo kluczowe").fill("Baltyk");
-    await page.getByRole("button", { name: "Sortowanie wyników" }).click();
-    await page.getByRole("option", { name: "Cena: rosnąco" }).click();
-    await page.getByRole("button", { name: "Szukaj" }).click();
+    await page.goto("/pl/results?sizeMin=50");
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/pl\/results$/);
+  });
 
-    await expect(page).toHaveURL(/q=Baltyk/);
-    await expect(page).toHaveURL(/sort=price-asc/);
+  test("old params render without error, change nothing in the list and mark the view noindex (spec 0090 AC-11)", async ({
+    page,
+  }) => {
+    await page.goto("/pl/results");
+    const all = await page.locator("article h3").allTextContents();
+
+    const response = await page.goto("/pl/results?priceMax=100000&sort=price&producer=x&q=zzzz&storeys=pietrowy&country=DE");
+    expect(response?.status()).toBe(200);
+    expect(await page.locator("article h3").allTextContents()).toEqual(all);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  });
+
+  test("cards show name, family and area without price or producer; filters are only family and size (spec 0090 AC-11)", async ({
+    page,
+  }) => {
+    await page.goto("/pl/results");
+    const main = page.locator("main");
+    await expect(main).not.toContainText("€");
+    await expect(page.locator("article").first()).toContainText(/Dom/);
+    await expect(page.getByRole("checkbox")).toHaveCount(0);
+    await expect(page.getByLabel("Słowo kluczowe")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Sortowanie wyników" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Parterowy" })).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Metraż od" }).first().click();
+    await page.getByRole("option", { name: "50 m²" }).click();
+    await page.getByRole("button", { name: "Szukaj" }).first().click();
+    await expect(page).toHaveURL(/\/pl\/results\?sizeMin=50$/);
   });
 
   test("keyboard pass: exactly one H1 and visible focus rings on interactive elements (AC-14)", async ({

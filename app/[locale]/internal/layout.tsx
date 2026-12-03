@@ -5,6 +5,9 @@ import { InternalSidebar } from "@/components/internal/InternalSidebar";
 import { SessionHint } from "@/components/SessionHint";
 import { SkipLink } from "@/components/SkipLink";
 import { Container, Stack, ThemeProvider } from "@/components/ui";
+import { auth } from "@/auth";
+import { countNewSupportTickets } from "@/lib/db/support-ticket-queries";
+import { captureError } from "@/lib/observability";
 import { isTheme, THEME_COOKIE_NAME } from "@/lib/theme";
 
 // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
@@ -26,6 +29,18 @@ export default async function InternalLayout({
 }) {
   const { locale } = await params;
 
+  // Licznik nowych zgłoszeń przy „Zgłoszenia” (spec 0087 AC-22). Tylko dla admina; błąd odczytu
+  // chowa sam licznik, nigdy nie psuje panelu.
+  const session = await auth();
+  let badges: Record<string, number> | undefined;
+  if (session?.user.role === "admin") {
+    try {
+      badges = { support: await countNewSupportTickets() };
+    } catch (error) {
+      captureError(error, { path: "internal-layout:support-count", area: "internal", section: "support-badge" });
+    }
+  }
+
   // Trzeci, niezależny zakres trybu ciemnego (spec 0055 AC-3), obok
   // theme-klient (0043) i theme-producer (0046): ten sam mechanizm (cookie,
   // ThemeProvider, klasa CSS), sparametryzowany przez scopeClassName zamiast
@@ -39,7 +54,11 @@ export default async function InternalLayout({
       <SkipLink />
       <SessionHint />
       <div className="flex min-h-screen flex-col md:flex-row">
-        <InternalSidebar locale={locale} />
+        <InternalSidebar
+          locale={locale}
+          badges={badges}
+          account={session ? { personName: session.user.name ?? null, email: session.user.email ?? "" } : undefined}
+        />
         <main id="main-content" className="min-w-0 flex-1">
           <Container className="py-brand-6">
             <Stack gap={4}>

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import createMiddleware from "next-intl/middleware";
 import { routing } from "./lib/i18n/routing";
 import { OUTDOOR_TV_PATH } from "./lib/product-family-groups";
+import { retiredRouteTarget } from "./lib/retired-routes";
 
 const intlMiddleware = createMiddleware(routing);
 
@@ -53,38 +54,38 @@ const OLD_PRODUCER_ROUTES: readonly [oldPrefix: string, newPrefix: string][] = [
 // ogólną tabelą.
 const PRODUCT_EDIT_OLD_PATH = /^producent\/panel\/produkty\/([^/]+)\/edytuj$/;
 
-function redirectOldPrefixedRoute(
-  request: NextRequest,
-  locale: string,
+// Zwraca nową ścieżkę (bez prefiksu języka) dla starego, polskiego adresu albo null.
+function renamedPrefixedPath(
   restPath: string,
   routes: readonly [oldPrefix: string, newPrefix: string][],
-): NextResponse | null {
+): string | null {
   for (const [oldPrefix, newPrefix] of routes) {
     const isExactMatch = restPath === oldPrefix;
     const isNestedMatch = restPath.startsWith(`${oldPrefix}/`);
     if (!isExactMatch && !isNestedMatch) continue;
-
-    const remainder = restPath.slice(oldPrefix.length);
-    const newRestPath = `${newPrefix}${remainder}`;
-    const url = request.nextUrl.clone();
-    url.pathname = `/${locale}${newRestPath ? `/${newRestPath}` : ""}`;
-    return NextResponse.redirect(url, 308);
+    return `${newPrefix}${restPath.slice(oldPrefix.length)}`.replace(/^\//, "");
   }
   return null;
 }
 
-function redirectOldRoute(request: NextRequest, locale: string, restPath: string): NextResponse | null {
+function renamedOldPath(restPath: string): string | null {
   const productEditMatch = restPath.match(PRODUCT_EDIT_OLD_PATH);
-  if (productEditMatch) {
-    const url = request.nextUrl.clone();
-    url.pathname = `/${locale}/producer/panel/products/${productEditMatch[1]}/edit`;
-    return NextResponse.redirect(url, 308);
-  }
+  if (productEditMatch) return `producer/panel/products/${productEditMatch[1]}/edit`;
+  return renamedPrefixedPath(restPath, OLD_CUSTOMER_ROUTES) ?? renamedPrefixedPath(restPath, OLD_PRODUCER_ROUTES);
+}
 
-  return (
-    redirectOldPrefixedRoute(request, locale, restPath, OLD_CUSTOMER_ROUTES) ??
-    redirectOldPrefixedRoute(request, locale, restPath, OLD_PRODUCER_ROUTES)
-  );
+// Stary polski adres i wyłączona trasa składają się w jeden skok: /pl/klient/zapytanie
+// trafia od razu na /pl/project-request, nie przez /pl/inquiry.
+function redirectOldRoute(request: NextRequest, locale: string, restPath: string): NextResponse | null {
+  const renamed = renamedOldPath(restPath);
+  const retired = retiredRouteTarget(renamed ?? restPath);
+  if (retired === null && renamed === null) return null;
+
+  const url = request.nextUrl.clone();
+  const target = retired ?? renamed!;
+  url.pathname = `/${locale}${target ? `/${target}` : ""}`;
+  if (retired !== null) url.search = "";
+  return NextResponse.redirect(url, 308);
 }
 
 const OLD_INTERNAL_ROUTES: readonly [oldPrefix: string, newPrefix: string][] = [

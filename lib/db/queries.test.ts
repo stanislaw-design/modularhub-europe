@@ -1,6 +1,7 @@
 import { eq, inArray } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { db } from "./client";
+import { canProducerSeeInquiryAttachments } from "./inquiry-attachment-access";
 import {
   getAllProductsForAdmin,
   getInquiryDetailForClient,
@@ -841,6 +842,7 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/db/queries: project request boar
   const bulkProductId = crypto.randomUUID();
   const openRequestId = crypto.randomUUID();
   const closedRequestId = crypto.randomUUID();
+  const pendingRequestId = crypto.randomUUID();
   const bulkInquiryId = crypto.randomUUID();
   const revealedQuoteId = crypto.randomUUID();
   const activeQuoteId = crypto.randomUUID();
@@ -873,6 +875,19 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/db/queries: project request boar
         families: ["dom"],
         unitCount: 15,
         status: "open",
+      },
+      {
+        // Spec 0094: czeka na zatwierdzenie, producent nie może go zobaczyć żadną ścieżką.
+        id: pendingRequestId,
+        clientId,
+        contactName: "Pending Investor",
+        contactEmail: `qb-pending-${pendingRequestId}@example.test`,
+        countryCode: "PL",
+        projectType: "resort",
+        families: ["dom"],
+        unitCount: 15,
+        status: "pending_review",
+        heldForReview: true,
       },
       {
         id: closedRequestId,
@@ -934,7 +949,7 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/db/queries: project request boar
     await db.delete(document).where(inArray(document.projectQuoteId, [revealedQuoteId, activeQuoteId]));
     await db.delete(projectQuote).where(inArray(projectQuote.id, [revealedQuoteId, activeQuoteId]));
     await db.delete(bulkProductInquiry).where(eq(bulkProductInquiry.id, bulkInquiryId));
-    await db.delete(projectRequest).where(inArray(projectRequest.id, [openRequestId, closedRequestId]));
+    await db.delete(projectRequest).where(inArray(projectRequest.id, [openRequestId, closedRequestId, pendingRequestId]));
     await db.delete(product).where(eq(product.id, bulkProductId));
     await db.delete(producerCapacityProfile).where(eq(producerCapacityProfile.producerId, producerId));
     await db.delete(producerDeliveryCountry).where(eq(producerDeliveryCountry.producerId, producerId));
@@ -950,6 +965,18 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/db/queries: project request boar
 
     it("returns null for a producer with no capacity profile row at all", async () => {
       expect(await getProducerVolumeVerificationStatus(unapprovedProducerId)).toBeNull();
+    });
+  });
+
+  describe("pending_review is closed by default (spec 0094 AC-2)", () => {
+    it("never reaches a matching producer: not on the board, no detail, no attachments", async () => {
+      const { items } = await getOpenProjectRequestsForBoard({ producerId, page: 1 });
+      expect(items.find((item) => item.id === pendingRequestId)).toBeUndefined();
+      // Kontrola: ten sam producent dopasowuje zwykłe zapytanie open z tej samej fixtury.
+      expect(items.find((item) => item.id === openRequestId)).toBeDefined();
+
+      expect(await getProjectRequestForBoardDetail(pendingRequestId, producerId)).toBeNull();
+      expect(await canProducerSeeInquiryAttachments(producerId, "request", pendingRequestId)).toBe(false);
     });
   });
 
@@ -990,7 +1017,7 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/db/queries: project request boar
       expect(items.find((item) => item.id === openRequestId)?.deliversToCountry).toBe(true);
     });
 
-    // Spec 0074 AC-9: przełącznik "Tylko moje kraje dostawy" ukrywa i liczy ukryte.
+    // Spec 0074 AC-9: przełącznik "Tylko moje kraje dostawy" ukrywa i liczy ukryte; ta sama liczba bez przełącznika zasila belkę.
     it("hides requests outside the delivery countries when asked and reports how many it hid", async () => {
       await db.delete(producerDeliveryCountry).where(eq(producerDeliveryCountry.producerId, producerId));
       let hiddenWithoutCountries = 0;
@@ -1003,10 +1030,12 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/db/queries: project request boar
         // Producent bez krajów dostawy nie widzi żadnego, a ukrytych jest co najmniej tyle,
         // ile było otwartych przy pierwszym zliczeniu.
         expect(mine.items).toHaveLength(0);
-        expect(mine.hiddenByDeliveryCount).toBeGreaterThanOrEqual(all.totalCount);
-        expect(mine.hiddenByDeliveryCount).toBeGreaterThanOrEqual(1);
-        expect(all.hiddenByDeliveryCount).toBe(0);
-        hiddenWithoutCountries = mine.hiddenByDeliveryCount;
+        expect(mine.outsideDeliveryCount).toBeGreaterThanOrEqual(all.totalCount);
+        expect(mine.outsideDeliveryCount).toBeGreaterThanOrEqual(1);
+        // Bez przełącznika nic nie jest ukryte, ale ta sama liczba zasila belkę nad listą.
+        expect(all.items.length).toBeGreaterThanOrEqual(1);
+        expect(all.outsideDeliveryCount).toBeGreaterThanOrEqual(1);
+        hiddenWithoutCountries = mine.outsideDeliveryCount;
       } finally {
         await db.insert(producerDeliveryCountry).values({ producerId, countryCode: "PL" });
       }
@@ -1015,7 +1044,36 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/db/queries: project request boar
       // Wspólna baza dev może mieć prawdziwe otwarte zapytania spoza PL (np. DE, NL), które
       // producent testowy zawsze "ukrywa", więc nie oczekujemy zera. Z krajem PL ukrytych jest
       // mniej niż bez żadnego kraju, bo zapytanie z fixture przestało być ukryte.
-      expect(mine.hiddenByDeliveryCount).toBeLessThan(hiddenWithoutCountries);
+      expect(mine.outsideDeliveryCount).toBeLessThan(hiddenWithoutCountries);
+    });
+
+    // Lista pokazuje tylko zapytania przed terminem, jak licznik zakładki (po terminie nie da się wycenić).
+    it("leaves requests past their offer deadline off the board", async () => {
+      const [before] = await db.select({ deadlineAt: projectRequest.deadlineAt }).from(projectRequest).where(eq(projectRequest.id, openRequestId));
+      await db.update(projectRequest).set({ deadlineAt: new Date(Date.now() - 60_000) }).where(eq(projectRequest.id, openRequestId));
+      try {
+        const { items } = await getOpenProjectRequestsForBoard({ producerId, page: 1 });
+        expect(items.find((item) => item.id === openRequestId)).toBeUndefined();
+      } finally {
+        await db.update(projectRequest).set({ deadlineAt: before.deadlineAt }).where(eq(projectRequest.id, openRequestId));
+      }
+      const { items } = await getOpenProjectRequestsForBoard({ producerId, page: 1 });
+      expect(items.find((item) => item.id === openRequestId)).toBeDefined();
+    });
+
+    // Sortowanie listy (parametr `sort`): każda kolejność jest monotoniczna po swojej kolumnie.
+    it("sorts the board by creation date or offer deadline", async () => {
+      const times = async (sort: "newest" | "oldest" | "deadline-soon" | "deadline-late", key: "createdAt" | "deadlineAt") =>
+        (await getOpenProjectRequestsForBoard({ producerId, page: 1, sort })).items.map((item) => item[key].getTime());
+      const ascending = (values: number[]) => values.every((value, index) => index === 0 || values[index - 1] <= value);
+      const descending = (values: number[]) => values.every((value, index) => index === 0 || values[index - 1] >= value);
+
+      const soon = await times("deadline-soon", "deadlineAt");
+      expect(soon.length).toBeGreaterThanOrEqual(1);
+      expect(ascending(soon)).toBe(true);
+      expect(descending(await times("deadline-late", "deadlineAt"))).toBe(true);
+      expect(ascending(await times("oldest", "createdAt"))).toBe(true);
+      expect(descending(await times("newest", "createdAt"))).toBe(true);
     });
 
     // Spec 0070 AC-10: producent bez dopasowania nie dostaje niczego z tablicy.
@@ -1034,6 +1092,25 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/db/queries: project request boar
       expect(detail).not.toBeNull();
       expect(detail).not.toHaveProperty("contactEmail");
       expect(detail?.ownQuoteStatus).toBe("accepted");
+    });
+
+    // Spec 0093 kawałek 4 (16a): widok czyta pola rodziny, zakres i podkategorię zapytania.
+    it("selects position specs, site scope and subcategories for RequestBrief", async () => {
+      await db
+        .update(projectRequest)
+        .set({ siteScope: { offerIncludes: ["transport"] } })
+        .where(eq(projectRequest.id, openRequestId));
+      try {
+        const detail = await getProjectRequestForBoardDetail(openRequestId, producerId);
+        expect(detail).toMatchObject({
+          siteScope: { offerIncludes: ["transport"] },
+          positionSpecs: null,
+          spaSubcategory: null,
+          containerSubcategory: null,
+        });
+      } finally {
+        await db.update(projectRequest).set({ siteScope: null }).where(eq(projectRequest.id, openRequestId));
+      }
     });
 
     // Spec 0070 AC-10: ta sama reguła co lista. Producent bez dopasowania i bez

@@ -3,15 +3,13 @@
 import { CheckCircle2, ChevronDown, CircleDot, HelpCircle, PlusCircle, TriangleAlert, User } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
-import { Checkbox, DataText, Heading, Text } from "@/components/ui";
+import { Checkbox, Heading, Text } from "@/components/ui";
 import type { CompletionStandard, CostLineItemStatus, ProjectVariant } from "@/lib/data/types";
 
 interface ProjectCostComparisonTableProps {
   variants: ProjectVariant[];
   heading: string;
 }
-
-const priceFormatter = new Intl.NumberFormat("pl-PL", { maximumFractionDigits: 0 });
 
 // Tylko pierwsze 10 pozycji widoczne od razu, reszta za "pokaż więcej" — ten
 // sam próg co lista pomieszczeń (ProjectRoomLayout), tak żeby bogata
@@ -196,14 +194,10 @@ export function ProjectCostComparisonTable({ variants, heading }: ProjectCostCom
               </th>
               {variants.map((variant) => (
                 <th key={variant.id} scope="col" className="p-brand-3 align-top">
-                  <Text as="span" variant="label" tone="muted" surface="v5" className="block">
+                  {/* Spec 0090 AC-7: kolumna to zakres standardu, bez ceny. */}
+                  <Text as="span" surface="v5" className="block text-body-l font-semibold">
                     {variant.variantLabel ?? standardLabel[variant.completionStandard as Exclude<CompletionStandard, "katalogowy">]}
                   </Text>
-                  <DataText as="span" surface="v5" className="block text-body-l font-semibold">
-                    {variant.priceMin !== undefined
-                      ? t("priceFrom", { price: priceFormatter.format(variant.priceMin) })
-                      : t("priceOnRequest")}
-                  </DataText>
                 </th>
               ))}
             </tr>

@@ -1,17 +1,20 @@
 "use client";
 
 import { Dialog, DialogBackdrop, DialogPanel } from "@headlessui/react";
-import { ChevronDown, ChevronsLeft, ChevronsRight, House, LogOut, Menu, X } from "lucide-react";
+import { ChevronDown, ChevronsLeft, ChevronsRight, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
-import { ThemeToggle } from "@/components/ui";
-import { signOutAction } from "@/lib/auth-session-actions";
+import { PanelAccountMenu } from "@/components/panel/PanelAccountMenu";
 import { INTERNAL_NAV, internalHref, resolveCurrent, type InternalNavSection } from "./internal-nav";
 
 interface InternalSidebarProps {
   locale: string;
+  // Liczby przy pozycjach menu, klucz = `key` sekcji (spec 0087 AC-22: nowe zgłoszenia).
+  badges?: Record<string, number>;
+  // Spec 0088 AC-30: przycisk konta (users.name albo e-mail, podpis „Admin”).
+  account?: { personName: string | null; email: string };
 }
 
 // Pozycje rozwijane pod aktywną sekcją. Czyta ?view= i ?range=, więc siedzi w
@@ -70,7 +73,7 @@ const LABEL_FADE = "transition-opacity duration-200 ease-out motion-reduce:trans
 // bez zbiorczego sygnału nieprzeczytane (nie ma go w tej spec). Pozycje i
 // podzakładki sekcji definiuje internal-nav.ts, podzakładki rysuje
 // InternalSectionTabs w layoucie.
-export function InternalSidebar({ locale }: InternalSidebarProps) {
+export function InternalSidebar({ locale, badges, account }: InternalSidebarProps) {
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   // Zwijanie dotyczy tylko stałego panelu na desktopie; szuflada mobilna zawsze
@@ -106,6 +109,17 @@ export function InternalSidebar({ locale }: InternalSidebarProps) {
               <span className={`flex-1 overflow-hidden whitespace-nowrap ${LABEL_FADE} ${collapsed ? "opacity-0" : "opacity-100"}`}>
                 {item.label}
               </span>
+              {(badges?.[item.key] ?? 0) > 0 && (
+                <span
+                  role="img"
+                  aria-label={`Nowe: ${badges?.[item.key]}`}
+                  className={`inline-flex min-w-5 shrink-0 items-center justify-center rounded-full bg-brand-passage-blue px-1.5 text-label font-medium leading-5 text-brand-warm-white ${
+                    collapsed ? "absolute right-1 top-1" : ""
+                  }`}
+                >
+                  <span aria-hidden="true">{badges?.[item.key]}</span>
+                </span>
+              )}
               {item.sidebarItems && !collapsed && (
                 <ChevronDown
                   className={`size-4 shrink-0 transition-transform motion-reduce:transition-none ${isCurrent ? "rotate-180" : ""}`}
@@ -124,33 +138,20 @@ export function InternalSidebar({ locale }: InternalSidebarProps) {
     </nav>
   );
 
+  // Spec 0088 AC-30: dół paska to sam przycisk konta (motyw i wylogowanie w jego menu), bez
+  // „?”, języka i linku Strona główna. Zwinięty pasek pokazuje sam inicjał, menu obok paska.
+  const personName = account?.personName?.trim() || null;
+  const email = account?.email ?? "";
   const renderFooter = (onNavigate?: () => void, collapsed = false) => (
-    <div className="flex flex-col gap-brand-3 border-t border-brand-steel px-brand-3 pt-brand-3">
-      <div className={`flex gap-brand-2 ${collapsed ? "flex-col items-center" : "items-center justify-between"}`}>
-        <Link
-          href={`/${locale}`}
-          onClick={onNavigate}
-          aria-label={collapsed ? "Strona główna" : undefined}
-          title={collapsed ? "Strona główna" : undefined}
-          className="focus-ring flex items-center gap-2 rounded-data text-body font-medium text-brand-technical-graphite hover:text-brand-foundation-navy"
-        >
-          {collapsed && <House className="size-4 shrink-0" aria-hidden="true" />}
-          <span className={collapsed ? "sr-only" : undefined}>Strona główna</span>
-        </Link>
-        <ThemeToggle className="text-brand-technical-graphite" />
-      </div>
-      <form action={signOutAction}>
-        <button
-          type="submit"
-          title={collapsed ? "Wyloguj" : undefined}
-          className={`focus-ring flex items-center gap-1 rounded-data text-body font-medium text-brand-technical-graphite transition-colors hover:text-brand-foundation-navy ${
-            collapsed ? "mx-auto" : ""
-          }`}
-        >
-          <LogOut className="size-4 shrink-0" aria-hidden="true" />
-          <span className={collapsed ? "sr-only" : undefined}>Wyloguj</span>
-        </button>
-      </form>
+    <div className={`flex border-t border-brand-steel pt-brand-2 ${collapsed ? "justify-center px-0" : "px-brand-2"}`}>
+      <PanelAccountMenu
+        surface="internal"
+        locale={locale}
+        label={personName ?? email}
+        caption="Admin"
+        collapsed={collapsed}
+        onNavigate={onNavigate}
+      />
     </div>
   );
 

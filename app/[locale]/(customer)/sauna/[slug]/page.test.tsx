@@ -166,6 +166,18 @@ describe("SaunaPage (spec 0061)", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Sauna W Przygotowaniu" })).toBeInTheDocument();
   });
 
+  // Spec 0090 AC-7, AC-22: bez kwoty, bez Offer w JSON-LD i bez serca ulubionych.
+  it("shows no amount, no Offer in JSON-LD and no favorite heart (spec 0090 AC-7, AC-22)", async () => {
+    getProjectBySlugOrIdMock.mockResolvedValue(saunaProject({ id: PUBLISHED_ID, slug: null, priceMin: 12345, priceOnRequest: false }));
+
+    await renderPage(PUBLISHED_ID);
+
+    expect(document.body.textContent).not.toMatch(/€|12\s?345/);
+    const jsonLd = JSON.parse(document.querySelector('script[type="application/ld+json"]')?.innerHTML ?? "{}");
+    expect(jsonLd).not.toHaveProperty("offers");
+    expect(screen.queryByRole("button", { name: /ulubion/i })).not.toBeInTheDocument();
+  });
+
   // AC-5: layout omits the house-shaped sections entirely (never a disabled
   // placeholder) — none of these ids exist in the rendered DOM at all.
   it("never renders the house-only sections (uklad, cena, harmonogram, B2B) (AC-5)", async () => {

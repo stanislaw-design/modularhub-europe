@@ -1,7 +1,7 @@
 # 0006. Analiza działki i dossier: panel klienta i bramka płatna per projekt
 
 **Date**: 2026-08-14
-**Status**: Accepted
+**Status**: Superseded by [kierunek inwestycje](../../scope/kierunek-inwestycje.md) (2026-11-23, wcześniej: Accepted). Płatna analiza działki pod pojedynczy dom nie należy do ścieżki inwestora; `/plot` zwraca 404 od spec 0082.
 
 ## Summary
 

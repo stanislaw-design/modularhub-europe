@@ -12,7 +12,6 @@ import { PROJECT_TYPES } from "@/lib/project-request-specs";
 interface CreateRequestOnBehalfFormProps {
   locale: string;
   countries: { code: string; name: string }[];
-  products: { id: string; name: string; producerName: string }[];
 }
 
 const PROJECT_TYPE_LABEL: Record<(typeof PROJECT_TYPES)[number], string> = {
@@ -66,15 +65,15 @@ function optionalNumber(value: FormDataEntryValue | null): number | undefined {
 // Spec 0070 AC-20: formularz doradcy. Język klienta nie ma wartości domyślnej (admin
 // pracuje po polsku, a zły język oznaczałby mail, którego klient nie zrozumie), a zgoda
 // klienta jest obowiązkowym polem tekstowym. Po zapisie przechodzimy do szczegółów
-// zapytania. Dla zapytania o produkt zamiast kraju, rodzin i typu podaje się produkt.
-export function CreateRequestOnBehalfForm({ locale, countries, products }: CreateRequestOnBehalfFormProps) {
+// zapytania. Od spec 0090 (AC-16) formularz składa tylko wolne zapytanie ModularProjects,
+// zapytań o konkretny produkt (bulk_product_inquiry) już nie tworzymy.
+export function CreateRequestOnBehalfForm({ locale, countries }: CreateRequestOnBehalfFormProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  const [kind, setKind] = useState<"request" | "product">("request");
   const [families, setFamilies] = useState<ProductFamily[]>([]);
   const [error, setError] = useState<string | null>(null);
   // Po zapisie zapytania pokazujemy krok "Pliki" (spec 0070 AC-34), dopiero potem szczegóły.
-  const [created, setCreated] = useState<{ id: string; kind: "request" | "product" } | null>(null);
+  const [created, setCreated] = useState<{ id: string } | null>(null);
 
   function toggleFamily(family: ProductFamily) {
     setFamilies((current) => (current.includes(family) ? current.filter((item) => item !== family) : [...current, family]));
@@ -101,31 +100,20 @@ export function CreateRequestOnBehalfForm({ locale, countries, products }: Creat
       deliveryWindowTo: optional(form.get("deliveryWindowTo")),
     };
 
-    let input: CreateRequestOnBehalfInput;
-    if (kind === "request") {
-      const completionStandard = optional(form.get("completionStandard"));
-      input = {
-        ...common,
-        kind: "request",
-        // Pusta wartość serwer odrzuca czytelnym błędem (spec 0082 AC-10).
-        countryCode: (optional(form.get("countryCode")) ?? "") as CountryCode,
-        locationDetail: optional(form.get("locationDetail")),
-        projectType: (optional(form.get("projectType")) ?? "") as (typeof PROJECT_TYPES)[number],
-        families,
-        floorAreaM2Min: optionalNumber(form.get("floorAreaM2Min")),
-        floorAreaM2Max: optionalNumber(form.get("floorAreaM2Max")),
-        completionStandard: completionStandard as (typeof COMPLETION_STANDARDS)[number] | undefined,
-        extrasNote: optional(form.get("note")),
-      };
-    } else {
-      input = {
-        ...common,
-        kind: "product",
-        productId: optional(form.get("productId")) ?? "",
-        deliveryCountryCode: (optional(form.get("countryCode")) ?? "") as CountryCode,
-        note: optional(form.get("note")),
-      };
-    }
+    const completionStandard = optional(form.get("completionStandard"));
+    const input: CreateRequestOnBehalfInput = {
+      ...common,
+      kind: "request",
+      // Pusta wartość serwer odrzuca czytelnym błędem (spec 0082 AC-10).
+      countryCode: (optional(form.get("countryCode")) ?? "") as CountryCode,
+      locationDetail: optional(form.get("locationDetail")),
+      projectType: (optional(form.get("projectType")) ?? "") as (typeof PROJECT_TYPES)[number],
+      families,
+      floorAreaM2Min: optionalNumber(form.get("floorAreaM2Min")),
+      floorAreaM2Max: optionalNumber(form.get("floorAreaM2Max")),
+      completionStandard: completionStandard as (typeof COMPLETION_STANDARDS)[number] | undefined,
+      extrasNote: optional(form.get("note")),
+    };
 
     setError(null);
     startTransition(async () => {
@@ -134,7 +122,7 @@ export function CreateRequestOnBehalfForm({ locale, countries, products }: Creat
         setError(result.error ?? "Nie udało się złożyć zapytania.");
         return;
       }
-      setCreated({ id: result.id, kind: result.kind ?? kind });
+      setCreated({ id: result.id });
     });
   }
 
@@ -144,11 +132,11 @@ export function CreateRequestOnBehalfForm({ locale, countries, products }: Creat
         <p role="status" className="text-body font-medium">
           Zapytanie zostało złożone w imieniu klienta. Możesz teraz dołączyć pliki klienta.
         </p>
-        <InquiryAttachmentsAfterSubmit kind={created.kind} inquiryId={created.id} surface="v3" staff />
+        <InquiryAttachmentsAfterSubmit kind="request" inquiryId={created.id} surface="v3" staff />
         <div>
           <button
             type="button"
-            onClick={() => router.push(`/${locale}/internal/large-orders/${created.id}?kind=${created.kind}`)}
+            onClick={() => router.push(`/${locale}/internal/large-orders/${created.id}?kind=request`)}
             className="focus-ring inline-flex h-11 items-center rounded-data bg-brand-foundation-navy px-brand-4 text-body font-medium text-brand-warm-white"
           >
             Przejdź do szczegółów zapytania
@@ -160,22 +148,6 @@ export function CreateRequestOnBehalfForm({ locale, countries, products }: Creat
 
   return (
     <form onSubmit={onSubmit} className="flex max-w-3xl flex-col gap-brand-5" noValidate>
-      <fieldset className="flex flex-col gap-brand-2" disabled={isPending}>
-        <legend className="mb-brand-1 text-label font-medium uppercase tracking-[0.08em] text-brand-technical-graphite">
-          Rodzaj zapytania
-        </legend>
-        <div className="flex flex-wrap gap-brand-4 text-body">
-          <label className="flex items-center gap-brand-2">
-            <input type="radio" name="kind" checked={kind === "request"} onChange={() => setKind("request")} />
-            Zapytanie wolne (projekt)
-          </label>
-          <label className="flex items-center gap-brand-2">
-            <input type="radio" name="kind" checked={kind === "product"} onChange={() => setKind("product")} />
-            Zapytanie o konkretny produkt
-          </label>
-        </div>
-      </fieldset>
-
       <fieldset className="grid gap-brand-3 sm:grid-cols-2" disabled={isPending}>
         <legend className="mb-brand-1 text-label font-medium uppercase tracking-[0.08em] text-brand-technical-graphite">
           Klient
@@ -222,23 +194,8 @@ export function CreateRequestOnBehalfForm({ locale, countries, products }: Creat
         <legend className="mb-brand-1 text-label font-medium uppercase tracking-[0.08em] text-brand-technical-graphite">
           Zakres zamówienia
         </legend>
-        {kind === "product" && (
-          <label className={`${labelClass} sm:col-span-2`}>
-            <span className={labelTextClass}>Produkt</span>
-            <select name="productId" defaultValue="" className={fieldClass}>
-              <option value="" disabled>
-                Wybierz produkt
-              </option>
-              {products.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.producerName}: {item.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
         <label className={labelClass}>
-          <span className={labelTextClass}>{kind === "request" ? "Kraj" : "Kraj dostawy"}</span>
+          <span className={labelTextClass}>Kraj</span>
           <select name="countryCode" defaultValue="" className={fieldClass}>
             <option value="" disabled>
               Wybierz kraj
@@ -251,60 +208,56 @@ export function CreateRequestOnBehalfForm({ locale, countries, products }: Creat
           </select>
         </label>
         <label className={labelClass}>
-          <span className={labelTextClass}>Liczba domów (od 3)</span>
-          <input name="unitCount" type="number" min={3} step={1} inputMode="numeric" className={fieldClass} />
+          <span className={labelTextClass}>Liczba domów</span>
+          <input name="unitCount" type="number" min={1} step={1} inputMode="numeric" className={fieldClass} />
         </label>
-        {kind === "request" && (
-          <>
-            <label className={labelClass}>
-              <span className={labelTextClass}>Typ przedsięwzięcia</span>
-              <select name="projectType" defaultValue="" className={fieldClass}>
-                <option value="" disabled>
-                  Wybierz typ
-                </option>
-                {PROJECT_TYPES.map((value) => (
-                  <option key={value} value={value}>
-                    {PROJECT_TYPE_LABEL[value]}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className={labelClass}>
-              <span className={labelTextClass}>Standard wykończenia (opcjonalnie)</span>
-              <select name="completionStandard" defaultValue="" className={fieldClass}>
-                <option value="">Bez wskazania</option>
-                {COMPLETION_STANDARDS.map((value) => (
-                  <option key={value} value={value}>
-                    {COMPLETION_LABEL[value]}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <div className="flex flex-col gap-brand-1 text-data sm:col-span-2">
-              <span className={labelTextClass}>Rodzina produktu (przynajmniej jedna)</span>
-              <div className="flex flex-wrap gap-brand-4 text-body">
-                {PRODUCT_FAMILIES.map((family) => (
-                  <label key={family} className="flex items-center gap-brand-2">
-                    <input type="checkbox" checked={families.includes(family)} onChange={() => toggleFamily(family)} />
-                    {FAMILY_LABEL[family]}
-                  </label>
-                ))}
-              </div>
-            </div>
-            <label className={labelClass}>
-              <span className={labelTextClass}>Powierzchnia domu od (m², opcjonalnie)</span>
-              <input name="floorAreaM2Min" type="number" min={0} step="any" className={fieldClass} />
-            </label>
-            <label className={labelClass}>
-              <span className={labelTextClass}>Powierzchnia domu do (m², opcjonalnie)</span>
-              <input name="floorAreaM2Max" type="number" min={0} step="any" className={fieldClass} />
-            </label>
-            <label className={`${labelClass} sm:col-span-2`}>
-              <span className={labelTextClass}>Lokalizacja (opcjonalnie)</span>
-              <input name="locationDetail" type="text" className={fieldClass} />
-            </label>
-          </>
-        )}
+        <label className={labelClass}>
+          <span className={labelTextClass}>Typ przedsięwzięcia</span>
+          <select name="projectType" defaultValue="" className={fieldClass}>
+            <option value="" disabled>
+              Wybierz typ
+            </option>
+            {PROJECT_TYPES.map((value) => (
+              <option key={value} value={value}>
+                {PROJECT_TYPE_LABEL[value]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className={labelClass}>
+          <span className={labelTextClass}>Standard wykończenia (opcjonalnie)</span>
+          <select name="completionStandard" defaultValue="" className={fieldClass}>
+            <option value="">Bez wskazania</option>
+            {COMPLETION_STANDARDS.map((value) => (
+              <option key={value} value={value}>
+                {COMPLETION_LABEL[value]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <div className="flex flex-col gap-brand-1 text-data sm:col-span-2">
+          <span className={labelTextClass}>Rodzina produktu (przynajmniej jedna)</span>
+          <div className="flex flex-wrap gap-brand-4 text-body">
+            {PRODUCT_FAMILIES.map((family) => (
+              <label key={family} className="flex items-center gap-brand-2">
+                <input type="checkbox" checked={families.includes(family)} onChange={() => toggleFamily(family)} />
+                {FAMILY_LABEL[family]}
+              </label>
+            ))}
+          </div>
+        </div>
+        <label className={labelClass}>
+          <span className={labelTextClass}>Powierzchnia domu od (m², opcjonalnie)</span>
+          <input name="floorAreaM2Min" type="number" min={0} step="any" className={fieldClass} />
+        </label>
+        <label className={labelClass}>
+          <span className={labelTextClass}>Powierzchnia domu do (m², opcjonalnie)</span>
+          <input name="floorAreaM2Max" type="number" min={0} step="any" className={fieldClass} />
+        </label>
+        <label className={`${labelClass} sm:col-span-2`}>
+          <span className={labelTextClass}>Lokalizacja (opcjonalnie)</span>
+          <input name="locationDetail" type="text" className={fieldClass} />
+        </label>
         <label className={labelClass}>
           <span className={labelTextClass}>Start budowy od (opcjonalnie)</span>
           <input name="startWindowFrom" type="date" className={fieldClass} />

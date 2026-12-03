@@ -70,10 +70,10 @@ describe("proxy (spec 0028)", () => {
       expect(new URL(response.headers.get("location")!).pathname).toBe("/pl");
     });
 
-    it("redirects a nested dynamic segment without touching the id itself", () => {
+    it("sends the old panel inquiries path to the quotes list in one hop (spec 0090 AC-14)", () => {
       const response = proxy(request("/pl/klient/panel/zapytania/inq-42"));
 
-      expect(new URL(response.headers.get("location")!).pathname).toBe("/pl/panel/inquiries/inq-42");
+      expect(new URL(response.headers.get("location")!).pathname).toBe("/pl/panel/quotes");
     });
 
     it("redirects /logowanie to /login", () => {
@@ -217,6 +217,112 @@ describe("proxy (spec 0028)", () => {
 });
 
 // Spec 0079 AC-4: /ingest (PostHog) nigdy nie przechodzi przez proxy.ts.
+describe("retired individual purchase routes (spec 0090 AC-14)", () => {
+  function location(path: string) {
+    const response = proxy(request(path));
+    expect(response.status).toBe(308);
+    expect(intlMiddlewareMock).not.toHaveBeenCalled();
+    return new URL(response.headers.get("location")!);
+  }
+
+  it.each(["pl", "de", "en", "nl"])("redirects /%s/inquiry to the ModularProjects request in the same language", (locale) => {
+    const target = location(`/${locale}/inquiry`);
+    expect(target.pathname).toBe(`/${locale}/project-request`);
+  });
+
+  it("redirects a nested /inquiry path and drops the old query string", () => {
+    const target = location("/pl/inquiry/sent?projects=abc&country=DE");
+    expect(target.pathname).toBe("/pl/project-request");
+    expect(target.search).toBe("");
+  });
+
+  it("sends the old Polish /klient/zapytanie straight to the target in one hop", () => {
+    const target = location("/pl/klient/zapytanie?projects=abc");
+    expect(target.pathname).toBe("/pl/project-request");
+    expect(target.search).toBe("");
+  });
+
+  it("sends /inquiry/claim to the quotes list, not to the request form (checked before /inquiry)", () => {
+    const target = location("/pl/inquiry/claim/token-1?x=1");
+    expect(target.pathname).toBe("/pl/panel/quotes");
+    expect(target.search).toBe("");
+  });
+
+  // Kawałek 5.
+  it.each([
+    ["/pl/panel/inquiries", "/pl/panel/quotes"],
+    ["/de/panel/inquiries/abc?welcome=1", "/de/panel/quotes"],
+    ["/pl/fulfillment?inquiry=1", "/pl/panel/quotes"],
+    ["/nl/plot", "/nl"],
+    ["/pl/plot/x?y=1", "/pl"],
+    ["/pl/klient/panel/zapytania", "/pl/panel/quotes"],
+    ["/pl/klient/realizacja", "/pl/panel/quotes"],
+    ["/pl/klient/dzialka", "/pl"],
+  ])("redirects %s with 308 to %s in one hop", (from, to) => {
+    const response = proxy(request(from));
+    expect(response.status).toBe(308);
+    const target = new URL(response.headers.get("location")!);
+    expect(target.pathname).toBe(to);
+    expect(target.search).toBe("");
+  });
+
+  it("does not catch panel paths that merely start with the same letters", () => {
+    proxy(request("/pl/panel/inquiries-help"));
+    proxy(request("/pl/plotka"));
+    expect(intlMiddlewareMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not catch a path that only starts with the same letters", () => {
+    proxy(request("/pl/inquiry-help"));
+    expect(intlMiddlewareMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not touch /project-request itself", () => {
+    proxy(request("/pl/project-request?inspiration=%2Fpl%2Fproject%2Fx"));
+    expect(intlMiddlewareMock).toHaveBeenCalledTimes(1);
+  });
+  // Kawałek 2: porównanie i ulubione.
+  it.each(["pl", "de"])("redirects /%s/compare to the inspiration wall and drops the selection", (locale) => {
+    const target = location(`/${locale}/compare?projects=a,b&kind=sauna`);
+    expect(target.pathname).toBe(`/${locale}/results`);
+    expect(target.search).toBe("");
+  });
+
+  it.each(["pl", "de"])("redirects /%s/panel/favorites to the investor's requests", (locale) => {
+    expect(location(`/${locale}/panel/favorites`).pathname).toBe(`/${locale}/panel/quotes`);
+  });
+
+  it("sends the old Polish /klient/panel/ulubione straight to /panel/quotes in one hop", () => {
+    expect(location("/pl/klient/panel/ulubione").pathname).toBe("/pl/panel/quotes");
+  });
+
+  // Kawałek 4: producenci i dawna lista zweryfikowanych producentów.
+  it.each(["pl", "de"])("redirects /%s/producers and a producer profile to the home page of the language", (locale) => {
+    expect(location(`/${locale}/producers`).pathname).toBe(`/${locale}`);
+    const profile = location(`/${locale}/producers/0b6c1a4e-1111-4222-8333-444455556666?tab=models`);
+    expect(profile.pathname).toBe(`/${locale}`);
+    expect(profile.search).toBe("");
+  });
+
+  it.each(["pl", "de"])("redirects /%s/verified-manufacturers to the inspiration wall, dropping filters", (locale) => {
+    const target = location(`/${locale}/verified-manufacturers?q=dom&family=dom`);
+    expect(target.pathname).toBe(`/${locale}/results`);
+    expect(target.search).toBe("");
+  });
+
+  it("leaves /producer (the producer landing page) and its registration alone", () => {
+    proxy(request("/pl/producer"));
+    proxy(request("/pl/producer/registration"));
+    expect(intlMiddlewareMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not catch /comparemore or the producer panel", () => {
+    proxy(request("/pl/comparemore"));
+    proxy(request("/pl/producer/panel"));
+    expect(intlMiddlewareMock).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe("proxy matcher", () => {
   const pattern = new RegExp(`^${config.matcher[0]}$`);
 

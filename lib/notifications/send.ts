@@ -23,7 +23,15 @@ export type NotificationEmailType =
   | "case_new_case_alert"
   | "case_new_message"
   | "large_order_team_new_request"
+  // Spec 0092: jeden mail na grupę zapytań z kreatora (inwestor, zespół, każdy dopasowany producent).
+  | "large_order_client_group_received"
+  | "large_order_team_new_group"
+  // Spec 0094: decyzja admina o zapytaniu z bramki (zatwierdzone, odrzucone), mail do inwestora.
+  | "large_order_client_group_approved"
+  | "large_order_client_group_rejected"
+  | "large_order_producer_new_group"
   | "large_order_team_client_cancelled"
+  | "large_order_team_client_cancelled_group"
   | "large_order_client_request_on_behalf"
   | "large_order_client_request_received"
   | "large_order_producer_request_closed"
@@ -40,7 +48,9 @@ export type NotificationEmailType =
   | "large_order_producer_reminder"
   | "large_order_team_deadline"
   | "crm_daily_digest"
-  | "commercial_display_team_new_inquiry";
+  | "commercial_display_team_new_inquiry"
+  | "support_ticket_confirmation"
+  | "support_ticket_team";
 
 export interface SendNotificationEmailInput {
   // Jeden adres albo lista (wspólny mail dzienny do wszystkich administratorów, spec 0080 AC-19).

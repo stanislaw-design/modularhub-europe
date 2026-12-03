@@ -37,19 +37,20 @@ describe("ResultsFilterBar", () => {
     expect(screen.getByText("100 m²")).toBeInTheDocument();
   });
 
-  it("navigates to the results URL with the selected params when Szukaj is clicked (AC-11)", async () => {
+  // Spec 0090 AC-11: kraj, cechy techniczne, sortowanie i słowo kluczowe z adresu odpadają.
+  it("navigates with only family and size when Szukaj is clicked, dropping old params (spec 0090 AC-11)", async () => {
     const user = userEvent.setup();
     render(
       <ResultsFilterBar
         locale="pl"
-        filter={{ ...baseFilter, countryCode: "DE", sizeMin: 50, sizeMax: 100 }}
+        filter={{ family: "kontenery-modulowe", countryCode: "DE", sizeMin: 50, sizeMax: 100, heatSource: "pompa-ciepla", sort: "price-asc", q: "x" }}
         mobileFilters={null}
       />
     );
 
     await user.click(screen.getByRole("button", { name: /szukaj/i }));
 
-    expect(push).toHaveBeenCalledWith("/pl/results?country=DE&sizeMin=50&sizeMax=100");
+    expect(push).toHaveBeenCalledWith("/pl/results?family=kontenery-modulowe&sizeMin=50&sizeMax=100");
   });
 
   it("navigates to the bare results URL when no filter is selected (AC-11)", async () => {
@@ -61,57 +62,17 @@ describe("ResultsFilterBar", () => {
     expect(push).toHaveBeenCalledWith("/pl/results");
   });
 
-  it("preserves an active attribute filter (set by a chip, not this bar) when Szukaj is clicked (spec 0026 AC-10)", async () => {
-    const user = userEvent.setup();
-    render(
-      <ResultsFilterBar
-        locale="pl"
-        filter={{ ...baseFilter, heatSource: "pompa-ciepla" }}
-        mobileFilters={null}
-      />
-    );
-
-    await user.click(screen.getByRole("button", { name: /szukaj/i }));
-
-    expect(push).toHaveBeenCalledWith("/pl/results?heatSource=pompa-ciepla");
-  });
-
-  it("includes a typed keyword in the URL when Szukaj is clicked (spec 0026 AC-9)", async () => {
-    const user = userEvent.setup();
+  it("has no sort, keyword or price field (spec 0090 AC-11)", () => {
     render(<ResultsFilterBar locale="pl" filter={baseFilter} mobileFilters={null} />);
-
-    await user.type(screen.getByLabelText("Słowo kluczowe"), "Baltyk");
-    await user.click(screen.getByRole("button", { name: /szukaj/i }));
-
-    expect(push).toHaveBeenCalledWith("/pl/results?q=Baltyk");
+    expect(screen.queryByRole("button", { name: "Sortowanie wyników" })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Słowo kluczowe")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Cena/)).not.toBeInTheDocument();
   });
 
-  it("drops a whitespace-only keyword instead of adding an empty q param (spec 0026 AC-6)", async () => {
-    const user = userEvent.setup();
-    render(<ResultsFilterBar locale="pl" filter={baseFilter} mobileFilters={null} />);
-
-    await user.type(screen.getByLabelText("Słowo kluczowe"), "   ");
-    await user.click(screen.getByRole("button", { name: /szukaj/i }));
-
-    expect(push).toHaveBeenCalledWith("/pl/results");
-  });
-
-  it("includes the chosen sort option in the URL when Szukaj is clicked (spec 0026 AC-5)", async () => {
-    const user = userEvent.setup();
-    render(<ResultsFilterBar locale="pl" filter={baseFilter} mobileFilters={null} />);
-
-    await user.click(screen.getByRole("button", { name: "Sortowanie wyników" }));
-    await user.click(screen.getByRole("option", { name: "Cena: malejąco" }));
-    await user.click(screen.getByRole("button", { name: /szukaj/i }));
-
-    expect(push).toHaveBeenCalledWith("/pl/results?sort=price-desc");
-  });
-
-  it("pre-fills the sort segment from the current URL value (AC-11)", () => {
-    render(
-      <ResultsFilterBar locale="pl" filter={{ ...baseFilter, sort: "size-asc" }} mobileFilters={null} />
-    );
-    expect(screen.getByText("Metraż: rosnąco")).toBeInTheDocument();
+  it("renders no size fields for a family without floor area (spec 0090 AC-11)", () => {
+    render(<ResultsFilterBar locale="pl" filter={{ family: "outdoor-kitchen" }} mobileFilters={null} showSizeFields={false} />);
+    expect(screen.queryByText("Metraż od")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /szukaj/i })).not.toBeInTheDocument();
   });
 
   it("shows a badge with the count of staged filters on the Filtruj trigger pill", () => {
@@ -140,6 +101,6 @@ describe("ResultsFilterBar", () => {
 
     await user.click(dialog.getByRole("button", { name: /pokaż wyniki/i }));
 
-    expect(push).toHaveBeenCalledWith("/pl/results?country=DE");
+    expect(push).toHaveBeenCalledWith("/pl/results");
   });
 });

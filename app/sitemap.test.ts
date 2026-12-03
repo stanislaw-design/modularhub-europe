@@ -48,8 +48,10 @@ describe("sitemap (spec 0073 AC-13)", () => {
     getSitemapProductsMock.mockRejectedValue(new Error("db down"));
     const entries = await sitemap();
 
-    // 10 stałych stron (z /outdoor-kitchen, spec 0086) i każdy wpis ModularProjects, każde w czterech językach.
-    expect(entries.length).toBe((10 + MODULARPROJECT_ENTRIES.length) * 4);
+    // 8 stałych stron (z /outdoor-kitchen, spec 0086; bez /producers i /verified-manufacturers,
+    // spec 0090 AC-15) i każdy wpis ModularProjects, każde w czterech językach.
+    expect(entries.length).toBe((8 + MODULARPROJECT_ENTRIES.length) * 4);
+    expect(entries.some((e) => /\/(producers|verified-manufacturers)(\/|$)/.test(e.url))).toBe(false);
     expect(entries.some((e) => e.url.includes("/project/"))).toBe(false);
     expect(captureErrorMock).toHaveBeenCalledWith(expect.any(Error), { area: "sitemap", section: "products" });
   });

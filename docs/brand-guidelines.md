@@ -1,6 +1,6 @@
 # Modular cross-border platform — Brand Guidelines v0.1
 
-> **ARCHIVE / SUPERSEDED:** aktualny system wizualny opisuje [Brand Guidelines v3](brand-guidelines-v3.md). Ten dokument pozostaje zapisem wcześniejszego kierunku „Controlled Passage”.
+> **ARCHIVE / SUPERSEDED:** aktualny system wizualny opisuje [brand-guidelines-current.md](brand-guidelines-current.md), a strategię i ton strony [kierunek-inwestycje.md](scope/kierunek-inwestycje.md). Wersja [v3](brand-guidelines-v3.md) też jest archiwalna. Ten dokument pozostaje zapisem wcześniejszego kierunku „Controlled Passage”.
 
 > Working title: Modular Hub Europe  
 > Status: strategic and visual direction draft  

@@ -32,8 +32,6 @@ describe("ProjectOptionsConfigurator (spec 0059)", () => {
         hrefFor={(groupId, optionId) => `?opcje=${groupId}:${optionId}`}
         heading="Opcje dodatkowe"
         ariaLabel="Opcje dodatkowe"
-        includedLabel="w cenie"
-        priceOnRequestLabel="cena na zapytanie"
       />,
     );
     expect(container).toBeEmptyDOMElement();
@@ -47,8 +45,6 @@ describe("ProjectOptionsConfigurator (spec 0059)", () => {
         hrefFor={(groupId, optionId) => `?opcje=${groupId}:${optionId}`}
         heading="Opcje dodatkowe"
         ariaLabel="Opcje dodatkowe"
-        includedLabel="w cenie"
-        priceOnRequestLabel="cena na zapytanie"
       />,
     );
 
@@ -68,8 +64,6 @@ describe("ProjectOptionsConfigurator (spec 0059)", () => {
         hrefFor={(groupId, optionId) => `?opcje=${groupId}:${optionId}`}
         heading="Opcje dodatkowe"
         ariaLabel="Opcje dodatkowe"
-        includedLabel="w cenie"
-        priceOnRequestLabel="cena na zapytanie"
       />,
     );
 
@@ -79,27 +73,9 @@ describe("ProjectOptionsConfigurator (spec 0059)", () => {
     }
   });
 
-  it("shows the price as +X €, 'included' for a free option, or 'on request', never a misleading number", () => {
-    render(
-      <ProjectOptionsConfigurator
-        groups={[EXTRAS_GROUP]}
-        selectedOptionIds={[]}
-        hrefFor={(groupId, optionId) => `?opcje=${groupId}:${optionId}`}
-        heading="Opcje dodatkowe"
-        ariaLabel="Opcje dodatkowe"
-        includedLabel="w cenie"
-        priceOnRequestLabel="cena na zapytanie"
-      />,
-    );
-
-    const formattedFireplacePrice = new Intl.NumberFormat("pl-PL", { maximumFractionDigits: 0 }).format(2500);
-    expect(screen.getByRole("checkbox", { name: /Kominek/ })).toHaveTextContent(`+${formattedFireplacePrice} €`);
-    expect(screen.getByRole("checkbox", { name: /Klimatyzacja/ })).toHaveTextContent("cena na zapytanie");
-    expect(screen.getByRole("checkbox", { name: /Rolety/ })).toHaveTextContent("w cenie");
-  });
-
-  it("shows the surcharge note instead of 'included' for a free option, and never changes the 'on request' or +X € cases", () => {
-    const group: ProductOptionGroup = {
+  // Spec 0090 AC-7: opcje to możliwe warianty, bez kwot, "w cenie", "cena na zapytanie" ani opisu dopłaty.
+  it("shows no amount, 'included', 'on request' or surcharge note on any option (spec 0090 AC-7)", () => {
+    const facade: ProductOptionGroup = {
       id: "g-facade",
       name: "Elewacja", sourceName: "Elewacja",
       selectionType: "single",
@@ -109,21 +85,18 @@ describe("ProjectOptionsConfigurator (spec 0059)", () => {
         { id: "o-plain", label: "Profile PCV", sourceLabel: "Profile PCV", priceCents: 0, priceOnRequest: false, isDefault: false, imageUrl: null },
       ],
     };
-    render(
+    const { container } = render(
       <ProjectOptionsConfigurator
-        groups={[group]}
+        groups={[EXTRAS_GROUP, facade]}
         selectedOptionIds={[]}
         hrefFor={(groupId, optionId) => `?opcje=${groupId}:${optionId}`}
         heading="Opcje dodatkowe"
         ariaLabel="Opcje dodatkowe"
-        includedLabel="w cenie"
-        priceOnRequestLabel="cena na zapytanie"
       />,
     );
 
-    expect(screen.getByRole("radio", { name: /Blacha CORTEN/ })).toHaveTextContent("+27 € za m²");
-    expect(screen.getByRole("radio", { name: /Blacha na rąbek/ })).toHaveTextContent("w cenie bazowej");
-    expect(screen.getByRole("radio", { name: /Profile PCV/ })).toHaveTextContent("w cenie");
+    expect(screen.getByRole("checkbox", { name: "Kominek" })).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/€|w cenie|na zapytanie/);
   });
 
   it("renders the option's image when set, and a fallback icon (no broken <img>) when it isn't", () => {
@@ -150,8 +123,6 @@ describe("ProjectOptionsConfigurator (spec 0059)", () => {
         hrefFor={(groupId, optionId) => `?opcje=${groupId}:${optionId}`}
         heading="Opcje dodatkowe"
         ariaLabel="Opcje dodatkowe"
-        includedLabel="w cenie"
-        priceOnRequestLabel="cena na zapytanie"
       />,
     );
 
@@ -196,8 +167,6 @@ describe("ProjectOptionsConfigurator (spec 0059)", () => {
         hrefFor={(groupId, optionId) => `?opcje=${groupId}:${optionId}`}
         heading="Opcje dodatkowe"
         ariaLabel="Opcje dodatkowe"
-        includedLabel="w cenie"
-        priceOnRequestLabel="cena na zapytanie"
       />,
     );
 
@@ -249,17 +218,12 @@ describe("ProjectOptionsConfigurator (spec 0059)", () => {
         hrefFor={(groupId, optionId) => `?opcje=${groupId}:${optionId}`}
         heading="Opcje dodatkowe"
         ariaLabel="Opcje dodatkowe"
-        includedLabel="w cenie"
-        priceOnRequestLabel="cena na zapytanie"
       />,
     );
 
-    // Accessible name concatenates the label/price spans with no inserted
-    // whitespace (e.g. "Niew cenie"), so these match "Nie"/"Tak" immediately
-    // followed by a non-comma character, distinguishing "Tak" from its
-    // "Tak, z prysznicem" sibling.
-    const noRadio = screen.getByRole("radio", { name: /^Nie[^,]/ });
-    const yesRadio = screen.getByRole("radio", { name: /^Tak[^,]/ });
+    // Exact names distinguish "Tak" from its "Tak, z prysznicem" sibling.
+    const noRadio = screen.getByRole("radio", { name: "Nie" });
+    const yesRadio = screen.getByRole("radio", { name: "Tak" });
     const noneRadio = screen.getByRole("radio", { name: /Brak/ });
     expect(noRadio.querySelector(".rotate-45")).not.toBeNull();
     expect(yesRadio.querySelector(".rotate-45")).toBeNull();
@@ -288,8 +252,6 @@ describe("ProjectOptionsConfigurator (spec 0059)", () => {
         hrefFor={(groupId, optionId) => `?opcje=${groupId}:${optionId}`}
         heading="Opcje dodatkowe"
         ariaLabel="Opcje dodatkowe"
-        includedLabel="w cenie"
-        priceOnRequestLabel="cena na zapytanie"
       />,
     );
 
@@ -304,8 +266,9 @@ describe("ProjectOptionsConfigurator (spec 0059)", () => {
     // specifically for the big card's image/icon box, not "no svg at all".
     expect(noRadio.querySelector(".aspect-\\[4\\/3\\]")).toBeNull();
     expect(noRadio.querySelector(".rotate-45")).toBeNull();
-    expect(noRadio).toHaveTextContent("w cenie");
-    expect(yesRadio).toHaveTextContent("cena na zapytanie");
+    // Spec 0090 AC-7: bez "w cenie" i "cena na zapytanie".
+    expect(noRadio).toHaveTextContent(/^Bez sterowania WiFi$/);
+    expect(yesRadio).toHaveTextContent(/^Ze sterowaniem WiFi$/);
   });
 
   // Spec 0067 AC-1: wyświetlany tekst jest przetłumaczony, ale ikona grupy i
@@ -329,15 +292,13 @@ describe("ProjectOptionsConfigurator (spec 0059)", () => {
         hrefFor={(groupId, optionId) => `?opcje=${groupId}:${optionId}`}
         heading="Options"
         ariaLabel="Options"
-        includedLabel="included"
-        priceOnRequestLabel="price on request"
       />,
     );
 
     expect(screen.getByText("Toilet")).toBeInTheDocument();
     expect(screen.queryByText("WC")).toBeNull();
-    const noRadio = screen.getByRole("radio", { name: /^No[^,]/ });
-    const yesRadio = screen.getByRole("radio", { name: /^Yes[^,]/ });
+    const noRadio = screen.getByRole("radio", { name: "No" });
+    const yesRadio = screen.getByRole("radio", { name: "Yes" });
     expect(noRadio.querySelector(".rotate-45")).not.toBeNull();
     expect(yesRadio.querySelector(".rotate-45")).toBeNull();
   });

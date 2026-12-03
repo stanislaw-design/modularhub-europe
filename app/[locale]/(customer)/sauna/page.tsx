@@ -6,8 +6,7 @@ import { FamilyTabs } from "@/components/klient/FamilyTabs";
 import { ResultsSelection } from "@/components/klient/ResultsSelection";
 import { SaunaFilterBar } from "@/components/klient/SaunaFilterBar";
 import { Stack, Text } from "@/components/ui";
-import { getCountries } from "@/lib/data/countries";
-import { getProjectsForRequestCached, getSaunaProducerOptionsCached } from "@/lib/data/public-cache";
+import { getProjectsForRequestCached } from "@/lib/data/public-cache";
 import { routing, type Locale } from "@/lib/i18n/routing";
 import { resolveProductHref } from "@/lib/product-family-groups";
 import { sortResults } from "@/lib/results-filters";
@@ -19,8 +18,8 @@ type PageSearchParams = { [key: string]: string | string[] | undefined };
 
 // Strona kategorii saun (spec 0068): własny H1 i SEO, a pod spodem to samo
 // zapytanie (getProjects) i te same karty (ResultsSelection) co /results, więc
-// nie powstaje druga kopia listy. Istnieje tylko dlatego, że /sauna/[slug] sam
-// zwracał 404 pod adresem /sauna.
+// nie powstaje druga kopia listy. Spec 0090 AC-12: ściana inspiracji z ustaloną
+// rodziną, krótki wstęp dla inwestora i tylko filtr liczby miejsc.
 export async function generateMetadata({ params }: { params: Promise<PageParams> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "SaunaCategoryPage" });
@@ -67,22 +66,13 @@ async function SaunaCategoryContent({ params, searchParams }: SaunaCategoryPageP
   const filter = parseSaunaSearchParams(rawSearchParams);
   const t = await getTranslations({ locale, namespace: "SaunaCategoryPage" });
 
-  const [countries, projects, producerOptions] = await Promise.all([
-    getCountries(),
-    getProjectsForRequestCached({
-      family: "spa-modulowe",
-      spaSubcategory: "sauna",
-      seatingMin: filter.seatingMin,
-      priceMin: filter.priceMin,
-      priceMax: filter.priceMax,
-      producerId: filter.producer,
-      locale: locale as Locale,
-    }),
-    getSaunaProducerOptionsCached(),
-  ]);
-
-  const sortedProjects = sortResults(projects, filter.sort);
-  const countryNameByCode = new Map(countries.map((country) => [country.code, country.name]));
+  const projects = await getProjectsForRequestCached({
+    family: "spa-modulowe",
+    spaSubcategory: "sauna",
+    seatingMin: filter.seatingMin,
+    locale: locale as Locale,
+  });
+  const sortedProjects = sortResults(projects);
 
   // Spec 0068 AC-4: ItemList tylko dla widoku bez filtrów, bo widok z filtrem
   // jest noindex i jego lista nie opisuje kategorii.
@@ -111,7 +101,6 @@ async function SaunaCategoryContent({ params, searchParams }: SaunaCategoryPageP
         <SaunaFilterBar
           locale={locale}
           filter={filter}
-          producers={producerOptions}
           familyTabs={<FamilyTabs locale={locale} family="spa-modulowe" />}
         />
         <Stack gap={5} className="lg:col-start-2 lg:row-start-1">
@@ -125,12 +114,8 @@ async function SaunaCategoryContent({ params, searchParams }: SaunaCategoryPageP
             locale={locale}
             family="spa-modulowe"
             hideHeader
-            compareKind="sauna"
             emptyClearHref={buildSaunaHref(locale)}
-            serverItems={sortedProjects.map((project) => ({
-              project,
-              countryName: countryNameByCode.get(project.countryOfProduction) ?? project.countryOfProduction,
-            }))}
+            serverItems={sortedProjects.map((project) => ({ project }))}
           />
         </Stack>
       </div>
