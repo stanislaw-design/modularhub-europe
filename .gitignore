@@ -82,3 +82,7 @@ __pycache__/
 
 # Wszystko w _docs (materialy klientow i producentow, poufne, repozytorium jest publiczne)
 /_docs/*
+
+# Lokalne notatki z krytyki designu i wizualizacje dla inwestorów
+/.impeccable/
+/output/holiday-resort-visualizations/
