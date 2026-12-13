@@ -98,7 +98,7 @@ export function InternalSidebar({ locale, badges, account }: InternalSidebarProp
               onClick={onNavigate}
               aria-current={isCurrent && !item.sidebarItems ? "page" : undefined}
               aria-expanded={item.sidebarItems && !collapsed ? isCurrent : undefined}
-              title={collapsed ? item.label : undefined}
+              title={collapsed ? (item.beta ? `${item.label} · Beta testy` : item.label) : undefined}
               className={`focus-ring relative flex items-center gap-2 px-brand-3 py-brand-2 text-body font-medium transition-colors ${
                 isCurrent
                   ? "bg-brand-passage-blue/10 text-brand-foundation-navy"
@@ -109,6 +109,11 @@ export function InternalSidebar({ locale, badges, account }: InternalSidebarProp
               <span className={`flex-1 overflow-hidden whitespace-nowrap ${LABEL_FADE} ${collapsed ? "opacity-0" : "opacity-100"}`}>
                 {item.label}
               </span>
+              {item.beta && (
+                <span className={collapsed ? "sr-only" : "shrink-0 bg-brand-passage-blue px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-black"}>
+                  Beta testy
+                </span>
+              )}
               {(badges?.[item.key] ?? 0) > 0 && (
                 <span
                   role="img"
