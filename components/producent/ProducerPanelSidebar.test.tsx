@@ -45,7 +45,7 @@ beforeEach(() => {
 });
 
 describe("ProducerPanelSidebar navigation (spec 0088 AC-6, AC-7, AC-11)", () => {
-  it("lists the five items in order, without group headings or settings", () => {
+  it("lists the six items in order, without group headings or settings", () => {
     renderSidebar();
     const nav = aside().getByRole("navigation", { name: "Panel producenta" });
 
@@ -54,6 +54,7 @@ describe("ProducerPanelSidebar navigation (spec 0088 AC-6, AC-7, AC-11)", () => 
       "ModularProjects",
       "Zapytania",
       "Produkty",
+      "Kreator domu 3D",
       "Moce produkcyjne",
     ]);
     for (const heading of ["Zlecenia", "Oferta", "Firma"]) expect(within(nav).queryByText(heading)).toBeNull();

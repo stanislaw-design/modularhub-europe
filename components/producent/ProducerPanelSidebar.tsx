@@ -1,6 +1,6 @@
 "use client";
 
-import { ClipboardList, Factory, Inbox, LayoutDashboard, Package, type LucideIcon } from "lucide-react";
+import { Box, ClipboardList, Factory, Inbox, LayoutDashboard, Package, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 import { PanelAccountMenu } from "@/components/panel/PanelAccountMenu";
@@ -89,6 +89,7 @@ export function ProducerPanelSidebar({ locale, counts, account, volumeStatus }: 
     ],
     [
       toEntry({ key: "products", path: "products", label: t("products"), icon: Package }),
+      toEntry({ key: "studio", path: "studio", label: t("studio"), icon: Box }),
       toEntry({ key: "capacity", path: "capacity", label: t("capacity"), icon: Factory }, { attentionLabel: capacityAttention }),
     ],
   ];

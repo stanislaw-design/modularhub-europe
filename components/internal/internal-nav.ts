@@ -1,4 +1,4 @@
-import { Activity, BarChart3, FolderKanban, LayoutDashboard, Factory, BadgeCheck, LifeBuoy, Mail, MessagesSquare, Package, type LucideIcon } from "lucide-react";
+import { Activity, BarChart3, Box, FolderKanban, LayoutDashboard, Factory, BadgeCheck, LifeBuoy, Mail, MessagesSquare, Package, type LucideIcon } from "lucide-react";
 
 export interface InternalNavTab {
   key: string;
@@ -23,6 +23,7 @@ export interface InternalNavSection {
   key: string;
   label: string;
   icon: LucideIcon;
+  beta?: boolean;
   tabs: InternalNavTab[];
   // Gdy podane: sekcja rozwija się w menu bocznym, gdy jest aktywna, a
   // InternalSectionTabs jej nie rysuje. Pierwsza pozycja to widok domyślny.
@@ -30,7 +31,7 @@ export interface InternalNavSection {
 }
 
 // Jedno źródło prawdy dla menu bocznego i podzakładek panelu /internal/*:
-// dziesięć pozycji w menu, reszta ekranów to podzakładki w swojej sekcji.
+// pozostałe ekrany to podzakładki w swojej sekcji.
 export const INTERNAL_NAV: InternalNavSection[] = [
   {
     key: "dashboard",
@@ -90,6 +91,13 @@ export const INTERNAL_NAV: InternalNavSection[] = [
     label: "Produkty",
     icon: Package,
     tabs: [{ key: "products", label: "Produkty", paths: ["products"] }],
+  },
+  {
+    key: "studio",
+    label: "Kreator 3D",
+    icon: Box,
+    beta: true,
+    tabs: [{ key: "studio", label: "Kreator 3D", paths: ["studio"] }],
   },
   {
     key: "analytics",
