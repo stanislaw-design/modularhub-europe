@@ -23,6 +23,10 @@ const model = async (name) =>
 const { group } = build(showroom, true, -1, false, {
   sofa: await model("sofa"),
   chair: await model("chair"),
+  plant: await model("plant"),
+  decor: await model("decor"),
+  shelf: await model("shelf"),
+  curtain: await model("curtain"),
 });
 group.updateMatrixWorld(true);
 const parts = receivers(group);

@@ -35,5 +35,8 @@ export default defineConfig({
     // wszystkie w jednym teście bywa wolniejsze niż domyślne 5s pod obciążeniem
     // równoległego uruchomienia całego zestawu.
     testTimeout: 10000,
+    // Hooki testów bazodanowych (seed/sprzątanie w dev Neon przez HTTP) pod
+    // tym samym obciążeniem potrafią przekroczyć domyślne 10s.
+    hookTimeout: 30000,
   },
 });

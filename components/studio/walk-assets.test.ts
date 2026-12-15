@@ -19,6 +19,10 @@ describe("living room GLB assets", () => {
         const assets: WalkAssets = {
           sofa: undefined,
           chair: undefined,
+          plant: undefined,
+          decor: undefined,
+          shelf: undefined,
+          curtain: undefined,
           linen: undefined,
           boards: undefined,
           oak: undefined,
@@ -51,4 +55,45 @@ describe("living room GLB assets", () => {
       },
     );
   }
+});
+
+it("keeps the settled cloth, plant and tabletop pieces within their placement bounds", async () => {
+  const load = async (name: string) => {
+    const file = await readFile("public/studio/cove-" + name + ".glb");
+    return (await new GLTFLoader().parseAsync(Uint8Array.from(file).buffer, ""))
+      .scene;
+  };
+  const bounds = (o: T.Object3D) => new T.Box3().setFromObject(o, true);
+  const plant = await load("plant");
+  const box = bounds(plant);
+  expect(box.min.y).toBeCloseTo(0, 5);
+  for (const axis of ["x", "z"] as const) {
+    expect(Math.max(-box.min[axis], box.max[axis])).toBeLessThanOrEqual(
+      sizes.plant[0] / 2,
+    );
+  }
+  const leaves = plant.getObjectByName("leaves") as T.Mesh;
+  expect(leaves.geometry.attributes.color.count).toBeGreaterThan(1000);
+  const panel = bounds(await load("curtain"));
+  expect(panel.min.y).toBeCloseTo(0.025, 4);
+  expect(panel.max.y).toBeCloseTo(2.63, 4);
+  expect(panel.max.z - panel.min.z).toBeGreaterThan(0.05);
+  const shelf = await load("shelf");
+  const contents = bounds(shelf);
+  expect(contents.min.y).toBeCloseTo(0.5125, 4);
+  expect(contents.max.y).toBeLessThan(1.7325);
+  expect(bounds(shelf.getObjectByName("stoneware")!).min.y).toBeCloseTo(
+    0.9375,
+    4,
+  );
+  expect(Math.max(-contents.min.z, contents.max.z)).toBeLessThan(
+    sizes.shelf[1] / 2,
+  );
+  const decor = await load("decor");
+  expect(bounds(decor).min.y).toBeCloseTo(0, 5);
+  const bowl = bounds(decor.getObjectByName("celadon")!);
+  decor.traverse((part) => {
+    if (part instanceof T.Mesh && part.material.name.startsWith("cloth"))
+      expect(bowl.intersectsBox(bounds(part))).toBe(false);
+  });
 });

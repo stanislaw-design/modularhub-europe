@@ -1,6 +1,19 @@
 import { expect, it } from "vitest";
-import { placement } from "./furniture-drag";
+import * as T from "three";
+import { furnitureParent, placement } from "./furniture-drag";
 import { showroom } from "./model";
+
+it("selects the whole item when grabbing a nested GLB mesh", () => {
+  const root = new T.Group(),
+    item = new T.Group(),
+    leaf = new T.Mesh();
+  item.userData.index = 0;
+  root.add(item.add(new T.Group().add(leaf)));
+  expect(furnitureParent(leaf, root)).toBe(item);
+  const wall = new T.Mesh();
+  root.add(new T.Group().add(wall));
+  expect(furnitureParent(wall, root)).toBeNull();
+});
 
 it("snaps a preview without moving the saved item and permits furniture on a rug", () => {
   const index = showroom.items.findIndex((item) => item.kind === "coffee");

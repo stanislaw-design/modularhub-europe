@@ -1,6 +1,13 @@
 # Salon pokazowy
 
-Modele Cove powstają w metrach, przodem do osi +Z. Polecenie `node scripts/studio-seating.mjs` generuje geometrię i zapisuje zacienienie w kolorach wierzchołków GLB. Materiały są przypisywane przez aplikację według nazw części.
+Modele Cove powstają w metrach, przodem do osi +Z. Aby odtworzyć modele, uruchom w katalogu projektu z Blenderem 5.3 w PATH
+
+```sh
+node scripts/studio-seating.mjs
+blender -b -t 5 --factory-startup --python-exit-code 1 -P scripts/studio-models.py
+```
+
+Pierwszy skrypt zapisuje fotel i bazową siatkę kanapy z wypustkami i zacienieniem wierzchołków. Blender modeluje zagniecenia tapicerki, symuluje tkaninę przypiętą do szyny przez 25 klatek oraz tworzy roślinę i dekoracje na blat. Pliki GLB zawierają statyczne siatki. Nazwy materiałów sterują teksturami i zmianą kolorów w kreatorze. Po zmianie modeli przelicz oświetlenie zgodnie z instrukcją poniżej.
 
 Źródła map PBR na licencji [CC0](https://docs.ambientcg.com/license/)
 

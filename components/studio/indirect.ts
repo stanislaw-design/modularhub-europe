@@ -104,9 +104,12 @@ export function applyIndirect(group: T.Group, h: House, bytes: ArrayBuffer) {
   const geometry = meshes.map((mesh) => lightGeometry(mesh));
   if (geometry.some((g, i) => g.attributes.position.count !== counts[i]))
     return false;
+  const used = new Set<T.BufferGeometry>();
   let offset = 0;
   meshes.forEach((mesh, i) => {
-    const g = geometry[i];
+    // Identical instances receive different light at each location.
+    const g = used.has(geometry[i]) ? geometry[i].clone() : geometry[i];
+    used.add(geometry[i]);
     const end = offset + 3 * counts[i];
     const light = new T.Uint8BufferAttribute(
       rgb.subarray(offset, end),

@@ -31,6 +31,14 @@ export function placement(h: House, index: number, x: number, z: number) {
   return { x: item.x, z: item.z, allowed: valid({ ...h, items }) };
 }
 
+// Imported GLBs can nest a mesh several levels below its editor item.
+export function furnitureParent(object: T.Object3D, root: T.Group) {
+  let parent = object.parent;
+  while (parent && parent !== root && parent.userData.index === undefined)
+    parent = parent.parent;
+  return parent === root ? null : parent;
+}
+
 export function furnitureDrag(
   canvas: HTMLCanvasElement,
   camera: T.Camera,
@@ -44,7 +52,7 @@ export function furnitureDrag(
     group.children.filter((child) => child.visible),
     true,
   )[0];
-  const parent = hit?.object.parent;
+  const parent = hit && furnitureParent(hit.object, group);
   if (!parent || parent.userData.index !== index) return;
   const furniture = parent;
   const selection = furniture.getObjectByName("selection");

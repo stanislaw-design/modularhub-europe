@@ -94,18 +94,20 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/db/queries: producer isolation",
   });
 
   afterAll(async () => {
-    await db.delete(product).where(eq(product.producerId, producerAId));
-    await db.delete(product).where(eq(product.producerId, producerBId));
-    await db.delete(producer).where(eq(producer.id, producerAId));
-    await db.delete(producer).where(eq(producer.id, producerBId));
-    await db.delete(users).where(eq(users.id, userAId));
-    await db.delete(users).where(eq(users.id, userBId));
-    // users/producer are audited tables (spec 0018 Key invariants): the
-    // trigger leaves rows behind on purpose. This is a test fixture, not a
-    // real event, so sweep it rather than leave synthetic noise in audit_log.
-    await db
-      .delete(auditLog)
-      .where(inArray(auditLog.recordId, [userAId, userBId, producerAId, producerBId]));
+    // One batch (one HTTP round trip, statements run in order) instead of
+    // seven sequential deletes: under full-suite load the sequential version
+    // exceeded the hook timeout.
+    await db.batch([
+      db.delete(product).where(inArray(product.producerId, [producerAId, producerBId])),
+      db.delete(producer).where(inArray(producer.id, [producerAId, producerBId])),
+      db.delete(users).where(inArray(users.id, [userAId, userBId])),
+      // users/producer are audited tables (spec 0018 Key invariants): the
+      // trigger leaves rows behind on purpose. This is a test fixture, not a
+      // real event, so sweep it rather than leave synthetic noise in audit_log.
+      db
+        .delete(auditLog)
+        .where(inArray(auditLog.recordId, [userAId, userBId, producerAId, producerBId])),
+    ]);
   });
 
   it("returns only the requesting producer's own products, not another producer's", async () => {

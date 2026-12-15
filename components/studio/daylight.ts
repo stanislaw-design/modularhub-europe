@@ -1,3 +1,4 @@
+import { detail, type WalkAssets } from "./walk-assets";
 import * as T from "three";
 import type { Block } from "./architecture";
 import {
@@ -204,6 +205,7 @@ export function dressWindow(
   edge: Wall,
   block: Block,
   walk: boolean,
+  assets?: WalkAssets,
 ) {
   const l = lengthOf(edge);
   if (edge.opening !== "door")
@@ -212,10 +214,21 @@ export function dressWindow(
   const center = l * edge.at,
     span = gap(edge, true);
   block(wall, center, 0.68, 0.095, span + 0.16, 0.04, 0.24, 0xb99770, 0.009);
-  if (!walk) return;
+  if (!walk && !assets?.curtain) return;
   block(wall, center, 2.63, 0.3, span + 0.32, 0.035, 0.035, 0x444039);
   for (const side of [-1, 1]) {
     const panelWidth = Math.min(0.5, span * 0.35);
+    const drape = detail(assets, "curtain");
+    if (drape) {
+      drape.scale.x = (side * panelWidth) / 0.5;
+      drape.position.set(
+        center + side * (span / 2 - panelWidth * 0.24),
+        0,
+        0.3,
+      );
+      wall.add(drape);
+      continue;
+    }
     const geometry = new T.PlaneGeometry(panelWidth, 2.58, 64, 16);
     const pos = geometry.attributes.position;
     for (let i = 0; i < pos.count; i++) {

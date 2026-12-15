@@ -1,6 +1,7 @@
 import {
   loadWalkAssets,
   addSeat,
+  detail,
   surface,
   type WalkAssets,
 } from "./walk-assets";
@@ -10,7 +11,7 @@ import { roomProbe } from "./room-probe";
 import { wallArt, clubChair, oakTop } from "./salon";
 import { bakeFloor } from "./bake-floor";
 import { walkQuality } from "./walk-quality";
-import { furnitureDrag, pointerRay } from "./furniture-drag";
+import { furnitureDrag, furnitureParent, pointerRay } from "./furniture-drag";
 import { wovenRug, meadow, parquet, windowLight, linen } from "./interior";
 import { walkInput } from "./walk-input";
 import { garden, shadeMap, shadow, ceiling, dressWindow } from "./daylight";
@@ -175,7 +176,7 @@ export function build(
     )
       wallArt(walls[i], edge, block, timber);
     if (walk) shadeWall(walls[i], edge);
-    dressWindow(walls[i], edge, block, walk);
+    dressWindow(walls[i], edge, block, walk, assets);
     if (walk)
       shadow(
         walls[i],
@@ -323,6 +324,12 @@ export function build(
       slab.castShadow = true;
       slab.receiveShadow = true;
       f.add(slab);
+      const decor = detail(assets, "decor");
+      if (decor) {
+        decor.position.y = 0.442;
+        f.add(decor);
+        return;
+      }
       block(f, 0.18, 0.464, 0.03, 0.29, 0.042, 0.19, 0xf5ebd6, 0.006);
       block(
         f,
@@ -399,6 +406,11 @@ export function build(
       block(f, 0, 1.13, -0.097, 0.59, 0.33, 0.01, 0x88afba);
     } else if (item.kind === "plant") {
       shadow(f, shade, 0, 0, 0.37, 0.37, 0.93);
+      const plant = detail(assets, "plant", tint);
+      if (plant) {
+        f.add(plant);
+        return;
+      }
       round(0.21, 0.17, 0.22, 0.42, tint ?? 0xc4835c);
       round(0.42, 0.2, 0.2, 0.02, 0x47372e);
       foliage(f);
@@ -435,30 +447,40 @@ export function build(
     } else if (item.kind === "bed") {
       bedding(f, block, fabric, tint);
     } else if (item.kind === "table") {
-      centerpiece(f);
+      const decor = detail(assets, "decor");
       for (const x of [-0.59, 0.59])
         for (const z of [-0.3, 0.3])
           block(f, x, 0.34, z, 0.055, 0.68, 0.055, trim, 0.009);
       block(f, 0, 0.72, 0, 1.4, 0.09, 0.8, oak, 0.04);
-      block(f, 0.28, 0.8, 0.06, 0.35, 0.06, 0.24, 0xdedbc8);
-      block(f, 0.31, 0.85, 0.05, 0.29, 0.04, 0.2, 0x445958).rotation.y = 0.24;
+      if (decor) {
+        decor.position.y = 0.765;
+        f.add(decor);
+      } else {
+        centerpiece(f);
+        block(f, 0.28, 0.8, 0.06, 0.35, 0.06, 0.24, 0xdedbc8);
+        block(f, 0.31, 0.85, 0.05, 0.29, 0.04, 0.2, 0x445958).rotation.y = 0.24;
+      }
     } else {
       for (const s of [-1, 1]) block(f, s * 0.57, 0.9, 0, 0.06, 1.8, 0.45, oak);
       for (let j = 0; j < 5; j++)
         block(f, 0, 0.06 + j * 0.425, 0, 1.14, 0.055, 0.45, oak);
-      ceramic(f, 0.26, 0.938, 0, 1.3, 0xe8dbc4);
-      ceramic(f, 0.04, 0.938, 0, 0.81, 0xb97c56);
-      for (let j = 0; j < 12; j++)
-        block(
-          f,
-          (j % 6) * 0.085 - 0.43 + Math.floor(j / 6) * 0.42,
-          j < 6 ? 0.66 : 1.51,
-          0,
-          0.08,
-          0.24 + 0.025 * (j % 4),
-          0.28,
-          [trim, plaster, 0xb56843][j % 3],
-        );
+      const shelf = detail(assets, "shelf");
+      if (shelf) f.add(shelf);
+      else {
+        ceramic(f, 0.26, 0.938, 0, 1.3, 0xe8dbc4);
+        ceramic(f, 0.04, 0.938, 0, 0.81, 0xb97c56);
+        for (let j = 0; j < 12; j++)
+          block(
+            f,
+            (j % 6) * 0.085 - 0.43 + Math.floor(j / 6) * 0.42,
+            j < 6 ? 0.66 : 1.51,
+            0,
+            0.08,
+            0.24 + 0.025 * (j % 4),
+            0.28,
+            [trim, plaster, 0xb56843][j % 3],
+          );
+      }
     }
     for (const m of f.children) {
       if (!(m instanceof T.Mesh) || m.position.y < 0.03) continue;
@@ -705,14 +727,14 @@ export function mount(
     if (!click || walk || outside) return;
     const ray = pointerRay(canvas, camera, e);
     for (const hit of ray.intersectObjects(group.children, true)) {
-      const parent = hit.object.parent;
+      const parent = furnitureParent(hit.object, group);
       if (parent?.userData.index !== undefined) {
         if (selected >= 0 && h.items[parent.userData.index].kind === "rug")
           continue;
         pick(parent.userData.index, 0, 0);
         return;
       }
-      if (parent === group && Math.abs(hit.point.y) < 0.005) {
+      if (hit.object.parent === group && Math.abs(hit.point.y) < 0.005) {
         pick(-1, hit.point.x, hit.point.z);
         return;
       }
@@ -850,10 +872,12 @@ export function mount(
       input?.dispose();
     },
   };
-  if (walk)
+  if (!outside)
     void Promise.all([
-      loadWalkAssets(),
-      matchesShowroom(h) ? fetchIndirect().catch(() => undefined) : undefined,
+      loadWalkAssets(walk),
+      walk && matchesShowroom(h)
+        ? fetchIndirect().catch(() => undefined)
+        : undefined,
     ]).then(([loaded, illumination]) => {
       bounce = illumination;
       if (disposed) return;

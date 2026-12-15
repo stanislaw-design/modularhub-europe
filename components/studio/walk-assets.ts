@@ -23,33 +23,44 @@ async function scanned(
 
 // A missing asset only falls back for that particular model or finish.
 // All textures are local; no asset host is contacted by visitors.
-export async function loadWalkAssets() {
+export async function loadWalkAssets(walk = true) {
   const gltf = new GLTFLoader();
   const model = (src: string) =>
     gltf
       .loadAsync(src)
       .then((result) => result.scene)
       .catch(() => undefined);
-  const [sofa, chair, linen, boards, oak] = await Promise.all([
-    model("/studio/cove-sofa.glb"),
-    model("/studio/cove-chair.glb"),
-    scanned(
-      "/studio/linen-color.webp",
-      "/studio/linen-normal.webp",
-      "/studio/linen-rough.webp",
-    ).catch(() => undefined),
-    scanned(
-      "/studio/boards-color.webp",
-      "/studio/boards-normal.webp",
-      "/studio/boards-rough.webp",
-    ).catch(() => undefined),
-    scanned(
-      "/studio/oak-color.webp",
-      "/studio/oak-normal.webp",
-      "/studio/oak-rough.webp",
-    ).catch(() => undefined),
-  ]);
-  return { sofa, chair, linen, boards, oak };
+  const [sofa, chair, plant, decor, shelf, curtain, linen, boards, oak] =
+    await Promise.all([
+      model("/studio/cove-sofa.glb"),
+      model("/studio/cove-chair.glb"),
+      model("/studio/cove-plant.glb"),
+      model("/studio/cove-decor.glb"),
+      model("/studio/cove-shelf.glb"),
+      model("/studio/cove-curtain.glb"),
+      walk
+        ? scanned(
+            "/studio/linen-color.webp",
+            "/studio/linen-normal.webp",
+            "/studio/linen-rough.webp",
+          ).catch(() => undefined)
+        : undefined,
+      walk
+        ? scanned(
+            "/studio/boards-color.webp",
+            "/studio/boards-normal.webp",
+            "/studio/boards-rough.webp",
+          ).catch(() => undefined)
+        : undefined,
+      walk
+        ? scanned(
+            "/studio/oak-color.webp",
+            "/studio/oak-normal.webp",
+            "/studio/oak-rough.webp",
+          ).catch(() => undefined)
+        : undefined,
+    ]);
+  return { sofa, chair, plant, decor, shelf, curtain, linen, boards, oak };
 }
 
 export type WalkAssets = Awaited<ReturnType<typeof loadWalkAssets>>;
@@ -91,4 +102,26 @@ export function addSeat(
     parent.add(mesh);
   });
   return true;
+}
+
+export function detail(
+  assets: WalkAssets | undefined,
+  kind: "plant" | "decor" | "shelf" | "curtain",
+  tint?: number,
+) {
+  const instance = assets?.[kind]?.clone();
+  if (!instance) return;
+  instance.traverse((part) => {
+    if (!(part instanceof T.Mesh)) return;
+    const material = part.material.clone() as T.MeshStandardMaterial;
+    part.material = material;
+    if (material.name === "planter" && tint !== undefined)
+      material.color.setHex(tint);
+    if (kind === "curtain") {
+      if (assets?.linen) surface(material, assets.linen, 0.38);
+      material.side = T.DoubleSide;
+    }
+    part.castShadow = part.receiveShadow = true;
+  });
+  return instance;
 }

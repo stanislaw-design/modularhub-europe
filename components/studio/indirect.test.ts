@@ -28,6 +28,10 @@ describe("Cycles daylight", () => {
     const assets = {
       sofa: await model("cove-sofa.glb"),
       chair: await model("cove-chair.glb"),
+      plant: await model("cove-plant.glb"),
+      decor: await model("cove-decor.glb"),
+      shelf: await model("cove-shelf.glb"),
+      curtain: await model("cove-curtain.glb"),
       linen: undefined,
       boards: undefined,
       oak: undefined,
@@ -40,6 +44,11 @@ describe("Cycles daylight", () => {
       expect(applyIndirect(group, showroom, bytes.slice(0, -1))).toBe(false);
       expect(applyIndirect(group, showroom, bytes)).toBe(true);
       const parts = receivers(group);
+      const plants = parts.filter((part) => part.material.name === "planter");
+      expect(plants).toHaveLength(2);
+      expect(plants[0].geometry.attributes.bounceRGB).not.toBe(
+        plants[1].geometry.attributes.bounceRGB,
+      );
       expect(parts.length).toBeGreaterThan(100);
       for (const { geometry } of parts)
         expect(geometry.attributes.bounceRGB.count).toBe(

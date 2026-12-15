@@ -11,6 +11,7 @@ globalThis.FileReader = class {
 };
 const { sin, cos, abs, PI } = Math;
 const output = "public/studio";
+await mkdir("tmp", { recursive: true });
 await mkdir(output, { recursive: true });
 const pieces = new Map();
 function add(g, slot) {
@@ -124,7 +125,7 @@ function pad(
           new T.Vector3(
             half.x * a * (alongX ? t : 1),
             half.y * b * (alongX ? 1 : t),
-            half.z * 0.85,
+            half.z * (slot === "linen" ? 1 : 0.85),
           ),
         ),
       );
@@ -261,7 +262,10 @@ async function save(name) {
     group.add(mesh);
   }
   const bytes = await new GLTFExporter().parseAsync(group, { binary: true });
-  await writeFile(output + "/" + name + ".glb", new Uint8Array(bytes));
+  await writeFile(
+    name === "cove-sofa" ? "tmp/cove-base.glb" : output + "/" + name + ".glb",
+    new Uint8Array(bytes),
+  );
   console.log(
     name,
     bytes.byteLength,
@@ -319,8 +323,6 @@ for (const s of [-1, 1]) {
     0.067,
     [-PI / 2, 0, 0],
     0.014,
-    0,
-    false,
   );
   pad(
     "linen",
@@ -329,8 +331,6 @@ for (const s of [-1, 1]) {
     0.096,
     [-0.193, 0.018 * s, 0.024 * s],
     0.021,
-    0,
-    false,
   );
   pad(
     s === 1 ? "terracotta" : "moss",
