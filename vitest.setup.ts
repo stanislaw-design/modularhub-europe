@@ -30,6 +30,11 @@ loadEnvLocal();
 // writing fixtures for real — see lib/db/dev-database-guard.ts for why this
 // checks the Neon project id rather than the connection string.
 if (process.env.DATABASE_URL) {
+  // jsdom provides a browser-like window, but the client runs in a Node worker.
+  if (typeof window !== "undefined") {
+    const { neonConfig } = await import("@neondatabase/serverless");
+    neonConfig.disableWarningInBrowsers = true;
+  }
   const { assertDevDatabase } = await import("./lib/db/dev-database-guard");
   await assertDevDatabase();
 }
@@ -63,6 +68,8 @@ globalThis.IntersectionObserver ??= IntersectionObserverStub as unknown as typeo
 // Defaults to "no dark preference" — tests assert against light-mode markup.
 // Suites marked `@vitest-environment node` (components/studio) have no window.
 if (typeof window !== "undefined") {
+  // jsdom does not run CSS transitions. Headless UI checks for pending animations.
+  window.Element.prototype.getAnimations ??= () => [];
   window.matchMedia ??= ((query: string) => ({
     matches: false,
     media: query,

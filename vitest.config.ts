@@ -11,6 +11,10 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
+    // Use jsdom storage instead of the Node CLI's file-backed Web Storage.
+    execArgv: process.allowedNodeEnvironmentFlags.has("--no-experimental-webstorage")
+      ? ["--no-experimental-webstorage"]
+      : [],
     setupFiles: ["./vitest.setup.ts"],
     // .agents/.claude: vendored agent skill packages ship their own test
     // fixtures (e.g. bun:test imports Vitest can't bundle); tmp/outputs:
