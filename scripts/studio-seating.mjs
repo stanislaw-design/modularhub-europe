@@ -309,6 +309,8 @@ for (const s of [-1, 1]) {
     0.075,
     undefined,
     0.006,
+    0,
+    false,
   );
   pad(
     "linen",
@@ -317,6 +319,8 @@ for (const s of [-1, 1]) {
     0.067,
     [-PI / 2, 0, 0],
     0.014,
+    0,
+    false,
   );
   pad(
     "linen",
@@ -325,6 +329,8 @@ for (const s of [-1, 1]) {
     0.096,
     [-0.193, 0.018 * s, 0.024 * s],
     0.021,
+    0,
+    false,
   );
   pad(
     s === 1 ? "terracotta" : "moss",
@@ -333,6 +339,8 @@ for (const s of [-1, 1]) {
     0.076,
     [-0.26, -s * 0.25, -s * 0.22],
     0.032,
+    0,
+    false,
   );
 }
 pad(
@@ -342,6 +350,8 @@ pad(
   0.056,
   [-0.26, 0.085, 0.07],
   0.017,
+  0,
+  false,
 );
 await save("cove-sofa");
 for (const s of [-1, 1]) {
