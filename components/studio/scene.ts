@@ -1,29 +1,44 @@
-import { walkInput } from "./walk-input";
-import { SMAAPass } from "three/examples/jsm/postprocessing/SMAAPass.js";
-import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
-import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
-import { GTAOPass } from "three/examples/jsm/postprocessing/GTAOPass.js";
-import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import {
-  garden,
-  shadeMap,
-  shadow,
-  landscape,
-  ceiling,
-  dressWindow,
-} from "./daylight";
-import { lounge, bedding, ceramic, centerpiece } from "./furnish";
+  loadWalkAssets,
+  addSeat,
+  surface,
+  type WalkAssets,
+} from "./walk-assets";
+import { applyIndirect, fetchIndirect, matchesShowroom } from "./indirect";
+import { shadeWall, shadeCushions } from "./contact-shade";
+import { roomProbe } from "./room-probe";
+import { wallArt, clubChair, oakTop } from "./salon";
+import { bakeFloor } from "./bake-floor";
+import { walkQuality } from "./walk-quality";
+import { furnitureDrag, pointerRay } from "./furniture-drag";
+import { wovenRug, meadow, parquet, windowLight, linen } from "./interior";
+import { walkInput } from "./walk-input";
+import { garden, shadeMap, shadow, ceiling, dressWindow } from "./daylight";
+import {
+  foliage,
+  throwBlanket,
+  lounge,
+  bedding,
+  ceramic,
+  centerpiece,
+} from "./furnish";
 import { partition, exterior, finish, texture } from "./architecture";
 import * as T from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { fits, sizes, edges, levels, type House } from "./model";
 
-function build(h: House, walk: boolean, selected: number, outside: boolean) {
+export function build(
+  h: House,
+  walk: boolean,
+  selected: number,
+  outside: boolean,
+  assets?: WalkAssets,
+) {
   const group = new T.Group();
   const flooring = h.flooring ?? (h.dark ? "walnut" : "oak");
   const wood = {
-      oak: 0xd9ae80,
+      oak: 0xc79a6c,
       walnut: 0x825c43,
       stone: 0xe6ded4,
       concrete: 0x9ea4a3,
@@ -54,6 +69,8 @@ function build(h: House, walk: boolean, selected: number, outside: boolean) {
     mesh.position.set(x, y, z);
     mesh.receiveShadow = true;
     mesh.castShadow = true;
+    if (walk && (color === plaster || color === 0xfffcf6))
+      mesh.material.shadowSide = T.DoubleSide;
     parent.add(mesh);
     return mesh;
   }
@@ -80,10 +97,18 @@ function build(h: House, walk: boolean, selected: number, outside: boolean) {
   }
   const { width: w, depth: d } = h;
   block(group, 0, -0.15, 0, w + 0.28, 0.24, d + 0.28, trim);
-  const floorMap = texture(flooring),
-    fabric = texture("fabric"),
+  const projectFloor = walk ? bakeFloor(h) : undefined;
+  const boards = walk && (flooring === "oak" || flooring === "walnut");
+  const oakMaps = boards && !assets?.boards ? parquet() : undefined;
+  const floorMap =
+      (boards && assets?.boards?.color) || oakMaps?.color || texture(flooring),
+    fabric = walk ? linen() : texture("fabric"),
     timber = texture("oak");
-  const rows = flooring === "oak" || flooring === "walnut" ? d * 4 : d;
+  const rows = boards
+    ? 1
+    : flooring === "oak" || flooring === "walnut"
+      ? d * 4
+      : d;
   for (let i = 0; i < rows; i++) {
     const strip = block(
       group,
@@ -92,9 +117,25 @@ function build(h: House, walk: boolean, selected: number, outside: boolean) {
       ((i + 0.5) * d) / rows - d / 2,
       w,
       0.06,
-      d / rows - 0.004,
+      d / rows - (boards ? 0 : 0.004),
       wood,
     );
+    projectFloor?.(strip);
+    if (boards && assets?.boards) {
+      finish(strip, floorMap, w / 2.16, d / 1.52);
+      surface(strip.material, assets.boards, 0.55);
+      strip.material.roughness = 0.69;
+      strip.material.userData.roomReflection = true;
+      continue;
+    }
+    if (oakMaps) {
+      finish(strip, floorMap, w / 1.94, d / 1.52);
+      strip.material.bumpMap = strip.material.roughnessMap = oakMaps.surface;
+      strip.material.roughness = 0.52;
+      strip.material.bumpScale = 0.002;
+      strip.material.userData.roomReflection = true;
+      continue;
+    }
     strip.material.color.multiplyScalar(0.94 + ((i * 7) % 11) * 0.012);
     finish(strip, floorMap, w / (rows === d ? 1 : 1.65), 1);
     strip.material.roughness = rows === d ? 0.48 : 0.55;
@@ -118,6 +159,22 @@ function build(h: House, walk: boolean, selected: number, outside: boolean) {
   const walls = edges(h).map((edge) => partition(block, edge, true));
   group.add(...walls);
   edges(h).forEach((edge, i) => {
+    if (walk && edge.opening === "window") windowLight(walls[i], edge);
+    if (
+      walk &&
+      i === 0 &&
+      edge.opening === "window" &&
+      !h.walls?.length &&
+      h.items.some(
+        (item) =>
+          item.kind === "sofa" &&
+          item.turn === 0 &&
+          item.z < -d / 2 + 1 &&
+          item.x < 0,
+      )
+    )
+      wallArt(walls[i], edge, block, timber);
+    if (walk) shadeWall(walls[i], edge);
     dressWindow(walls[i], edge, block, walk);
     if (walk)
       shadow(
@@ -182,10 +239,8 @@ function build(h: House, walk: boolean, selected: number, outside: boolean) {
       );
     if (walk) block(group, 1, 2.45, 0, 0.14, 0.5, 1.3, plaster);
   }
-  if (walk) {
-    ceiling(group, h, block);
-    landscape(group);
-  }
+  ceiling(group, h, block, walk);
+  let rugMap: T.Texture | undefined;
   h.items.forEach((item, index) => {
     const f = new T.Group();
     group.add(f);
@@ -203,13 +258,32 @@ function build(h: House, walk: boolean, selected: number, outside: boolean) {
         b + 0.13,
         item.kind === "table" || item.kind === "coffee" ? 0.22 : 0.51,
       );
-    if (index === selected && !walk)
-      block(f, 0, 0.009, 0, a + 0.16, 0.016, b + 0.16, 0xffa13d);
+    if (index === selected && !walk) {
+      const marker = block(f, 0, 0.009, 0, a + 0.16, 0.016, b + 0.16, 0xffa13d);
+      marker.name = "selection";
+      marker.castShadow = false;
+      marker.material.transparent = true;
+      marker.material.opacity = 0.56;
+      marker.material.depthWrite = false;
+    }
     const tint =
       item.finish && item.finish !== "natural"
         ? { graphite: 0x41494b, sage: 0x829584, clay: 0xb76c54 }[item.finish]
         : undefined;
-    const oak = tint ?? 0xa3744d;
+    if (
+      assets &&
+      (item.kind === "chair" || item.kind === "sofa") &&
+      addSeat(f, item.kind, assets, tint)
+    ) {
+      const [footX, footZ] =
+        item.kind === "sofa" ? [0.87, 0.32] : [0.224, 0.213];
+      for (const x of [-footX, footX])
+        for (const z of [-footZ, footZ])
+          shadow(f, shade, x, z, 0.107, 0.107, 0.95);
+      if (item.kind === "sofa") throwBlanket(f, fabric);
+      return;
+    }
+    const oak = tint ?? 0x805133;
     const round = (
       y: number,
       r: number,
@@ -222,6 +296,7 @@ function build(h: House, walk: boolean, selected: number, outside: boolean) {
         new T.MeshStandardMaterial({ color }),
       );
       mesh.position.y = y;
+      mesh.receiveShadow = true;
       mesh.castShadow = true;
       f.add(mesh);
     };
@@ -229,11 +304,20 @@ function build(h: House, walk: boolean, selected: number, outside: boolean) {
       for (const x of [-0.38, 0.38]) {
         const leg = block(f, x, 0.192, 0, 0.088, 0.384, 0.43, oak, 0.037);
         leg.rotation.z = x * 0.31;
+        shadow(f, shade, x * 1.06, 0, 0.17, 0.48, 0.9);
       }
       const slab = new T.Mesh(
-        new T.CylinderGeometry(1, 1, 0.056, 80),
+        walk ? oakTop() : new T.CylinderGeometry(1, 1, 0.056, 80),
         new T.MeshStandardMaterial({ color: oak }),
       );
+      finish(slab, timber, 1, 1);
+      slab.material.userData.roomReflection = walk;
+      slab.material.roughness = walk ? 0.26 : 0.45;
+      slab.material.bumpScale = 0.0006;
+      if (assets?.oak) {
+        surface(slab.material, assets.oak, 0.43);
+        slab.material.roughness = 0.52;
+      }
       slab.scale.set(0.59, 1, 0.34);
       slab.position.y = 0.414;
       slab.castShadow = true;
@@ -259,35 +343,12 @@ function build(h: House, walk: boolean, selected: number, outside: boolean) {
         child.position.z += 0.08;
       }
     } else if (item.kind === "rug") {
-      const rug = block(f, 0, 0.001, 0, a, 0.004, b, tint ?? 0xe2d1b3);
-      finish(rug, fabric, 13, 9);
-      for (const side of [-1, 1])
-        for (const offset of [0.045, 0.066, 0.132]) {
-          block(f, 0, 0.0034, side * (1 - offset), a, 0.0006, 0.012, 0x806749);
-          block(
-            f,
-            side * (a / 2 - offset),
-            0.0034,
-            0,
-            0.012,
-            0.0006,
-            b,
-            0x806749,
-          );
-        }
-      for (let i = 0; i < 8; i++) {
-        const line = block(
-          f,
-          (i - 3.5) * 0.298,
-          0.0034,
-          0,
-          0.006,
-          0.0006,
-          1.66,
-          0xa18a6b,
-        );
-        line.rotation.y = 0.097 * (i % 2 ? 1 : -1);
-      }
+      const rug = block(f, 0, 0.001, 0, a, 0.004, b, tint ?? 0xd3c5b1);
+      finish(rug, (rugMap ??= wovenRug(fabric)), 1, 1);
+      rug.material.roughness = 1;
+      projectFloor?.(rug);
+    } else if (walk && item.kind === "chair") {
+      clubChair(f, block, fabric, timber, tint);
     } else if (item.kind === "chair") {
       for (const x of [-0.21, 0.21])
         for (const z of [-0.2, 0.2])
@@ -337,39 +398,25 @@ function build(h: House, walk: boolean, selected: number, outside: boolean) {
       block(f, 0, 1.13, -0.12, 0.62, 0.36, 0.04, trim, 0.018);
       block(f, 0, 1.13, -0.097, 0.59, 0.33, 0.01, 0x88afba);
     } else if (item.kind === "plant") {
+      shadow(f, shade, 0, 0, 0.37, 0.37, 0.93);
       round(0.21, 0.17, 0.22, 0.42, tint ?? 0xc4835c);
       round(0.42, 0.2, 0.2, 0.02, 0x47372e);
-      for (let j = 0; j < 14; j++) {
-        const leaf = new T.Mesh(
-          new T.SphereGeometry(1, 12, 10),
-          new T.MeshStandardMaterial({
-            color: [0x42664d, 0x305b3f, 0x70915c][j % 3],
-          }),
-        );
-        leaf.scale.set(0.078, 0.32 + j * 0.01, 0.028);
-        leaf.rotation.order = "YXZ";
-        leaf.rotation.y = j * 2.4;
-        leaf.rotation.z = 0.24 + (j % 4) * 0.16;
-        leaf.position.set(
-          -Math.cos(j * 2.4) * 0.105,
-          0.7 + j * 0.009,
-          Math.sin(j * 2.4) * 0.105,
-        );
-        f.add(leaf);
-      }
+      foliage(f);
     } else if (item.kind === "lamp") {
+      shadow(f, shade, 0, 0, 0.4, 0.4, 0.9);
       round(0.025, 0.2, 0.2, 0.05, trim);
       round(0.74, 0.018, 0.018, 1.44, trim);
       round(1.47, 0.24, 0.15, 0.37, tint ?? 0xffdfa0);
-      const shade = f.children.at(-1) as T.Mesh<
+      const lampshade = f.children.at(-1) as T.Mesh<
         T.BufferGeometry,
         T.MeshStandardMaterial
       >;
-      finish(shade, fabric, 5, 1);
-      shade.material.emissive.setHex(0xfca55b);
-      shade.castShadow = false;
+      finish(lampshade, fabric, 5, 1);
+      lampshade.material.emissive.setHex(0xfca55b);
+      lampshade.material.emissiveMap = fabric;
+      lampshade.castShadow = false;
       if (walk && index === h.items.findIndex((i) => i.kind === "lamp")) {
-        const light = new T.PointLight(0xffbf7c, 2.1, 3.8, 2);
+        const light = new T.PointLight(0xffbf7c, 3.4, 3.8, 2);
         light.position.y = 1.48;
         f.add(light);
       }
@@ -381,6 +428,10 @@ function build(h: House, walk: boolean, selected: number, outside: boolean) {
       }
     } else if (item.kind === "sofa") {
       lounge(f, block, fabric, tint);
+      if (walk) {
+        shadeCushions(f);
+        throwBlanket(f, fabric);
+      }
     } else if (item.kind === "bed") {
       bedding(f, block, fabric, tint);
     } else if (item.kind === "table") {
@@ -411,7 +462,7 @@ function build(h: House, walk: boolean, selected: number, outside: boolean) {
     }
     for (const m of f.children) {
       if (!(m instanceof T.Mesh) || m.position.y < 0.03) continue;
-      if (m.material.map) continue;
+      if (m.material.map || m.material.vertexColors) continue;
       if (["sofa", "bed", "chair"].includes(item.kind) && m.position.y > 0.12)
         finish(m, fabric, 3, 2);
       else if (m.material.color.getHex() === oak) finish(m, timber, 1, 1);
@@ -426,7 +477,15 @@ function dispose(group: T.Group) {
     if (o instanceof T.InstancedMesh) o.dispose();
     if (o instanceof T.Mesh) {
       o.geometry.dispose();
-      if (o.material.map) maps.add(o.material.map);
+      for (const map of [
+        o.material.map,
+        o.material.aoMap,
+        o.material.lightMap,
+        o.material.bumpMap,
+        o.material.normalMap,
+        o.material.roughnessMap,
+      ])
+        if (map) maps.add(map);
       o.material.dispose();
     }
   });
@@ -441,21 +500,24 @@ export function mount(
   pick: (index: number, x: number, z: number) => void,
 ) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  if (!walk) renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.toneMapping = T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = walk ? 1.12 : 1;
+  renderer.toneMappingExposure = walk ? 0.95 : 1;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
   const scene = new T.Scene();
   scene.background = new T.Color(walk || outside ? 0xcbe4f3 : 0xedece6);
+  let assets: WalkAssets | undefined;
+  let bounce: ArrayBuffer | undefined;
+  let disposed = false;
   let { group, walls } = build(h, walk, selected, outside);
   scene.add(group);
-  const sun = new T.DirectionalLight(0xffebce, walk ? 4.7 : 2.9);
-  if (walk) sun.position.set(-9, 5, -5);
+  const sun = new T.DirectionalLight(0xffebce, walk ? 5.3 : 2.9);
+  if (walk) sun.position.set(-9, 3.65, 5.85);
   else sun.position.set(6, 11, 5);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
-  sun.shadow.radius = 3.5;
+  sun.shadow.radius = walk ? 2.8 : 3.5;
   sun.shadow.bias = -0.00015;
   Object.assign(sun.shadow.camera, {
     left: -11,
@@ -464,9 +526,9 @@ export function mount(
     bottom: -11,
   });
   sun.shadow.camera.updateProjectionMatrix();
-  sun.shadow.normalBias = 0.009;
-  scene.add(sun, new T.HemisphereLight(0xe1ecff, 0xffdfbb, walk ? 1.26 : 1.75));
-  const camera = new T.PerspectiveCamera(walk ? 67 : 38, 1, 0.025, 150);
+  sun.shadow.normalBias = walk ? 0.003 : 0.009;
+  scene.add(sun, new T.HemisphereLight(0xe1ecff, 0xffdfbb, walk ? 0.42 : 1.75));
+  const camera = new T.PerspectiveCamera(walk ? 56 : 38, 1, 0.025, 150);
   camera.rotation.order = "YXZ";
   const controls = walk ? null : new OrbitControls(camera, canvas);
   if (controls) {
@@ -478,44 +540,48 @@ export function mount(
     controls.maxPolarAngle = 1.38;
     controls.target.set(0, outside ? levels(h).length * 1.45 : 0.65, 0);
   } else {
-    camera.position.set(-1, 1.51, 1.8);
-    camera.rotation.y = 0.27;
-    camera.rotation.x = -0.165;
-  }
-  // Depth-based contact shading is reserved for desktop tours with half-float render targets.
-  const composer =
-    walk &&
-    renderer.extensions.has("EXT_color_buffer_float") &&
-    window.matchMedia("(pointer:fine)").matches
-      ? new EffectComposer(renderer)
-      : undefined;
-  if (composer) {
-    composer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-    const ao = new GTAOPass(scene, camera, 1, 1);
-    ao.updateGtaoMaterial({
-      radius: 0.48,
-      thickness: 0.35,
-      distanceFallOff: 1.2,
-      samples: 12,
-    });
-    ao.updatePdMaterial({ radius: 5, samples: 8 });
-    ao.blendIntensity = 0.75;
-    composer.addPass(new RenderPass(scene, camera));
-    composer.addPass(ao);
-    composer.addPass(new OutputPass());
-    composer.addPass(new SMAAPass());
+    if (fits(h, -0.58, 1.92)) camera.position.set(-0.58, 1.58, 1.92);
+    else camera.position.set(-1, 1.58, 1.8);
+    camera.rotation.y = 0.39;
+    camera.rotation.x = -0.2;
   }
   if (walk) {
     renderer.shadowMap.autoUpdate = false;
     renderer.shadowMap.needsUpdate = true;
   }
   let dirty = true;
+  let probe = walk ? roomProbe(renderer, scene, group, h) : undefined;
+  let landscapeReady = false;
+  const disposeMeadow = walk
+    ? meadow(scene, () => {
+        landscapeReady = true;
+        dirty = true;
+      })
+    : undefined;
+  let quality: ReturnType<typeof walkQuality> | undefined;
+  let width = 0,
+    heightPx = 0;
+  let movingLastFrame = false;
+  let refineAt = 0;
+  function resolution(ratio: number) {
+    if (
+      renderer.getPixelRatio() !== ratio ||
+      canvas.width !== Math.floor(width * ratio) ||
+      canvas.height !== Math.floor(heightPx * ratio)
+    ) {
+      renderer.setDrawingBufferSize(width, heightPx, ratio);
+    }
+  }
   const resize = new ResizeObserver(() => {
     const w = canvas.clientWidth,
       height = canvas.clientHeight;
     if (!w || !height) return;
-    renderer.setSize(w, height, false);
-    composer?.setSize(w, height);
+    if (walk) {
+      width = w;
+      heightPx = height;
+      quality = walkQuality(w, height, window.devicePixelRatio);
+      movingLastFrame = false;
+    } else renderer.setSize(w, height, false);
     camera.aspect = w / height;
     if (outside) {
       const span = (h.width + h.depth * 0.4) / camera.aspect;
@@ -547,45 +613,97 @@ export function mount(
     dirty = true;
   });
   const velocity = new T.Vector2();
+  const desired = new T.Vector2();
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let stride = 0;
   function rotate(dx: number, dy: number) {
     camera.rotation.y -= dx;
     camera.rotation.x = T.MathUtils.clamp(camera.rotation.x - dy, -1.25, 1.25);
     dirty = true;
   }
   const input = walk
-    ? walkInput(canvas, rotate, () => velocity.set(0, 0))
+    ? walkInput(canvas, rotate, () => {
+        velocity.set(0, 0);
+        camera.position.y = 1.58;
+        dirty = true;
+      })
     : null;
   let drag: { x: number; z: number; moved: boolean } | undefined;
-  canvas.onpointerdown = (e) => {
+  let moving: ReturnType<typeof furnitureDrag>;
+  function stopMoving() {
+    if (!moving) return;
+    const result = moving.finish();
+    moving = undefined;
+    drag = undefined;
+    if (controls) controls.enabled = true;
+    canvas.style.removeProperty("cursor");
+    dirty = true;
+    return result;
+  }
+  function cancelDrag() {
+    stopMoving();
+    drag = undefined;
+  }
+  function escapeDrag(e: KeyboardEvent) {
+    if (e.key === "Escape" && moving) cancelDrag();
+  }
+  function pointerDown(e: PointerEvent) {
+    if (moving) {
+      e.stopImmediatePropagation();
+      return;
+    }
     canvas.focus({ preventScroll: true });
     if (document.pointerLockElement === canvas) return;
+    // Claim a selected item before OrbitControls starts a camera rotation.
+    if (
+      controls &&
+      !outside &&
+      selected >= 0 &&
+      e.isPrimary &&
+      e.button === 0
+    ) {
+      moving = furnitureDrag(canvas, camera, group, h, selected, e);
+      if (moving) {
+        controls.enabled = false;
+        e.stopImmediatePropagation();
+        canvas.style.cursor = "grabbing";
+      }
+    }
     canvas.setPointerCapture(e.pointerId);
     drag = { x: e.clientX, z: e.clientY, moved: false };
-  };
+  }
+  canvas.addEventListener("pointerdown", pointerDown, true);
+  canvas.addEventListener("keydown", escapeDrag);
+  window.addEventListener("blur", cancelDrag);
   canvas.onpointermove = (e) => {
+    if (moving && e.pointerId !== moving.pointerId) return;
     if (!drag || document.pointerLockElement === canvas) return;
     const dx = e.clientX - drag.x,
       dy = e.clientY - drag.z;
     if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 4) return;
     drag = { x: e.clientX, z: e.clientY, moved: true };
+    if (moving) {
+      moving.move(e);
+      dirty = true;
+      return;
+    }
     if (walk) rotate(dx * 0.005, dy * 0.005);
   };
-  canvas.onpointercancel = () => {
-    drag = undefined;
+  canvas.onlostpointercapture = canvas.onpointercancel = (e) => {
+    if (!moving || e.pointerId === moving.pointerId) cancelDrag();
   };
   canvas.onpointerup = (e) => {
+    if (moving) {
+      if (e.pointerId !== moving.pointerId) return;
+      if (drag?.moved) moving.move(e);
+      const result = stopMoving();
+      if (result?.allowed) pick(-1, result.x, result.z);
+      return;
+    }
     const click = drag && !drag.moved;
     drag = undefined;
     if (!click || walk || outside) return;
-    const rect = canvas.getBoundingClientRect(),
-      ray = new T.Raycaster();
-    ray.setFromCamera(
-      new T.Vector2(
-        ((e.clientX - rect.left) * 2) / rect.width - 1,
-        1 - ((e.clientY - rect.top) * 2) / rect.height,
-      ),
-      camera,
-    );
+    const ray = pointerRay(canvas, camera, e);
     for (const hit of ray.intersectObjects(group.children, true)) {
       const parent = hit.object.parent;
       if (parent?.userData.index !== undefined) {
@@ -604,10 +722,12 @@ export function mount(
   let last = performance.now(),
     frame = 0;
   function render(now: number) {
-    const step = Math.min(0.05, (now - last) / 1000) * 2.4;
+    const elapsed = now - last;
+    const dt = Math.min(0.05, elapsed / 1000);
+    const step = dt * 1.48;
     last = now;
     if (input && (input.look.x || input.look.y)) {
-      rotate(input.look.x * step * 1.1, input.look.y * step * 0.78);
+      rotate(input.look.x * dt * 2.64, input.look.y * dt * 1.87);
     }
     if (
       input &&
@@ -627,22 +747,48 @@ export function mount(
         Number(keys.has("a") || keys.has("arrowleft")) +
         move.x;
       const p = camera.position;
-      const desired = new T.Vector2(
-        right * Math.cos(yaw) - forward * Math.sin(yaw),
-        -forward * Math.cos(yaw) - right * Math.sin(yaw),
-      ).clampLength(0, 1);
-      velocity.lerp(desired, 1 - Math.exp(-step * 8));
+      desired
+        .set(
+          right * Math.cos(yaw) - forward * Math.sin(yaw),
+          -forward * Math.cos(yaw) - right * Math.sin(yaw),
+        )
+        .clampLength(0, 1);
+      velocity.lerp(desired, 1 - Math.exp(-dt * 13));
+      const oldX = p.x,
+        oldZ = p.z;
       const x = p.x + step * velocity.x,
         z = p.z + step * velocity.y;
       if (fits(h, x, p.z)) p.x = x;
       if (fits(h, p.x, z)) p.z = z;
+      const distance = Math.hypot(p.x - oldX, p.z - oldZ);
+      stride += (distance * 2 * Math.PI) / 0.76;
+      const lift =
+        reducedMotion.matches || !distance
+          ? 0
+          : 0.011 * Math.sin(stride) * velocity.length();
+      if (distance || p.y !== 1.58 + lift) dirty = true;
+      p.y = 1.58 + lift;
       if (velocity.lengthSq() < 0.0001) velocity.set(0, 0);
-      dirty = true;
     }
-    if (dirty) {
+    if (quality) {
+      // Only resolution changes on idle. Lighting stays fixed during motion.
+      if (dirty) {
+        if (landscapeReady && assets) probe?.capture();
+        resolution(quality.moving(movingLastFrame ? elapsed : undefined));
+        renderer.render(scene, camera);
+        refineAt = now + 320;
+      } else if (refineAt && now >= refineAt) {
+        refineAt = 0;
+        if (renderer.getPixelRatio() !== quality.still) {
+          resolution(quality.still);
+          renderer.render(scene, camera);
+        }
+      }
+      movingLastFrame = dirty;
+      dirty = false;
+    } else if (dirty && !walk) {
       walls.forEach((wall, i) => {
         wall.visible =
-          walk ||
           [
             camera.position.z,
             camera.position.x,
@@ -650,33 +796,51 @@ export function mount(
             -camera.position.x,
           ][i] >= 0;
       });
-      if (composer) composer.render();
-      else renderer.render(scene, camera);
+      renderer.render(scene, camera);
       dirty = false;
     }
     frame = requestAnimationFrame(render);
   }
   frame = requestAnimationFrame(render);
-  return {
+  const engine = {
     update(next: House, index: number) {
+      cancelDrag();
+      selected = index;
       renderer.shadowMap.needsUpdate = true;
+      probe?.dispose();
       scene.remove(group);
       dispose(group);
       h = next;
-      ({ group, walls } = build(h, walk, index, outside));
+      ({ group, walls } = build(h, walk, index, outside, assets));
+      if (walk)
+        canvas.dataset.lighting =
+          bounce &&
+          assets?.sofa &&
+          assets.chair &&
+          applyIndirect(group, h, bounce)
+            ? "cycles"
+            : "preview";
       scene.add(group);
+      if (walk) probe = roomProbe(renderer, scene, group, h);
       if (walk && !fits(h, camera.position.x, camera.position.z))
-        camera.position.set(-1, 1.55, 1.8);
+        camera.position.set(-1, 1.58, 1.8);
       dirty = true;
     },
     dispose() {
+      disposed = true;
+      delete canvas.dataset.lighting;
       cancelAnimationFrame(frame);
       resize.disconnect();
+      cancelDrag();
+      canvas.removeEventListener("pointerdown", pointerDown, true);
+      canvas.removeEventListener("keydown", escapeDrag);
+      window.removeEventListener("blur", cancelDrag);
+      canvas.onlostpointercapture = null;
       controls?.dispose();
       dispose(group);
+      probe?.dispose();
+      disposeMeadow?.();
       sun.shadow.dispose();
-      composer?.passes.forEach((pass) => pass.dispose());
-      composer?.dispose();
       renderer.dispose();
       canvas.onpointerdown =
         canvas.onpointerup =
@@ -686,4 +850,15 @@ export function mount(
       input?.dispose();
     },
   };
+  if (walk)
+    void Promise.all([
+      loadWalkAssets(),
+      matchesShowroom(h) ? fetchIndirect().catch(() => undefined) : undefined,
+    ]).then(([loaded, illumination]) => {
+      bounce = illumination;
+      if (disposed) return;
+      assets = loaded;
+      engine.update(h, selected);
+    });
+  return engine;
 }

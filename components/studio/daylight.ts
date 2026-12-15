@@ -1,6 +1,15 @@
 import * as T from "three";
 import type { Block } from "./architecture";
-import { edges, gap, lengthOf, type House, type Wall } from "./model";
+import {
+  ceilingLayout,
+  lightColors,
+  edges,
+  gap,
+  lengthOf,
+  type House,
+  type Wall,
+  type CeilingLamp,
+} from "./model";
 
 // Cylindrical panorama. Generate it once for all floors, independent of network access.
 let backdrop: HTMLCanvasElement | undefined;
@@ -204,16 +213,17 @@ export function dressWindow(
     span = gap(edge, true);
   block(wall, center, 0.68, 0.095, span + 0.16, 0.04, 0.24, 0xb99770, 0.009);
   if (!walk) return;
-  block(wall, center, 2.63, 0.19, span + 0.32, 0.035, 0.035, 0x444039);
+  block(wall, center, 2.63, 0.3, span + 0.32, 0.035, 0.035, 0x444039);
   for (const side of [-1, 1]) {
-    const geometry = new T.PlaneGeometry(0.5, 2.58, 64, 16);
+    const panelWidth = Math.min(0.5, span * 0.35);
+    const geometry = new T.PlaneGeometry(panelWidth, 2.58, 64, 16);
     const pos = geometry.attributes.position;
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i),
         y = pos.getY(i);
       pos.setZ(
         i,
-        0.051 * Math.cos(54 * x + 0.28 * Math.sin(y * 2 + x * 7)) +
+        0.042 * Math.cos(61 * x + 0.28 * Math.sin(y * 2 + x * 7)) +
           0.016 * Math.sin(16 * x + y),
       );
       pos.setX(i, x * (1 - 0.09 * y));
@@ -229,18 +239,92 @@ export function dressWindow(
         opacity: 0.88,
       }),
     );
-    curtain.position.set(center + side * (span / 2 - 0.12), 1.32, 0.19);
+    curtain.position.set(
+      center + side * (span / 2 - panelWidth * 0.24),
+      1.32,
+      0.3,
+    );
     wall.add(curtain);
   }
 }
 
-export function ceiling(group: T.Group, h: House, block: Block) {
-  block(group, 0, 2.77, 0, h.width + 0.22, 0.14, h.depth + 0.22, 0xfffcf6);
+function fixture(group: T.Group, lamp: CeilingLamp) {
+  const mount = new T.Group();
+  mount.position.set(lamp.x, 0, lamp.z);
+  group.add(mount);
+  const color = lightColors[lamp.tone];
+  const metal = new T.MeshStandardMaterial({
+    color: 0x282727,
+    roughness: 0.38,
+    metalness: 0.25,
+  });
+  const diffuser = new T.MeshBasicMaterial({
+    color: lamp.power ? color : 0xaaa9a5,
+    toneMapped: false,
+  });
+  if (lamp.power) diffuser.color.multiplyScalar(0.35 + lamp.power / 95);
+  function part(geometry: T.BufferGeometry, y: number, material: T.Material) {
+    const mesh = new T.Mesh(geometry, material);
+    mesh.position.y = y;
+    // Keep furniture under a light selectable in the cutaway view.
+    mesh.raycast = () => {};
+    mount.add(mesh);
+    return mesh;
+  }
+  const spot = lamp.kind === "spot";
+  const pendant = lamp.kind === "pendant";
+  if (pendant) {
+    part(new T.CylinderGeometry(0.065, 0.065, 0.045, 24), 2.675, metal);
+    part(new T.CylinderGeometry(0.005, 0.005, 0.42, 8), 2.47, metal);
+    part(new T.CylinderGeometry(0.034, 0.034, 0.06, 24), 2.26, metal);
+    part(new T.SphereGeometry(0.145, 24, 16), 2.1, diffuser);
+  } else {
+    const radius = spot ? 0.055 : 0.18;
+    const height = spot ? 0.135 : 0.065;
+    part(
+      new T.CylinderGeometry(radius, radius, height, 32),
+      2.7 - height / 2,
+      metal,
+    );
+    part(
+      new T.CircleGeometry(radius - 0.009, 32),
+      2.699 - height,
+      diffuser,
+    ).rotation.x = Math.PI / 2;
+  }
+  if (!lamp.power) return;
+  if (spot) {
+    const light = new T.SpotLight(
+      color,
+      lamp.power * 0.075,
+      5,
+      Math.PI / 5,
+      0.62,
+      2,
+    );
+    light.position.y = 2.53;
+    mount.add(light, light.target);
+  } else {
+    const light = new T.PointLight(color, lamp.power * 0.055, 5, 2);
+    light.position.y = pendant ? 2.1 : 2.55;
+    mount.add(light);
+  }
+}
+
+export function ceiling(group: T.Group, h: House, block: Block, walk = true) {
+  if (walk)
+    block(group, 0, 2.77, 0, h.width + 0.22, 0.14, h.depth + 0.22, 0xfffcf6);
+  if (h.lights !== undefined) {
+    for (const lamp of h.lights) fixture(group, lamp);
+    return;
+  }
+  if (!walk) return;
+  const layout = ceilingLayout(h);
   for (const s of [-1, 1]) {
     const x = s * h.width * 0.29;
     block(group, x, 2.675, 0, 0.045, 0.045, h.depth * 0.72, 0x282926);
-    for (const j of [-1, 0, 1]) {
-      const z = j * h.depth * 0.3;
+    const track = layout.filter((lamp) => lamp.x === x);
+    for (const { z } of track) {
       const fixture = new T.Mesh(
         new T.CylinderGeometry(0.055, 0.055, 0.115, 24),
         new T.MeshStandardMaterial({ color: 0x282727 }),
@@ -255,7 +339,8 @@ export function ceiling(group: T.Group, h: House, block: Block) {
       bulb.position.set(x, 2.546, z);
       group.add(bulb);
     }
-    const fill = new T.PointLight(0xffdfb1, 3.8, 5, 2);
+    if (!track.length) continue;
+    const fill = new T.PointLight(0xffdfb1, (2.2 * track.length) / 3, 5, 2);
     fill.position.set(x, 2.43, 0);
     group.add(fill);
   }

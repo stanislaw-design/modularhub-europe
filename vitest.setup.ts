@@ -61,16 +61,19 @@ globalThis.IntersectionObserver ??= IntersectionObserverStub as unknown as typeo
 // jsdom has no matchMedia; ThemeProvider (components/ui, spec 0043) reads it
 // to detect the system color scheme preference when no theme cookie is set.
 // Defaults to "no dark preference" — tests assert against light-mode markup.
-window.matchMedia ??= ((query: string) => ({
-  matches: false,
-  media: query,
-  onchange: null,
-  addListener: () => {},
-  removeListener: () => {},
-  addEventListener: () => {},
-  removeEventListener: () => {},
-  dispatchEvent: () => false,
-})) as unknown as typeof window.matchMedia;
+// Suites marked `@vitest-environment node` (components/studio) have no window.
+if (typeof window !== "undefined") {
+  window.matchMedia ??= ((query: string) => ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addListener: () => {},
+    removeListener: () => {},
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    dispatchEvent: () => false,
+  })) as unknown as typeof window.matchMedia;
+}
 
 // Node 25+ ma własny globalny localStorage/sessionStorage, który bez --localstorage-file
 // nie działa i przesłania wersję z jsdom (window.localStorage === undefined). CI bierze
@@ -115,7 +118,7 @@ function createMemoryStorage(): Storage {
   });
 }
 for (const name of ["localStorage", "sessionStorage"] as const) {
-  if (typeof window[name]?.clear !== "function") {
+  if (typeof window !== "undefined" && typeof window[name]?.clear !== "function") {
     const storage = createMemoryStorage();
     Object.defineProperty(window, name, { value: storage, configurable: true, writable: true });
     Object.defineProperty(globalThis, name, { value: storage, configurable: true, writable: true });

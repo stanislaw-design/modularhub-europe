@@ -891,3 +891,43 @@ canvas[data-fallback] ~ .lockPrompt,
     display: none;
   }
 }
+.openingSize {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 550;
+}
+.studio .openingSize input {
+  width: 96px;
+  height: 32px;
+  font-variant-numeric: tabular-nums;
+}
+.widthError {
+  color: #b44220;
+  font-size: 12px;
+  margin-inline-start: 4px;
+}
+.studio .tools .lightSelect {
+  width: auto;
+  height: 30px;
+  padding: 0 6px;
+  font-size: 12px;
+}
+.lightPower {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 4px;
+  font-size: 12px;
+}
+.lightPower output {
+  min-width: 4ch;
+}
+.studio .lightPower input {
+  width: 96px;
+  height: 30px;
+  cursor: pointer;
+  padding: 0;
+  accent-color: var(--accent);
+}
