@@ -13,19 +13,15 @@ export const cocoleisure: ModularProjectEntry = {
     nl: "CocoLeisure – 49 moderne vakantiehuisjes",
   },
   lead: {
-    pl: "ModularHub Europe prezentuje inwestycję obejmującą 49 nowoczesnych domków rekreacyjnych realizowanych dla CocoLeisure. Do produkcji wybrano firmę BUDMAN HOUSE, specjalizującą się w budownictwie prefabrykowanym.",
-    en: "ModularHub Europe presents an investment of 49 modern holiday cabins being built for CocoLeisure. BUDMAN HOUSE, a specialist in prefabricated construction, was chosen for production.",
-    de: "ModularHub Europe präsentiert eine Investition von 49 modernen Ferienhäusern, die für CocoLeisure realisiert werden. Für die Produktion wurde BUDMAN HOUSE ausgewählt, ein Spezialist für Fertigbau.",
-    nl: "ModularHub Europe presenteert een investering van 49 moderne vakantiehuisjes die worden gerealiseerd voor CocoLeisure. Voor de productie is gekozen voor BUDMAN HOUSE, specialist in prefabbouw.",
+    pl: "ModularHub Europe prezentuje inwestycję obejmującą 49 nowoczesnych domków rekreacyjnych realizowanych dla CocoLeisure. Domki powstają w technologii prefabrykowanej.",
+    en: "ModularHub Europe presents an investment of 49 modern holiday cabins being built for CocoLeisure. The cabins are built using prefabricated construction.",
+    de: "ModularHub Europe präsentiert eine Investition von 49 modernen Ferienhäusern, die für CocoLeisure realisiert werden. Die Häuser entstehen in Fertigbauweise.",
+    nl: "ModularHub Europe presenteert een investering van 49 moderne vakantiehuisjes die worden gerealiseerd voor CocoLeisure. De huisjes worden in prefabbouw gerealiseerd.",
   },
   facts: [
     {
       label: { pl: "Inwestor", en: "Investor", de: "Investor", nl: "Investeerder" },
       value: same("CocoLeisure"),
-    },
-    {
-      label: { pl: "Producent", en: "Producer", de: "Hersteller", nl: "Producent" },
-      value: same("BUDMAN HOUSE"),
     },
     {
       label: { pl: "Liczba domków", en: "Number of cabins", de: "Anzahl der Häuser", nl: "Aantal huisjes" },
@@ -71,10 +67,10 @@ export const cocoleisure: ModularProjectEntry = {
     {
       heading: { pl: "O realizacji", en: "About the project", de: "Über das Projekt", nl: "Over het project" },
       body: {
-        pl: "Inwestycja obejmuje 49 domków rekreacyjnych w modelu Voorgewel Chalet. Każdy domek ma 50,2 m² powierzchni, a do tego 42,3 m² tarasu.\n\nDo produkcji wybrano firmę BUDMAN HOUSE, specjalizującą się w budownictwie prefabrykowanym. Domy powstają w hali produkcyjnej, a na budowę trafiają jako gotowe elementy.",
-        en: "The investment covers 49 holiday cabins in the Voorgewel Chalet model. Each cabin has 50.2 m² of floor area plus a 42.3 m² terrace.\n\nBUDMAN HOUSE, a specialist in prefabricated construction, was chosen for production. The houses are built in a production hall and reach the site as finished elements.",
-        de: "Die Investition umfasst 49 Ferienhäuser im Modell Voorgewel Chalet. Jedes Haus hat 50,2 m² Fläche und zusätzlich eine 42,3 m² große Terrasse.\n\nFür die Produktion wurde BUDMAN HOUSE ausgewählt, ein Spezialist für Fertigbau. Die Häuser entstehen in einer Produktionshalle und kommen als fertige Elemente auf die Baustelle.",
-        nl: "De investering omvat 49 vakantiehuisjes van het model Voorgewel Chalet. Elk huisje heeft 50,2 m² woonoppervlak plus een terras van 42,3 m².\n\nVoor de productie is gekozen voor BUDMAN HOUSE, specialist in prefabbouw. De huizen worden in een productiehal gebouwd en komen als kant-en-klare elementen op de bouwplaats.",
+        pl: "Inwestycja obejmuje 49 domków rekreacyjnych w modelu Voorgewel Chalet. Każdy domek ma 50,2 m² powierzchni, a do tego 42,3 m² tarasu.\n\nDomy powstają w hali produkcyjnej, a na budowę trafiają jako gotowe elementy.",
+        en: "The investment covers 49 holiday cabins in the Voorgewel Chalet model. Each cabin has 50.2 m² of floor area plus a 42.3 m² terrace.\n\nThe houses are built in a production hall and reach the site as finished elements.",
+        de: "Die Investition umfasst 49 Ferienhäuser im Modell Voorgewel Chalet. Jedes Haus hat 50,2 m² Fläche und zusätzlich eine 42,3 m² große Terrasse.\n\nDie Häuser entstehen in einer Produktionshalle und kommen als fertige Elemente auf die Baustelle.",
+        nl: "De investering omvat 49 vakantiehuisjes van het model Voorgewel Chalet. Elk huisje heeft 50,2 m² woonoppervlak plus een terras van 42,3 m².\n\nDe huizen worden in een productiehal gebouwd en komen als kant-en-klare elementen op de bouwplaats.",
       },
     },
   ],
