@@ -54,20 +54,20 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/producer-member-actions: real DB
   });
 
   afterAll(async () => {
-    await db.delete(producerMember).where(eq(producerMember.producerId, producerId));
-    await db.delete(producerMember).where(eq(producerMember.producerId, otherProducerId));
-    await db.delete(producer).where(eq(producer.id, producerId));
-    await db.delete(producer).where(eq(producer.id, otherProducerId));
     const allUserIds = [adminUserId, firstMemberUserId, otherProducerUserId, existingProducerUserId, clientRoleUserId, ...newUserIds];
-    // The FK on audit_log.actor_user_id has no ON DELETE behavior (spec 0064
-    // Consequences): attributed rows must go before the users rows they
-    // reference, or this delete fails. Scoped to our own fixture ids, never a
-    // blanket delete on table_name = 'users' (that would wipe unrelated
-    // history in the shared dev database).
-    await db.delete(auditLog).where(or(inArray(auditLog.actorUserId, allUserIds), inArray(auditLog.recordId, allUserIds)));
-    for (const id of allUserIds) {
-      await db.delete(users).where(eq(users.id, id));
-    }
+    // One batch (one round trip, statements run in order) instead of
+    // sequential deletes, which exceeded the hook timeout under full-suite load.
+    await db.batch([
+      db.delete(producerMember).where(inArray(producerMember.producerId, [producerId, otherProducerId])),
+      db.delete(producer).where(inArray(producer.id, [producerId, otherProducerId])),
+      // The FK on audit_log.actor_user_id has no ON DELETE behavior (spec 0064
+      // Consequences): attributed rows must go before the users rows they
+      // reference, or this delete fails. Scoped to our own fixture ids, never a
+      // blanket delete on table_name = 'users' (that would wipe unrelated
+      // history in the shared dev database).
+      db.delete(auditLog).where(or(inArray(auditLog.actorUserId, allUserIds), inArray(auditLog.recordId, allUserIds))),
+      db.delete(users).where(inArray(users.id, allUserIds)),
+    ]);
   });
 
   describe("addProducerMember", () => {
