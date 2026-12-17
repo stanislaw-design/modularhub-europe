@@ -1,5 +1,5 @@
 import react from "@vitejs/plugin-react";
-import { globSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { defineConfig } from "vitest/config";
 
@@ -9,11 +9,24 @@ const TEST_EXCLUDE = ["node_modules/**", "e2e/**", ".agents/**", ".claude/**", "
 // `skipIf(!process.env.DATABASE_URL)` (konwencja repo, patrz lib/db/AGENTS.md).
 // Nowy test bazodanowy z tą osłoną sam trafia do projektu "db".
 const DB_TEST_MARKER = /skipIf\(\s*!process\.env\.DATABASE_URL\s*\)/;
-const dbTestFiles = globSync("**/*.{test,spec}.{ts,tsx,js,mjs}", {
-  cwd: __dirname,
-  exclude: (file) => TEST_EXCLUDE.some((pattern) => path.matchesGlob(file.replaceAll("\\", "/"), pattern)),
-})
-  .map((file) => file.replaceAll("\\", "/"))
+const TEST_FILE = /\.(test|spec)\.(ts|tsx|js|mjs)$/;
+// Własne przejście po katalogach zamiast fs.globSync: projekt ma typy @types/node 20,
+// w których globSync nie istnieje (build Vercel sprawdza typy tego pliku).
+function findTestFiles(dir: string): string[] {
+  const found: string[] = [];
+  for (const entry of readdirSync(path.join(__dirname, dir), { withFileTypes: true })) {
+    const rel = dir ? `${dir}/${entry.name}` : entry.name;
+    if (TEST_EXCLUDE.some((pattern) => path.matchesGlob(`${rel}/`, pattern) || path.matchesGlob(rel, pattern))) continue;
+    if (entry.isDirectory()) {
+      if (entry.name === ".git" || entry.name === ".next") continue;
+      found.push(...findTestFiles(rel));
+    } else if (TEST_FILE.test(entry.name)) {
+      found.push(rel);
+    }
+  }
+  return found;
+}
+const dbTestFiles = findTestFiles("")
   .filter((file) => DB_TEST_MARKER.test(readFileSync(path.join(__dirname, file), "utf8")))
   // Ścieżki trafiają do `include`/`exclude` jako wzorce glob, więc nawiasy
   // (np. `app/[locale]/...`) trzeba zabezpieczyć.
