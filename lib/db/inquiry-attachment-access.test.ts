@@ -33,20 +33,22 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/db/inquiry-attachment-access: pr
   });
 
   afterAll(async () => {
-    for (const id of requestIds) {
-      await db.delete(projectRequestProducerOverride).where(eq(projectRequestProducerOverride.projectRequestId, id));
-      await db.delete(projectQuote).where(eq(projectQuote.projectRequestId, id));
-      await db.delete(projectRequest).where(eq(projectRequest.id, id));
-    }
-    for (const id of inquiryIds) {
-      await db.delete(projectQuote).where(eq(projectQuote.bulkProductInquiryId, id));
-      await db.delete(bulkProductInquiry).where(eq(bulkProductInquiry.id, id));
-    }
-    await db.delete(product).where(eq(product.id, productId));
-    await db.delete(producerCapacityProfile).where(eq(producerCapacityProfile.producerId, owner.producerId));
-    await db.delete(producerMember).where(inArray(producerMember.producerId, [owner.producerId, other.producerId]));
-    await db.delete(producer).where(inArray(producer.id, [owner.producerId, other.producerId]));
-    await db.delete(users).where(inArray(users.id, [owner.userId, other.userId]));
+    // Jedno zapytanie (db.batch, kolejność zachowana) zamiast pętli: sekwencyjne
+    // sprzątanie pod obciążeniem całego zestawu przekraczało limit hooka.
+    const requests = requestIds.length > 0 ? requestIds : [crypto.randomUUID()];
+    const inquiries = inquiryIds.length > 0 ? inquiryIds : [crypto.randomUUID()];
+    await db.batch([
+      db.delete(projectRequestProducerOverride).where(inArray(projectRequestProducerOverride.projectRequestId, requests)),
+      db.delete(projectQuote).where(inArray(projectQuote.projectRequestId, requests)),
+      db.delete(projectRequest).where(inArray(projectRequest.id, requests)),
+      db.delete(projectQuote).where(inArray(projectQuote.bulkProductInquiryId, inquiries)),
+      db.delete(bulkProductInquiry).where(inArray(bulkProductInquiry.id, inquiries)),
+      db.delete(product).where(eq(product.id, productId)),
+      db.delete(producerCapacityProfile).where(eq(producerCapacityProfile.producerId, owner.producerId)),
+      db.delete(producerMember).where(inArray(producerMember.producerId, [owner.producerId, other.producerId])),
+      db.delete(producer).where(inArray(producer.id, [owner.producerId, other.producerId])),
+      db.delete(users).where(inArray(users.id, [owner.userId, other.userId])),
+    ]);
   });
 
   async function newRequest(status: "open" | "closed" | "accepted" = "open"): Promise<string> {

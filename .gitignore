@@ -86,3 +86,6 @@ __pycache__/
 # Lokalne notatki z krytyki designu i wizualizacje dla inwestorów
 /.impeccable/
 /output/holiday-resort-visualizations/
+
+# samodzielny eksport salonu 3D (6 MB)
+/Salon-ModularHub.html

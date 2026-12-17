@@ -24,7 +24,10 @@ function pillow(
     const a = curve(pos.getX(i)),
       b = curve(pos.getY(i)),
       c = curve(pos.getZ(i));
-    const crease = 0.026 * Math.sin(a * 19 + b * 7) * Math.pow(Math.abs(b), 6);
+    const crease =
+      0.045 * Math.sin(a * 19 + b * 7 + x * 5) * b ** 6 +
+      0.036 * Math.sin(b * 23 - a * 4 + x * 6) * a ** 6 +
+      0.011 * Math.sin(b * 8 + a * 5 + x * 8);
     pos.setXYZ(
       i,
       (a * w) / 2,
@@ -34,7 +37,9 @@ function pillow(
   }
   g.computeVertexNormals();
   const m = new T.Mesh(g, new T.MeshStandardMaterial({ color }));
-  finish(m, cloth, 4, 2);
+  m.name = "cushion";
+  finish(m, cloth, 6, 4);
+  m.material.bumpScale = 0.001;
   m.position.set(x, y, z);
   m.rotation.set(tilt, 0, roll);
   m.castShadow = true;
@@ -71,7 +76,7 @@ export function lounge(
   cloth: T.Texture,
   tint?: number,
 ) {
-  const linen = tint ?? 0x899487;
+  const linen = tint ?? 0xbab4a2;
   block(f, 0, 0.19, 0, 1.97, 0.24, 0.89, linen, 0.055);
   block(f, 0, 0.55, -0.37, 1.98, 0.65, 0.16, linen, 0.055);
   for (const s of [-1, 1]) {
@@ -112,7 +117,7 @@ export function lounge(
       0.425,
       0.416,
       0.177,
-      s > 0 ? 0xc0794f : 0xede0c6,
+      s > 0 ? 0x915238 : 0x56604c,
       cloth,
       -0.23,
       -s * 0.2,
@@ -168,35 +173,59 @@ export function bedding(
       s * 0.048,
     );
   }
-  const duvet = block(
-    f,
-    0,
-    0.559,
-    0.353,
-    1.59,
-    0.25,
-    1.39,
-    tint ?? 0xd4c9b2,
-    0.107,
-  );
-  const position = duvet.geometry.attributes.position;
-  for (let i = 0; i < position.count; i++) {
-    const x = position.getX(i),
-      z = position.getZ(i);
-    position.setY(
-      i,
-      position.getY(i) +
+  // A continuous cloth surface folds around both mattress edges. The runner
+  // follows the same height field, including the creases underneath.
+  function cover(start: number, end: number, color: number, runner = false) {
+    const geometry = new T.PlaneGeometry(1, 1, 92, runner ? 48 : 72);
+    const pos = geometry.attributes.position;
+    const colors = [];
+    const base = new T.Color(color);
+    for (let i = 0; i < pos.count; i++) {
+      const u = pos.getX(i) * 2,
+        v = 0.5 - pos.getY(i);
+      const z = start + v * (end - start);
+      const side = Math.abs(u) ** 10;
+      const foot = Math.max(0, (z - 0.85) / 0.24) ** 3;
+      const x = u * (0.889 - 0.075 * side);
+      const folds =
         0.012 * Math.sin(16 * x + 4 * z) +
-        0.007 * Math.cos(23 * z + x * 6) +
-        0.008 * Math.sin(36 * x + 7 * z),
+        0.009 * Math.cos(21 * z + x * 6) +
+        0.006 * Math.sin(38 * x + z * 13) +
+        0.003 * Math.cos(58 * x - 24 * z);
+      const y =
+        0.668 +
+        folds -
+        0.296 * side -
+        0.255 * foot +
+        0.18 * side * foot +
+        0.035 * Math.exp(-((z + 0.235) ** 2) / 0.004);
+      pos.setXYZ(
+        i,
+        x + Math.sign(x) * side * (folds + (runner ? 0.014 : 0)),
+        y + (runner ? 0.016 : 0),
+        z - 0.023 * foot + 0.008 * Math.sin(x * 5),
+      );
+      const stripe = runner && [2, 4, 44, 46].includes(Math.round(v * 48));
+      colors.push(...(stripe ? [0.95, 0.83, 0.64] : [base.r, base.g, base.b]));
+    }
+    geometry.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
+    geometry.computeVertexNormals();
+    const sheet = new T.Mesh(
+      geometry,
+      new T.MeshStandardMaterial({
+        side: T.DoubleSide,
+        roughness: 1,
+        vertexColors: true,
+      }),
     );
+    finish(sheet, cloth, 6, runner ? 2 : 5);
+    sheet.castShadow = sheet.receiveShadow = true;
+    f.add(sheet);
   }
-  duvet.geometry.computeVertexNormals();
-  block(f, 0, 0.686, -0.24, 1.565, 0.079, 0.218, 0xf5ebd8, 0.036);
-  const runner = block(f, 0, 0.708, 0.658, 1.6, 0.062, 0.51, 0xa36147, 0.027);
-  runner.rotation.y = 0.013;
-  for (const z of [0.445, 0.47, 0.845, 0.87])
-    block(f, 0, 0.74, z, 1.55, 0.006, 0.009, 0xecdab9);
+  cover(-0.355, 1.09, tint ?? 0xd4c9b2);
+  cover(0.415, 0.91, 0x964f32, true);
+  block(f, 0, 0.59, 0.31, 1.47, 0.093, 1.25, tint ?? 0xd4c9b2, 0.04);
+  block(f, 0, 0.667, -0.323, 1.56, 0.093, 0.148, 0xf5ebd8, 0.044);
 }
 export function ceramic(
   f: T.Group,
@@ -272,4 +301,109 @@ export function centerpiece(f: T.Group) {
       f.add(leaf);
     }
   }
+}
+
+// Indexed leaf blades share one draw call. A central ridge and curled tips
+// give each leaf a distinct highlight when seen against a window.
+export function foliage(parent: T.Group) {
+  const vertices: number[] = [],
+    colors: number[] = [],
+    indices: number[] = [];
+  for (let n = 0; n < 27; n++) {
+    const angle = n * 2.4,
+      height = 0.46 + (n % 9) * 0.096;
+    const spread = 0.36 - height * 0.17;
+    const color = new T.Color([0x456331, 0x647937, 0x324d2b, 0x758248][n % 4]);
+    for (let i = 0; i <= 24; i++) {
+      const t = i / 24;
+      const blade = Math.max(0, (t - 0.45) / 0.55);
+      const width = 0.003 + 0.067 * Math.sin(Math.PI * blade) ** 0.78;
+      const r = 0.02 + spread * (t * 0.48 + t * t * 0.84);
+      for (let j = -4; j <= 4; j++) {
+        const side = j / 4;
+        const x = width * side;
+        const y =
+          0.42 +
+          height * t -
+          0.29 * blade ** 3 +
+          width *
+            (Math.abs(side) * 0.28 + side * 0.3 * Math.sin(n + blade * 6));
+        const k = vertices.length / 3;
+        vertices.push(
+          r * Math.cos(angle) - x * Math.sin(angle),
+          y,
+          r * Math.sin(angle) + x * Math.cos(angle),
+        );
+        const light =
+          (j === 0 ? 1.38 : 0.9 + 0.12 * Math.sin(i * 3 + side * 4)) *
+          (0.6 + t * 0.55);
+        colors.push(color.r * light, color.g * light, color.b * light);
+        if (i && j > -4) indices.push(k - 10, k - 9, k, k - 10, k, k - 1);
+      }
+    }
+  }
+  const geo = new T.BufferGeometry();
+  geo.setAttribute("position", new T.Float32BufferAttribute(vertices, 3));
+  geo.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  const leaves = new T.Mesh(
+    geo,
+    new T.MeshStandardMaterial({
+      vertexColors: true,
+      side: T.DoubleSide,
+      roughness: 0.51,
+    }),
+  );
+  leaves.castShadow = leaves.receiveShadow = true;
+  parent.add(leaves);
+}
+
+export function throwBlanket(parent: T.Group, cloth: T.Texture) {
+  // Cross section over the right arm, with a folded hem on the outside.
+  const path = new T.CatmullRomCurve3(
+    [
+      [0.71, 0.5],
+      [0.8, 0.56],
+      [0.85, 0.69],
+      [0.93, 0.71],
+      [1.005, 0.66],
+      [1.024, 0.42],
+      [1.04, 0.19],
+    ].map(([x, y]) => new T.Vector3(x, y, 0)),
+  );
+  const geo = new T.PlaneGeometry(1, 1, 48, 64);
+  const pos = geo.attributes.position;
+  const colors = [];
+  for (let i = 0; i < pos.count; i++) {
+    const t = pos.getX(i) + 0.5,
+      v = pos.getY(i);
+    const p = path.getPointAt(t),
+      dir = path.getTangentAt(t);
+    const fold =
+      0.018 +
+      0.013 * Math.sin(v * 28 + t * 3) +
+      0.005 * Math.sin(v * 57 - t * 5);
+    pos.setXYZ(
+      i,
+      p.x - dir.y * fold,
+      p.y + dir.x * fold + t ** 8 * 0.019 * Math.cos(v * 10),
+      0.094 + v * 0.52 - t * 0.075,
+    );
+    const stripe = (t > 0.88 && t < 0.92) || (t > 0.95 && t < 0.98);
+    colors.push(...(stripe ? [0.26, 0.17, 0.09] : [1, 0.87, 0.68]));
+  }
+  geo.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
+  geo.computeVertexNormals();
+  const blanket = new T.Mesh(
+    geo,
+    new T.MeshStandardMaterial({
+      side: T.DoubleSide,
+      vertexColors: true,
+      roughness: 1,
+    }),
+  );
+  finish(blanket, cloth, 4, 2);
+  blanket.castShadow = blanket.receiveShadow = true;
+  parent.add(blanket);
 }

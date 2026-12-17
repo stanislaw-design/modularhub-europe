@@ -1,5 +1,8 @@
 import { expect, it } from "vitest";
 import {
+  ceilingLayout,
+  edges,
+  gap,
   demo,
   showroom,
   level,
@@ -15,6 +18,25 @@ import {
   valid,
   fits,
 } from "./model";
+
+it("preserves independent ceiling layouts and an intentionally empty ceiling", () => {
+  expect(ceilingLayout(showroom)).toHaveLength(6);
+  const lamp = { ...ceilingLayout(showroom)[0], kind: "pendant" as const, power: 0 };
+  const project = replaceLevel({ ...showroom, lights: [] }, 1, {
+    ...demo, lights: [lamp],
+  });
+  const restored = readSnapshot(snapshot(project));
+  expect(ceilingLayout(level(restored, 0))).toEqual([]);
+  expect(ceilingLayout(level(restored, 1))).toEqual([lamp]);
+});
+
+it("rejects ceiling lights on walls, outside the room or overlapping", () => {
+  const lamp = ceilingLayout(showroom)[0];
+  for (const lights of [[lamp, lamp], [{ ...lamp, x: 1 }], [{ ...lamp, z: 4 }]]) {
+    expect(valid({ ...showroom, lights })).toBe(false);
+  }
+  expect(() => snapshot({ ...demo, lights: [{ ...lamp, power: 101 }] })).toThrow();
+});
 
 it("shares the furnished example and permits walking on rugs", () => {
   expect(readSnapshot(snapshot(showroom))).toEqual(showroom);
@@ -100,4 +122,45 @@ it("supports each furniture type with a custom finish", () => {
     expect(quote(h, initialPrices).furniture).toBe(initialPrices[kind]);
     expect(readSnapshot(snapshot(h))).toEqual(h);
   }
+});
+it("keeps explicit opening widths across floors, snapshots and older plans", () => {
+  const wall = {
+    x: -2,
+    z: 0,
+    u: 2,
+    v: 0,
+    opening: "door" as const,
+    at: 0.5,
+    widthMm: 850,
+  };
+  const house = {
+    ...empty,
+    walls: [wall],
+    sides: demo.sides!.map((edge, i) =>
+      i === 0 ? { ...edge, widthMm: 1635 } : edge,
+    ),
+  };
+  const restored = level(
+    readSnapshot(snapshot(replaceLevel(empty, 1, house))),
+    1,
+  );
+  expect(gap(edges(restored)[0], true)).toBe(1.635);
+  expect(gap(restored.walls![0])).toBe(0.85);
+  expect(gap(edges(demo)[0], true)).toBe(3.8);
+  expect(gap({ ...wall, widthMm: undefined })).toBe(1.1);
+  expect(gap({ ...wall, opening: "window", widthMm: undefined })).toBe(1.2);
+  expect(gap({ ...wall, opening: "solid" })).toBe(0);
+});
+it("uses the chosen width for clearance and rejects invalid sizes", () => {
+  const house = (widthMm: number) => ({
+    ...empty,
+    walls: [
+      { x: -2, z: 0, u: 2, v: 0, opening: "door" as const, at: 0.5, widthMm },
+    ],
+  });
+  expect(fits(house(800), 0.3, 0)).toBe(false);
+  expect(fits(house(1400), 0.4, 0)).toBe(true);
+  for (const width of [-1, 0, 199, 800.5, 3901])
+    expect(() => snapshot(house(width))).toThrow();
+  expect(valid(house(3900))).toBe(true);
 });

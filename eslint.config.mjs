@@ -31,6 +31,11 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   {
+    // Local PDF renderers are standalone CommonJS scripts.
+    files: ["_docs/**/render.cjs"],
+    rules: { "@typescript-eslint/no-require-imports": "off" },
+  },
+  {
     rules: noDirectObservabilitySdkImports,
   },
   {

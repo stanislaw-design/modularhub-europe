@@ -1,4 +1,4 @@
-import { eq, sql } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { db } from "./client";
 import { auditLog, inquiryAttachment, projectRequest, users } from "./schema";
@@ -29,12 +29,15 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/db/schema: inquiry_attachment (m
   });
 
   afterAll(async () => {
-    for (const id of createdRequestIds) {
-      await db.delete(inquiryAttachment).where(eq(inquiryAttachment.projectRequestId, id));
-      await db.delete(projectRequest).where(eq(projectRequest.id, id));
-    }
-    await db.delete(auditLog).where(eq(auditLog.actorUserId, staffUserId));
-    await db.delete(users).where(eq(users.id, staffUserId));
+    // Jedno zapytanie (db.batch, kolejność zachowana) zamiast pętli: sekwencyjne
+    // sprzątanie pod obciążeniem całego zestawu przekraczało limit hooka.
+    const requests = createdRequestIds.length > 0 ? createdRequestIds : [crypto.randomUUID()];
+    await db.batch([
+      db.delete(inquiryAttachment).where(inArray(inquiryAttachment.projectRequestId, requests)),
+      db.delete(projectRequest).where(inArray(projectRequest.id, requests)),
+      db.delete(auditLog).where(eq(auditLog.actorUserId, staffUserId)),
+      db.delete(users).where(eq(users.id, staffUserId)),
+    ]);
   });
 
   async function newRequest(values: Partial<typeof projectRequest.$inferInsert> = {}): Promise<string> {

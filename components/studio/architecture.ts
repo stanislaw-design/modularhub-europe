@@ -120,6 +120,7 @@ export function partition(
   function panel(x: number, y: number, w: number, h: number) {
     if (w <= 0) return;
     const m = block(g, x, y, 0, w, h, 0.14, color);
+    m.name = "plaster";
     if (skin) finish(m, skin, w, h);
   }
   if (!size) {
@@ -137,6 +138,7 @@ export function partition(
     block(g, center, 1.48, 0, 0.045, 1.55, 0.14, trim);
     const glass = block(g, center, 1.48, 0, size, 1.5, 0.018, 0x92bfd1);
     glass.material.transparent = true;
+    glass.material.userData.roomReflection = !skin;
     glass.material.opacity = skin ? 0.94 : 0.065;
     if (skin) {
       const canvas = document.createElement("canvas");
@@ -169,11 +171,29 @@ export function partition(
     glass.castShadow = false;
   } else if (outer) {
     block(g, center, 1.1, 0, size - 0.07, 2.2, 0.085, 0x865634);
-    block(g, center + 0.32, 1, 0, 0.16, 0.04, 0.16, 0xd4b474);
+    block(
+      g,
+      center + Math.max(0, size / 2 - 0.16),
+      1,
+      0,
+      Math.min(0.16, size - 0.08),
+      0.04,
+      0.16,
+      0xd4b474,
+    );
   } else {
-    const leaf = block(g, left + 0.04, 1.09, 0.52, 0.06, 2.18, 1.04, 0x9c704b);
-    leaf.rotation.y = 0.035;
-    block(g, left + 0.06, 1, 0.95, 0.15, 0.045, 0.04, trim);
+    const depth = size - 0.06;
+    block(g, left + 0.04, 1.09, depth / 2, 0.06, 2.18, depth, 0x9c704b);
+    block(
+      g,
+      left + 0.04,
+      1,
+      Math.max(depth / 2, depth - 0.09),
+      0.15,
+      0.045,
+      0.04,
+      trim,
+    );
   }
   return g;
 }

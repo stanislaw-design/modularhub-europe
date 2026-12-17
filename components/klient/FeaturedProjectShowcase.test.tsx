@@ -16,7 +16,7 @@ describe("FeaturedProjectShowcase", () => {
   it("lists the project facts from the entry", async () => {
     render(await resolveAsyncTree(await FeaturedProjectShowcase({ locale: "pl" })));
 
-    expect(screen.getByText("BUDMAN HOUSE")).toBeInTheDocument();
+    expect(screen.queryByText(/budman/i)).not.toBeInTheDocument();
     expect(screen.getByText("Voorgewel Chalet")).toBeInTheDocument();
     expect(screen.getByText("2 459,8 m²")).toBeInTheDocument();
     expect(screen.getByText("Produkcja w toku")).toBeInTheDocument();
