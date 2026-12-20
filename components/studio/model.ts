@@ -39,11 +39,33 @@ const item = z.object({
 export type Item = z.infer<typeof item>;
 const coord = z.number().min(-7).max(7);
 const opening = z.enum(["door", "window", "solid"]);
-const detail = z.object({ opening, at: z.number().min(0).max(1) });
+export const minOpeningMm = 200;
+const detail = z.object({
+  opening,
+  at: z.number().min(0).max(1),
+  widthMm: z.int().min(minOpeningMm).optional(),
+});
 const wall = detail.extend({ x: coord, z: coord, u: coord, v: coord });
 export type Wall = z.infer<typeof wall>;
 export type Point = { x: number; z: number };
+export const lampTypes = ["spot", "flush", "pendant"] as const;
+export const lampTones = ["warm", "neutral", "cool"] as const;
+export const lightColors = {
+  warm: 0xffd29a,
+  neutral: 0xfff5e5,
+  cool: 0xcbe4ff,
+};
+export const maxLights = 12;
+const ceilingLamp = z.object({
+  x: coord,
+  z: coord,
+  kind: z.enum(lampTypes),
+  tone: z.enum(lampTones),
+  power: z.int().min(0).max(100),
+});
+export type CeilingLamp = z.infer<typeof ceilingLamp>;
 const floor = z.object({
+  lights: z.array(ceilingLamp).max(maxLights).optional(),
   split: z.boolean(),
   dark: z.boolean(),
   items: z.array(item).max(24),
@@ -80,6 +102,10 @@ export const demo: House = {
 };
 export const showroom: House = {
   ...demo,
+  sides: [
+    { opening: "window", at: 0.48, widthMm: 2090 },
+    ...demo.sides!.slice(1),
+  ],
   items: [
     { kind: "rug", x: -1.9, z: -1.12, turn: 0 },
     demo.items[0],
@@ -138,13 +164,13 @@ export function lengthOf(w: Wall) {
   return Math.hypot(w.u - w.x, w.v - w.z);
 }
 export function gap(w: Wall, outer = false) {
-  return w.opening === "solid"
-    ? 0
-    : w.opening === "door"
-      ? 1.1
-      : outer
-        ? Math.min(lengthOf(w) * 0.54, 3.8)
-        : 1.2;
+  if (w.opening === "solid") return 0;
+  if (w.widthMm !== undefined) return w.widthMm / 1000;
+  return w.opening === "door"
+    ? 1.1
+    : outer
+      ? Math.min(lengthOf(w) * 0.54, 3.8)
+      : 1.2;
 }
 export function point(w: Wall, t: number) {
   return { x: w.x + (w.u - w.x) * t, z: w.z + (w.v - w.z) * t };
@@ -164,7 +190,7 @@ function hits(wall: Wall, p: Point, a: number, b: number, furniture: boolean) {
   if (along < -pad || along > l + pad) return false;
   const door =
     wall.opening === "door" &&
-    Math.abs(along - l * wall.at) + (furniture ? -pad : pad) < 0.55;
+    Math.abs(along - l * wall.at) + (furniture ? -pad : pad) < gap(wall) / 2;
   if (door && !furniture) return false;
   return (
     Math.abs(across) < (door ? 0.5 : 0.07) + Math.abs(s) * a + Math.abs(c) * b
@@ -251,7 +277,55 @@ export function fits(
     })
   );
 }
+function clearsCeiling(h: House, lamp: CeilingLamp) {
+  const radius = lamp.kind === "spot" ? 0.075 : 0.19;
+  if (
+    Math.abs(lamp.x) + radius > h.width / 2 ||
+    Math.abs(lamp.z) + radius > h.depth / 2
+  )
+    return false;
+  if (h.split && Math.abs(lamp.x - 1) < radius + 0.07) return false;
+  return !(h.walls ?? []).some((w) => {
+    const t =
+      ((lamp.x - w.x) * (w.u - w.x) + (lamp.z - w.z) * (w.v - w.z)) /
+      lengthOf(w) ** 2;
+    const p = point(w, Math.max(0, Math.min(1, t)));
+    return Math.hypot(p.x - lamp.x, p.z - lamp.z) < radius + 0.07;
+  });
+}
+
+// Missing lights means the original track layout. An empty array is an
+// intentionally unlit ceiling and must survive sharing and floor switches.
+export function ceilingLayout(h: House): CeilingLamp[] {
+  if (h.lights) return h.lights;
+  return [-1, 1]
+    .flatMap((side) =>
+      [-1, 0, 1].map((row): CeilingLamp => ({
+        x: side * h.width * 0.29,
+        z: row * h.depth * 0.3,
+        kind: "spot",
+        tone: "warm",
+        power: 60,
+      })),
+    )
+    .filter((lamp) => clearsCeiling(h, lamp));
+}
+export function validLighting(h: House) {
+  const lights = h.lights ?? [];
+  return (
+    lights.length <= maxLights &&
+    lights.every(
+      (lamp, i) =>
+        clearsCeiling(h, lamp) &&
+        lights.every(
+          (other, j) =>
+            j >= i || Math.hypot(lamp.x - other.x, lamp.z - other.z) >= 0.4,
+        ),
+    )
+  );
+}
 function validFloor(h: House) {
+  if (!validLighting(h)) return false;
   const inside = (x: number, z: number) =>
     Math.abs(x) <= h.width / 2 && Math.abs(z) <= h.depth / 2;
   if (

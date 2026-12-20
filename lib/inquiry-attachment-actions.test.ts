@@ -169,25 +169,27 @@ describe.skipIf(!process.env.DATABASE_URL)("lib/inquiry-attachment-actions: real
   afterAll(async () => {
     if (originalSecret === undefined) delete process.env.AUTH_SECRET;
     else process.env.AUTH_SECRET = originalSecret;
-    for (const id of requestIds) {
-      await db.update(projectRequest).set({ selectedQuoteId: null }).where(eq(projectRequest.id, id));
-      await db.delete(inquiryAttachment).where(eq(inquiryAttachment.projectRequestId, id));
-      await db.delete(uploadIntent).where(eq(uploadIntent.projectRequestId, id));
-      await db.delete(projectQuote).where(eq(projectQuote.projectRequestId, id));
-      await db.delete(projectRequest).where(eq(projectRequest.id, id));
-    }
-    if (groupIds.length > 0) {
-      await db.delete(inquiryAttachment).where(inArray(inquiryAttachment.projectRequestGroupId, groupIds));
-      await db.delete(uploadIntent).where(inArray(uploadIntent.projectRequestGroupId, groupIds));
-      await db.delete(projectRequestGroup).where(inArray(projectRequestGroup.id, groupIds));
-    }
-    await db.delete(product).where(eq(product.producerId, matchedProducerId));
-    await db.delete(producerCapacityProfile).where(eq(producerCapacityProfile.producerId, matchedProducerId));
-    await db.delete(producerMember).where(inArray(producerMember.producerId, [matchedProducerId, unmatchedProducerId]));
-    await db.delete(producer).where(inArray(producer.id, [matchedProducerId, unmatchedProducerId]));
-    await db.delete(client).where(inArray(client.id, [clientId, otherClientId]));
-    await db.delete(auditLog).where(eq(auditLog.actorUserId, adminId));
-    await db.delete(users).where(inArray(users.id, [adminId, clientUserId, otherClientUserId, matchedUserId, unmatchedUserId]));
+    // Jedno zapytanie (db.batch, kolejność zachowana) zamiast pętli po ~35 zapytaniach ofertowych
+    // po 5 zapytań każde: sekwencyjnie pod obciążeniem całego zestawu nie mieściło się w 30 s.
+    const requests = requestIds.length > 0 ? requestIds : [crypto.randomUUID()];
+    const groups = groupIds.length > 0 ? groupIds : [crypto.randomUUID()];
+    await db.batch([
+      db.update(projectRequest).set({ selectedQuoteId: null }).where(inArray(projectRequest.id, requests)),
+      db.delete(inquiryAttachment).where(inArray(inquiryAttachment.projectRequestId, requests)),
+      db.delete(uploadIntent).where(inArray(uploadIntent.projectRequestId, requests)),
+      db.delete(projectQuote).where(inArray(projectQuote.projectRequestId, requests)),
+      db.delete(projectRequest).where(inArray(projectRequest.id, requests)),
+      db.delete(inquiryAttachment).where(inArray(inquiryAttachment.projectRequestGroupId, groups)),
+      db.delete(uploadIntent).where(inArray(uploadIntent.projectRequestGroupId, groups)),
+      db.delete(projectRequestGroup).where(inArray(projectRequestGroup.id, groups)),
+      db.delete(product).where(eq(product.producerId, matchedProducerId)),
+      db.delete(producerCapacityProfile).where(eq(producerCapacityProfile.producerId, matchedProducerId)),
+      db.delete(producerMember).where(inArray(producerMember.producerId, [matchedProducerId, unmatchedProducerId])),
+      db.delete(producer).where(inArray(producer.id, [matchedProducerId, unmatchedProducerId])),
+      db.delete(client).where(inArray(client.id, [clientId, otherClientId])),
+      db.delete(auditLog).where(eq(auditLog.actorUserId, adminId)),
+      db.delete(users).where(inArray(users.id, [adminId, clientUserId, otherClientUserId, matchedUserId, unmatchedUserId])),
+    ]);
   });
 
   beforeEach(() => {

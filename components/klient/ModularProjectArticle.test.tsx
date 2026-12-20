@@ -12,7 +12,7 @@ describe("ModularProjectArticle (spec 0076 AC-7, AC-12)", () => {
 
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("CocoLeisure – 49 nowoczesnych domków rekreacyjnych");
-    expect(screen.getByText("BUDMAN HOUSE")).toBeInTheDocument();
+    expect(screen.queryByText(/budman/i)).not.toBeInTheDocument();
     for (const name of ["Wizualizacje", "Projekt konstrukcji", "Budowa"]) {
       expect(screen.getByRole("heading", { level: 2, name })).toBeInTheDocument();
     }
@@ -59,6 +59,6 @@ describe("ModularProjectCard (spec 0076 AC-6)", () => {
     expect(link).toHaveAttribute("href", "/pl/modularprojects/cocoleisure");
     expect(link).toHaveTextContent("W produkcji");
     expect(link).toHaveTextContent("CocoLeisure – 49 nowoczesnych domków rekreacyjnych");
-    expect(link).toHaveTextContent("BUDMAN HOUSE");
+    expect(link).not.toHaveTextContent(/budman/i);
   });
 });

@@ -30,6 +30,11 @@ loadEnvLocal();
 // writing fixtures for real — see lib/db/dev-database-guard.ts for why this
 // checks the Neon project id rather than the connection string.
 if (process.env.DATABASE_URL) {
+  // jsdom provides a browser-like window, but the client runs in a Node worker.
+  if (typeof window !== "undefined") {
+    const { neonConfig } = await import("@neondatabase/serverless");
+    neonConfig.disableWarningInBrowsers = true;
+  }
   const { assertDevDatabase } = await import("./lib/db/dev-database-guard");
   await assertDevDatabase();
 }
@@ -61,16 +66,21 @@ globalThis.IntersectionObserver ??= IntersectionObserverStub as unknown as typeo
 // jsdom has no matchMedia; ThemeProvider (components/ui, spec 0043) reads it
 // to detect the system color scheme preference when no theme cookie is set.
 // Defaults to "no dark preference" — tests assert against light-mode markup.
-window.matchMedia ??= ((query: string) => ({
-  matches: false,
-  media: query,
-  onchange: null,
-  addListener: () => {},
-  removeListener: () => {},
-  addEventListener: () => {},
-  removeEventListener: () => {},
-  dispatchEvent: () => false,
-})) as unknown as typeof window.matchMedia;
+// Suites marked `@vitest-environment node` (components/studio) have no window.
+if (typeof window !== "undefined") {
+  // jsdom does not run CSS transitions. Headless UI checks for pending animations.
+  window.Element.prototype.getAnimations ??= () => [];
+  window.matchMedia ??= ((query: string) => ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addListener: () => {},
+    removeListener: () => {},
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    dispatchEvent: () => false,
+  })) as unknown as typeof window.matchMedia;
+}
 
 // Node 25+ ma własny globalny localStorage/sessionStorage, który bez --localstorage-file
 // nie działa i przesłania wersję z jsdom (window.localStorage === undefined). CI bierze
@@ -115,7 +125,7 @@ function createMemoryStorage(): Storage {
   });
 }
 for (const name of ["localStorage", "sessionStorage"] as const) {
-  if (typeof window[name]?.clear !== "function") {
+  if (typeof window !== "undefined" && typeof window[name]?.clear !== "function") {
     const storage = createMemoryStorage();
     Object.defineProperty(window, name, { value: storage, configurable: true, writable: true });
     Object.defineProperty(globalThis, name, { value: storage, configurable: true, writable: true });
